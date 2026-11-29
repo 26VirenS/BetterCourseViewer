@@ -231,6 +231,7 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 .wcard { position: absolute; left: 50%; top: 50%; z-index: 2; width: calc(var(--w) * 1vw); margin: 0; opacity: 0;
   transform: translate(-50%, -50%) scale(.2); transition: transform 900ms cubic-bezier(.18, 1.3, .32, 1), opacity 200ms ease; }
 .wcard--inner { z-index: 3; }
+.wcard--edge { z-index: 1; }
 .world__title::before { content: ""; position: absolute; inset: -55% -38%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, var(--bg) 52%, color-mix(in srgb, var(--bg) 0%, transparent)); }
 /* (all at once, overshooting a little and settling: a burst) */
@@ -666,6 +667,66 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
           <figcaption class="wcard__name">Moles</figcaption>
         </div></div></div>
       </figure>
+      <figure class="wcard wcard--web wcard--edge" data-kind="web" data-tool="matrix" style="--x:53.3;--y:15.5;--w:15;--r:-6;--d:1.6;--sx:1;--mx:52;--my:2;--mw:40;--fx:12px;--fy:-17px;--fr:1.2deg;--t:9.5s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-matrix-dark.webp"><img src="/img/web-tool-matrix.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Matrices in Simpl."></picture>
+          <figcaption class="wcard__name">Matrices</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="lewis" style="--x:32.9;--y:40.5;--w:15;--r:5;--d:1.6;--sx:1;--fx:10px;--fy:-11px;--fr:-1.2deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-lewis-dark.webp"><img src="/img/mac-tool-lewis.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Lewis structures in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Lewis structures<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="units" style="--x:0.0;--y:50.0;--w:14;--r:-4;--d:1.4;--sx:0;--fx:-10px;--fy:-18px;--fr:-1.7deg;--t:10.6s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-units-dark.webp"><img src="/img/web-tool-units.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Unit converter in Simpl."></picture>
+          <figcaption class="wcard__name">Unit converter</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge" data-kind="app" data-tool="cross" style="--x:-32.9;--y:40.5;--w:15;--r:6;--d:1.4;--sx:-1;--mx:-44;--my:-45;--mw:40;--fx:-16px;--fy:-14px;--fr:1.4deg;--t:9.9s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cross-dark.webp"><img src="/img/mac-tool-cross.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Genetics crosses in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Genetics crosses<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="cite" style="--x:-53.3;--y:15.5;--w:15;--r:-5;--d:1.5;--sx:-1;--fx:17px;--fy:17px;--fr:0.9deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-cite-dark.webp"><img src="/img/web-tool-cite.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Citations in Simpl."></picture>
+          <figcaption class="wcard__name">Citations</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge" data-kind="app" data-tool="plan" style="--x:-53.3;--y:-15.5;--w:15;--r:4;--d:1.5;--sx:-1;--mx:-52;--my:-1;--mw:40;--fx:17px;--fy:-18px;--fr:-1.0deg;--t:12.3s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-plan-dark.webp"><img src="/img/mac-tool-plan.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Study planner in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Study planner<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="conv" style="--x:-32.9;--y:-40.5;--w:14;--r:-6;--d:1.5;--sx:-1;--fx:-18px;--fy:11px;--fr:1.3deg;--t:12.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-conv-dark.webp"><img src="/img/web-tool-conv.webp" width="1440" height="900" loading="lazy" decoding="async" alt="File converter in Simpl."></picture>
+          <figcaption class="wcard__name">File converter</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="dna" style="--x:-0.0;--y:-50.0;--w:15;--r:5;--d:1.7;--sx:0;--fx:-18px;--fy:13px;--fr:-1.6deg;--t:11.6s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-dna-dark.webp"><img src="/img/mac-tool-dna.webp" width="1024" height="681" loading="lazy" decoding="async" alt="DNA &amp; RNA in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">DNA &amp; RNA<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge" data-kind="web" data-tool="calc" style="--x:32.9;--y:-40.5;--w:14;--r:-4;--d:1.6;--sx:1;--mx:44;--my:47;--mw:40;--fx:-13px;--fy:15px;--fr:-1.8deg;--t:11.5s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-calc-dark.webp"><img src="/img/web-tool-calc.webp" width="1440" height="900" loading="lazy" decoding="async" alt="GeoGebra calculator in Simpl."></picture>
+          <figcaption class="wcard__name">GeoGebra calculator</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="cell" style="--x:53.3;--y:-15.5;--w:15;--r:6;--d:1.6;--sx:1;--fx:-15px;--fy:15px;--fr:0.9deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cell-dark.webp"><img src="/img/mac-tool-cell.webp" width="1024" height="681" loading="lazy" decoding="async" alt="3D cell explorer in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">3D cell explorer<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
     </div>
   </section>
 
@@ -1030,7 +1091,9 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
         ['lewis', 'Lewis structures'], ['gas', 'Gas laws'], ['solution', 'Solutions & pH'], ['plan', 'Study planner']],
     };
     const cards = [...world.querySelectorAll('.wcard')];
-    const shown = new Set(cards.map((c) => c.dataset.tool));
+    const ring = (c) => (c.classList.contains('wcard--edge') ? 'edge' : 'mid');
+    const shownIn = { mid: new Set(), edge: new Set() };
+    cards.forEach((c) => shownIn[ring(c)].add(c.dataset.tool));
     const darkMode = matchMedia('(prefers-color-scheme: dark)');
     let onScreen = false;
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(pin);
@@ -1040,6 +1103,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       const card = free[Math.floor(Math.random() * free.length)];
       if (!card) return;
       const kind = card.dataset.kind;
+      const shown = shownIn[ring(card)];
       const choices = POOL[kind].filter(([t]) => !shown.has(t));
       if (!choices.length) return;
       const [tool, name] = choices[Math.floor(Math.random() * choices.length)];
