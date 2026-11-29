@@ -219,8 +219,6 @@ section { position: relative; }
 .js .scrolly__shot { opacity: 0; visibility: hidden; transform: scale(.985); transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s 450ms; }
 .js .scrolly__shot.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s; }
 html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
-.scrolly__cap { min-height: 1.4em; opacity: 0; transition: opacity 300ms ease; }
-.scrolly__cap.is-on { opacity: 1; }
 .scrolly__steps { padding: 22vh 0 28vh; }
 .step { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; }
 .js .step { opacity: .28; transition: opacity 400ms ease; }
@@ -234,33 +232,53 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 @media (max-width: 900px) {
   .scrolly { grid-template-columns: 1fr; gap: 0; }
   .scrolly__stage { top: 52px; height: auto; z-index: 2; padding: 12px 0 18px; background: linear-gradient(var(--bg) 88%, color-mix(in srgb, var(--bg) 0%, transparent)); }
-  .scrolly__cap { display: none; }
   .scrolly__steps { padding: 4vh 0 30vh; }
   .step { min-height: 52vh; justify-content: flex-start; padding-top: 6vh; }
   .step h3 { font-size: 28px; }
   .step > p { font-size: 17px; }
 }
 
-/* the study tools, by subject */
-.tools { margin-top: 30px; display: grid; gap: 16px; }
-.tools__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.tools__subj { width: 100%; margin: 0; font: 600 13px/1.2 var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--tile); font-size: 14px; line-height: 1.2; letter-spacing: -.005em; }
-.chip--app::after { content: "App"; padding: 1px 6px; border-radius: 999px; background: var(--soft-row); color: var(--text-3); font: 600 10.5px/1.4 var(--font); letter-spacing: .02em; }
-/* each chip shows its tool in the picture beside it */
-button.chip { border: 0; color: inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out); }
-button.chip:active { transform: scale(.96); }
-@media (hover: hover) and (pointer: fine) { button.chip:hover { background: var(--soft-hover); } }
-.chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover { background: var(--blue); color: #fff; }
-.chip--app[aria-pressed="true"]::after { background: rgba(255, 255, 255, .22); color: #fff; }
+/* the study tools: one at a time in the picture, on to the next by itself; arrows and a list to pick another */
 .tprev img { aspect-ratio: 1440 / 900; object-fit: contain; transition: opacity 180ms ease; }
 .tprev.is-swapping img { opacity: 0; }
 /* (an app's tool is pictured as its Mac window, which brings its own frame) */
 .tprev.is-app { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
 .tprev.is-app img { filter: drop-shadow(0 18px 28px rgba(0, 20, 60, .22)); }
-.tprev__cap { margin: 14px 0 0; font-size: 14px; color: var(--text-3); letter-spacing: 0; text-align: center; }
-.tprev__cap b { color: var(--text); font-weight: 600; }
-.tools__key { margin: 4px 0 0; font-size: 13px; color: var(--text-3); letter-spacing: 0; }
+.tcar { position: relative; display: grid; grid-template-columns: 36px auto 36px; justify-content: center; align-items: center; gap: 8px 10px; margin-top: 18px; }
+.js .tcar { opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
+.js .tcar.is-on { opacity: 1; visibility: visible; transition: opacity 300ms ease, visibility 0s; }
+.tcar__btn, .tcar__name { border: 0; background: var(--tile); color: var(--text); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, transform 140ms var(--ease-out); }
+.tcar__btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
+.tcar__btn svg { width: 14px; height: 14px; }
+.tcar__btn[data-tcar-prev] svg { transform: scaleX(-1); }
+.tcar__name { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 220px; height: 36px; padding: 0 16px; border-radius: 999px; font: 600 15px/1 var(--font); letter-spacing: -.01em; }
+.tcar__name svg { width: 12px; height: 12px; color: var(--text-3); transition: transform 200ms var(--ease-out); }
+.tcar__name[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tcar__btn:active, .tcar__name:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .tcar__btn:hover, .tcar__name:hover { background: var(--soft-hover); } }
+.tcar__bar { grid-column: 1 / -1; justify-self: center; width: 96px; height: 3px; border-radius: 2px; background: var(--soft-row); overflow: hidden; }
+.tcar__bar i { display: block; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left; }
+.tcar.is-running .tcar__bar i { animation: tcar-fill var(--tcar-ms, 3500ms) linear forwards; }
+.tcar.is-held .tcar__bar i { animation-play-state: paused; }
+@keyframes tcar-fill { to { transform: scaleX(1); } }
+.tcar__menu { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 5; width: min(540px, calc(100vw - 32px)); max-height: min(62vh, 520px); overflow: auto; translate: -50% 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 14px; border-radius: 18px; background: var(--card); box-shadow: 0 20px 50px rgba(0, 0, 0, .22), 0 0 0 .5px var(--hair); }
+.tcar__menu[hidden] { display: none; }
+.tcar__subj { grid-column: 1 / -1; margin: 12px 6px 4px; font: 600 12px/1.2 var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
+.tcar__subj:first-child { margin-top: 0; }
+.tcar__opt { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; font: 500 14px/1.25 var(--font); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .tcar__opt:hover { background: var(--tile); } }
+.tcar__opt[aria-selected="true"], .tcar__opt[aria-selected="true"]:hover { background: var(--blue); color: #fff; }
+.tcar__app { padding: 1px 6px; border-radius: 999px; background: var(--soft-row); color: var(--text-3); font: 600 10.5px/1.4 var(--font); letter-spacing: .02em; }
+.tcar__opt[aria-selected="true"] .tcar__app { background: rgba(255, 255, 255, .22); color: #fff; }
+.tcar__key { grid-column: 1 / -1; margin: 12px 6px 0; font-size: 12px; color: var(--text-3); letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .tcar__bar { display: none; } }
+@media (max-width: 900px) {
+  .js .tcar:not(.is-on) { display: none; }
+  .tcar { margin-top: 12px; }
+  .tcar__name { min-width: 0; flex: 1; }
+  .tcar__menu { bottom: auto; top: calc(100% + 8px); grid-template-columns: 1fr; max-height: 50vh; }
+}
 
 /* ---- iPhone, coming soon --------------------------------------------------------------------------------- */
 .duo { padding: 120px 0 0; }
@@ -530,39 +548,62 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
             </picture>
           </figure>
         </div>
-        <p class="tprev__cap scrolly__cap" data-tprev-cap aria-live="polite"><b>Periodic table</b> · in the browser and the apps</p>
+        <div class="tcar" data-tcar>
+          <button type="button" class="tcar__btn" data-tcar-prev aria-label="Previous tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
+          <button type="button" class="tcar__name" data-tcar-name aria-haspopup="listbox" aria-expanded="false"><span data-tcar-label aria-live="polite">Periodic table</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="tcar__btn" data-tcar-next aria-label="Next tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
+          <span class="tcar__bar" aria-hidden="true"><i data-tcar-fill></i></span>
+          <div class="tcar__menu" data-tcar-menu role="listbox" aria-label="Study tools" hidden>
+            <p class="tcar__subj">Math</p>
+            <button type="button" role="option" class="tcar__opt" data-tool="calc" aria-selected="false">GeoGebra calculator</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="graph" aria-selected="false">Graphing</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="stats" aria-selected="false">Statistics</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="matrix" aria-selected="false">Matrices</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="units" aria-selected="false">Unit converter</button>
+            <p class="tcar__subj">Chemistry</p>
+            <button type="button" role="option" class="tcar__opt" data-tool="ptable" aria-selected="false">Periodic table</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="balance" aria-selected="false">Equation balancer</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="moles" aria-selected="false">Moles</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="mol3d" data-app aria-selected="false">3D molecules<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="lewis" data-app aria-selected="false">Lewis structures<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="gas" data-app aria-selected="false">Gas laws<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="solution" data-app aria-selected="false">Solutions &amp; pH<span class="tcar__app">App</span></button>
+            <p class="tcar__subj">Biology and physics</p>
+            <button type="button" role="option" class="tcar__opt" data-tool="cell" data-app aria-selected="false">3D cell explorer<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="dna" data-app aria-selected="false">DNA &amp; RNA<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="cross" data-app aria-selected="false">Genetics crosses<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="projectile" data-app aria-selected="false">Projectiles<span class="tcar__app">App</span></button>
+            <button type="button" role="option" class="tcar__opt" data-tool="circuit" data-app aria-selected="false">Circuits<span class="tcar__app">App</span></button>
+            <p class="tcar__subj">Study and files</p>
+            <button type="button" role="option" class="tcar__opt" data-tool="fc" aria-selected="false">Flashcards</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="pomo" aria-selected="false">Focus timer</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="cite" aria-selected="false">Citations</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="need" aria-selected="false">Grade needed</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="mark" aria-selected="false">PDF annotator</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="conv" aria-selected="false">File converter</button>
+            <button type="button" role="option" class="tcar__opt" data-tool="plan" data-app aria-selected="false">Study planner<span class="tcar__app">App</span></button>
+            <p class="tcar__key">App: in the Mac and Windows apps only.</p>
+          </div>
+        </div>
       </div>
       <div class="scrolly__steps">
         <article class="step is-on" id="every-day" data-step="every-day">
-          <h3>Find anything, from one box.</h3>
-          <p>See what’s due, what’s overdue and what’s been graded. Search every course at once.</p>
+          <h3>Search every course from one box.</h3>
         </article>
         <article class="step" id="before-a-quiz" data-step="before-a-quiz">
-          <h3>Quizzes, without the clutter.</h3>
-          <p>Answer one question at a time, flag the ones to come back to, and review before you submit.</p>
+          <h3>Take quizzes one question at a time.</h3>
         </article>
         <article class="step" id="turning-in-work" data-step="turning-in-work">
-          <h3>Hand in from your phone.</h3>
-          <p>Scan the code on your computer, take a photo, and it’s handed in. Your computer shows the receipt.</p>
+          <h3>Hand in your work from your phone.</h3>
         </article>
         <article class="step" id="after-grades" data-step="after-grades">
-          <h3>Know where you stand.</h3>
-          <p>See every grade, your term GPA, and what you need on the rest to reach your goal.</p>
+          <h3>See every grade and your GPA.</h3>
         </article>
         <article class="step" id="studying" data-step="studying">
-          <h3>Study tools, built in.</h3>
-          <p>17 tools in the browser and nearly 40 in the apps.</p>
-          <div class="tools">
-            <div class="tools__row"><p class="tools__subj">Math</p><button type="button" class="chip" data-tool="calc" aria-pressed="false">GeoGebra calculator</button><button type="button" class="chip" data-tool="graph" aria-pressed="false">Graphing</button><button type="button" class="chip" data-tool="stats" aria-pressed="false">Statistics</button><button type="button" class="chip" data-tool="matrix" aria-pressed="false">Matrices</button><button type="button" class="chip" data-tool="units" aria-pressed="false">Unit converter</button></div>
-            <div class="tools__row"><p class="tools__subj">Chemistry</p><button type="button" class="chip" data-tool="ptable" aria-pressed="true">Periodic table</button><button type="button" class="chip" data-tool="balance" aria-pressed="false">Equation balancer</button><button type="button" class="chip" data-tool="moles" aria-pressed="false">Moles</button><button type="button" class="chip chip--app" data-tool="mol3d" data-app aria-pressed="false">3D molecules</button><button type="button" class="chip chip--app" data-tool="lewis" data-app aria-pressed="false">Lewis structures</button><button type="button" class="chip chip--app" data-tool="gas" data-app aria-pressed="false">Gas laws</button><button type="button" class="chip chip--app" data-tool="solution" data-app aria-pressed="false">Solutions &amp; pH</button></div>
-            <div class="tools__row"><p class="tools__subj">Biology and physics</p><button type="button" class="chip chip--app" data-tool="cell" data-app aria-pressed="false">3D cell explorer</button><button type="button" class="chip chip--app" data-tool="dna" data-app aria-pressed="false">DNA &amp; RNA</button><button type="button" class="chip chip--app" data-tool="cross" data-app aria-pressed="false">Genetics crosses</button><button type="button" class="chip chip--app" data-tool="projectile" data-app aria-pressed="false">Projectiles</button><button type="button" class="chip chip--app" data-tool="circuit" data-app aria-pressed="false">Circuits</button></div>
-            <div class="tools__row"><p class="tools__subj">Study and files</p><button type="button" class="chip" data-tool="fc" aria-pressed="false">Flashcards</button><button type="button" class="chip" data-tool="pomo" aria-pressed="false">Focus timer</button><button type="button" class="chip" data-tool="cite" aria-pressed="false">Citations</button><button type="button" class="chip" data-tool="need" aria-pressed="false">Grade needed</button><button type="button" class="chip" data-tool="mark" aria-pressed="false">PDF annotator</button><button type="button" class="chip" data-tool="conv" aria-pressed="false">File converter</button><button type="button" class="chip chip--app" data-tool="plan" data-app aria-pressed="false">Study planner</button></div>
-            <p class="tools__key">Pick one to see it. “App” marks a tool in the Mac and Windows apps only.</p>
-          </div>
+          <h3>Use the study tools built into Simpl.</h3>
         </article>
         <article class="step" id="focus" data-step="focus">
-          <h3>Just what’s next.</h3>
-          <p>Silent mode shows only the next thing due, in big type, and nothing else.</p>
+          <h3>Turn on Silent mode to see only what’s next.</h3>
         </article>
       </div>
     </div>
@@ -803,47 +844,117 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   }
   document.addEventListener('pointerdown', (e) => choosers.forEach((root) => { if (!root.contains(e.target)) close(root); }));
 
-  // ---- the tools: a chip shows its tool in the picture beside it — the browser's for a tool there, the Mac app's
-  // window for one in the apps only. The picture fades out, the next is fetched, and it fades in once it has come.
+  // ---- the study tools: one at a time in the picture — the browser's for a tool there, the Mac app's window for one
+  // in the apps only — on to the next every 3.5s while the step is lit (held while the pointer is on the picture or the
+  // list is open; never by itself under reduced motion). The picture fades out, the next is fetched, and it fades in
+  // once it has come. The arrows and the list pick one; the timer starts again from it.
   const tprev = document.querySelector('[data-tprev]');
-  if (tprev) {
+  const tcar = document.querySelector('[data-tcar]');
+  let toolsLit = () => {};
+  if (tprev && tcar) {
     const img = tprev.querySelector('img');
     const darkSrc = tprev.querySelector('source');
-    const cap = document.querySelector('[data-tprev-cap]');
-    const chips = [...document.querySelectorAll('.tools .chip[data-tool]')];
+    const opts = [...tcar.querySelectorAll('.tcar__opt')];
+    const label = tcar.querySelector('[data-tcar-label]');
+    const nameBtn = tcar.querySelector('[data-tcar-name]');
+    const menu = tcar.querySelector('[data-tcar-menu]');
+    const stage = tcar.closest('.scrolly__stage');
     const darkMode = matchMedia('(prefers-color-scheme: dark)');
-    let want = '';
-    const show = (chip) => {
-      const app = chip.hasAttribute('data-app');
-      const base = `/img/${app ? 'mac' : 'web'}-tool-${chip.dataset.tool}`;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const EVERY = 3500;
+    let at = 0;
+    let want = '', lit = false, held = false, timer = 0;
+    const name = (o) => o.firstChild.textContent;
+    const show = (i) => {
+      at = (i + opts.length) % opts.length;
+      const o = opts[at];
+      const app = o.hasAttribute('data-app');
+      const base = `/img/${app ? 'mac' : 'web'}-tool-${o.dataset.tool}`;
+      opts.forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+      label.textContent = name(o);
+      if (app) label.insertAdjacentHTML('beforeend', ' <span class="tcar__app">App</span>');
       if (base === want) return;
       want = base;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      cap.innerHTML = `<b>${chip.textContent}</b> · ${app ? 'in the Mac and Windows apps' : 'in the browser and the apps'}`;
       tprev.classList.add('is-swapping');
       const next = new Image();
       next.onload = next.onerror = () => {
-        if (want !== base) return; // (another chip was picked meanwhile)
+        if (want !== base) return; // (another was picked meanwhile)
         darkSrc.removeAttribute('sizes');
         darkSrc.srcset = `${base}-dark.webp`;
         img.removeAttribute('sizes');
         img.removeAttribute('srcset');
         img.src = `${base}.webp`;
-        img.alt = `${chip.textContent}, open in Simpl${app ? ' for Mac' : ''}.`;
+        img.alt = `${name(o)}, open in Simpl${app ? ' for Mac' : ''}.`;
         tprev.classList.toggle('is-app', app);
         const reveal = () => tprev.classList.remove('is-swapping');
         if (img.complete) requestAnimationFrame(reveal); else img.addEventListener('load', reveal, { once: true });
       };
       next.src = `${base}${darkMode.matches ? '-dark' : ''}.webp`;
     };
-    chips.forEach((c) => c.addEventListener('click', () => show(c)));
+    // the timer: the bar under the name fills over it; held, both wait
+    const run = () => {
+      clearTimeout(timer);
+      tcar.classList.remove('is-running');
+      if (!lit || still.matches || document.hidden) return;
+      void tcar.offsetWidth; // (the bar starts again from empty)
+      tcar.classList.add('is-running');
+      let left = EVERY, since = performance.now();
+      const tick = () => {
+        if (held) { timer = setTimeout(tick, 200); left -= 0; since = performance.now(); return; }
+        left -= performance.now() - since; since = performance.now();
+        if (left > 0) { timer = setTimeout(tick, Math.min(left, 200)); return; }
+        show(at + 1);
+        run();
+      };
+      timer = setTimeout(tick, 200);
+    };
+    const hold = (on) => { held = on; tcar.classList.toggle('is-held', on); };
+    const pick = (i) => { show(i); run(); };
+    tcar.querySelector('[data-tcar-prev]').addEventListener('click', () => pick(at - 1));
+    tcar.querySelector('[data-tcar-next]').addEventListener('click', () => pick(at + 1));
+    const openMenu = (open) => {
+      menu.hidden = !open;
+      nameBtn.setAttribute('aria-expanded', String(open));
+      hold(open || stage.matches(':hover'));
+      if (open) opts[at].focus({ preventScroll: true });
+    };
+    nameBtn.addEventListener('click', () => openMenu(menu.hidden));
+    opts.forEach((o, i) => o.addEventListener('click', () => { pick(i); openMenu(false); nameBtn.focus({ preventScroll: true }); }));
+    document.addEventListener('click', (e) => { if (!menu.hidden && !tcar.contains(e.target)) openMenu(false); });
+    tcar.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) { openMenu(false); nameBtn.focus(); }
+      if (!menu.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        const i = opts.indexOf(document.activeElement);
+        opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length].focus();
+      }
+    });
+    // (a swipe across the picture on a touch screen goes to the next or the last)
+    let x0 = null;
+    tprev.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    tprev.addEventListener('touchend', (e) => {
+      if (x0 === null || !lit) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) pick(at + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && lit) hold(true); });
+    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && menu.hidden) hold(false); });
+    document.addEventListener('visibilitychange', run);
+    toolsLit = (on) => {
+      lit = on;
+      tcar.classList.toggle('is-on', on);
+      tcar.toggleAttribute('inert', !on);
+      if (!on) { openMenu(false); hold(false); }
+      run();
+    };
+    show(at);
   }
 
   // ---- the moments: the step in the middle of the screen (on a phone, just under the picture held at the top) is
   // the one lit, and the picture shows its screen
   const steps = [...document.querySelectorAll('.step[data-step]')];
   const shots = [...document.querySelectorAll('.scrolly__shot')];
-  const shotCap = document.querySelector('.scrolly__cap');
   if (steps.length && 'IntersectionObserver' in window) {
     let lit = '';
     const light = (id) => {
@@ -856,7 +967,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
         f.toggleAttribute('inert', !on);
         f.setAttribute('aria-hidden', String(!on));
       });
-      if (shotCap) shotCap.classList.toggle('is-on', id === 'studying');
+      toolsLit(id === 'studying');
     };
     let io;
     const watch = () => {
