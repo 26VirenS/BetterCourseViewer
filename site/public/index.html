@@ -209,22 +209,36 @@ section { position: relative; }
 .phone { position: relative; width: 280px; padding: 10px; border-radius: 52px; background: #0d0d0f; box-shadow: inset 0 0 0 1.5px #3c3c40, 0 0 0 1px #1a1a1c, 0 50px 90px -40px rgba(10, 20, 50, .5), 0 26px 50px -30px rgba(10, 20, 50, .4); }
 .phone img { width: 100%; border-radius: 42px; }
 
-/* ---- the moments: what a student does, each with the screen that does it ---------------------------------- */
+/* ---- the moments: the words on the right, scrolled past one at a time; the picture on the left stays put and
+   changes to the one in the middle of the screen --------------------------------------------------------------- */
 .moments { padding: 130px 0 0; }
-.moment { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 56px; margin-top: 110px; }
-.moment:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.moment:nth-of-type(even) .moment__text { order: 2; }
-.moment__when { display: inline-flex; align-items: center; gap: 8px; margin: 0; font: 600 15px/1.2 var(--font); letter-spacing: 0; color: var(--k); }
-.moment__when::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.moment h3 { margin: 10px 0 0; font: 700 clamp(30px, 3.6vw, 44px)/1.08 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
-.moment__lead { margin: 14px 0 0; font: 500 19px/1.4 var(--font-display); letter-spacing: -.015em; color: var(--text-2); }
-.ticks { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
-.ticks li { position: relative; padding-left: 28px; font-size: 16px; line-height: 1.45; color: var(--text-2); letter-spacing: -.005em; }
-.ticks li b { color: var(--text); font-weight: 600; }
-.ticks li::before { content: ""; position: absolute; left: 0; top: .2em; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--k) 16%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.scrolly { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; margin-top: 24px; }
+.scrolly__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 52px; box-sizing: border-box; }
+.scrolly__frames { display: grid; }
+.scrolly__shot { grid-area: 1 / 1; }
+.js .scrolly__shot { opacity: 0; visibility: hidden; transform: scale(.985); transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s 450ms; }
+.js .scrolly__shot.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s; }
+html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
+.scrolly__cap { min-height: 1.4em; opacity: 0; transition: opacity 300ms ease; }
+.scrolly__cap.is-on { opacity: 1; }
+.scrolly__steps { padding: 22vh 0 28vh; }
+.step { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; }
+.js .step { opacity: .28; transition: opacity 400ms ease; }
+.js .step.is-on { opacity: 1; }
+.step h3 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.1 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+.step > p { margin: 14px 0 0; font: 500 19px/1.45 var(--font-display); letter-spacing: -.015em; color: var(--text-2); text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) {
+  .js .scrolly__shot, .js .scrolly__shot.is-on { transform: none; }
+}
+/* a phone: the picture held under the bar at the top, the words scrolling up beneath it */
 @media (max-width: 900px) {
-  .moment, .moment:nth-of-type(even) { grid-template-columns: 1fr; gap: 32px; margin-top: 84px; }
-  .moment:nth-of-type(even) .moment__text { order: 0; }
+  .scrolly { grid-template-columns: 1fr; gap: 0; }
+  .scrolly__stage { top: 52px; height: auto; z-index: 2; padding: 12px 0 18px; background: linear-gradient(var(--bg) 88%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+  .scrolly__cap { display: none; }
+  .scrolly__steps { padding: 4vh 0 30vh; }
+  .step { min-height: 52vh; justify-content: flex-start; padding-top: 6vh; }
+  .step h3 { font-size: 28px; }
+  .step > p { font-size: 17px; }
 }
 
 /* the study tools, by subject */
@@ -459,28 +473,17 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
 
   <!-- (What students say goes here, once there are real quotes to show — none are made up.) -->
 
-  <!-- ---- the moments ------------------------------------------------------------------------------------ -->
+  <!-- ---- the moments: the words on the right; the picture on the left changes to each as it is scrolled to ---- -->
   <section class="moments" id="moments">
     <div class="wrap center reveal">
       <p class="kicker">Built for your week</p>
       <h2 class="h2">Simpl helps you do more, faster.</h2>
     </div>
 
-    <div class="wrap">
-      <article class="moment" id="every-day" style="--k:#0a84ff">
-        <div class="moment__text reveal">
-          <p class="moment__when">Every day</p>
-          <h3>Find anything, from one box.</h3>
-          <p class="moment__lead">What’s due, and a search across every course.</p>
-          <ul class="ticks">
-            <li><b>Six counters</b> for due, overdue and graded.</li>
-            <li><b>One search</b> across every course.</li>
-            <li><b>Type /</b> to open a tool or add a task.</li>
-            <li><b>To Do and the Calendar</b> one click away.</li>
-          </ul>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win">
+    <div class="wrap scrolly">
+      <div class="scrolly__stage">
+        <div class="scrolly__frames">
+          <figure class="win scrolly__shot is-on" data-shot="every-day">
             <picture>
               <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/img/web-search-dark.webp 1440w, /img/web-search-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <source media="(prefers-reduced-motion: reduce)" srcset="/img/web-search.webp 1440w, /img/web-search@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
@@ -488,24 +491,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
               <img src="/img/web-search-motion.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Simpl’s search over the Dashboard: “lab” typed, and the lab assignments and pages from the physics courses listed under it, by kind.">
             </picture>
           </figure>
-        </div>
-      </article>
-
-      <article class="moment" id="before-a-quiz" style="--k:#5e5ce6">
-        <div class="moment__text reveal">
-          <p class="moment__when">Before a quiz</p>
-          <h3>Quizzes, without the clutter.</h3>
-          <p class="moment__lead">Just the question and your answers.</p>
-          <ul class="ticks">
-            <li><b>One at a time</b>, or all in one scroll.</li>
-            <li><b>Jump to or flag</b> any question.</li>
-            <li><b>Review</b> before you submit.</li>
-            <li><b>Never reloads</b> mid-quiz.</li>
-            <li><b>Knewton Alta</b> inside the Mac and Windows apps.</li>
-          </ul>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win">
+          <figure class="win scrolly__shot" data-shot="before-a-quiz">
             <picture>
               <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/img/web-quiz-dark.webp 1440w, /img/web-quiz-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <source media="(prefers-reduced-motion: reduce)" srcset="/img/web-quiz.webp 1440w, /img/web-quiz@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
@@ -513,23 +499,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
               <img src="/img/web-quiz-motion.webp" width="1440" height="900" loading="lazy" decoding="async" alt="A quiz in Simpl: an answer picked and saved, on to question 2, an answer picked there and the question flagged for review.">
             </picture>
           </figure>
-        </div>
-      </article>
-
-      <article class="moment" id="turning-in-work" style="--k:#30b45a">
-        <div class="moment__text reveal">
-          <p class="moment__when">Turning in work</p>
-          <h3>Hand in from your phone.</h3>
-          <p class="moment__lead">Scan the code, snap a photo, done.</p>
-          <ul class="ticks">
-            <li><b>A receipt</b> on your computer when it lands.</li>
-            <li><b>Whole folders</b> as one .zip.</li>
-            <li><b>Preview</b> before you submit.</li>
-            <li><b>Rubric and feedback</b> beside the grade.</li>
-          </ul>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win">
+          <figure class="win scrolly__shot" data-shot="turning-in-work">
             <picture>
               <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/img/web-handin-phone-dark.webp 1440w, /img/web-handin-phone-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <source media="(prefers-reduced-motion: reduce)" srcset="/img/web-handin-phone.webp 1440w, /img/web-handin-phone@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
@@ -537,23 +507,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
               <img src="/img/web-handin-phone-motion.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Hand in from your phone: the assignment’s code shown for the phone’s camera, then the receipt once the phone has handed it in.">
             </picture>
           </figure>
-        </div>
-      </article>
-
-      <article class="moment" id="after-grades" style="--k:#30b0c7">
-        <div class="moment__text reveal">
-          <p class="moment__when">When grades come back</p>
-          <h3>Know where you stand.</h3>
-          <p class="moment__lead">Every grade, your GPA and what’s left to hit your goal.</p>
-          <ul class="ticks">
-            <li><b>Term GPA</b> against your goal.</li>
-            <li><b>What-if</b> scores before they land.</li>
-            <li><b>A target</b> for each course.</li>
-            <li><b>Class stats</b> beside your score.</li>
-          </ul>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win">
+          <figure class="win scrolly__shot" data-shot="after-grades">
             <picture>
               <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/img/web-grades-dark.webp 1440w, /img/web-grades-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <source media="(prefers-reduced-motion: reduce)" srcset="/img/web-grades.webp 1440w, /img/web-grades@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
@@ -561,47 +515,13 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
               <img src="/img/web-grades-motion.webp" width="1440" height="900" loading="lazy" decoding="async" alt="From the Dashboard to Grades: the 3.42 term GPA counting up, its trend since August, and a ring for each course with its grade.">
             </picture>
           </figure>
-        </div>
-      </article>
-
-      <article class="moment" id="studying" style="--k:#ff9f0a">
-        <div class="moment__text reveal">
-          <p class="moment__when">Studying</p>
-          <h3>Study tools, built in.</h3>
-          <p class="moment__lead">17 in the browser, nearly 40 in the apps.</p>
-          <div class="tools">
-            <div class="tools__row"><p class="tools__subj">Math</p><button type="button" class="chip" data-tool="calc" aria-pressed="false">GeoGebra calculator</button><button type="button" class="chip" data-tool="graph" aria-pressed="false">Graphing</button><button type="button" class="chip" data-tool="stats" aria-pressed="false">Statistics</button><button type="button" class="chip" data-tool="matrix" aria-pressed="false">Matrices</button><button type="button" class="chip" data-tool="units" aria-pressed="false">Unit converter</button></div>
-            <div class="tools__row"><p class="tools__subj">Chemistry</p><button type="button" class="chip" data-tool="ptable" aria-pressed="true">Periodic table</button><button type="button" class="chip" data-tool="balance" aria-pressed="false">Equation balancer</button><button type="button" class="chip" data-tool="moles" aria-pressed="false">Moles</button><button type="button" class="chip chip--app" data-tool="mol3d" data-app aria-pressed="false">3D molecules</button><button type="button" class="chip chip--app" data-tool="lewis" data-app aria-pressed="false">Lewis structures</button><button type="button" class="chip chip--app" data-tool="gas" data-app aria-pressed="false">Gas laws</button><button type="button" class="chip chip--app" data-tool="solution" data-app aria-pressed="false">Solutions &amp; pH</button></div>
-            <div class="tools__row"><p class="tools__subj">Biology and physics</p><button type="button" class="chip chip--app" data-tool="cell" data-app aria-pressed="false">3D cell explorer</button><button type="button" class="chip chip--app" data-tool="dna" data-app aria-pressed="false">DNA &amp; RNA</button><button type="button" class="chip chip--app" data-tool="cross" data-app aria-pressed="false">Genetics crosses</button><button type="button" class="chip chip--app" data-tool="projectile" data-app aria-pressed="false">Projectiles</button><button type="button" class="chip chip--app" data-tool="circuit" data-app aria-pressed="false">Circuits</button></div>
-            <div class="tools__row"><p class="tools__subj">Study and files</p><button type="button" class="chip" data-tool="fc" aria-pressed="false">Flashcards</button><button type="button" class="chip" data-tool="pomo" aria-pressed="false">Focus timer</button><button type="button" class="chip" data-tool="cite" aria-pressed="false">Citations</button><button type="button" class="chip" data-tool="need" aria-pressed="false">Grade needed</button><button type="button" class="chip" data-tool="mark" aria-pressed="false">PDF annotator</button><button type="button" class="chip" data-tool="conv" aria-pressed="false">File converter</button><button type="button" class="chip chip--app" data-tool="plan" data-app aria-pressed="false">Study planner</button></div>
-            <p class="tools__key">Pick one to see it. “App” marks a tool in the Mac and Windows apps only.</p>
-          </div>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win tprev" data-tprev>
+          <figure class="win tprev scrolly__shot" data-shot="studying" data-tprev>
             <picture>
               <source media="(prefers-color-scheme: dark)" srcset="/img/web-ptable-dark.webp 1440w, /img/web-ptable-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <img src="/img/web-ptable.webp" srcset="/img/web-ptable.webp 1440w, /img/web-ptable@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)" width="1440" height="900" loading="lazy" decoding="async" alt="The periodic table tool open over the Tools page: all 118 elements coloured by kind, with a search box.">
             </picture>
           </figure>
-          <p class="tprev__cap" data-tprev-cap aria-live="polite"><b>Periodic table</b> · in the browser and the apps</p>
-        </div>
-      </article>
-
-      <article class="moment" id="focus" style="--k:#636366">
-        <div class="moment__text reveal">
-          <p class="moment__when">When you need to focus</p>
-          <h3>Just what’s next.</h3>
-          <p class="moment__lead">Silent mode turns everything else off.</p>
-          <ul class="ticks">
-            <li><b>Big type on black</b>: the next thing due, counting down.</li>
-            <li><b>Strike it out</b> as you finish it.</li>
-            <li><b>Quiet everywhere</b>, with color only where it means something.</li>
-            <li><b>On the web, Mac and Windows</b>, one click from the Dashboard.</li>
-          </ul>
-        </div>
-        <div class="moment__shot reveal" style="--d:80ms">
-          <figure class="win">
+          <figure class="win scrolly__shot" data-shot="focus">
             <picture>
               <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/img/web-silent-dark.webp 1440w, /img/web-silent-dark@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
               <source media="(prefers-reduced-motion: reduce)" srcset="/img/web-silent.webp 1440w, /img/web-silent@2x.webp 2880w" sizes="(min-width: 1152px) 640px, (min-width: 900px) 56vw, calc(100vw - 32px)">
@@ -610,7 +530,41 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
             </picture>
           </figure>
         </div>
-      </article>
+        <p class="tprev__cap scrolly__cap" data-tprev-cap aria-live="polite"><b>Periodic table</b> · in the browser and the apps</p>
+      </div>
+      <div class="scrolly__steps">
+        <article class="step is-on" id="every-day" data-step="every-day">
+          <h3>Find anything, from one box.</h3>
+          <p>See what’s due, what’s overdue and what’s been graded. Search every course at once.</p>
+        </article>
+        <article class="step" id="before-a-quiz" data-step="before-a-quiz">
+          <h3>Quizzes, without the clutter.</h3>
+          <p>Answer one question at a time, flag the ones to come back to, and review before you submit.</p>
+        </article>
+        <article class="step" id="turning-in-work" data-step="turning-in-work">
+          <h3>Hand in from your phone.</h3>
+          <p>Scan the code on your computer, take a photo, and it’s handed in. Your computer shows the receipt.</p>
+        </article>
+        <article class="step" id="after-grades" data-step="after-grades">
+          <h3>Know where you stand.</h3>
+          <p>See every grade, your term GPA, and what you need on the rest to reach your goal.</p>
+        </article>
+        <article class="step" id="studying" data-step="studying">
+          <h3>Study tools, built in.</h3>
+          <p>17 tools in the browser and nearly 40 in the apps.</p>
+          <div class="tools">
+            <div class="tools__row"><p class="tools__subj">Math</p><button type="button" class="chip" data-tool="calc" aria-pressed="false">GeoGebra calculator</button><button type="button" class="chip" data-tool="graph" aria-pressed="false">Graphing</button><button type="button" class="chip" data-tool="stats" aria-pressed="false">Statistics</button><button type="button" class="chip" data-tool="matrix" aria-pressed="false">Matrices</button><button type="button" class="chip" data-tool="units" aria-pressed="false">Unit converter</button></div>
+            <div class="tools__row"><p class="tools__subj">Chemistry</p><button type="button" class="chip" data-tool="ptable" aria-pressed="true">Periodic table</button><button type="button" class="chip" data-tool="balance" aria-pressed="false">Equation balancer</button><button type="button" class="chip" data-tool="moles" aria-pressed="false">Moles</button><button type="button" class="chip chip--app" data-tool="mol3d" data-app aria-pressed="false">3D molecules</button><button type="button" class="chip chip--app" data-tool="lewis" data-app aria-pressed="false">Lewis structures</button><button type="button" class="chip chip--app" data-tool="gas" data-app aria-pressed="false">Gas laws</button><button type="button" class="chip chip--app" data-tool="solution" data-app aria-pressed="false">Solutions &amp; pH</button></div>
+            <div class="tools__row"><p class="tools__subj">Biology and physics</p><button type="button" class="chip chip--app" data-tool="cell" data-app aria-pressed="false">3D cell explorer</button><button type="button" class="chip chip--app" data-tool="dna" data-app aria-pressed="false">DNA &amp; RNA</button><button type="button" class="chip chip--app" data-tool="cross" data-app aria-pressed="false">Genetics crosses</button><button type="button" class="chip chip--app" data-tool="projectile" data-app aria-pressed="false">Projectiles</button><button type="button" class="chip chip--app" data-tool="circuit" data-app aria-pressed="false">Circuits</button></div>
+            <div class="tools__row"><p class="tools__subj">Study and files</p><button type="button" class="chip" data-tool="fc" aria-pressed="false">Flashcards</button><button type="button" class="chip" data-tool="pomo" aria-pressed="false">Focus timer</button><button type="button" class="chip" data-tool="cite" aria-pressed="false">Citations</button><button type="button" class="chip" data-tool="need" aria-pressed="false">Grade needed</button><button type="button" class="chip" data-tool="mark" aria-pressed="false">PDF annotator</button><button type="button" class="chip" data-tool="conv" aria-pressed="false">File converter</button><button type="button" class="chip chip--app" data-tool="plan" data-app aria-pressed="false">Study planner</button></div>
+            <p class="tools__key">Pick one to see it. “App” marks a tool in the Mac and Windows apps only.</p>
+          </div>
+        </article>
+        <article class="step" id="focus" data-step="focus">
+          <h3>Just what’s next.</h3>
+          <p>Silent mode shows only the next thing due, in big type, and nothing else.</p>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -883,6 +837,38 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       next.src = `${base}${darkMode.matches ? '-dark' : ''}.webp`;
     };
     chips.forEach((c) => c.addEventListener('click', () => show(c)));
+  }
+
+  // ---- the moments: the step in the middle of the screen (on a phone, just under the picture held at the top) is
+  // the one lit, and the picture shows its screen
+  const steps = [...document.querySelectorAll('.step[data-step]')];
+  const shots = [...document.querySelectorAll('.scrolly__shot')];
+  const shotCap = document.querySelector('.scrolly__cap');
+  if (steps.length && 'IntersectionObserver' in window) {
+    let lit = '';
+    const light = (id) => {
+      if (id === lit) return;
+      lit = id;
+      steps.forEach((s) => s.classList.toggle('is-on', s.dataset.step === id));
+      shots.forEach((f) => {
+        const on = f.dataset.shot === id;
+        f.classList.toggle('is-on', on);
+        f.toggleAttribute('inert', !on);
+        f.setAttribute('aria-hidden', String(!on));
+      });
+      if (shotCap) shotCap.classList.toggle('is-on', id === 'studying');
+    };
+    let io;
+    const watch = () => {
+      io?.disconnect();
+      const phone = matchMedia('(max-width: 900px)').matches;
+      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) light(e.target.dataset.step); }),
+        { rootMargin: phone ? '-62% 0px -30% 0px' : '-48% 0px -48% 0px' });
+      steps.forEach((s) => io.observe(s));
+    };
+    watch();
+    matchMedia('(max-width: 900px)').addEventListener('change', watch);
+    light(steps[0].dataset.step);
   }
 
   // ---- send it on: the phone's share sheet, else the link copied ----------------------------------------------
