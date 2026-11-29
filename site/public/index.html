@@ -239,31 +239,34 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 }
 
 /* the study tools: one at a time in the picture, on to the next by itself; arrows and a list to pick another */
-.tprev img { aspect-ratio: 1440 / 900; object-fit: contain; transition: opacity 180ms ease; }
-.tprev.is-swapping img { opacity: 0; }
+.tprev img { aspect-ratio: 1440 / 900; object-fit: contain; transition: opacity 180ms ease, transform 220ms var(--ease-out); }
+.tprev.is-swapping img { opacity: 0; transform: translateX(calc(var(--dir, 1) * -18px)); }
+@media (prefers-reduced-motion: reduce) { .tprev.is-swapping img { transform: none; } }
 /* (an app's tool is pictured as its Mac window, which brings its own frame) */
 .tprev.is-app { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
 .tprev.is-app img { filter: drop-shadow(0 18px 28px rgba(0, 20, 60, .22)); }
-.tcar { position: relative; display: grid; grid-template-columns: 36px auto 36px; justify-content: center; align-items: center; gap: 8px 10px; margin-top: 18px; }
-.js .tcar { opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s 300ms; }
-.js .tcar.is-on { opacity: 1; visibility: visible; transition: opacity 300ms ease, visibility 0s; }
+.tcar { position: relative; display: grid; grid-template-columns: 36px auto 36px; justify-content: start; align-items: center; gap: 10px; margin-top: 26px; }
 .tcar__btn, .tcar__name { border: 0; background: var(--tile); color: var(--text); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, transform 140ms var(--ease-out); }
 .tcar__btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .tcar__btn svg { width: 14px; height: 14px; }
 .tcar__btn[data-tcar-prev] svg { transform: scaleX(-1); }
-.tcar__name { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 220px; height: 36px; padding: 0 16px; border-radius: 999px; font: 600 15px/1 var(--font); letter-spacing: -.01em; }
+.tcar__name { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 240px; height: 36px; padding: 0 16px; border-radius: 999px; font: 600 15px/1 var(--font); letter-spacing: -.01em; }
+/* (the names slide through a slot: the last out one way, the next in from the other) */
+.tcar__label { display: grid; overflow: hidden; }
+.tcar__txt { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .tcar__name svg { width: 12px; height: 12px; color: var(--text-3); transition: transform 200ms var(--ease-out); }
 .tcar__name[aria-expanded="true"] svg { transform: rotate(180deg); }
 .tcar__btn:active, .tcar__name:active { transform: scale(.96); }
 @media (hover: hover) and (pointer: fine) { .tcar__btn:hover, .tcar__name:hover { background: var(--soft-hover); } }
-.tcar__bar { grid-column: 1 / -1; justify-self: center; width: 96px; height: 3px; border-radius: 2px; background: var(--soft-row); overflow: hidden; }
+.tcar__bar { grid-column: 2; justify-self: center; width: 96px; height: 3px; border-radius: 2px; background: var(--soft-row); overflow: hidden; }
 .tcar__bar i { display: block; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left; }
 .tcar.is-running .tcar__bar i { animation: tcar-fill var(--tcar-ms, 3500ms) linear forwards; }
 .tcar.is-held .tcar__bar i { animation-play-state: paused; }
 @keyframes tcar-fill { to { transform: scaleX(1); } }
-.tcar__menu { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 5; width: min(540px, calc(100vw - 32px)); max-height: min(62vh, 520px); overflow: auto; translate: -50% 0;
+.tcar__menu { position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; width: min(520px, calc(100vw - 32px)); max-height: min(44vh, 460px); overflow: auto;
   display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 14px; border-radius: 18px; background: var(--card); box-shadow: 0 20px 50px rgba(0, 0, 0, .22), 0 0 0 .5px var(--hair); }
 .tcar__menu[hidden] { display: none; }
+.tcar__menu.is-up { top: auto; bottom: calc(100% + 10px); }
 .tcar__subj { grid-column: 1 / -1; margin: 12px 6px 4px; font: 600 12px/1.2 var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
 .tcar__subj:first-child { margin-top: 0; }
 .tcar__opt { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; font: 500 14px/1.25 var(--font); cursor: pointer; }
@@ -274,10 +277,9 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 .tcar__key { grid-column: 1 / -1; margin: 12px 6px 0; font-size: 12px; color: var(--text-3); letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .tcar__bar { display: none; } }
 @media (max-width: 900px) {
-  .js .tcar:not(.is-on) { display: none; }
-  .tcar { margin-top: 12px; }
-  .tcar__name { min-width: 0; flex: 1; }
-  .tcar__menu { bottom: auto; top: calc(100% + 8px); grid-template-columns: 1fr; max-height: 50vh; }
+  .tcar { margin-top: 20px; grid-template-columns: 36px minmax(0, 1fr) 36px; justify-content: stretch; }
+  .tcar__name { width: auto; }
+  .tcar__menu { grid-template-columns: 1fr; max-height: 40vh; }
 }
 
 /* ---- iPhone, coming soon --------------------------------------------------------------------------------- */
@@ -548,43 +550,6 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
             </picture>
           </figure>
         </div>
-        <div class="tcar" data-tcar>
-          <button type="button" class="tcar__btn" data-tcar-prev aria-label="Previous tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
-          <button type="button" class="tcar__name" data-tcar-name aria-haspopup="listbox" aria-expanded="false"><span data-tcar-label aria-live="polite">Periodic table</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-          <button type="button" class="tcar__btn" data-tcar-next aria-label="Next tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
-          <span class="tcar__bar" aria-hidden="true"><i data-tcar-fill></i></span>
-          <div class="tcar__menu" data-tcar-menu role="listbox" aria-label="Study tools" hidden>
-            <p class="tcar__subj">Math</p>
-            <button type="button" role="option" class="tcar__opt" data-tool="calc" aria-selected="false">GeoGebra calculator</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="graph" aria-selected="false">Graphing</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="stats" aria-selected="false">Statistics</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="matrix" aria-selected="false">Matrices</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="units" aria-selected="false">Unit converter</button>
-            <p class="tcar__subj">Chemistry</p>
-            <button type="button" role="option" class="tcar__opt" data-tool="ptable" aria-selected="false">Periodic table</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="balance" aria-selected="false">Equation balancer</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="moles" aria-selected="false">Moles</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="mol3d" data-app aria-selected="false">3D molecules<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="lewis" data-app aria-selected="false">Lewis structures<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="gas" data-app aria-selected="false">Gas laws<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="solution" data-app aria-selected="false">Solutions &amp; pH<span class="tcar__app">App</span></button>
-            <p class="tcar__subj">Biology and physics</p>
-            <button type="button" role="option" class="tcar__opt" data-tool="cell" data-app aria-selected="false">3D cell explorer<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="dna" data-app aria-selected="false">DNA &amp; RNA<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="cross" data-app aria-selected="false">Genetics crosses<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="projectile" data-app aria-selected="false">Projectiles<span class="tcar__app">App</span></button>
-            <button type="button" role="option" class="tcar__opt" data-tool="circuit" data-app aria-selected="false">Circuits<span class="tcar__app">App</span></button>
-            <p class="tcar__subj">Study and files</p>
-            <button type="button" role="option" class="tcar__opt" data-tool="fc" aria-selected="false">Flashcards</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="pomo" aria-selected="false">Focus timer</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="cite" aria-selected="false">Citations</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="need" aria-selected="false">Grade needed</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="mark" aria-selected="false">PDF annotator</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="conv" aria-selected="false">File converter</button>
-            <button type="button" role="option" class="tcar__opt" data-tool="plan" data-app aria-selected="false">Study planner<span class="tcar__app">App</span></button>
-            <p class="tcar__key">App: in the Mac and Windows apps only.</p>
-          </div>
-        </div>
       </div>
       <div class="scrolly__steps">
         <article class="step is-on" id="every-day" data-step="every-day">
@@ -601,6 +566,43 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
         </article>
         <article class="step" id="studying" data-step="studying">
           <h3>Use the study tools built into Simpl.</h3>
+          <div class="tcar" data-tcar>
+            <button type="button" class="tcar__btn" data-tcar-prev aria-label="Previous tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
+            <button type="button" class="tcar__name" data-tcar-name aria-haspopup="listbox" aria-expanded="false"><span class="tcar__label" data-tcar-label aria-live="polite"><span class="tcar__txt">GeoGebra calculator</span></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <button type="button" class="tcar__btn" data-tcar-next aria-label="Next tool"><svg aria-hidden="true"><use href="#i-fwd"/></svg></button>
+            <span class="tcar__bar" aria-hidden="true"><i data-tcar-fill></i></span>
+            <div class="tcar__menu" data-tcar-menu role="listbox" aria-label="Study tools" hidden>
+              <p class="tcar__subj">Math</p>
+              <button type="button" role="option" class="tcar__opt" data-tool="calc" aria-selected="false">GeoGebra calculator</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="graph" aria-selected="false">Graphing</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="stats" aria-selected="false">Statistics</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="matrix" aria-selected="false">Matrices</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="units" aria-selected="false">Unit converter</button>
+              <p class="tcar__subj">Chemistry</p>
+              <button type="button" role="option" class="tcar__opt" data-tool="ptable" aria-selected="false">Periodic table</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="balance" aria-selected="false">Equation balancer</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="moles" aria-selected="false">Moles</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="mol3d" data-app aria-selected="false">3D molecules<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="lewis" data-app aria-selected="false">Lewis structures<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="gas" data-app aria-selected="false">Gas laws<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="solution" data-app aria-selected="false">Solutions &amp; pH<span class="tcar__app">App</span></button>
+              <p class="tcar__subj">Biology and physics</p>
+              <button type="button" role="option" class="tcar__opt" data-tool="cell" data-app aria-selected="false">3D cell explorer<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="dna" data-app aria-selected="false">DNA &amp; RNA<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="cross" data-app aria-selected="false">Genetics crosses<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="projectile" data-app aria-selected="false">Projectiles<span class="tcar__app">App</span></button>
+              <button type="button" role="option" class="tcar__opt" data-tool="circuit" data-app aria-selected="false">Circuits<span class="tcar__app">App</span></button>
+              <p class="tcar__subj">Study and files</p>
+              <button type="button" role="option" class="tcar__opt" data-tool="fc" aria-selected="false">Flashcards</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="pomo" aria-selected="false">Focus timer</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="cite" aria-selected="false">Citations</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="need" aria-selected="false">Grade needed</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="mark" aria-selected="false">PDF annotator</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="conv" aria-selected="false">File converter</button>
+              <button type="button" role="option" class="tcar__opt" data-tool="plan" data-app aria-selected="false">Study planner<span class="tcar__app">App</span></button>
+              <p class="tcar__key">App: in the Mac and Windows apps only.</p>
+            </div>
+          </div>
         </article>
         <article class="step" id="focus" data-step="focus">
           <h3>Turn on Silent mode to see only what’s next.</h3>
@@ -858,23 +860,37 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
     const label = tcar.querySelector('[data-tcar-label]');
     const nameBtn = tcar.querySelector('[data-tcar-name]');
     const menu = tcar.querySelector('[data-tcar-menu]');
-    const stage = tcar.closest('.scrolly__stage');
+    const stage = document.querySelector('.scrolly__stage');
+    const ease = 'cubic-bezier(0.23, 1, 0.32, 1)';
     const darkMode = matchMedia('(prefers-color-scheme: dark)');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const EVERY = 3500;
     let at = 0;
     let want = '', lit = false, held = false, timer = 0;
     const name = (o) => o.firstChild.textContent;
-    const show = (i) => {
+    // the name slides: the last out toward `dir`'s far side, the next in from its near side
+    const slideName = (o, dir) => {
+      const old = [...label.children];
+      const txt = document.createElement('span');
+      txt.className = 'tcar__txt';
+      txt.textContent = name(o);
+      if (o.hasAttribute('data-app')) txt.insertAdjacentHTML('beforeend', '<span class="tcar__app">App</span>');
+      label.append(txt);
+      if (still.matches || !old.length) { old.forEach((x) => x.remove()); return; }
+      old.forEach((x) => x.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-28 * dir}px)`, opacity: 0 }],
+        { duration: 240, easing: ease, fill: 'forwards' }).finished.then(() => x.remove(), () => x.remove()));
+      txt.animate([{ transform: `translateX(${28 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: ease });
+    };
+    const show = (i, dir = 1) => {
       at = (i + opts.length) % opts.length;
       const o = opts[at];
       const app = o.hasAttribute('data-app');
       const base = `/img/${app ? 'mac' : 'web'}-tool-${o.dataset.tool}`;
       opts.forEach((x) => x.setAttribute('aria-selected', String(x === o)));
-      label.textContent = name(o);
-      if (app) label.insertAdjacentHTML('beforeend', ' <span class="tcar__app">App</span>');
+      slideName(o, dir);
       if (base === want) return;
       want = base;
+      tprev.style.setProperty('--dir', String(dir));
       tprev.classList.add('is-swapping');
       const next = new Image();
       next.onload = next.onerror = () => {
@@ -886,7 +902,11 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
         img.src = `${base}.webp`;
         img.alt = `${name(o)}, open in Simpl${app ? ' for Mac' : ''}.`;
         tprev.classList.toggle('is-app', app);
-        const reveal = () => tprev.classList.remove('is-swapping');
+        // (in from the side it is heading to)
+        const reveal = () => {
+          tprev.classList.remove('is-swapping');
+          if (!still.matches) img.animate([{ transform: `translateX(${18 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: ease });
+        };
         if (img.complete) requestAnimationFrame(reveal); else img.addEventListener('load', reveal, { once: true });
       };
       next.src = `${base}${darkMode.matches ? '-dark' : ''}.webp`;
@@ -903,19 +923,35 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
         if (held) { timer = setTimeout(tick, 200); left -= 0; since = performance.now(); return; }
         left -= performance.now() - since; since = performance.now();
         if (left > 0) { timer = setTimeout(tick, Math.min(left, 200)); return; }
-        show(at + 1);
+        show(at + 1, 1);
         run();
       };
       timer = setTimeout(tick, 200);
     };
     const hold = (on) => { held = on; tcar.classList.toggle('is-held', on); };
-    const pick = (i) => { show(i); run(); };
-    tcar.querySelector('[data-tcar-prev]').addEventListener('click', () => pick(at - 1));
-    tcar.querySelector('[data-tcar-next]').addEventListener('click', () => pick(at + 1));
+    const pick = (i, dir) => { show(i, dir ?? (i >= at ? 1 : -1)); run(); };
+    tcar.querySelector('[data-tcar-prev]').addEventListener('click', () => pick(at - 1, -1));
+    tcar.querySelector('[data-tcar-next]').addEventListener('click', () => pick(at + 1, 1));
+    // the list opens below the control where there is room, else above; never past the window's sides
+    const place = () => {
+      menu.classList.remove('is-up');
+      menu.style.translate = '';
+      menu.style.maxHeight = '';
+      const c = tcar.getBoundingClientRect();
+      const below = innerHeight - c.bottom - 16, above = c.top - 68; // (68: under the bar at the top)
+      const tall = Math.min(menu.scrollHeight, 460);
+      const up = below < tall && above > below;
+      menu.classList.toggle('is-up', up);
+      menu.style.maxHeight = `${Math.max(200, Math.min(460, up ? above : below))}px`;
+      const r = menu.getBoundingClientRect();
+      const over = r.right - (innerWidth - 16);
+      if (over > 0) menu.style.translate = `${-Math.min(over, r.left - 16)}px 0`;
+    };
     const openMenu = (open) => {
       menu.hidden = !open;
+      if (open) place();
       nameBtn.setAttribute('aria-expanded', String(open));
-      hold(open || stage.matches(':hover'));
+      hold(open || stage.matches(':hover') || tcar.matches(':hover'));
       if (open) opts[at].focus({ preventScroll: true });
     };
     nameBtn.addEventListener('click', () => openMenu(menu.hidden));
@@ -936,10 +972,13 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       if (x0 === null || !lit) return;
       const dx = e.changedTouches[0].clientX - x0;
       x0 = null;
-      if (Math.abs(dx) > 40) pick(at + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 40) pick(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     });
-    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && lit) hold(true); });
-    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && menu.hidden) hold(false); });
+    // (held while the mouse is on the picture or the control)
+    [stage, tcar].forEach((el) => {
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && lit) hold(true); });
+      el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && menu.hidden && !stage.matches(':hover') && !tcar.matches(':hover')) hold(false); });
+    });
     document.addEventListener('visibilitychange', run);
     toolsLit = (on) => {
       lit = on;
