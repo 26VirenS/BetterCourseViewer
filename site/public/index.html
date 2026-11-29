@@ -215,7 +215,7 @@ section { position: relative; }
 .scrolly { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; margin-top: 24px; }
 .scrolly__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 52px; box-sizing: border-box; }
 .scrolly__frames { display: grid; }
-.scrolly__shot { grid-area: 1 / 1; }
+.scrolly__shot { grid-area: 1 / 1; align-self: center; } /* (each its own height: never stretched to the tallest, its white showing) */
 .js .scrolly__shot { opacity: 0; visibility: hidden; transform: scale(.985); transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s 450ms; }
 .js .scrolly__shot.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 450ms ease, transform 600ms var(--ease-out), visibility 0s; }
 html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
