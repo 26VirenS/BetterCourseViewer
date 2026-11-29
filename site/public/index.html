@@ -277,21 +277,8 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
   .world .wcard { transform: translate(-50%, -50%) translate(calc(var(--mx) * 1vw), calc(var(--my) * 1vh)) rotate(calc(var(--r) * 1deg)); }
   .wcard__drift { transform: none; }
 }
-/* ---- controlled scrolling: the page comes to rest on one part at a time, in the middle of the window, and a scroll
-   moves on to the next. With a mouse, trackpad or keys the page's script does it (one gesture, one part: [data-rest]);
-   on a touch screen the browser's own snapping, made to stop at every part */
+/* (where the tools' scene starts, for the page's settling: its script) */
 .world__snap { position: absolute; left: 0; top: 0; width: 1px; height: 100vh; height: 100svh; pointer-events: none; }
-@media (hover: none) and (pointer: coarse) {
-  html { scroll-snap-type: y mandatory; }
-  .hero, .world__snap { scroll-snap-align: start; }
-  .stage, .moments > .wrap.center, .step, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap { scroll-snap-align: center; }
-  .hero, .stage, .moments > .wrap.center, .step, .world__snap, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap, .school { scroll-snap-stop: always; }
-  footer { scroll-snap-align: end; }
-}
-@media (hover: none) and (pointer: coarse) and (max-width: 760px) {
-  .get > .wrap { scroll-snap-align: start; }
-  .school { scroll-snap-align: center; }
-}
 
 /* ---- iPhone, coming soon --------------------------------------------------------------------------------- */
 .duo { padding: 120px 0 0; }
@@ -959,93 +946,46 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   }
   document.addEventListener('pointerdown', (e) => choosers.forEach((root) => { if (!root.contains(e.target)) close(root); }));
 
-  // ---- controlled scrolling (a mouse, a trackpad, the keys): the page rests on one part at a time — the top, the
-  // before-and-after, each step, the tools, each part after — and one gesture glides it to the next or the last. A
-  // trackpad's run of wheel events after a flick is one gesture: nothing more is taken until it has stopped and the
-  // glide has landed. A part taller than the window rests at its top. Inside something that scrolls of itself, a field
-  // being typed in, or zooming, the page is left alone. (On a touch screen the browser's snapping does this: CSS.)
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const RESTS = '.hero, .stage, .moments > .wrap.center, .step, .world__snap, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap, footer';
+  // ---- settling (the screenshots' part only: the steps and the tools — not the top, not after): the page scrolls
+  // freely, and when it comes to rest near a step (or the tools' start) it eases the last of the way, so the step sits
+  // in the middle. Far from one, it stays where it stopped. Any new scroll, touch or key stops the easing at once.
+  {
+    const RESTS = '.step, .world__snap';
     const pageTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
-    const rests = () => {
-      const vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [];
-      document.querySelectorAll(RESTS).forEach((el) => {
-        if (!el.offsetParent && el.tagName !== 'FOOTER') return;
-        const top = pageTop(el), h = el.offsetHeight;
-        const start = el.matches('.hero, .world__snap') || h > vh - 40;
-        const y = el.tagName === 'FOOTER' ? max : start ? top : top + h / 2 - vh / 2;
-        out.push(Math.round(Math.min(max, Math.max(0, y))));
-      });
-      return [...new Set(out)].sort((a, b) => a - b).filter((y, i, a) => i === 0 || y - a[i - 1] > 40);
-    };
-    let gliding = false, lastWheel = 0, acc = 0, mine = 0;
-    const glide = (to) => {
-      const from = scrollY, d = to - from;
-      if (Math.abs(d) < 2) return;
-      gliding = true;
-      const ms = reduce ? 1 : Math.min(1000, 520 + Math.abs(d) * 0.12);
-      const t0 = performance.now();
-      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-      const stepF = (now) => {
-        const x = Math.min(1, (now - t0) / ms);
-        mine = performance.now();
-        scrollTo({ top: from + d * ease(x), behavior: 'instant' }); // (not the page's smooth scrolling: this is the glide)
-        if (x < 1) requestAnimationFrame(stepF); else gliding = false;
-      };
-      requestAnimationFrame(stepF);
-    };
-    const go = (dir) => {
-      const y = scrollY, all = rests();
-      const to = dir > 0 ? all.find((r) => r > y + 4) : [...all].reverse().find((r) => r < y - 4);
-      if (to !== undefined) glide(to);
-    };
-    const scrollsItself = (el, dy) => {
-      for (let e = el; e && e !== document.body; e = e.parentElement) {
-        const o = getComputedStyle(e).overflowY;
-        if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) {
-          if (dy > 0 ? e.scrollTop + e.clientHeight < e.scrollHeight - 1 : e.scrollTop > 0) return true;
-        }
-      }
-      return false;
-    };
-    // a gesture: wheel events with no gap of 160ms between them (a flick's run-out included) — the first 24px of it
-    // moves one part; the rest is let go
-    let armed = true;
-    addEventListener('wheel', (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollsItself(e.target, e.deltaY)) return;
-      e.preventDefault();
-      const now = performance.now();
-      if (now - lastWheel > 160) { armed = true; acc = 0; }
-      lastWheel = now;
-      if (!armed || gliding) return;
-      acc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      if (Math.abs(acc) >= 24) {
-        armed = false;
-        go(Math.sign(acc));
-        acc = 0;
-      }
-    }, { passive: false });
-    addEventListener('keydown', (e) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target;
-      if (t.closest && t.closest('input, textarea, select, [contenteditable], [role="slider"], .cmp')) return;
-      const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
-      const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
-      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); const all = rests(); glide(e.key === 'Home' ? all[0] : all[all.length - 1]); return; }
-      if (!down && !up) return;
-      if (t.closest && t.closest('button, a') && e.key === ' ') return;
-      e.preventDefault();
-      if (!gliding) go(down ? 1 : -1);
+    const rests = () => [...document.querySelectorAll(RESTS)].filter((el) => el.offsetParent).map((el) => {
+      const top = pageTop(el), h = el.offsetHeight;
+      return Math.round(el.matches('.world__snap') || h > innerHeight - 40 ? top : top + h / 2 - innerHeight / 2);
     });
-    // (moved some other way — the scroll bar dragged, a link to a part — it settles on the nearest)
-    if ('onscrollend' in window) {
-      addEventListener('scrollend', () => {
-        if (gliding || performance.now() - mine < 200) return;
-        const y = scrollY, all = rests();
-        const near = all.reduce((a, r) => (Math.abs(r - y) < Math.abs(a - y) ? r : a), all[0]);
-        if (Math.abs(near - y) > 4) glide(near);
-      });
-    }
+    let anim = 0, ours = 0, touching = false, idle = 0;
+    const stop = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+    const ease = (to) => {
+      const from = scrollY, d = to - from;
+      if (Math.abs(d) < 3) return;
+      const ms = reduce ? 1 : Math.min(700, 380 + Math.abs(d) * 0.6);
+      const t0 = performance.now();
+      const frame = (now) => {
+        const x = Math.min(1, (now - t0) / ms);
+        ours = performance.now();
+        scrollTo({ top: from + d * (1 - Math.pow(1 - x, 3)), behavior: 'instant' });
+        anim = x < 1 ? requestAnimationFrame(frame) : 0;
+      };
+      anim = requestAnimationFrame(frame);
+    };
+    const settle = () => {
+      if (touching || anim || performance.now() - ours < 120) return;
+      const y = scrollY, all = rests();
+      if (!all.length || y < all[0] - innerHeight * 0.42 || y > all[all.length - 1] + innerHeight * 0.42) return;
+      const near = all.reduce((a, r) => (Math.abs(r - y) < Math.abs(a - y) ? r : a), all[0]);
+      if (Math.abs(near - y) < innerHeight * 0.42) ease(near);
+    };
+    addEventListener('scroll', () => {
+      if (anim && performance.now() - ours > 60) stop(); // (moved by something else meanwhile)
+      clearTimeout(idle);
+      idle = setTimeout(settle, 160);
+    }, { passive: true });
+    ['wheel', 'keydown', 'mousedown'].forEach((t) => addEventListener(t, stop, { passive: true }));
+    addEventListener('touchstart', () => { touching = true; stop(); }, { passive: true });
+    addEventListener('touchend', () => { touching = false; clearTimeout(idle); idle = setTimeout(settle, 160); }, { passive: true });
   }
 
   // ---- the study tools: the tools fly out once the section holds the screen; then, scrolled through, they drift
