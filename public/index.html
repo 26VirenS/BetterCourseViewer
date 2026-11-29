@@ -218,7 +218,7 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
   .scrolly { grid-template-columns: 1fr; gap: 0; }
   .scrolly__stage { top: 0; height: auto; z-index: 2; padding: 12px 0 18px; background: linear-gradient(var(--bg) 88%, color-mix(in srgb, var(--bg) 0%, transparent)); }
   .scrolly__steps { padding: 4vh 0 30vh; }
-  .step { min-height: 52vh; justify-content: flex-start; padding-top: 6vh; }
+  .step { min-height: 52vh; }
   .step h3 { font-size: 28px; }
   .step > p { font-size: 17px; }
 }
@@ -227,21 +227,39 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
    section is scrolled through (it is taller than the window, and its inside stays put: the page seems to hold) ---- */
 .world { position: relative; height: 280vh; }
 .world__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-.world__title { position: relative; z-index: 3; max-width: 7em; margin: 0; text-align: center; font: 700 clamp(40px, 6vw, 84px)/1.03 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.world__title { position: relative; z-index: 5; isolation: isolate; max-width: 7em; margin: 0; text-align: center; font: 700 clamp(40px, 6vw, 84px)/1.03 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
 .wcard { position: absolute; left: 50%; top: 50%; z-index: 2; width: calc(var(--w) * 1vw); margin: 0; opacity: 0;
-  transform: translate(-50%, -50%) scale(.3); transition: transform 1100ms cubic-bezier(.16, 1, .3, 1), opacity 450ms ease; transition-delay: calc(var(--i) * 45ms); }
-.wcard[style*="--d:1"] { z-index: 1; }
+  transform: translate(-50%, -50%) scale(.2); transition: transform 900ms cubic-bezier(.18, 1.3, .32, 1), opacity 200ms ease; }
+.wcard--inner { z-index: 3; }
+.wcard--edge { z-index: 1; }
+.world__title::before { content: ""; position: absolute; inset: -55% -38%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--bg) 52%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+/* (all at once, overshooting a little and settling: a burst) */
 .world.is-out .wcard, html:not(.js) .wcard { opacity: 1; transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw), calc(var(--y) * 1vh)) rotate(calc(var(--r) * 1deg)); }
 /* (drifting with the scroll: up, and a little outward, the further back the more) */
 .wcard__drift { transform: translate(calc(var(--p, 0) * var(--d) * var(--sx) * 36px), calc(var(--p, 0) * var(--d) * -110px)); will-change: transform; }
 .wcard__float { animation: wfloat var(--t) ease-in-out infinite alternate; }
-@keyframes wfloat { to { transform: translate(var(--fx), var(--fy)); } }
+@keyframes wfloat { to { transform: translate(var(--fx), var(--fy)) rotate(var(--fr, 0deg)); } }
+.wcard__face { position: relative; transition: transform 300ms cubic-bezier(.23, 1, .32, 1), opacity 260ms ease; }
 .wcard img { display: block; width: 100%; }
-.wcard--web .wcard__float { border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: var(--shadow-win); }
+.wcard--web picture { display: block; border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: var(--shadow-win); }
 .wcard--app img { filter: drop-shadow(0 16px 26px rgba(0, 20, 60, .2)); }
+/* (one changes to another tool every moment: it dips out and comes back as the next) */
+.wcard.is-swapping .wcard__face { opacity: 0; transform: scale(.92); }
+.wcard__name { position: absolute; left: 50%; top: calc(100% + 10px); translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--card); box-shadow: 0 6px 18px rgba(0, 0, 0, .14), 0 0 0 .5px var(--hair); font: 600 13px/1.2 var(--font); letter-spacing: -.005em; opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
+.wcard__name span { padding: 1px 6px; border-radius: 999px; background: var(--soft-row); color: var(--text-3); font: 600 10px/1.4 var(--font); letter-spacing: .02em; }
+/* hovered: lifted to the front, held still, its name under it */
+@media (hover: hover) and (pointer: fine) {
+  .world.is-out .wcard:hover { z-index: 6; }
+  .wcard:hover .wcard__face { transform: scale(1.16); }
+  .wcard:hover .wcard__float { animation-play-state: paused; }
+  .wcard:hover .wcard__name { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .world { height: 150vh; }
   .wcard { transition: opacity 300ms ease; }
+  .wcard.is-swapping .wcard__face { transform: none; }
   .world .wcard { transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw), calc(var(--y) * 1vh)) rotate(calc(var(--r) * 1deg)); }
   .wcard__drift { transform: none; }
   .wcard__float { animation: none; }
@@ -259,6 +277,22 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
   .world .wcard { transform: translate(-50%, -50%) translate(calc(var(--mx) * 1vw), calc(var(--my) * 1vh)) rotate(calc(var(--r) * 1deg)); }
   .wcard__drift { transform: none; }
 }
+/* ---- controlled scrolling: the page comes to rest on one part at a time, in the middle of the window, and a scroll
+   moves on to the next. With a mouse, trackpad or keys the page's script does it (one gesture, one part: [data-rest]);
+   on a touch screen the browser's own snapping, made to stop at every part */
+.world__snap { position: absolute; left: 0; top: 0; width: 1px; height: 100vh; height: 100svh; pointer-events: none; }
+@media (hover: none) and (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  .hero, .world__snap { scroll-snap-align: start; }
+  .stage, .moments > .wrap.center, .step, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap { scroll-snap-align: center; }
+  .hero, .stage, .moments > .wrap.center, .step, .world__snap, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap, .school { scroll-snap-stop: always; }
+  footer { scroll-snap-align: end; }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 760px) {
+  .get > .wrap { scroll-snap-align: start; }
+  .school { scroll-snap-align: center; }
+}
+
 /* ---- iPhone, coming soon --------------------------------------------------------------------------------- */
 .duo { padding: 120px 0 0; }
 .duo__grid { display: grid; gap: 22px; }
@@ -534,43 +568,164 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   <!-- ---- the study tools: the words held in the middle while the tools fly out round them and drift, until the page
        moves on (the section is taller than the window: its inside stays put while it is scrolled through) ---- -->
   <section class="world" id="studying" aria-labelledby="world-title">
+      <span class="world__snap" aria-hidden="true"></span>
     <div class="world__pin">
       <h2 class="world__title" id="world-title">A world of helpful tools</h2>
-      <figure class="wcard wcard--web" style="--i:0;--x:-31;--y:-22;--w:19;--r:-2;--d:0.5;--sx:-1;--mx:-22;--my:-37;--mw:44;--fx:7px;--fy:-6px;--t:9s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-ptable-dark.webp"><img src="/img/web-tool-ptable.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Periodic table in Simpl."></picture></div></div>
+      <figure class="wcard wcard--web wcard--inner" data-kind="web" data-tool="ptable" style="--x:-25.4;--y:-8.2;--w:17;--r:-4;--d:0.5;--sx:-1;--mx:-30;--my:-14;--mw:44;--fx:12px;--fy:10px;--fr:-1.6deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-ptable-dark.webp"><img src="/img/web-tool-ptable.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Periodic table in Simpl."></picture>
+          <figcaption class="wcard__name">Periodic table</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app" style="--i:1;--x:31;--y:-24;--w:19;--r:2;--d:0.6;--sx:1;--mx:24;--my:-31;--mw:42;--fx:-6px;--fy:8px;--t:10s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cell-dark.webp"><img src="/img/mac-tool-cell.webp" width="1024" height="681" loading="lazy" decoding="async" alt="3D cell explorer in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--app wcard--inner" data-kind="app" data-tool="cell" style="--x:-10.1;--y:-22.3;--w:16;--r:3;--d:0.5;--sx:-1;--mx:-18;--my:-34;--mw:48;--fx:-18px;--fy:-10px;--fr:-1.2deg;--t:7.8s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cell-dark.webp"><img src="/img/mac-tool-cell.webp" width="1024" height="681" loading="lazy" decoding="async" alt="3D cell explorer in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">3D cell explorer<span>App</span></figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--web" style="--i:2;--x:-33;--y:22;--w:18;--r:2;--d:0.55;--sx:-1;--mx:-25;--my:-19;--mw:38;--fx:8px;--fy:6px;--t:11s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-calc-dark.webp"><img src="/img/web-tool-calc.webp" width="1440" height="900" loading="lazy" decoding="async" alt="GeoGebra calculator in Simpl."></picture></div></div>
+      <figure class="wcard wcard--web wcard--inner" data-kind="web" data-tool="calc" style="--x:10.1;--y:-22.3;--w:16;--r:-3;--d:0.5;--sx:1;--mx:24;--my:-36;--mw:44;--fx:-18px;--fy:10px;--fr:-1.7deg;--t:10.7s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-calc-dark.webp"><img src="/img/web-tool-calc.webp" width="1440" height="900" loading="lazy" decoding="async" alt="GeoGebra calculator in Simpl."></picture>
+          <figcaption class="wcard__name">GeoGebra calculator</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app" style="--i:3;--x:32;--y:24;--w:18;--r:-2;--d:0.5;--sx:1;--mx:26;--my:-15;--mw:38;--fx:-7px;--fy:-7px;--t:8.5s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-solution-dark.webp"><img src="/img/mac-tool-solution.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Solutions and pH in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--app wcard--inner" data-kind="app" data-tool="solution" style="--x:25.0;--y:-9.0;--w:17;--r:5;--d:0.5;--sx:1;--mx:28;--my:-17;--mw:46;--fx:-16px;--fy:-13px;--fr:-1.4deg;--t:8.2s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-solution-dark.webp"><img src="/img/mac-tool-solution.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Solutions &amp; pH in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Solutions &amp; pH<span>App</span></figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app" style="--i:4;--x:0;--y:-34;--w:15;--r:0;--d:0.8;--sx:0;--mx:-26;--my:15;--mw:38;--fx:6px;--fy:7px;--t:12s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-dna-dark.webp"><img src="/img/mac-tool-dna.webp" width="1024" height="681" loading="lazy" decoding="async" alt="DNA and RNA in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--web wcard--inner" data-kind="web" data-tool="graph" style="--x:25.0;--y:9.0;--w:17;--r:-5;--d:0.5;--sx:1;--mx:30;--my:14;--mw:42;--fx:12px;--fy:-14px;--fr:-0.9deg;--t:10.4s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-graph-dark.webp"><img src="/img/web-tool-graph.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Graphing in Simpl."></picture>
+          <figcaption class="wcard__name">Graphing</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--web" style="--i:5;--x:0;--y:35;--w:15;--r:0;--d:0.8;--sx:0;--mx:25;--my:19;--mw:38;--fx:-8px;--fy:-5px;--t:9.5s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-stats-dark.webp"><img src="/img/web-tool-stats.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Statistics in Simpl."></picture></div></div>
+      <figure class="wcard wcard--app wcard--inner" data-kind="app" data-tool="dna" style="--x:8.3;--y:22.8;--w:16;--r:4;--d:0.5;--sx:1;--mx:-24;--my:34;--mw:46;--fx:-15px;--fy:-18px;--fr:-1.4deg;--t:10.6s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-dna-dark.webp"><img src="/img/mac-tool-dna.webp" width="1024" height="681" loading="lazy" decoding="async" alt="DNA &amp; RNA in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">DNA &amp; RNA<span>App</span></figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app" style="--i:6;--x:-43;--y:-40;--w:12;--r:-4;--d:1.2;--sx:-1;--mx:-23;--my:31;--mw:42;--fx:5px;--fy:8px;--t:10.5s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-projectile-dark.webp"><img src="/img/mac-tool-projectile.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Projectiles in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--web wcard--inner" data-kind="web" data-tool="balance" style="--x:-14.3;--y:20.4;--w:16;--r:-2;--d:0.5;--sx:-1;--mx:20;--my:36;--mw:48;--fx:18px;--fy:15px;--fr:1.4deg;--t:9.8s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-balance-dark.webp"><img src="/img/web-tool-balance.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Equation balancer in Simpl."></picture>
+          <figcaption class="wcard__name">Equation balancer</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app" style="--i:7;--x:44;--y:-39;--w:12;--r:4;--d:1.1;--sx:1;--mx:22;--my:37;--mw:46;--fx:-6px;--fy:-8px;--t:11.5s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-circuit-dark.webp"><img src="/img/mac-tool-circuit.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Circuit builder in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--app wcard--inner" data-kind="app" data-tool="projectile" style="--x:-25.4;--y:8.2;--w:17;--r:6;--d:0.5;--sx:-1;--mx:-27;--my:15;--mw:44;--fx:13px;--fy:-13px;--fr:-1.4deg;--t:10.1s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-projectile-dark.webp"><img src="/img/mac-tool-projectile.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Projectiles in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Projectiles<span>App</span></figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app wcard--wide" style="--i:8;--x:-45;--y:41;--w:12;--r:3;--d:1.3;--sx:-1;--fx:7px;--fy:-6px;--t:9s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-lewis-dark.webp"><img src="/img/mac-tool-lewis.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Lewis structures in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="stats" style="--x:-30.6;--y:-27.3;--w:13;--r:7;--d:1.0;--sx:-1;--fx:17px;--fy:11px;--fr:-1.3deg;--t:8.3s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-stats-dark.webp"><img src="/img/web-tool-stats.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Statistics in Simpl."></picture>
+          <figcaption class="wcard__name">Statistics</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app wcard--wide" style="--i:9;--x:45;--y:41;--w:12;--r:-3;--d:1.2;--sx:1;--fx:-5px;--fy:7px;--t:10s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-gas-dark.webp"><img src="/img/mac-tool-gas.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Gas laws in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--app wcard--outer wcard--wide" data-kind="app" data-tool="gas" style="--x:-0.0;--y:-38.0;--w:12;--r:-6;--d:1.1;--sx:0;--fx:16px;--fy:-11px;--fr:1.1deg;--t:9.3s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-gas-dark.webp"><img src="/img/mac-tool-gas.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Gas laws in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Gas laws<span>App</span></figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--web wcard--wide" style="--i:10;--x:-17;--y:-41;--w:11;--r:2;--d:1.0;--sx:-1;--fx:6px;--fy:6px;--t:12.5s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-pomo-dark.webp"><img src="/img/web-tool-pomo.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Focus timer in Simpl."></picture></div></div>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="fc" style="--x:30.6;--y:-27.3;--w:13;--r:5;--d:1.2;--sx:1;--fx:11px;--fy:-14px;--fr:1.5deg;--t:7.8s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-fc-dark.webp"><img src="/img/web-tool-fc.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Flashcards in Simpl."></picture>
+          <figcaption class="wcard__name">Flashcards</figcaption>
+        </div></div></div>
       </figure>
-      <figure class="wcard wcard--app wcard--wide" style="--i:11;--x:17;--y:42;--w:11;--r:-2;--d:1.0;--sx:1;--fx:-7px;--fy:-6px;--t:8s">
-        <div class="wcard__drift"><div class="wcard__float"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-plan-dark.webp"><img src="/img/mac-tool-plan.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Study planner in Simpl for Mac."></picture></div></div>
+      <figure class="wcard wcard--app wcard--outer wcard--wide" data-kind="app" data-tool="circuit" style="--x:44.0;--y:0.0;--w:13;--r:-7;--d:1.0;--sx:1;--fx:17px;--fy:16px;--fr:0.8deg;--t:9.8s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-circuit-dark.webp"><img src="/img/mac-tool-circuit.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Circuits in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Circuits<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="mark" style="--x:30.6;--y:27.3;--w:13;--r:6;--d:1.1;--sx:1;--fx:-17px;--fy:-13px;--fr:0.9deg;--t:8.7s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-mark-dark.webp"><img src="/img/web-tool-mark.webp" width="1440" height="900" loading="lazy" decoding="async" alt="PDF annotator in Simpl."></picture>
+          <figcaption class="wcard__name">PDF annotator</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="pomo" style="--x:-6.1;--y:37.6;--w:12;--r:-5;--d:1.2;--sx:-1;--fx:11px;--fy:-17px;--fr:1.3deg;--t:11.9s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-pomo-dark.webp"><img src="/img/web-tool-pomo.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Focus timer in Simpl."></picture>
+          <figcaption class="wcard__name">Focus timer</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="need" style="--x:-37.3;--y:20.1;--w:13;--r:4;--d:1.0;--sx:-1;--fx:16px;--fy:16px;--fr:-1.0deg;--t:8.4s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-need-dark.webp"><img src="/img/web-tool-need.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Grade needed in Simpl."></picture>
+          <figcaption class="wcard__name">Grade needed</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--outer wcard--wide" data-kind="web" data-tool="moles" style="--x:-43.8;--y:-4.0;--w:12;--r:-6;--d:1.1;--sx:-1;--fx:-10px;--fy:12px;--fr:1.1deg;--t:8.2s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-moles-dark.webp"><img src="/img/web-tool-moles.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Moles in Simpl."></picture>
+          <figcaption class="wcard__name">Moles</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge" data-kind="web" data-tool="matrix" style="--x:53.3;--y:15.5;--w:15;--r:-6;--d:1.6;--sx:1;--mx:52;--my:2;--mw:40;--fx:12px;--fy:-17px;--fr:1.2deg;--t:9.5s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-matrix-dark.webp"><img src="/img/web-tool-matrix.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Matrices in Simpl."></picture>
+          <figcaption class="wcard__name">Matrices</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="lewis" style="--x:32.9;--y:40.5;--w:15;--r:5;--d:1.6;--sx:1;--fx:10px;--fy:-11px;--fr:-1.2deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-lewis-dark.webp"><img src="/img/mac-tool-lewis.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Lewis structures in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Lewis structures<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="units" style="--x:0.0;--y:50.0;--w:14;--r:-4;--d:1.4;--sx:0;--fx:-10px;--fy:-18px;--fr:-1.7deg;--t:10.6s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-units-dark.webp"><img src="/img/web-tool-units.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Unit converter in Simpl."></picture>
+          <figcaption class="wcard__name">Unit converter</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge" data-kind="app" data-tool="cross" style="--x:-32.9;--y:40.5;--w:15;--r:6;--d:1.4;--sx:-1;--mx:-44;--my:-45;--mw:40;--fx:-16px;--fy:-14px;--fr:1.4deg;--t:9.9s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cross-dark.webp"><img src="/img/mac-tool-cross.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Genetics crosses in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Genetics crosses<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="cite" style="--x:-53.3;--y:15.5;--w:15;--r:-5;--d:1.5;--sx:-1;--fx:17px;--fy:17px;--fr:0.9deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-cite-dark.webp"><img src="/img/web-tool-cite.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Citations in Simpl."></picture>
+          <figcaption class="wcard__name">Citations</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge" data-kind="app" data-tool="plan" style="--x:-53.3;--y:-15.5;--w:15;--r:4;--d:1.5;--sx:-1;--mx:-52;--my:-1;--mw:40;--fx:17px;--fy:-18px;--fr:-1.0deg;--t:12.3s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-plan-dark.webp"><img src="/img/mac-tool-plan.webp" width="1024" height="681" loading="lazy" decoding="async" alt="Study planner in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">Study planner<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge wcard--wide" data-kind="web" data-tool="conv" style="--x:-32.9;--y:-40.5;--w:14;--r:-6;--d:1.5;--sx:-1;--fx:-18px;--fy:11px;--fr:1.3deg;--t:12.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-conv-dark.webp"><img src="/img/web-tool-conv.webp" width="1440" height="900" loading="lazy" decoding="async" alt="File converter in Simpl."></picture>
+          <figcaption class="wcard__name">File converter</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="dna" style="--x:-0.0;--y:-50.0;--w:15;--r:5;--d:1.7;--sx:0;--fx:-18px;--fy:13px;--fr:-1.6deg;--t:11.6s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-dna-dark.webp"><img src="/img/mac-tool-dna.webp" width="1024" height="681" loading="lazy" decoding="async" alt="DNA &amp; RNA in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">DNA &amp; RNA<span>App</span></figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--web wcard--edge" data-kind="web" data-tool="calc" style="--x:32.9;--y:-40.5;--w:14;--r:-4;--d:1.6;--sx:1;--mx:44;--my:47;--mw:40;--fx:-13px;--fy:15px;--fr:-1.8deg;--t:11.5s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/web-tool-calc-dark.webp"><img src="/img/web-tool-calc.webp" width="1440" height="900" loading="lazy" decoding="async" alt="GeoGebra calculator in Simpl."></picture>
+          <figcaption class="wcard__name">GeoGebra calculator</figcaption>
+        </div></div></div>
+      </figure>
+      <figure class="wcard wcard--app wcard--edge wcard--wide" data-kind="app" data-tool="cell" style="--x:53.3;--y:-15.5;--w:15;--r:6;--d:1.6;--sx:1;--fx:-15px;--fy:15px;--fr:0.9deg;--t:8.0s">
+        <div class="wcard__drift"><div class="wcard__float"><div class="wcard__face">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/mac-tool-cell-dark.webp"><img src="/img/mac-tool-cell.webp" width="1024" height="681" loading="lazy" decoding="async" alt="3D cell explorer in Simpl for Mac."></picture>
+          <figcaption class="wcard__name">3D cell explorer<span>App</span></figcaption>
+        </div></div></div>
       </figure>
     </div>
   </section>
@@ -804,16 +959,120 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   }
   document.addEventListener('pointerdown', (e) => choosers.forEach((root) => { if (!root.contains(e.target)) close(root); }));
 
+  // ---- controlled scrolling (a mouse, a trackpad, the keys): the page rests on one part at a time — the top, the
+  // before-and-after, each step, the tools, each part after — and one gesture glides it to the next or the last. A
+  // trackpad's run of wheel events after a flick is one gesture: nothing more is taken until it has stopped and the
+  // glide has landed. A part taller than the window rests at its top. Inside something that scrolls of itself, a field
+  // being typed in, or zooming, the page is left alone. (On a touch screen the browser's snapping does this: CSS.)
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const RESTS = '.hero, .stage, .moments > .wrap.center, .step, .world__snap, #iphone, .vs > .wrap, .trust > .wrap, .get > .wrap, footer';
+    const pageTop = (el) => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+    const rests = () => {
+      const vh = innerHeight, max = document.documentElement.scrollHeight - vh, out = [];
+      document.querySelectorAll(RESTS).forEach((el) => {
+        if (!el.offsetParent && el.tagName !== 'FOOTER') return;
+        const top = pageTop(el), h = el.offsetHeight;
+        const start = el.matches('.hero, .world__snap') || h > vh - 40;
+        const y = el.tagName === 'FOOTER' ? max : start ? top : top + h / 2 - vh / 2;
+        out.push(Math.round(Math.min(max, Math.max(0, y))));
+      });
+      return [...new Set(out)].sort((a, b) => a - b).filter((y, i, a) => i === 0 || y - a[i - 1] > 40);
+    };
+    let gliding = false, lastWheel = 0, acc = 0, mine = 0;
+    const glide = (to) => {
+      const from = scrollY, d = to - from;
+      if (Math.abs(d) < 2) return;
+      gliding = true;
+      const ms = reduce ? 1 : Math.min(1000, 520 + Math.abs(d) * 0.12);
+      const t0 = performance.now();
+      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const stepF = (now) => {
+        const x = Math.min(1, (now - t0) / ms);
+        mine = performance.now();
+        scrollTo({ top: from + d * ease(x), behavior: 'instant' }); // (not the page's smooth scrolling: this is the glide)
+        if (x < 1) requestAnimationFrame(stepF); else gliding = false;
+      };
+      requestAnimationFrame(stepF);
+    };
+    const go = (dir) => {
+      const y = scrollY, all = rests();
+      const to = dir > 0 ? all.find((r) => r > y + 4) : [...all].reverse().find((r) => r < y - 4);
+      if (to !== undefined) glide(to);
+    };
+    const scrollsItself = (el, dy) => {
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const o = getComputedStyle(e).overflowY;
+        if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) {
+          if (dy > 0 ? e.scrollTop + e.clientHeight < e.scrollHeight - 1 : e.scrollTop > 0) return true;
+        }
+      }
+      return false;
+    };
+    // a gesture: wheel events with no gap of 160ms between them (a flick's run-out included) — the first 24px of it
+    // moves one part; the rest is let go
+    let armed = true;
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollsItself(e.target, e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastWheel > 160) { armed = true; acc = 0; }
+      lastWheel = now;
+      if (!armed || gliding) return;
+      acc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (Math.abs(acc) >= 24) {
+        armed = false;
+        go(Math.sign(acc));
+        acc = 0;
+      }
+    }, { passive: false });
+    addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t.closest && t.closest('input, textarea, select, [contenteditable], [role="slider"], .cmp')) return;
+      const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); const all = rests(); glide(e.key === 'Home' ? all[0] : all[all.length - 1]); return; }
+      if (!down && !up) return;
+      if (t.closest && t.closest('button, a') && e.key === ' ') return;
+      e.preventDefault();
+      if (!gliding) go(down ? 1 : -1);
+    });
+    // (moved some other way — the scroll bar dragged, a link to a part — it settles on the nearest)
+    if ('onscrollend' in window) {
+      addEventListener('scrollend', () => {
+        if (gliding || performance.now() - mine < 200) return;
+        const y = scrollY, all = rests();
+        const near = all.reduce((a, r) => (Math.abs(r - y) < Math.abs(a - y) ? r : a), all[0]);
+        if (Math.abs(near - y) > 4) glide(near);
+      });
+    }
+  }
+
   // ---- the study tools: the tools fly out once the section holds the screen; then, scrolled through, they drift
   // (--p: how far through, 0 to 1)
   const world = document.querySelector('.world');
   if (world) {
     const pin = world.querySelector('.world__pin');
+    // (its pictures fetched well before it is reached, and the burst waits for them — a second at most — so no card
+    // flies out empty)
+    const imgs = [...world.querySelectorAll('.wcard img')];
+    if ('IntersectionObserver' in window) {
+      const early = new IntersectionObserver(([e]) => { if (e.isIntersecting) { imgs.forEach((i) => { i.loading = 'eager'; }); early.disconnect(); } }, { rootMargin: '250% 0px' });
+      early.observe(world);
+    }
+    let bursting = false;
+    const burst = () => {
+      if (bursting) return;
+      bursting = true;
+      imgs.forEach((i) => { i.loading = 'eager'; });
+      const ready = Promise.all(imgs.filter((i) => i.offsetParent).map((i) => (i.decode ? i.decode().catch(() => {}) : Promise.resolve())));
+      Promise.race([ready, new Promise((ok) => setTimeout(ok, 1000))]).then(() => world.classList.add('is-out'));
+    };
     let ticking = false;
     const frame = () => {
       ticking = false;
       const r = world.getBoundingClientRect();
-      if (r.top < innerHeight * 0.35) world.classList.add('is-out');
+      if (r.top < innerHeight * 0.35) burst();
       if (reduce) return;
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
       pin.style.setProperty('--p', p.toFixed(4));
@@ -821,6 +1080,54 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
     addEventListener('resize', frame);
     frame();
+
+    // every moment one of them (not the one under the pointer) changes to a tool not shown: it dips out, the next
+    // picture is fetched, and it comes back as that one — only while the section is on screen and the page is seen
+    const POOL = {
+      web: [['calc', 'GeoGebra calculator'], ['graph', 'Graphing'], ['stats', 'Statistics'], ['matrix', 'Matrices'], ['units', 'Unit converter'],
+        ['ptable', 'Periodic table'], ['balance', 'Equation balancer'], ['moles', 'Moles'], ['fc', 'Flashcards'], ['pomo', 'Focus timer'],
+        ['cite', 'Citations'], ['need', 'Grade needed'], ['mark', 'PDF annotator'], ['conv', 'File converter']],
+      app: [['cell', '3D cell explorer'], ['dna', 'DNA & RNA'], ['cross', 'Genetics crosses'], ['projectile', 'Projectiles'], ['circuit', 'Circuits'],
+        ['lewis', 'Lewis structures'], ['gas', 'Gas laws'], ['solution', 'Solutions & pH'], ['plan', 'Study planner']],
+    };
+    const cards = [...world.querySelectorAll('.wcard')];
+    const ring = (c) => (c.classList.contains('wcard--edge') ? 'edge' : 'mid');
+    const shownIn = { mid: new Set(), edge: new Set() };
+    cards.forEach((c) => shownIn[ring(c)].add(c.dataset.tool));
+    const darkMode = matchMedia('(prefers-color-scheme: dark)');
+    let onScreen = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(pin);
+    const swap = () => {
+      if (!onScreen || document.hidden || !world.classList.contains('is-out')) return;
+      const free = cards.filter((c) => c.offsetParent && !c.matches(':hover') && !c.classList.contains('is-swapping'));
+      const card = free[Math.floor(Math.random() * free.length)];
+      if (!card) return;
+      const kind = card.dataset.kind;
+      const shown = shownIn[ring(card)];
+      const choices = POOL[kind].filter(([t]) => !shown.has(t));
+      if (!choices.length) return;
+      const [tool, name] = choices[Math.floor(Math.random() * choices.length)];
+      const base = `/img/${kind === 'app' ? 'mac' : 'web'}-tool-${tool}`;
+      shown.add(tool);
+      card.classList.add('is-swapping');
+      const next = new Image();
+      next.onload = () => setTimeout(() => {
+        shown.delete(card.dataset.tool);
+        card.dataset.tool = tool;
+        card.querySelector('source').srcset = `${base}-dark.webp`;
+        const img = card.querySelector('img');
+        img.src = `${base}.webp`;
+        img.alt = `${name} in Simpl${kind === 'app' ? ' for Mac' : ''}.`;
+        const cap = card.querySelector('.wcard__name');
+        cap.textContent = name;
+        if (kind === 'app') cap.insertAdjacentHTML('beforeend', '<span>App</span>');
+        const back = () => card.classList.remove('is-swapping');
+        if (img.complete) requestAnimationFrame(back); else img.addEventListener('load', back, { once: true });
+      }, 280);
+      next.onerror = () => { shown.delete(tool); card.classList.remove('is-swapping'); };
+      next.src = `${base}${darkMode.matches ? '-dark' : ''}.webp`;
+    };
+    setInterval(swap, 1100);
   }
 
   // ---- the moments: the step in the middle of the screen (on a phone, just under the picture held at the top) is
@@ -845,7 +1152,7 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       io?.disconnect();
       const phone = matchMedia('(max-width: 900px)').matches;
       io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) light(e.target.dataset.step); }),
-        { rootMargin: phone ? '-62% 0px -30% 0px' : '-48% 0px -48% 0px' });
+        { rootMargin: phone ? '-55% 0px -40% 0px' : '-48% 0px -48% 0px' });
       steps.forEach((s) => io.observe(s));
     };
     watch();
