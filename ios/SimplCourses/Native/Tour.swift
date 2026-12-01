@@ -524,8 +524,8 @@ struct TourOverlay: View {
     // MARK: The tip
 
     private func tip(_ step: Tour.Step, ring: CGRect?, in size: CGSize) -> some View {
-        let w = min(size.width - 32, 360)
         let ins = tour.insets
+        let gap: CGFloat = 13
         // where it points: the ring, the bar at the top, or nothing (the end, a spot not found yet)
         let anchor: CGRect? = {
             if step == .bar {
@@ -534,14 +534,26 @@ struct TourOverlay: View {
             }
             return step == .end ? nil : ring
         }()
+        // (a ring at the window's side — the iPhone Duo's rail, where its tabs and bar buttons are — gets the tip beside it,
+        // pointing across; any other, above or below it)
+        let side: Edge? = {
+            guard step != .bar, let a = anchor else { return nil }
+            if a.minX > size.width * 0.7 && a.minX - gap - 16 >= 200 { return .trailing }
+            if a.maxX < size.width * 0.3 && size.width - a.maxX - gap - 16 >= 200 { return .leading }
+            return nil
+        }()
+        let w: CGFloat = {
+            guard let a = anchor, let side else { return min(size.width - 32, 360) }
+            return min(360, side == .trailing ? a.minX - gap - 16 : size.width - a.maxX - gap - 16)
+        }()
+        let h = max(tipSize.height, 60)
         let x: CGFloat = {
             guard let a = anchor else { return (size.width - w) / 2 }
+            if let side { return side == .trailing ? a.minX - gap - w : a.maxX + gap }
             return min(max(a.midX - w / 2, 16), size.width - 16 - w)
         }()
-        let gap: CGFloat = 13
-        let h = max(tipSize.height, 60)
         let below: Bool = {
-            guard let a = anchor else { return true }
+            guard let a = anchor, side == nil else { return true }
             if step == .bar { return true }
             let roomBelow = size.height - ins.bottom - 8 - (a.maxY + gap)
             let roomAbove = a.minY - gap - ins.top - 8
@@ -550,23 +562,34 @@ struct TourOverlay: View {
         }()
         let y: CGFloat = {
             guard let a = anchor else { return max(ins.top + 20, size.height * 0.4 - h / 2) }
+            if side != nil { return min(max(a.midY - h / 2, ins.top + 8), size.height - ins.bottom - 8 - h) }
             return below ? a.maxY + gap : a.minY - gap - h
         }()
-        let arrowX = anchor.map { min(max($0.midX, x + 26), x + w - 26) }
+        let arrow: CGPoint? = anchor.map { a in
+            if let side { return CGPoint(x: side == .trailing ? w : 0, y: min(max(a.midY - y, 22), h - 22)) }
+            return CGPoint(x: min(max(a.midX, x + 26), x + w - 26) - x, y: below ? 0 : h)
+        }
+        // (it grows from the side nearest what it points at)
+        let grow: UnitPoint
+        switch side {
+        case .trailing?: grow = .trailing
+        case .leading?: grow = .leading
+        default: grow = below ? .top : .bottom
+        }
         return card(step, width: w)
-            .overlay(alignment: below ? .topLeading : .bottomLeading) {
-                if let ax = arrowX {
+            .overlay(alignment: .topLeading) {
+                if let p = arrow {
                     Rectangle()
                         .fill(fill)
                         .frame(width: 14, height: 14)
                         .rotationEffect(.degrees(45))
-                        .offset(x: ax - x - 7, y: below ? -7 : 7)
+                        .offset(x: p.x - 7, y: p.y - 7)
                         .allowsHitTesting(false)
                 }
             }
             .offset(x: x, y: y)
         .id(step)
-        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96, anchor: below ? .top : .bottom)))
+        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.96, anchor: grow)))
         .animation(.spring(duration: 0.4, bounce: 0), value: x)
         .animation(.spring(duration: 0.4, bounce: 0), value: y)
     }
@@ -751,7 +774,7 @@ enum TourFinder {
     /// The tab bar's n-th tab (0 Today, 1 Courses, …), Search apart: its buttons wherever they are (an iPad's tab bar is
     /// at the top, and not UIKit's UITabBar), else the one named `label`.
     static func tab(_ n: Int, named label: String = "Courses", in window: UIWindow, log: Bool) -> CGRect? {
-        guard let root = window.rootViewController?.view else { return nil }
+        let root: UIView = window // (all of it: on the iPhone Duo the tabs are in its rail, outside the app's own view)
         if log { writeTabs(root, in: window) }
         var frames: [CGRect] = []
         func walk(_ v: UIView, apart: Bool) {
@@ -775,7 +798,49 @@ enum TourFinder {
             let sorted = frames.sorted { wide ? $0.midX < $1.midX : $0.midY < $1.midY }
             if n < sorted.count { return sorted[n] }
         }
-        return labelled(label, in: root, window: window, edge: true)
+        return labelled(label, in: root, window: window, edge: true) ?? railTab(n, in: window)
+    }
+
+    /// The iPhone Duo's rail: the strip down the side of the window where iOS puts the status bar, the tabs and the bars'
+    /// buttons (its safe area there far wider than on the other side), or nil where there is none.
+    static func railStrip(_ window: UIWindow) -> CGRect? {
+        let i = window.safeAreaInsets, b = window.bounds
+        guard abs(i.right - i.left) >= 40 else { return nil }
+        return i.right > i.left ? CGRect(x: b.maxX - i.right, y: 0, width: i.right, height: b.height) : CGRect(x: 0, y: 0, width: i.left, height: b.height)
+    }
+
+    /// The rail's glass shapes: its tabs' capsule (tall), and round buttons (the bars' own: Back, Refresh).
+    private static func railShapes(_ window: UIWindow) -> (capsule: CGRect?, rounds: [CGRect]) {
+        guard let strip = railStrip(window)?.insetBy(dx: -8, dy: 0) else { return (nil, []) }
+        var capsules: [CGRect] = [], rounds: [CGRect] = []
+        func walk(_ v: UIView, _ depth: Int) {
+            guard depth < 40 else { return }
+            for s in v.subviews where !s.isHidden && s.alpha > 0.01 {
+                let f = s.convert(s.bounds, to: window)
+                if TabBarProbe.usable(f), strip.contains(CGPoint(x: f.midX, y: f.midY)), f.width >= 36, f.maxX <= strip.maxX + 1, f.minX >= strip.minX - 1 {
+                    let kind = name(s), roundish = s.layer.cornerRadius >= min(f.width, f.height) / 2 - 3 || kind.contains("Platter") || kind.contains("Glass")
+                    if roundish && f.height >= f.width * 2.5 && f.height >= 200 && f.width <= 110 { capsules.append(f) }
+                    else if (roundish || kind.contains("ButtonBarButton")) && abs(f.width - f.height) <= 8 && f.width <= 84 && !rounds.contains(where: { $0.intersects(f) }) { rounds.append(f) }
+                }
+                walk(s, depth + 1)
+            }
+        }
+        walk(window, 0)
+        let capsule = capsules.max { $0.height < $1.height }
+        return (capsule, rounds.filter { r in capsule.map { !$0.intersects(r) } ?? true }.sorted { $0.minY < $1.minY })
+    }
+
+    /// The n-th tab in the rail's capsule: four tabs and Search, an equal share each.
+    private static func railTab(_ n: Int, in window: UIWindow) -> CGRect? {
+        guard let c = railShapes(window).capsule else { return nil }
+        let slot = c.height / 5
+        return CGRect(x: c.minX, y: c.minY + slot * CGFloat(n), width: c.width, height: slot).insetBy(dx: 2, dy: 2)
+    }
+
+    /// Back in the rail: the first of its round buttons above the tabs.
+    static func railBack(in window: UIWindow) -> CGRect? {
+        let (capsule, rounds) = railShapes(window)
+        return rounds.first { r in capsule.map { r.maxY <= $0.minY } ?? true }
     }
 
     /// A view named `label` for VoiceOver, button-sized — `edge`: the one nearest the top or bottom of the window.
@@ -791,8 +856,10 @@ enum TourFinder {
             }
         }
         walk(root)
-        let h = window.bounds.height
-        return edge ? found.min { min($0.minY, h - $0.maxY) < min($1.minY, h - $1.maxY) } : found.first
+        // (nearest any of the window's edges: the bottom on a phone, the top on an iPad, the side on the Duo)
+        let b = window.bounds
+        let toEdge = { (f: CGRect) in min(f.minY, b.height - f.maxY, f.minX, b.width - f.maxX) }
+        return edge ? found.min { toEdge($0) < toEdge($1) } : found.first
     }
 
     /// (The simulator suite) what in the window is a tab, by its kind or its name.
@@ -816,8 +883,7 @@ enum TourFinder {
     /// Switch Course: the first of the trailing buttons of the bar over the left column (Courses in two columns) — its
     /// share of the first glass group there, else the first button past the bar's middle.
     static func switcher(leftOf edge: CGFloat, in window: UIWindow, log: Bool) -> CGRect? {
-        guard let root = window.rootViewController?.view,
-              let left = navBars(in: root, window: window).first(where: { $0.1.maxX <= edge + 2 }) else { return nil }
+        guard let left = navBars(in: window, window: window).first(where: { $0.1.maxX <= edge + 2 }) else { return nil }
         if log { write("left bar", left.0, in: window) }
         if let g = firstOfGroup(left.0, left.1, in: window) { return g }
         return buttons(in: left.0, window: window).first { $0.midX > left.1.midX }
@@ -852,7 +918,7 @@ enum TourFinder {
 
     /// The Back button on the screen showing (outside sheets).
     static func back(in window: UIWindow, log: Bool) -> CGRect? {
-        guard let root = window.rootViewController?.view else { return nil }
+        let root: UIView = window
         // anywhere in the window first (on the iPhone Duo folded the bars' buttons are in its rail down the side, out of
         // the bar): a view of the Back button's, by its kind, its identifier or its name, and the button round it
         var anywhere: CGRect?
@@ -877,6 +943,7 @@ enum TourFinder {
         }
         look(root, 0)
         if let anywhere { return anywhere }
+        if let r = railBack(in: window) { return r }
         let bars = navBars(in: root, window: window).filter { $0.0.topItem != nil && ($0.0.items?.count ?? 0) >= 1 }
         if log { bars.forEach { write("bar", $0.0, in: window) } }
         for (bar, f) in bars {
