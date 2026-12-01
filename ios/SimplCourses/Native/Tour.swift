@@ -52,9 +52,6 @@ final class Tour: ObservableObject {
     private weak var engine: Engine?
     private var window: TourWindow?
     private var frames: [Target: CGRect] = [:]
-    /// Views UIKit measures (TourProbe): a bar's button, whose SwiftUI frame is not the window's.
-    private var probes: [Target: Weak] = [:]
-    private struct Weak { weak var view: UIView? }
     private var courseIDs: [Int: String] = [:]
     /// How many courses the Courses list shows, once it has said.
     private var listCount: Int?
@@ -143,21 +140,6 @@ final class Tour: ObservableObject {
         if case .course(let i) = t, let id { courseIDs[i] = id }
     }
 
-    /// A view of the bar's own, for its place in the window when the tour asks (TourProbe).
-    func probe(_ t: Target, _ v: UIView) { probes[t] = Weak(view: v) }
-
-    /// Where a probed view is in the window now, if it is on screen.
-    private func probed(_ t: Target) -> CGRect? {
-        guard let v = probes[t]?.view, v.window != nil else { return nil }
-        let f = v.convert(v.bounds, to: nil)
-        if writeOut { say("probe \(t): \(f) shown \(TourFinder.shown(v)) in \(String(describing: type(of: v.window!)))") }
-        guard v.window === appWindow, f.minX >= 0, f.minY >= 0 else { return nil }
-        guard TabBarProbe.usable(f), f.width > 4, f.height > 4 else { return nil }
-        // (the glass round a bar's icon: 44 points at least)
-        let w = max(44, f.width + 12), h = max(44, f.height + 8)
-        return CGRect(x: f.midX - w / 2, y: f.midY - h / 2, width: w, height: h)
-    }
-
     /// The Courses list drawn: how many courses it shows.
     func courses(_ n: Int) { listCount = n }
 
@@ -183,7 +165,7 @@ final class Tour: ObservableObject {
         driveStep(s)
     }
 
-    /// Step 2: each colour about two seconds, then the words and Next.
+    /// Step 2: each colour about three seconds, then the words and Next.
     private func playBar() {
         barTask?.cancel()
         barPhase = 0
@@ -191,7 +173,7 @@ final class Tour: ObservableObject {
         demo.began()
         barTask = Task { [weak self] in
             // (the simulator suite's run: each colour longer, for its picture)
-            let waits: [UInt64] = self?.drive == true ? [4_000, 4_000, 4_000, 3_000] : [2_200, 2_200, 2_400, 1_400]
+            let waits: [UInt64] = self?.drive == true ? [4_500, 4_500, 4_500, 3_000] : [3_200, 3_200, 3_400, 2_200]
             if self?.drive == true {
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 self?.shot("bar-blue")
@@ -276,7 +258,7 @@ final class Tour: ObservableObject {
         // put away while something else is up over the app
         let away = engine.phase != .native || engine.status.signInOpen || engine.status.expanded || engine.quiz != nil
             || engine.tool != nil || engine.setup || engine.whatsNew != nil || engine.settingsOpen || !engine.web.login.settled
-            || alertUp()
+            || alertUp() || menuUp()
         if window.isHidden != away { window.isHidden = away }
         if away { return }
         if window.safeAreaInsets != insets { insets = window.safeAreaInsets }
@@ -328,12 +310,10 @@ final class Tour: ObservableObject {
             return (ring: r, hole: f.insetBy(dx: -8, dy: -8), radius: radius)
         case .switchCourse:
             guard let edge = engine.splitEdge[.courses] else { return nil }
-            let found = probed(.switcher) ?? TourFinder.named("Switch course", leftOf: edge, in: app, log: dump("switch"))
-                ?? TourFinder.firstOfGroup(leftOf: edge, in: app)
-            guard let f = found else { return nil }
-            // (the menu it opens comes down under it: the whole left column takes a press)
-            let column = CGRect(x: 0, y: 0, width: edge, height: app.bounds.height)
-            return (ring: f.insetBy(dx: -4, dy: -4), hole: column, radius: (f.height + 8) / 2)
+            // (the first of the left column's trailing buttons — never the sidebar's, last: pressed, it hid the column;
+            // the menu it opens puts the tour away until a course is picked: menuUp)
+            guard let f = TourFinder.switcher(leftOf: edge, in: app, log: dump("switch")) else { return nil }
+            return (ring: f.insetBy(dx: -4, dy: -4), hole: f.insetBy(dx: -6, dy: -6), radius: (f.height + 8) / 2)
         case .bar, .end:
             return nil
         }
@@ -343,6 +323,20 @@ final class Tour: ObservableObject {
     private var appWindow: UIWindow? {
         let scene = window?.windowScene
         return scene?.keyWindow ?? scene?.windows.first { !($0 is TourWindow) && !$0.isHidden }
+    }
+
+    /// A menu open over the app (Switch Course's list of courses): its items take the presses, so the tour waits.
+    private func menuUp() -> Bool {
+        guard let app = appWindow else { return false }
+        func find(_ v: UIView, _ depth: Int) -> Bool {
+            guard depth < 4 else { return false }
+            for s in v.subviews where !s.isHidden && s.alpha > 0.01 {
+                if String(describing: type(of: s)).contains("ContextMenu") { return true }
+                if find(s, depth + 1) { return true }
+            }
+            return false
+        }
+        return find(app, 0)
     }
 
     private func alertUp() -> Bool {
@@ -819,15 +813,14 @@ enum TourFinder {
         print("[Simpl Courses] tour: tabs\n" + lines.joined(separator: "\n"))
     }
 
-    /// The button named `label` in the bar over the left column (Courses in two columns: Switch Course).
-    static func named(_ label: String, leftOf edge: CGFloat, in window: UIWindow, log: Bool) -> CGRect? {
-        guard let root = window.rootViewController?.view else { return nil }
-        let bars = navBars(in: root, window: window).filter { $0.1.maxX <= edge + 2 }
-        if log { bars.forEach { write("left bar", $0.0, in: window) } }
-        for (bar, _) in bars {
-            if let f = labelled(label, in: bar, window: window, edge: false) { return f }
-        }
-        return nil
+    /// Switch Course: the first of the trailing buttons of the bar over the left column (Courses in two columns) — its
+    /// share of the first glass group there, else the first button past the bar's middle.
+    static func switcher(leftOf edge: CGFloat, in window: UIWindow, log: Bool) -> CGRect? {
+        guard let root = window.rootViewController?.view,
+              let left = navBars(in: root, window: window).first(where: { $0.1.maxX <= edge + 2 }) else { return nil }
+        if log { write("left bar", left.0, in: window) }
+        if let g = firstOfGroup(left.0, left.1, in: window) { return g }
+        return buttons(in: left.0, window: window).first { $0.midX > left.1.midX }
     }
 
     /// The bars on screen, top to bottom, outside any sheet (`in`: inside this view only).
@@ -860,6 +853,30 @@ enum TourFinder {
     /// The Back button on the screen showing (outside sheets).
     static func back(in window: UIWindow, log: Bool) -> CGRect? {
         guard let root = window.rootViewController?.view else { return nil }
+        // anywhere in the window first (on the iPhone Duo folded the bars' buttons are in its rail down the side, out of
+        // the bar): a view of the Back button's, by its kind, its identifier or its name, and the button round it
+        var anywhere: CGRect?
+        func look(_ v: UIView, _ depth: Int) {
+            guard depth < 30, anywhere == nil else { return }
+            for s in v.subviews where anywhere == nil && !s.isHidden && s.alpha > 0.01 {
+                if name(s).contains("BackButton") || s.accessibilityIdentifier == "BackButton" || s.accessibilityLabel == "Back" {
+                    var best = s.convert(s.bounds, to: window)
+                    var up = s.superview, hops = 0
+                    while let u = up, hops < 6 {
+                        if name(u).contains("ButtonBarButton") || u is UIControl { best = u.convert(u.bounds, to: window); break }
+                        up = u.superview
+                        hops += 1
+                    }
+                    if TabBarProbe.usable(best), best.width >= 28, best.height >= 28, best.width <= 140, window.bounds.intersects(best), shown(s) {
+                        anywhere = best
+                        return
+                    }
+                }
+                look(s, depth + 1)
+            }
+        }
+        look(root, 0)
+        if let anywhere { return anywhere }
         let bars = navBars(in: root, window: window).filter { $0.0.topItem != nil && ($0.0.items?.count ?? 0) >= 1 }
         if log { bars.forEach { write("bar", $0.0, in: window) } }
         for (bar, f) in bars {
@@ -892,10 +909,7 @@ enum TourFinder {
 
     /// The first button of the trailing group of the bar over the left column (iOS 26 draws a bar's buttons as one glass
     /// group: Switch Course is first in it, the sidebar's button last) — its share of the group's width.
-    static func firstOfGroup(leftOf edge: CGFloat, in window: UIWindow) -> CGRect? {
-        guard let root = window.rootViewController?.view,
-              let left = navBars(in: root, window: window).first(where: { $0.1.maxX <= edge + 2 }) else { return nil }
-        let (bar, f) = left
+    private static func firstOfGroup(_ bar: UINavigationBar, _ f: CGRect, in window: UIWindow) -> CGRect? {
         var groups: [CGRect] = []
         func walk(_ v: UIView) {
             for s in v.subviews where !s.isHidden && s.alpha > 0.01 {
@@ -908,7 +922,8 @@ enum TourFinder {
             }
         }
         walk(bar)
-        guard let group = groups.max(by: { $0.width < $1.width }) else { return nil }
+        // (the trailing group nearest the middle: Switch Course's, not the sidebar's button on its own at the end)
+        guard let group = groups.min(by: { $0.minX < $1.minX }) else { return nil }
         let n = max(1, (group.width / 56).rounded())
         return CGRect(x: group.minX, y: group.minY, width: group.width / n, height: group.height)
     }
@@ -941,20 +956,4 @@ struct TourCell: View {
     var body: some View {
         Color(.secondarySystemGroupedBackground).tourTarget(.course(index), id: id)
     }
-}
-
-/// (Build 72) A view's place for the tour measured by UIKit where it is drawn: a bar's button is drawn in a view of its
-/// own, where SwiftUI's own frame is not the window's (Switch Course).
-struct TourProbe: UIViewRepresentable {
-    let target: Tour.Target
-
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView()
-        v.isUserInteractionEnabled = false
-        v.backgroundColor = .clear
-        Tour.shared.probe(target, v)
-        return v
-    }
-
-    func updateUIView(_ v: UIView, context: Context) { Tour.shared.probe(target, v) }
 }

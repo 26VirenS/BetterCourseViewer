@@ -448,7 +448,6 @@ struct CourseSwitcher: View {
             .pickerStyle(.inline)
         } label: {
             Label("Switch Course", systemImage: "books.vertical")
-                .background(TourProbe(target: .switcher).allowsHitTesting(false)) // (build 72: the tour's ring, in two columns)
         }
         .accessibilityLabel("Switch course")
         .task(id: engine.dataVersion) {
