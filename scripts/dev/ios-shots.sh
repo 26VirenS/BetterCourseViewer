@@ -225,6 +225,17 @@ if [ -n "$WIDE" ]; then
   else
     { echo "fold cycle: DID NOT FINISH — last steps:"; grep "fold cycle\|rail:\|split:" "$OUT/console-wide-fold-cycle.txt" | tail -8; tail -40 "$OUT/console-wide-fold-cycle.txt"; } | tee "$OUT/fold-cycle.txt"
   fi
+  # (iPhone 1.9, build 76) the iPad itself, the whole screen: App Store Connect asks for the 13" iPad's screenshots too
+  if [ -n "$WARGS" ]; then
+    launch ipad-01-today 22
+    launch ipad-09-course 20 -SimplTab courses -SimplPush /courses/101
+    launch ipad-04-grades 16 -SimplTab grades
+    launch ipad-19-quiz-question 24 -SimplOpen quiz:101:9011:take:5
+    launch ipad-12-hand-in 20 -SimplTab todo -SimplPush /courses/101/assignments/1012 -SimplOpen handin
+    launch ipad-05-calendar 14 -SimplTab calendar
+    launch ipad-08-notifications 16 -SimplPush notifications
+    launch ipad-17-inbox 16 -SimplPush /conversations
+  fi
   xcrun simctl terminate booted "$BID" >/dev/null 2>&1 || true
   collect wide
 else
@@ -241,6 +252,14 @@ done
 if [ -n "$WIDE" ] && [ -z "$WARGS" ]; then
   for n in wide-01-today wide-02-courses wide-04-grades wide-10-assignment wide-11-grades-sheet wide-l-01-today wide-l-02-courses wide-l-09-course wide-l-04-grades wide-l-17-inbox; do
     [ -f "$OUT/$n.png" ] && cp "$OUT/$n.png" "$OUT/store/duo-${n#wide-}.png"
+  done
+fi
+# (build 76) the iPad's (2064 x 2752 on the 13" iPad Pro), and its two-column pictures at the Duo's width, for the
+# Duo's screenshots while Xcode has no Duo to picture
+if [ -n "$WARGS" ]; then
+  for f in "$OUT"/ipad-*.png; do [ -f "$f" ] && cp "$f" "$OUT/store/"; done
+  for n in 01-today 02-courses 09-course 04-grades 10-assignment 17-inbox; do
+    [ -f "$OUT/wide-l-$n.png" ] && cp "$OUT/wide-l-$n.png" "$OUT/store/ipad-wide-l-$n.png"
   done
 fi
 sips -g pixelWidth -g pixelHeight "$OUT"/store/*.png 2>/dev/null | paste - - - > "$OUT/store/sizes.txt" || true
