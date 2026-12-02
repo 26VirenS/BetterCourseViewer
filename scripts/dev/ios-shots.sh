@@ -164,6 +164,15 @@ collect end
 # cards, a course's grades and an assignment
 WIDE=$(xcrun simctl list devices available | grep -E "iPhone Duo \(" | head -1 | grep -oE "[0-9A-F-]{36}")
 WIDE_NAME="iPhone Duo"
+# (iPhone 1.9) no Duo made yet but this Xcode knows the device: one made, so the Duo's own pictures (and the App Store's)
+# are its own, not an iPad's at its widths; what this Mac has is written down either way (devices.txt)
+{ ls -d /Applications/Xcode*.app 2>/dev/null; xcrun simctl list devicetypes 2>/dev/null | grep -iE "duo|fold"; xcrun simctl list runtimes available 2>/dev/null | grep -E "^iOS"; } > "$OUT/devices.txt" 2>&1
+if [ -z "$WIDE" ]; then
+  DUO_TYPE=$(xcrun simctl list devicetypes 2>/dev/null | grep -E "iPhone Duo" | head -1 | grep -oE "com\.apple\.CoreSimulator\.SimDeviceType\.[A-Za-z0-9.-]+")
+  IOS_RT=$(xcrun simctl list runtimes available 2>/dev/null | grep -E "^iOS" | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.[A-Za-z0-9.-]+")
+  if [ -n "$DUO_TYPE" ] && [ -n "$IOS_RT" ]; then WIDE=$(xcrun simctl create "iPhone Duo" "$DUO_TYPE" "$IOS_RT" 2>/dev/null || true); fi
+  echo "duo: type ${DUO_TYPE:-none}, runtime ${IOS_RT:-none}, made ${WIDE:-none}" >> "$OUT/devices.txt"
+fi
 # (on an iPad, -SimplWideWidth holds the app to the Duo's inner display: 626 points across upright — one column there —
 # and 890 on its side, two; the largest iPad there is, so 890 fits across it upright)
 WARGS=""
@@ -221,6 +230,20 @@ if [ -n "$WIDE" ]; then
 else
   echo "wide: no iPhone Duo or iPad mini simulator on this Mac" | tee "$OUT/wide-device.txt"
 fi
+
+# (iPhone 1.9) the App Store's screenshots, kept at full size before the rest are made smaller: the iPhone's in light
+# (1206 x 2622 on the iPhone 17 Pro, the size App Store Connect asks for the 6.3" display), and the Duo's own when a Duo
+# was pictured (not an iPad at its widths)
+mkdir -p "$OUT/store"
+for n in 01-today 09-course 04-grades 11-grades-sheet 10-assignment 19-quiz-question 05-calendar 08-notifications 12-hand-in 02-courses; do
+  [ -f "$OUT/light-$n.png" ] && cp "$OUT/light-$n.png" "$OUT/store/iphone-$n.png"
+done
+if [ -n "$WIDE" ] && [ -z "$WARGS" ]; then
+  for n in wide-01-today wide-02-courses wide-04-grades wide-10-assignment wide-11-grades-sheet wide-l-01-today wide-l-02-courses wide-l-09-course wide-l-04-grades wide-l-17-inbox; do
+    [ -f "$OUT/$n.png" ] && cp "$OUT/$n.png" "$OUT/store/duo-${n#wide-}.png"
+  done
+fi
+sips -g pixelWidth -g pixelHeight "$OUT"/store/*.png 2>/dev/null | paste - - - > "$OUT/store/sizes.txt" || true
 
 # smaller pictures (the contents API reads files up to 1 MB)
 for f in "$OUT"/*.png; do sips -Z 1400 "$f" >/dev/null 2>&1 || true; done

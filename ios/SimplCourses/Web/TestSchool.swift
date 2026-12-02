@@ -25,7 +25,7 @@ enum TestSchool {
     /// The address the school is picked by, as any school's is.
     static let host = "test.simpl.com"
     /// Its name in the school search.
-    static let name = "Simpl Test School"
+    static let name = "Test School"
     /// The scheme its pages are at in the app's web views: answered by the app, never by the network.
     static let scheme = "simpltest"
     /// The school's own address in the app (WebController.baseURL).
@@ -38,12 +38,15 @@ enum TestSchool {
     /// An address of the test school's own (simpltest://test.simpl.com/…).
     static func owns(_ url: URL?) -> Bool { url?.scheme?.lowercased() == scheme && isHost(url?.host) }
 
-    /// The school search finds it by name ("simpl test", "Simpl Test School") or by the start of its address ("test.simpl"),
-    /// from the list in the app — never by asking the network.
+    /// The school search finds it by name ("test school", "test", "simpl test") or by the start of its address
+    /// ("test.simpl"), from the list in the app — never by asking the network: a word that "test" starts with or that
+    /// starts with it (three letters at least), the rest only words "school" or "simpl" start with.
     static func matches(_ query: String) -> Bool {
         let words = SchoolSearch.fold(query).split(separator: " ").map(String.init)
-        if words.contains(where: { $0.hasPrefix("test.simpl") || $0.hasPrefix("simpltest") }) { return true }
-        return words.contains("simpl") && words.contains { $0.count >= 3 && ($0.hasPrefix("test") || "test".hasPrefix($0)) }
+        if words.contains(where: { $0.hasPrefix("test.simpl") || $0.hasPrefix("simpltest") || $0.hasPrefix("testschool") }) { return true }
+        let isTest = { (w: String) in w.count >= 3 && (w.hasPrefix("test") || "test".hasPrefix(w)) }
+        guard words.contains(where: isTest) else { return false }
+        return words.allSatisfy { isTest($0) || "school".hasPrefix($0) || "simpl".hasPrefix($0) }
     }
 
     // MARK: - Signing in
@@ -53,7 +56,7 @@ enum TestSchool {
     /// sha256("simpl-test-school:" + password), in hex — which is what a password given is checked against.
     private static let username = "tester"
     private static let salt = "simpl-test-school:"
-    private static let passwordDigest = "0672a8538b02453f38502aca0e1a4d5bf5e3aad6947b126d1052b477b63b674f"
+    private static let passwordDigest = "a38868f5dccded4228804b329b9ef99612974c0bf5c4e5cba6c818d5f29bd46b"
     private static let signedInKey = "SimplTestSchool.signedIn"
     /// The screenshot suite's sign-in (-SimplTestSchoolSignedIn YES) given up by a sign-out in this launch.
     private static var launchSignInDropped = false

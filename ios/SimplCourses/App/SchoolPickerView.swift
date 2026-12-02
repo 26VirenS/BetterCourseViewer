@@ -174,7 +174,7 @@ final class SchoolSearch: ObservableObject {
         }
         results = Array(SchoolSearch.merged(scored).prefix(60))
         #if os(iOS)
-        // the app's own test school (Web/TestSchool.swift), first, for "simpl test" or "test.simpl" — and then nothing is
+        // the app's own test school (Web/TestSchool.swift), first, for "test school", "test" or "test.simpl" — and then nothing is
         // asked of the network: no school out there is the one being looked for
         if TestSchool.matches(raw) {
             results.insert(School(name: TestSchool.name, domain: TestSchool.host), at: 0)

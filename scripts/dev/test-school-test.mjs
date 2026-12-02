@@ -90,7 +90,7 @@ function asTheAppSeesIt(a) {
   const location = a.headers.location ? swap(a.headers.location) : undefined;
   if (!TEXTY.test(type)) return { ...a, text: null, location };
   // (the words of the real university the mock was first drawn from are the test school's own in the app: make-test-school.mjs)
-  let text = swap(a.bytes.toString('utf8')).replaceAll('ucmerced.edu', 'test.simpl.com').replaceAll('UC Merced', 'Simpl Test School').replaceAll('Hello Bobcat!', 'Hello!').replaceAll('Bobcat', 'Student');
+  let text = swap(a.bytes.toString('utf8')).replaceAll('ucmerced.edu', 'test.simpl.com').replaceAll('UC Merced', 'Test School').replaceAll('Hello Bobcat!', 'Hello!').replaceAll('Bobcat', 'Student');
   if (/^text\/html/i.test(type) && text.includes('ENV = ')) text = text.replace(/<head>/i, `<head><meta name="csrf-token" content="${CSRF}">`);
   return { ...a, text, location };
 }
@@ -184,7 +184,7 @@ await same("the quiz's own take page, now an attempt is open", 'GET', '/courses/
 
 console.log("the test school's sign-in page");
 const login = await page.evaluate(() => window.__mockLoginPage('Invalid username or password.', 'Tes<ter'));
-check(login.includes('Simpl Test School') && !login.includes('Mock University'), 'it is the test school\'s');
+check(login.includes('Test School') && !login.includes('Mock University'), 'it is the test school\'s');
 check(login.includes('role="alert">Invalid username or password.</div>'), 'the error is Canvas\'s own, where Canvas shows it');
 check(login.includes('value="Tes&lt;ter"'), 'the username typed is kept, escaped');
 check(login.includes('id="pseudonym_session_unique_id"') && login.includes('id="pseudonym_session_password"') && login.includes('action="/login/canvas"'), 'the form is Canvas\'s own (what the sign-in reader and its form look for)');
