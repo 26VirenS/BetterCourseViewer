@@ -252,6 +252,7 @@ struct GlassCapsule: ViewModifier {
 /// The app's own sign-in form over the school's page. What is typed goes into that page's own
 /// username and password fields, and its own button is pressed; the address it goes to is shown.
 struct LoginForm: View {
+    @EnvironmentObject private var session: AppSession
     @ObservedObject var assist: LoginAssist
     let host: String
     let error: String?
@@ -319,6 +320,14 @@ struct LoginForm: View {
                     assist.useWebsite()
                 } label: {
                     Text("Use the website instead")
+                        .frame(maxWidth: .infinity)
+                }
+                // (build 76) back to the list of schools: signed out, Settings (and its Change school…) is not there
+                Button {
+                    focus = nil
+                    session.changeSchool()
+                } label: {
+                    Text("Choose another school")
                         .frame(maxWidth: .infinity)
                 }
             }
