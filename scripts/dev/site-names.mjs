@@ -68,6 +68,10 @@ const NAMES = [
   ['Alejandro Alarcon', 'Mateo Cruz'],
   ['alyssa/landon alvarado', 'Casey Morgan'],
   ['Salvador Alvarez Madriz', 'Drew Patel'],
+  // (build 79) a sender and a teacher drawn from the same school, and a classmate's first name
+  ['Halley Smith', 'Morgan Ellis'],
+  ['Ana Ruiz', 'Lena Hart'],
+  ['Joon', 'Eli'],
 ].sort((a, b) => b[0].length - a[0].length); // (longest first, so a whole title goes before a part of it)
 
 /** The text with every real-looking name replaced by its made-up one. */
