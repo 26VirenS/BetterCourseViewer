@@ -111,9 +111,16 @@ final class AppSession: ObservableObject {
         return host
     }
 
+    /// (Build 77) The school's name as picked from the list ("University of California, Merced"), kept per school for the
+    /// sign-in's heading; nil for an address typed by hand, until the listings are looked in (SchoolSearch.name(for:)).
+    static func nameKey(_ host: String) -> String { "schoolName:\(host)" }
+    static func schoolName(host: String) -> String? { UserDefaults.standard.string(forKey: nameKey(host)) }
+    static func setSchoolName(_ name: String, host: String) { UserDefaults.standard.set(name, forKey: nameKey(host)) }
+
     @discardableResult
-    func setHost(_ raw: String) -> Bool {
+    func setHost(_ raw: String, name: String? = nil) -> Bool {
         guard let h = AppSession.normalizeHost(raw) else { return false }
+        if let name, !name.isEmpty { AppSession.setSchoolName(name, host: h) }
         UserDefaults.standard.set(h, forKey: AppSession.hostKey)
         host = h
         lms = UserDefaults.standard.string(forKey: AppSession.lmsKey(h))

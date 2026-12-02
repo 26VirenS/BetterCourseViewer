@@ -30,7 +30,7 @@ launch() {
   local school=(-SimplBaseURL "${BASE:-http://localhost:8800}")
   [ "${BASE:-}" = "test-school" ] && school=(-canvasHost test.simpl.com)
   local settle="${SETTLE:-yes}"
-  case "$name $*" in *-settle*|*" tool:"*|test-01-sign-in*) settle=no ;; esac
+  case "$name $*" in *-settle*|*" tool:"*|*sign-in*) settle=no ;; esac
   xcrun simctl terminate booted "$BID" >/dev/null 2>&1 || true
   sleep 0.5
   xcrun simctl launch --console-pty booted "$BID" "${school[@]}" -setupOpened YES -SimplDemo YES -SimplShotSettle YES "$@" > "$OUT/console-$name.txt" 2>&1 &
@@ -235,6 +235,10 @@ if [ -n "$WIDE" ]; then
     launch ipad-05-calendar 14 -SimplTab calendar
     launch ipad-08-notifications 16 -SimplPush notifications
     launch ipad-17-inbox 16 -SimplPush /conversations
+    # (build 77) the test school's sign-in on the whole screen: two pages meeting at the middle, the school on the left
+    export BASE=test-school
+    launch ipad-sign-in 20
+    unset BASE
   fi
   xcrun simctl terminate booted "$BID" >/dev/null 2>&1 || true
   collect wide

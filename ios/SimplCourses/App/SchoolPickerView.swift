@@ -35,7 +35,7 @@ struct SchoolPickerView: View {
                     }
                     Section {
                         ForEach(search.results) { s in
-                            Button { pick(s.domain) } label: {
+                            Button { pick(s.domain, name: s.name) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(s.name).foregroundStyle(.primary)
                                     Text(s.detail).font(.footnote).foregroundStyle(.secondary) // (its address, and the other names it goes by)
@@ -85,9 +85,9 @@ struct SchoolPickerView: View {
         }
     }
 
-    private func pick(_ raw: String) {
+    private func pick(_ raw: String, name: String? = nil) {
         Haptics.tap()
-        if !session.setHost(raw) { invalid = true }
+        if !session.setHost(raw, name: name) { invalid = true }
     }
 }
 #endif
@@ -140,6 +140,18 @@ final class SchoolSearch: ObservableObject {
         let t = q.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard t.contains("."), !t.contains(" "), AppSession.normalizeHost(t) != nil else { return nil }
         return t.replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "").split(separator: "/").first.map(String.init)
+    }
+
+    /// (Build 77) The listed name of the school at an address, from the listings carried in the app
+    /// ("catcourses.ucmerced.edu" → "University of California, Merced"); nil when none is listed there. For a school
+    /// picked before its name was kept (AppSession.schoolName).
+    static func name(for host: String) async -> String? {
+        let url = ScriptBundle.extensionDir.appendingPathComponent("data/schools.json")
+        let h = host.lowercased()
+        return await Task.detached(priority: .utility) { () -> String? in
+            guard let data = try? Data(contentsOf: url), let listing = try? JSONDecoder().decode(Listing.self, from: data) else { return nil }
+            return listing.schools.first { $0.count >= 2 && $0[1].lowercased() == h }?[0]
+        }.value
     }
 
     func load() async {

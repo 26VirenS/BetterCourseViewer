@@ -98,11 +98,25 @@
     return m ? m[0].charAt(0).toUpperCase() + m[0].slice(1) : '';
   };
 
+  /** (Build 77) The words the page puts on its username field ("UCMNetID", "Email address"), for the app's form to say
+   *  the same: its label, else its aria-label, else what labels it, else its placeholder; '' when none is short enough. */
+  const labelOf = (el) => {
+    if (!el) return '';
+    let t = '';
+    try { if (el.id) t = document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent || ''; } catch { /* an odd id */ }
+    if (!t) t = el.closest('label')?.textContent || '';
+    if (!t) t = el.getAttribute('aria-label') || '';
+    if (!t) t = (el.getAttribute('aria-labelledby') || '').split(/\s+/).map((id) => (id && document.getElementById(id)?.textContent) || '').join(' ');
+    if (!t) t = el.placeholder || '';
+    t = t.replace(/\s+/g, ' ').replace(/[\s:*]+$/, '').trim();
+    return t.length >= 2 && t.length <= 32 && !/password|passcode|pin\b/i.test(t) ? t : '';
+  };
+
   let said = '';
   const msgOf = (r) => {
     const isStale = r.kind === 'none' && (stale() || canvasFailed());
     const failed = r.kind === 'none' && !isStale && failedPage();
-    return { kind: r.kind, host: location.hostname, path: location.pathname, title: document.title || '', error: r.kind === 'none' ? '' : errorText(), secure: location.protocol === 'https:', stale: isStale, failed, problem: isStale || failed ? problemText() : '' };
+    return { kind: r.kind, host: location.hostname, path: location.pathname, title: document.title || '', error: r.kind === 'none' ? '' : errorText(), secure: location.protocol === 'https:', stale: isStale, failed, problem: isStale || failed ? problemText() : '', userLabel: r.user ? labelOf(r.user) : '' };
   };
   let finalSaid = false;
   function report(final = false) {

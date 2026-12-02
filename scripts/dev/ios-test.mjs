@@ -1214,6 +1214,7 @@ try {
   const open = async (k) => { await p2.goto(`https://sso.example.edu/idp/login?k=${k}`); await p2.waitForLoadState('load'); await p2.waitForTimeout(1100); return said(); };
   let m = await open('full');
   check(m.length === 1 && m[0].kind === 'full' && m[0].host === 'sso.example.edu' && m[0].secure === true && m[0].error === '' && m[0].title === 'School sign-in', `a sign-in page with a username and password: said once, as a full form: ${JSON.stringify(m)}`);
+  check(m[0].userLabel === 'NetID', `(build 77) the page's own word for its username (its label, "NetID") is said with it, for the app's form to use: ${JSON.stringify(m[0].userLabel)}`);
   const filled = await p2.evaluate(() => self.SimplLogin.fill({ user: 'jdoe', pass: 's3cret!' }));
   await p2.waitForLoadState('load');
   await p2.waitForTimeout(1100);

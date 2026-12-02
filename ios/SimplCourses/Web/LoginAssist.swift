@@ -136,6 +136,8 @@ final class LoginAssist: NSObject, ObservableObject, WKScriptMessageHandler {
     /// up) is one to begin again from.
     private var lastResponse: (host: String, path: String, code: Int)?
     @Published var prefillUser = ""
+    /// (Build 77) What the school's page calls its username ("UCMNetID", "Email address"): the app's form says the same.
+    @Published private(set) var userLabel = ""
 
     static let world = WKContentWorld.world(name: "SimplLogin")
     static let handlerName = "bcvLogin"
@@ -198,6 +200,8 @@ final class LoginAssist: NSObject, ObservableObject, WKScriptMessageHandler {
         #endif
         let secure = origin.protocol == "https" || host == "localhost" || host == "127.0.0.1" || ownSchool
         let error = (body["error"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        // (build 77) the page's own word for the username, kept through its password step (which has no username field)
+        if secure, let label = body["userLabel"] as? String, !label.isEmpty, label.count <= 32, label != userLabel { userLabel = label }
         // a page that says the sign-in went wrong — a school page gone stale; (build 63) Canvas's own login page turning the
         // school's answer away; (build 64) any page of the sign-in that says it failed, with nothing on it to fill in, or
         // that came back as an error — the reader runs on no page of Canvas's but its login — is begun again by itself
