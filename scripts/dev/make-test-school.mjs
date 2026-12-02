@@ -27,6 +27,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renameNames } from './site-names.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2);
@@ -75,6 +76,11 @@ src = src.replace(HI_IMPORT, () => 'const handinMock = null, isHandinPath = () =
 // notice's title, a mascot's greeting — are made the test school's own, here only; CI's mock keeps them)
 src = src.replaceAll('ucmerced.edu', 'test.simpl.com').replaceAll('UC Merced', 'Test School').replaceAll('Hello Bobcat!', 'Hello!').replaceAll('Bobcat', 'Student');
 for (const word of ['merced', 'bobcat']) if (src.toLowerCase().includes(word)) throw new Error(`the test school still names a real school: "${word}"`);
+// (iPhone 1.9, build 78) nor its courses, work or people: the website's made-up ones (scripts/dev/site-names.mjs —
+// Lakeside University's MATH 140, Dana Reyes, Alex Kim…) put in their place in the mock itself, so no real course code or
+// real person's name is in the app (App Review signs in to this, and its pictures go on the App Store)
+src = renameNames(src);
+if (renameNames(src) !== src) fail('a real course, piece of work or person is still named in the test school (scripts/dev/site-names.mjs)');
 if (/^\s*(import|export)\b/m.test(src)) fail('the mock imports or exports something more than node:http: stand it in for here');
 const uses = (re) => [...new Set([...src.matchAll(re)].map((m) => m[1]))].sort();
 const only = (what, found, allowed) => {

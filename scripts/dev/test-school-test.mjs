@@ -18,6 +18,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appBundle } from './app-bundle.mjs';
+import { renameNames } from './site-names.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -91,12 +92,15 @@ function asTheAppSeesIt(a) {
   if (!TEXTY.test(type)) return { ...a, text: null, location };
   // (the words of the real university the mock was first drawn from are the test school's own in the app: make-test-school.mjs)
   let text = swap(a.bytes.toString('utf8')).replaceAll('ucmerced.edu', 'test.simpl.com').replaceAll('UC Merced', 'Test School').replaceAll('Hello Bobcat!', 'Hello!').replaceAll('Bobcat', 'Student');
+  text = renameNames(text); // (build 78: the test school names the website's made-up courses, work and people)
   if (/^text\/html/i.test(type) && text.includes('ENV = ')) text = text.replace(/<head>/i, `<head><meta name="csrf-token" content="${CSRF}">`);
   return { ...a, text, location };
 }
 // (the clock: each mock reads "now" when it starts, and a few answers say the time to the millisecond)
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z/g;
-const unclocked = (t) => (t === null ? null : t.replace(ISO, '<time>').replace(/\b1\d{12}\b/g, '<now>'));
+// (build 78: and an attachment's display name, which the mock makes from its assignment's title — "Discussion-0.pdf" — is
+// made from the made-up title in the app, where the mock's own answer only has the title's whole words renamed)
+const unclocked = (t) => (t === null ? null : t.replace(ISO, '<time>').replace(/\b1\d{12}\b/g, '<now>').replace(/"display_name":"[^"]*\.pdf"/g, '"display_name":"<file>.pdf"'));
 
 async function same(label, method, path, headers = {}, body = '') {
   const want = asTheAppSeesIt(await viaNode(method, path, headers, body));
@@ -110,6 +114,12 @@ async function same(label, method, path, headers = {}, body = '') {
   if (!ok) {
     console.log(`      mock: ${want.status} ${want.headers['content-type']} ${want.location || ''} ${(want.text ?? `<${want.bytes.length} bytes>`).slice(0, 300)}`);
     console.log(`      app:  ${got.status} ${got.headers['content-type']} ${got.headers.location || ''} ${(gotText ?? `<${got.bytes.length} bytes>`).slice(0, 300)}`);
+    if (want.text !== null && gotText !== null) { // (where the two first part)
+      const a = unclocked(want.text), b = unclocked(gotText);
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) i++;
+      console.log(`      first difference at ${i}: mock …${a.slice(Math.max(0, i - 80), i + 80)}… / app …${b.slice(Math.max(0, i - 80), i + 80)}…`);
+    }
   }
   return { got, gotText, json: () => JSON.parse((gotText || '').replace(/^while\(1\);/, '')) };
 }
@@ -122,9 +132,10 @@ const me = await same('who is signed in', 'GET', '/api/v1/users/self', API);
 check(me.json().name === 'Sam Student', 'the student is Sam Student');
 await same('the profile', 'GET', '/api/v1/users/self/profile', API);
 const courses = await same('the courses', 'GET', '/api/v1/courses?include[]=term&include[]=total_scores&include[]=favorites&per_page=100', API);
-check(courses.json().some((c) => c.id === '101' && c.name === 'F26-MATH 021 20'), 'MATH 021 is among them');
+check(courses.json().some((c) => c.id === '101' && c.name === 'MATH 140: Calculus I'), 'MATH 140 (the made-up name of the mock\'s MATH course) is among them');
+check(!/Yue Lei|F26-MATH|Alan Aguilar/.test(JSON.stringify(courses.json())), 'no real course code or person is named in it');
 const work = await same("a course's assignments", 'GET', '/api/v1/courses/101/assignments?include[]=submission&include[]=score_statistics&per_page=100', API);
-check(work.json().length >= 10, `MATH 021 has its work (${work.json().length} assignments)`);
+check(work.json().length >= 10, `MATH 140 has its work (${work.json().length} assignments)`);
 await same("a course's assignment groups", 'GET', '/api/v1/courses/101/assignment_groups?include[]=assignments&include[]=submission', API);
 await same('the planner', 'GET', '/api/v1/planner/items?per_page=100', API);
 await same('the dashboard cards', 'GET', '/api/v1/dashboard/dashboard_cards', API);

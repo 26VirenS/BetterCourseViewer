@@ -317,6 +317,9 @@ struct SettingsSheet: View {
         Section {
             LabeledContent("Version", value: AppSession.version)
             LabeledContent("Interface", value: AppSession.extensionVersion)
+            // (build 78) the privacy policy and help, as the App Store asks an app to link them from within
+            Link("Privacy Policy", destination: AppSession.privacyURL)
+            Link("Get Help or Report a Problem", destination: AppSession.supportURL)
         } header: {
             Text("About")
         } footer: {

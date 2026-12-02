@@ -15,6 +15,7 @@
 		68E42811B89CEFBF8283CD4A /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2968A5926C7D553DA70A3F7D /* Bridge.swift */; };
 		92ABE8D1FFE350B81187ABFF /* CanvasWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60417CC937A16F34325C247F /* CanvasWebView.swift */; };
 		A8A43C5820C0DD477310B3D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 641EF96E2EE0228604CB7D48 /* Assets.xcassets */; };
+		7E1A0C55B2D94F3A8C6E1D02 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7E1A0C55B2D94F3A8C6E1D01 /* PrivacyInfo.xcprivacy */; };
 		B68EF346FFCD7A3DE8A61AA3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED81608DE49931C034014216 /* ContentView.swift */; };
 		BB26A260BED650E07132CA16 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F942AF3601A741AF03F417E /* SettingsSheet.swift */; };
 		CE782850F95C710FAC0E113F /* ScriptBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1C06CE6062D5F89A393051 /* ScriptBundle.swift */; };
@@ -102,6 +103,7 @@
 		60417CC937A16F34325C247F /* CanvasWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasWebView.swift; sourceTree = "<group>"; };
 		619AE3110ACAD8FA07A13897 /* BridgeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeStore.swift; sourceTree = "<group>"; };
 		641EF96E2EE0228604CB7D48 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7E1A0C55B2D94F3A8C6E1D01 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7A29721466E551DA05644A62 /* WebController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebController.swift; sourceTree = "<group>"; };
 		A7818DFF5DF19044080F0A6B /* SimplCourses.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SimplCourses.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBF42ACCF0BBDED54E491CDC /* SimplCoursesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplCoursesApp.swift; sourceTree = "<group>"; };
@@ -235,6 +237,7 @@
 			isa = PBXGroup;
 			children = (
 				641EF96E2EE0228604CB7D48 /* Assets.xcassets */,
+				7E1A0C55B2D94F3A8C6E1D01 /* PrivacyInfo.xcprivacy */,
 				2D8B496502628DA2297412A1 /* TestSchool */,
 			);
 			path = Resources;
@@ -383,6 +386,7 @@
 			files = (
 				45AE3C50C787DCB197A14C4D /* login.js in Resources */,
 				A8A43C5820C0DD477310B3D3 /* Assets.xcassets in Resources */,
+				7E1A0C55B2D94F3A8C6E1D02 /* PrivacyInfo.xcprivacy in Resources */,
 				35E709E2F61A88D2152FAE2B /* bridge.js in Resources */,
 				F71DC0F6D3D792DB868CE252 /* extension in Resources */,
 				37F013F0F3FFD99CBD797D87 /* TestSchool in Resources */,
@@ -505,7 +509,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 77;
+				CURRENT_PROJECT_VERSION = 78;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -609,7 +613,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 77;
+				CURRENT_PROJECT_VERSION = 78;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

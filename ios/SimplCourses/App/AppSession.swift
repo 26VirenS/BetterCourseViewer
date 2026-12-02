@@ -111,6 +111,10 @@ final class AppSession: ObservableObject {
         return host
     }
 
+    /// (Build 78) Simpl's privacy policy and its help page, linked from Settings and the school list.
+    static let privacyURL = URL(string: "https://simplcourses.com/privacy")!
+    static let supportURL = URL(string: "https://simplcourses.com/report")!
+
     /// (Build 77) The school's name as picked from the list ("University of California, Merced"), kept per school for the
     /// sign-in's heading; nil for an address typed by hand, until the listings are looked in (SchoolSearch.name(for:)).
     static func nameKey(_ host: String) -> String { "schoolName:\(host)" }

@@ -70,6 +70,10 @@ struct SchoolPickerView: View {
                         Text("The address you open Canvas or Brightspace at in a browser, for example school.instructure.com or school.brightspace.com.")
                     }
                 }
+                // (build 78) the privacy policy, before anything is signed in to
+                Section {
+                    Link("Privacy Policy", destination: AppSession.privacyURL)
+                }
             }
             .navigationTitle("Find your school")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "School name")
