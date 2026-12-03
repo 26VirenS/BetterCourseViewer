@@ -75,65 +75,8 @@ section { position: relative; }
 .btn--blue .btn__tag { background: rgba(255, 255, 255, .18); color: #fff; }
 @media (hover: hover) and (pointer: fine) { .btn--blue:hover { background: var(--blue-hover); } .btn--soft:hover { background: var(--soft-hover); } }
 .cta { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.cta > .btn, .cta > .macdl { width: 260px; }
-@media (max-width: 560px) { .cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 330px; margin-inline: auto; } .cta > .btn, .cta > .macdl { width: 100%; } }
-
-/* ---- Download for Mac: the button opens into its two choices, up or down as there is room --------------- */
-.macdl { --mb: var(--soft); --mt: var(--soft-text); --ms: var(--soft-sub); --mr: var(--soft-row); --ml: var(--soft-line); position: relative; display: inline-block; }
-.macdl--blue { --mb: var(--blue); --mt: #fff; --ms: rgba(255, 255, 255, .72); --mr: rgba(255, 255, 255, .14); --ml: rgba(255, 255, 255, .2); }
-.macdl__btn { width: 100%; }
-.macdl__chev { width: 15px !important; height: 15px !important; margin-left: 1px; opacity: .65; transition: transform 260ms var(--ease-out); }
-.macdl[data-open] .macdl__chev { transform: rotate(180deg); }
-/* the panel lies over the button and is clipped to it; opening unclips it toward the room the page has */
-.macdl__float { position: absolute; left: 0; right: 0; top: 0; z-index: 40; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .22)) drop-shadow(0 2px 6px rgba(0, 0, 0, .1)); }
-.macdl[data-dir="up"] .macdl__float { top: auto; bottom: 0; }
-.macdl__panel { display: flex; flex-direction: column; background: var(--mb); color: var(--mt); border-radius: 25px; padding: 0 6px 6px; visibility: hidden;
-  clip-path: inset(0 0 calc(100% - var(--h, 50px)) 0 round calc(var(--h, 50px) / 2));
-  transition: clip-path 240ms var(--ease-out), visibility 0s linear 240ms; }
-.macdl[data-dir="up"] .macdl__panel { flex-direction: column-reverse; padding: 6px 6px 0; clip-path: inset(calc(100% - var(--h, 50px)) 0 0 0 round calc(var(--h, 50px) / 2)); }
-.macdl[data-open] .macdl__panel { visibility: visible; pointer-events: auto; clip-path: inset(0 0 0 0 round 25px); transition: clip-path 300ms var(--ease-out), visibility 0s; }
-.macdl__head { height: var(--h, 50px); display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 -6px; font: 500 17px/1 var(--font); letter-spacing: -.015em; cursor: pointer; }
-.macdl__head svg { width: 19px; height: 19px; }
-.macdl__opts { display: grid; gap: 2px; border-top: 1px solid var(--ml); margin: 0 6px; padding: 6px 0 0; }
-.macdl[data-dir="up"] .macdl__opts { border-top: 0; border-bottom: 1px solid var(--ml); padding: 0 0 6px; }
-.macdl__opt { display: flex; align-items: center; gap: 12px; padding: 9px 12px; margin: 0 -6px; border-radius: 18px; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
-  opacity: 0; transform: translateY(-6px); transition: opacity 120ms ease, transform 160ms var(--ease-out), background-color 160ms ease; }
-.macdl[data-dir="up"] .macdl__opt { transform: translateY(6px); }
-.macdl[data-open] .macdl__opt { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out), background-color 160ms ease; transition-delay: calc(70ms + var(--i, 0) * 45ms), calc(70ms + var(--i, 0) * 45ms), 0s; }
-.macdl__opt:active { background: var(--mr); }
-@media (hover: hover) and (pointer: fine) { .macdl__opt:hover { background: var(--mr); } }
-.macdl__opt:focus-visible { outline: 2px solid color-mix(in srgb, var(--mt) 70%, transparent); outline-offset: -2px; background: var(--mr); }
-.macdl__ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; }
-.macdl__ic--safari { background: linear-gradient(160deg, #1fb6ff, #0a6cff); color: #fff; }
-.macdl__ic--safari svg { width: 22px; height: 22px; }
-.macdl__ic img { width: 34px; height: 34px; border-radius: 8px; }
-.macdl__t { display: grid; gap: 2px; text-align: left; }
-.macdl__t b { font: 600 15px/1.15 var(--font); letter-spacing: -.01em; white-space: nowrap; }
-.cta > .macdl--one { width: 300px; }
-.macdl__ic--plain { background: var(--mr); }
-.macdl__ic--plain svg { width: 20px; height: 20px; }
-.macdl__tick { width: 16px; height: 16px; margin-left: auto; flex: none; opacity: 0; }
-.macdl__opt.is-auto { background: var(--mr); }
-.macdl__opt.is-auto .macdl__tick { opacity: 1; }
-/* (the hero's) on a wide screen it opens out to both sides of the button and down, its choices side by side in one row */
-@media (min-width: 720px) {
-  .macdl--wide .macdl__float { left: 50%; right: auto; width: min(880px, calc(100vw - 32px)); translate: -50% 0; }
-  .macdl--wide .macdl__panel { clip-path: inset(0 calc((100% - var(--w, 300px)) / 2) calc(100% - var(--h, 50px)) round calc(var(--h, 50px) / 2)); }
-  .macdl--wide[data-dir="up"] .macdl__panel { clip-path: inset(calc(100% - var(--h, 50px)) calc((100% - var(--w, 300px)) / 2) 0 round calc(var(--h, 50px) / 2)); }
-  .macdl--wide[data-open] .macdl__panel { clip-path: inset(0 0 0 0 round 25px); }
-  .macdl--wide .macdl__opts { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .macdl--wide .macdl__opt { position: relative; flex-direction: column; justify-content: flex-start; gap: 9px; margin: 0; padding: 16px 8px 14px; text-align: center; }
-  .macdl--wide .macdl__ic, .macdl--wide .macdl__ic img { width: 44px; height: 44px; border-radius: 11px; }
-  .macdl--wide .macdl__ic svg { width: 24px; height: 24px; }
-  .macdl--wide .macdl__ic--safari svg { width: 28px; height: 28px; }
-  .macdl--wide .macdl__t { justify-items: center; text-align: center; }
-  .macdl--wide .macdl__t small { text-wrap: balance; }
-  .macdl--wide .macdl__tick { position: absolute; top: 9px; right: 9px; margin: 0; }
-}
-.macdl__rec { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: var(--mr); color: var(--mt); font: 600 10.5px/1.3 var(--font); letter-spacing: .01em; vertical-align: 1px; }
-.link { display: inline-flex; align-items: center; gap: 5px; font-size: 19px; color: var(--link); text-decoration: none; }
-.link svg { width: 13px; height: 13px; transition: transform 200ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration: underline; } .link:hover svg { transform: translateX(2px); } }
+.cta > .btn { width: 260px; }
+@media (max-width: 560px) { .cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 330px; margin-inline: auto; } .cta > .btn { width: 100%; } }
 
 /* ---- type ------------------------------------------------------------------------------------------------ */
 .kicker { display: block; margin: 0; font: 600 clamp(17px, 1.6vw, 19px)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--k, var(--blue)); }
@@ -280,7 +223,7 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 /* (where the tools' scene starts, for the page's settling: its script) */
 .world__snap { position: absolute; left: 0; top: 0; width: 1px; height: 100vh; height: 100svh; pointer-events: none; }
 
-/* ---- iPhone, coming soon --------------------------------------------------------------------------------- */
+/* ---- iPhone --------------------------------------------------------------------------------- */
 .duo { padding: 120px 0 0; }
 .duo__grid { display: grid; gap: 22px; }
 .tile { position: relative; display: flex; flex-direction: column; border-radius: 30px; background: var(--tile); overflow: hidden; padding: 48px 40px 44px; }
@@ -298,17 +241,6 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
   .tile--phone { flex-direction: column; align-items: stretch; padding: 40px 26px 0; } .tile--phone .tile__text { padding-bottom: 0; }
   .tile__phones { justify-content: center; height: 330px; } .tile__phones .phone { width: 170px; padding: 6px; border-radius: 34px; } .tile__phones .phone img { border-radius: 28px; }
 }
-
-/* the iPhone waitlist */
-.wl { display: flex; gap: 10px; margin-top: 22px; max-width: 440px; }
-.wl input[type="email"] { flex: 1; min-width: 0; height: 48px; padding: 0 18px; border: 1px solid var(--hair-2); border-radius: 999px; background: var(--card); color: var(--text); font: 400 16px/1 var(--font); }
-.wl input[type="email"]:focus { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 1px; }
-.wl .btn { --h: 48px; margin: 0; padding: 0 20px; }
-.wl__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.note { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; letter-spacing: 0; color: var(--text-3); }
-.note[data-kind="ok"] { color: var(--green); }
-.note[data-kind="bad"] { color: var(--orange); }
-@media (max-width: 480px) { .wl { flex-direction: column; } .wl .btn { width: 100%; } }
 
 /* ---- the short comparison ---------------------------------------------------------------------------------- */
 .vs { padding: 140px 0 0; }
@@ -401,12 +333,21 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { opacity: 0; transition: opacity 300ms ease; }
   .js .reveal.is-in { opacity: 1; }
-  .macdl__panel, .macdl[data-dir="up"] .macdl__panel, .macdl--wide .macdl__panel, .macdl--wide[data-dir="up"] .macdl__panel { clip-path: inset(0 0 0 0 round 25px); opacity: 0; transition: opacity 160ms ease, visibility 0s linear 160ms; }
-  .macdl[data-open] .macdl__panel { opacity: 1; transition: opacity 160ms ease, visibility 0s; }
-  .macdl__opt, .macdl[data-dir="up"] .macdl__opt { transform: none; transition: opacity 160ms ease, background-color 160ms ease; }
-  .macdl[data-open] .macdl__opt { transition-delay: 0s; }
-  .macdl__chev, .btn, .link svg { transition: none; }
+  .btn, .link svg { transition: none; }
 }
+
+/* ---- getting Simpl: one button that does it for this device, the others a line of links under it ------------ */
+.get1 { min-width: 250px; }
+.get1[hidden], .appbadge[hidden] { display: none; }
+.appbadge { display: inline-block; line-height: 0; border-radius: 10px; }
+.appbadge img { display: block; height: 52px; width: auto; }
+.appbadge--tile { margin-top: 24px; } .appbadge--tile img { height: 48px; }
+.appbadge:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 3px; }
+.hero__fine a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .hero__fine a:hover { color: var(--blue); text-decoration-color: currentColor; } }
+.opt { position: relative; }
+.opt.is-here { box-shadow: inset 0 0 0 2px var(--blue); }
+.opt.is-here::after { content: "This device"; position: absolute; top: 10px; right: 12px; font: 600 11px/1 var(--font); letter-spacing: .01em; color: var(--blue); }
 </style>
 </head>
 <body>
@@ -435,23 +376,10 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       <h1 class="hero__title"><span class="w" style="--i:0">Make<span class="sr"> learning</span></span> <span class="w rot" style="--i:1" aria-hidden="true" data-rot><span class="rot__size">Learning</span><span class="rot__word is-on" style="--c:#d97a00;--cd:#ffb340">Learning</span><span class="rot__word" style="--c:#5856d6;--cd:#7d7aff">Math</span><span class="rot__word" style="--c:#1f9d48;--cd:#30d158">Science</span><span class="rot__word" style="--c:#a05a1c;--cd:#e0a66a">History</span><span class="rot__word" style="--c:#d70f4f;--cd:#ff6482">English</span><span class="rot__word" style="--c:#0a84b8;--cd:#64d2ff">Chemistry</span><span class="rot__word" style="--c:#4d8c0c;--cd:#a3e635">Biology</span><span class="rot__word" style="--c:#8a3fb5;--cd:#c77dff">Physics</span><span class="rot__word" style="--c:#d4380d;--cd:#ff7a45">Spanish</span><span class="rot__word" style="--c:#0f8f84;--cd:#40c8b4">Homework</span></span> <span class="w" style="--i:2"><span class="accent">Simpl.</span></span></h1>
       <p class="sub">Canvas and Brightspace, made simple.</p>
       <div class="cta">
-        <div class="macdl macdl--blue macdl--one macdl--wide" data-macdl data-dl>
-          <button class="btn btn--blue macdl__btn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="macdl-hero"><svg aria-hidden="true"><use href="#i-laptop" data-dl-ic/></svg><span data-dl-label>Download for Mac</span><svg class="macdl__chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
-          <div class="macdl__float">
-            <div class="macdl__panel" id="macdl-hero">
-              <div class="macdl__head" aria-hidden="true"><svg><use href="#i-laptop" data-dl-ic/></svg><span data-dl-label>Download for Mac</span><svg class="macdl__chev"><use href="#i-chev"/></svg></div>
-              <div class="macdl__opts">
-                <a class="macdl__opt" data-dl-for="mac" href="/download/mac-app"><span class="macdl__ic"><img src="/img/icon-128.png" alt="" width="34" height="34"></span><span class="macdl__t"><b>Mac App</b><small>macOS 14+</small></span><svg class="macdl__tick" aria-hidden="true"><use href="#i-tick"/></svg></a>
-                <a class="macdl__opt" data-dl-for="safari" href="/download/mac"><span class="macdl__ic macdl__ic--safari"><svg aria-hidden="true"><use href="#i-compass"/></svg></span><span class="macdl__t"><b>Safari Extension</b><small>macOS 13+</small></span><svg class="macdl__tick" aria-hidden="true"><use href="#i-tick"/></svg></a>
-                <a class="macdl__opt" data-dl-for="chrome" href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp"><span class="macdl__ic macdl__ic--plain"><svg aria-hidden="true"><use href="#i-puzzle"/></svg></span><span class="macdl__t"><b>Chrome or Edge</b><small>Any computer</small></span><svg class="macdl__tick" aria-hidden="true"><use href="#i-tick"/></svg></a>
-                <a class="macdl__opt" data-dl-for="windows" href="/download/windows"><span class="macdl__ic macdl__ic--plain"><svg aria-hidden="true"><use href="#i-windows"/></svg></span><span class="macdl__t"><b>Windows App<span class="macdl__rec">Beta</span></b><small>Windows 10 or 11</small></span><svg class="macdl__tick" aria-hidden="true"><use href="#i-tick"/></svg></a>
-                <a class="macdl__opt" data-dl-for="iphone" href="#iphone"><span class="macdl__ic macdl__ic--plain"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><span class="macdl__t"><b>iPhone</b><small>Coming soon · waitlist</small></span><svg class="macdl__tick" aria-hidden="true"><use href="#i-tick"/></svg></a>
-              </div>
-            </div>
-          </div>
-        </div>
+        <a class="btn btn--blue get1" data-get href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop" data-get-ic/></svg><span data-get-label>Download for Mac</span><span class="btn__tag" data-get-tag hidden>Beta</span></a>
+        <a class="appbadge" data-get-badge href="https://apps.apple.com/app/id6810972340" hidden><picture><source media="(prefers-color-scheme: dark)" srcset="/img/app-store-badge-white.svg"><img src="/img/app-store-badge-black.svg" alt="Download on the App Store" width="156" height="52"></picture></a>
       </div>
-      <p class="hero__fine">Free. No account needed.</p>
+      <p class="hero__fine" data-get-also>Free. Also on <a href="https://apps.apple.com/app/id6810972340">iPhone</a>, <a href="/download/windows">Windows</a>, <a href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp">Chrome</a> and <a href="/download/mac">Safari</a>.</p>
     </div>
     <div class="wrap stage">
       <div class="stage__tilt">
@@ -717,21 +645,15 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
     </div>
   </section>
 
-  <!-- ---- iPhone, coming soon ----------------------------------------------------------------------------- -->
+  <!-- ---- iPhone ----------------------------------------------------------------------------- -->
   <section class="duo" id="everywhere">
     <div class="wrap duo__grid">
       <div class="tile tile--phone reveal" id="iphone" style="--k:#30b45a">
         <div class="tile__text">
-          <p class="kicker">Simpl for iPhone · Coming soon</p>
-          <h3>In your pocket, soon.</h3>
-          <p>Today, To Do, grades and the Calendar as an iPhone app. It isn’t on the App Store yet. Leave your email and we’ll send one note when it is.</p>
-          <form class="wl" data-waitlist action="/api/waitlist" method="post">
-            <label class="sr" for="wl-email">Email address</label>
-            <input id="wl-email" type="email" name="email" autocomplete="email" placeholder="you@school.edu" required>
-            <input class="wl__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <button class="btn btn--blue" type="submit">Join the waitlist</button>
-          </form>
-          <p class="note" data-waitlist-note role="status"></p>
+          <p class="kicker">Simpl for iPhone</p>
+          <h3>In your pocket.</h3>
+          <p>Today, To Do, grades and the Calendar, made for iPhone and iPhone Duo.</p>
+          <a class="appbadge appbadge--tile" href="https://apps.apple.com/app/id6810972340"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/app-store-badge-white.svg"><img src="/img/app-store-badge-black.svg" alt="Download on the App Store" width="144" height="48"></picture></a>
         </div>
         <div class="tile__phones" aria-hidden="true">
           <div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/iphone-dark-01-today.webp"><img src="/img/iphone-light-01-today.webp" width="644" height="1400" loading="lazy" decoding="async" alt=""></picture></div>
@@ -787,13 +709,12 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       <h2 class="h2 reveal">Try it this term.</h2>
       <p class="sub reveal">Free for Canvas and Brightspace.</p>
       <div class="opts reveal">
-        <a class="opt" href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop"/></svg><b>Mac app</b><small>Recommended</small></a>
-        <a class="opt" href="/download/mac"><svg aria-hidden="true"><use href="#i-compass"/></svg><b>Safari extension</b><small>Inside Safari</small></a>
-        <a class="opt" href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><b>Chrome or Edge</b><small>Any computer</small></a>
-        <a class="opt" href="/download/windows"><svg aria-hidden="true"><use href="#i-windows"/></svg><b>Windows app</b><small>Beta</small></a>
-        <a class="opt" href="#iphone"><svg aria-hidden="true"><use href="#i-phone"/></svg><b>iPhone</b><small>Coming soon</small></a>
+        <a class="opt" data-opt="mac" href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop"/></svg><b>Mac app</b><small>macOS 14 or later</small></a>
+        <a class="opt" data-opt="iphone" href="https://apps.apple.com/app/id6810972340"><svg aria-hidden="true"><use href="#i-phone"/></svg><b>iPhone</b><small>App Store</small></a>
+        <a class="opt" data-opt="windows" href="/download/windows"><svg aria-hidden="true"><use href="#i-windows"/></svg><b>Windows app</b><small>Beta · Windows 10 or 11</small></a>
+        <a class="opt" data-opt="chrome" href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><b>Chrome or Edge</b><small>Any computer</small></a>
+        <a class="opt" data-opt="safari" href="/download/mac"><svg aria-hidden="true"><use href="#i-compass"/></svg><b>Safari extension</b><small>macOS 13 or later</small></a>
       </div>
-      <p class="get__req reveal">Mac app: macOS 14 or later · Safari: macOS 13 or later · Windows: 10 or 11, 64-bit</p>
 
       <div class="school reveal" id="school">
         <h3>Does it work with my school?</h3>
@@ -888,63 +809,33 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
     timer = setTimeout(tick, 1500);
   }
 
-  // The hero's download: one dropdown, the way for this device named on its button and ticked first in its list (the
-  // user agent's platform token, which browsers keep even in their reduced strings; an iPad asking for the desktop site
-  // says Macintosh, and only its touch screen tells it apart). A phone with no way of its own gets the list as it is.
-  const dl = document.querySelector('[data-dl]');
-  if (dl) {
+  // Getting Simpl: the button does it for this device at once (a Mac's app, Windows's app, Chrome's extension; on an
+  // iPhone or iPad Apple's own App Store badge in its place), and the line under it names the others as links, so a wrong
+  // guess is one tap from right. (The user agent's platform token; an iPad asking for the desktop site says Macintosh and
+  // only its touch screen tells it apart. An Android phone has no Simpl of its own: the button goes to the list below.)
+  {
+    const APP = 'https://apps.apple.com/app/id6810972340', CWS = 'https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp';
     const ua = navigator.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    const device = ios ? 'iphone' : /Android/.test(ua) ? null : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'chrome';
-    const LOOK = { mac: ['Download for Mac', 'i-laptop'], windows: ['Download for Windows', 'i-windows'], chrome: ['Add to Chrome', 'i-puzzle'], iphone: ['Simpl for iPhone', 'i-phone'] };
-    const [label, icon] = LOOK[device] || ['Get Simpl', 'i-send'];
-    dl.querySelectorAll('[data-dl-label]').forEach((e) => { e.textContent = label; });
-    dl.querySelectorAll('[data-dl-ic]').forEach((e) => e.setAttribute('href', `#${icon}`));
-    const auto = device && dl.querySelector(`[data-dl-for="${device}"]`);
-    if (auto) { auto.classList.add('is-auto'); auto.setAttribute('aria-current', 'true'); auto.parentElement.prepend(auto); }
-    dl.querySelectorAll('.macdl__opt').forEach((a, i) => a.style.setProperty('--i', String(i))); // (their entrance, one after another)
+    const device = ios ? 'iphone' : /Android/.test(ua) ? 'android' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'chrome';
+    const MAIN = { mac: ['Download for Mac', 'i-laptop', '/download/mac-app'], windows: ['Download for Windows', 'i-windows', '/download/windows'], chrome: ['Add to Chrome', 'i-puzzle', CWS], android: ['Get Simpl', 'i-send', '#get'] };
+    const LINK = { iphone: ['iPhone', APP], mac: ['Mac', '/download/mac-app'], windows: ['Windows', '/download/windows'], chrome: ['Chrome', CWS], safari: ['Safari', '/download/mac'] };
+    const ALSO = { mac: ['iphone', 'windows', 'chrome', 'safari'], iphone: ['mac', 'windows', 'chrome'], windows: ['iphone', 'mac', 'chrome'], chrome: ['iphone', 'mac', 'windows'], android: ['iphone', 'mac', 'windows', 'chrome'] };
+    const btn = document.querySelector('[data-get]'), badge = document.querySelector('[data-get-badge]'), also = document.querySelector('[data-get-also]');
+    if (btn && MAIN[device]) {
+      const [label, icon, href] = MAIN[device];
+      btn.href = href;
+      btn.querySelector('[data-get-label]').textContent = label;
+      btn.querySelector('[data-get-ic]').setAttribute('href', `#${icon}`);
+      btn.querySelector('[data-get-tag]').hidden = device !== 'windows';
+    } else if (btn && device === 'iphone') { btn.hidden = true; badge.hidden = false; }
+    if (also) {
+      const list = ALSO[device].map((k) => `<a href="${LINK[k][1]}">${LINK[k][0]}</a>`);
+      const words = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0];
+      also.innerHTML = device === 'android' ? `Free. On ${words}.` : `Free. Also on ${words}.`;
+    }
+    document.querySelector(`[data-opt="${device}"]`)?.classList.add('is-here');
   }
-
-  // Download: the button opens into its choices — downward when the page has room below it, else upward (the hero's, on a
-  // wide screen, out to both sides of the button too: --w is the button's width it grows from)
-  const choosers = [...document.querySelectorAll('[data-macdl]')];
-  const close = (root, { focus = false } = {}) => {
-    if (!root.hasAttribute('data-open')) return;
-    root.removeAttribute('data-open');
-    root.querySelector('.macdl__btn').setAttribute('aria-expanded', 'false');
-    if (focus) root.querySelector('.macdl__btn').focus({ preventScroll: true });
-  };
-  const open = (root, viaKeyboard) => {
-    choosers.forEach((r) => r !== root && close(r));
-    const btn = root.querySelector('.macdl__btn');
-    const panel = root.querySelector('.macdl__panel');
-    const r = btn.getBoundingClientRect();
-    root.style.setProperty('--h', `${r.height}px`);
-    root.style.setProperty('--w', `${r.width}px`);
-    const need = panel.offsetHeight + 12;
-    const below = innerHeight - r.top, above = r.bottom;
-    root.dataset.dir = below >= need || below >= above ? 'down' : 'up';
-    root.setAttribute('data-open', '');
-    btn.setAttribute('aria-expanded', 'true');
-    if (viaKeyboard) root.querySelector('.macdl__opt').focus({ preventScroll: true });
-  };
-  for (const root of choosers) {
-    const btn = root.querySelector('.macdl__btn');
-    const opts = [...root.querySelectorAll('.macdl__opt')];
-    btn.addEventListener('click', (e) => (root.hasAttribute('data-open') ? close(root) : open(root, e.detail === 0)));
-    root.querySelector('.macdl__head').addEventListener('click', () => close(root, { focus: true }));
-    root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && root.hasAttribute('data-open')) { e.preventDefault(); close(root, { focus: true }); return; }
-      const i = opts.indexOf(document.activeElement);
-      if (i < 0 || !['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-      e.preventDefault();
-      opts[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : opts.length - 1)) % opts.length].focus();
-    });
-    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) close(root); });
-    // a choice is taken: the download starts, and the panel closes once the press has shown
-    opts.forEach((a) => a.addEventListener('click', () => setTimeout(() => close(root), 180)));
-  }
-  document.addEventListener('pointerdown', (e) => choosers.forEach((root) => { if (!root.contains(e.target)) close(root); }));
 
   // ---- settling (the screenshots' part only: the steps and the tools — not the top, not after): the page scrolls
   // freely, and when it comes to rest near a step (or the tools' start) it eases the last of the way, so the step sits
@@ -1115,32 +1006,6 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
     }
   };
   for (const b of document.querySelectorAll('[data-share]')) b.addEventListener('click', share);
-
-  // ---- the iPhone waitlist -------------------------------------------------------------------------------------
-  const wl = document.querySelector('[data-waitlist]');
-  const wlNote = document.querySelector('[data-waitlist-note]');
-  if (wl) wl.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = wl.querySelector('button');
-    btn.disabled = true;
-    wlNote.textContent = 'Saving…';
-    delete wlNote.dataset.kind;
-    try {
-      const res = await fetch('/api/waitlist', { method: 'POST', body: new FormData(wl) });
-      const body = await res.json().catch(() => ({}));
-      if (res.ok && body.ok) {
-        wlNote.textContent = 'You’re on the list.';
-        wlNote.dataset.kind = 'ok';
-        wl.reset();
-      } else {
-        wlNote.textContent = `${body.message || 'That didn’t go through.'}${body.code ? ` (${body.code})` : ''}`;
-        wlNote.dataset.kind = 'bad';
-      }
-    } catch {
-      wlNote.textContent = 'No connection. Try again in a moment.';
-      wlNote.dataset.kind = 'bad';
-    } finally { btn.disabled = false; }
-  });
 
   // ---- does it work with my school? -------------------------------------------------------------------------
   const q = document.getElementById('school-q');
