@@ -83,6 +83,16 @@ section { position: relative; }
 .cta > .btn { width: 260px; }
 @media (max-width: 560px) { .cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 330px; margin-inline: auto; } .cta > .btn { width: 100%; } }
 
+/* ---- a short status line under a button (sharing's "Link copied") ------------------------------------------- */
+.note { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; letter-spacing: 0; color: var(--text-3); }
+.note[data-kind="ok"] { color: var(--green); }
+.note[data-kind="bad"] { color: var(--orange); }
+
+/* ---- a text link with its arrow ----------------------------------------------------------------------- */
+.link { display: inline-flex; align-items: center; gap: 5px; font-size: 19px; color: var(--link); text-decoration: none; }
+.link svg { width: 13px; height: 13px; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration: underline; } .link:hover svg { transform: translateX(2px); } }
+
 /* ---- type ------------------------------------------------------------------------------------------------ */
 .kicker { display: block; margin: 0; font: 600 clamp(17px, 1.6vw, 19px)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--k, var(--blue)); }
 .h2 { margin: 8px 0 0; font: 700 clamp(36px, 5.4vw, 64px)/1.05 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
@@ -236,7 +246,7 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 .tile p { margin: 10px 0 0; font: 500 17px/1.4 var(--font-display); letter-spacing: -.01em; color: var(--text-2); }
 .tile--phone { flex-direction: row; gap: 32px; align-items: center; padding: 48px 48px 0; }
 .tile--phone .tile__text { flex: 1; padding-bottom: 48px; }
-.tile__phones { display: flex; gap: 18px; height: 380px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.tile__phones { display: flex; gap: 18px; height: 380px; overflow: hidden; }
 .tile__phones .phone { width: 220px; padding: 8px; border-radius: 42px; }
 .tile__phones .phone img { border-radius: 34px; }
 .tile__phones .phone:last-child { margin-top: 50px; }
