@@ -361,6 +361,30 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
 .appbadge:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 3px; }
 .hero__fine a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .hero__fine a:hover { color: var(--blue); text-decoration-color: currentColor; } }
+/* the button opens a menu of every way to get Simpl, this device's marked; it grows from the button (up when there's
+   no room below) and leaves the way it came */
+.dd { position: relative; }
+.dd[hidden] { display: none; }
+.dd > .btn { width: 260px; }
+.dd__chev { display: none; }
+.js .dd__chev { display: block; width: 14px !important; height: 14px !important; margin-left: -2px; opacity: .85; transition: transform 200ms var(--ease-out); }
+.dd.is-open .dd__chev { transform: rotate(180deg); }
+.dd__menu { position: absolute; left: 50%; top: calc(100% + 10px); z-index: 10; width: 320px; margin-left: -160px; box-sizing: border-box; padding: 6px; border-radius: 18px; text-align: left;
+  background: var(--card); box-shadow: 0 0 0 .5px var(--hair-2), 0 22px 50px -16px rgba(0, 20, 60, .35), 0 8px 18px -10px rgba(0, 20, 60, .22);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.97); transform-origin: 50% 0;
+  transition: opacity 140ms ease, transform 200ms var(--ease-out), visibility 0s 200ms; }
+.dd.is-up .dd__menu { top: auto; bottom: calc(100% + 10px); transform: translateY(6px) scale(.97); transform-origin: 50% 100%; }
+.dd.is-open .dd__menu { opacity: 1; visibility: visible; transform: none; transition: opacity 140ms ease, transform 200ms var(--ease-out), visibility 0s; }
+.dd__menu a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: var(--text); text-decoration: none; outline: none; }
+.dd__menu a:focus-visible { background: var(--soft-row); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue) 60%, transparent); }
+.dd__menu svg { width: 22px; height: 22px; color: var(--blue); }
+.dd__menu span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dd__menu b { font: 600 15px/1.25 var(--font); letter-spacing: -.01em; }
+.dd__menu small { font-size: 13px; line-height: 1.3; color: var(--text-2); letter-spacing: 0; }
+.dd__menu a.is-here::after { content: "This device"; margin-left: auto; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); font: 600 11px/1.25 var(--font); letter-spacing: .01em; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .dd__menu a:hover { background: var(--soft-row); } }
+@media (max-width: 560px) { .dd > .btn { width: 100%; } .dd__menu { left: 0; right: 0; width: auto; margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .dd__menu, .dd.is-up .dd__menu { transform: none; } .js .dd__chev { transition: none; } }
 .opt { position: relative; }
 .opt.is-here { box-shadow: inset 0 0 0 2px var(--blue); }
 .opt.is-here::after { content: "This device"; position: absolute; top: 10px; right: 12px; font: 600 11px/1 var(--font); letter-spacing: .01em; color: var(--blue); }
@@ -392,7 +416,16 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       <h1 class="hero__title"><span class="w" style="--i:0">Make<span class="sr"> learning</span></span> <span class="w rot" style="--i:1" aria-hidden="true" data-rot><span class="rot__size">Learning</span><span class="rot__word is-on" style="--c:#d97a00;--cd:#ffb340">Learning</span><span class="rot__word" style="--c:#5856d6;--cd:#7d7aff">Math</span><span class="rot__word" style="--c:#1f9d48;--cd:#30d158">Science</span><span class="rot__word" style="--c:#a05a1c;--cd:#e0a66a">History</span><span class="rot__word" style="--c:#d70f4f;--cd:#ff6482">English</span><span class="rot__word" style="--c:#0a84b8;--cd:#64d2ff">Chemistry</span><span class="rot__word" style="--c:#4d8c0c;--cd:#a3e635">Biology</span><span class="rot__word" style="--c:#8a3fb5;--cd:#c77dff">Physics</span><span class="rot__word" style="--c:#d4380d;--cd:#ff7a45">Spanish</span><span class="rot__word" style="--c:#0f8f84;--cd:#40c8b4">Homework</span></span> <span class="w" style="--i:2"><span class="accent">Simpl.</span></span></h1>
       <p class="sub">Canvas and Brightspace, made simple.</p>
       <div class="cta">
-        <a class="btn btn--blue get1" data-get href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop" data-get-ic/></svg><span data-get-label>Download for Mac</span><span class="btn__tag" data-get-tag hidden>Beta</span></a>
+        <div class="dd" data-dd>
+          <a class="btn btn--blue get1" data-get href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop" data-get-ic/></svg><span data-get-label>Download for Mac</span><span class="btn__tag" data-get-tag hidden>Beta</span><svg class="dd__chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
+          <div class="dd__menu" id="get-menu" role="menu" aria-label="Get Simpl" data-dd-menu>
+            <a role="menuitem" data-k="mac" href="/download/mac-app"><svg aria-hidden="true"><use href="#i-laptop"/></svg><span><b>Mac app</b><small>macOS 14 or later</small></span></a>
+            <a role="menuitem" data-k="iphone" href="https://apps.apple.com/app/id6810972340"><svg aria-hidden="true"><use href="#i-phone"/></svg><span><b>iPhone</b><small>App Store</small></span></a>
+            <a role="menuitem" data-k="windows" href="/download/windows"><svg aria-hidden="true"><use href="#i-windows"/></svg><span><b>Windows app</b><small>Beta · Windows 10 or 11</small></span></a>
+            <a role="menuitem" data-k="chrome" href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><span><b>Chrome or Edge</b><small>Extension, any computer</small></span></a>
+            <a role="menuitem" data-k="safari" href="/download/mac"><svg aria-hidden="true"><use href="#i-compass"/></svg><span><b>Safari extension</b><small>macOS 13 or later</small></span></a>
+          </div>
+        </div>
         <a class="appbadge" data-get-badge href="https://apps.apple.com/app/id6810972340" hidden><picture><source media="(prefers-color-scheme: dark)" srcset="/img/app-store-badge-white.svg"><img src="/img/app-store-badge-black.svg" alt="Download on the App Store" width="156" height="52"></picture></a>
       </div>
       <p class="hero__fine" data-get-also>Free. Also on <a href="https://apps.apple.com/app/id6810972340">iPhone</a>, <a href="/download/windows">Windows</a>, <a href="https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp">Chrome</a> and <a href="/download/mac">Safari</a>.</p>
@@ -844,7 +877,43 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
       btn.querySelector('[data-get-label]').textContent = label;
       btn.querySelector('[data-get-ic]').setAttribute('href', `#${icon}`);
       btn.querySelector('[data-get-tag]').hidden = device !== 'windows';
-    } else if (btn && device === 'iphone') { btn.hidden = true; badge.hidden = false; }
+    } else if (btn && device === 'iphone') { btn.closest('[data-dd]').hidden = true; badge.hidden = false; }
+    // the button opens the menu (a click, Enter, Space or the arrows); Escape, a click outside or tabbing away closes it
+    const dd = btn?.closest('[data-dd]');
+    if (dd && !dd.hidden) {
+      const menu = dd.querySelector('[data-dd-menu]'), items = [...menu.querySelectorAll('a')];
+      menu.querySelector(`[data-k="${device}"]`)?.classList.add('is-here');
+      btn.setAttribute('role', 'button');
+      btn.setAttribute('aria-haspopup', 'menu');
+      btn.setAttribute('aria-controls', menu.id);
+      btn.setAttribute('aria-expanded', 'false');
+      const open = (at) => {
+        const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, need = menu.offsetHeight + 16;
+        dd.classList.toggle('is-up', below < need && r.top > below);
+        dd.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        if (at != null) items.at(at).focus({ preventScroll: true });
+      };
+      const close = (refocus) => {
+        if (!dd.classList.contains('is-open')) return;
+        dd.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        if (refocus) btn.focus();
+      };
+      btn.addEventListener('click', (e) => { e.preventDefault(); if (dd.classList.contains('is-open')) close(); else open(e.detail === 0 ? 0 : null); });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(0); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); open(-1); }
+      });
+      menu.addEventListener('keydown', (e) => {
+        const i = items.indexOf(document.activeElement), n = items.length;
+        const to = { ArrowDown: (i + 1) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (to != null) { e.preventDefault(); items[to].focus(); }
+      });
+      dd.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.classList.contains('is-open')) { e.preventDefault(); close(true); } });
+      dd.addEventListener('focusout', (e) => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) close(); });
+      document.addEventListener('pointerdown', (e) => { if (!dd.contains(e.target)) close(); });
+    }
     if (also) {
       const list = ALSO[device].map((k) => `<a href="${LINK[k][1]}">${LINK[k][0]}</a>`);
       const words = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0];
