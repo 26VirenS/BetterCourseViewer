@@ -19,8 +19,9 @@
 <meta name="twitter:image" content="https://simplcourses.com/img/og.png">
 <link rel="canonical" href="https://simplcourses.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://simplcourses.com/#website","name":"Simpl Courses","alternateName":["Simple Courses","SimplCourses","Simpl"],"url":"https://simplcourses.com/","inLanguage":"en","publisher":{"@id":"https://simplcourses.com/#org"}},{"@type":"Organization","@id":"https://simplcourses.com/#org","name":"Simpl Courses","alternateName":["Simple Courses","SimplCourses"],"url":"https://simplcourses.com/","logo":"https://simplcourses.com/img/icon-512.png","sameAs":["https://apps.apple.com/app/id6810972340","https://chromewebstore.google.com/detail/simpl-courses/ljhgbneclhamffmdhpokmfhkooabgcgp","https://github.com/26VirenS/BetterCourseViewer"]},{"@type":"SoftwareApplication","@id":"https://simplcourses.com/#app","name":"Simpl Courses","alternateName":["Simple Courses","Simpl"],"description":"Simpl Courses is a free app for Canvas and Brightspace. See what’s due, what’s overdue and your grades on one screen. For iPhone, Mac, Windows and Chrome.","url":"https://simplcourses.com/","applicationCategory":"EducationalApplication","operatingSystem":"iOS, iPadOS, macOS, Windows, ChromeOS","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://simplcourses.com/img/og.png","installUrl":"https://apps.apple.com/app/id6810972340","publisher":{"@id":"https://simplcourses.com/#org"}}]}</script>
-<link rel="icon" href="/img/icon-128.png">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/icon-128.png?v=2" type="image/png" sizes="128x128">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 /* ---- tokens --------------------------------------------------------------------------------------------- */
@@ -123,9 +124,11 @@ section { position: relative; }
 .stage__cap { margin: 18px auto 0; max-width: 620px; font-size: 14px; color: var(--text-3); letter-spacing: 0; text-align: center; }
 
 /* the before and after: Canvas as it is under Simpl, a handle dragged across to compare */
-.cmp { position: relative; line-height: 0; }
+.cmp { position: relative; line-height: 0; container-type: inline-size; }
 .cmp img { display: block; width: 100%; height: auto; }
-.cmp__before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+/* (cut by its width, not a clip-path: Safari drew a clip-path'd layer in the tilted window flat and out of place) */
+.cmp__before { position: absolute; inset: 0 auto 0 0; width: var(--x); overflow: hidden; }
+.cmp__before img { width: 100cqw; max-width: none; }
 .cmp__handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 0; pointer-events: none; }
 .cmp__handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 0 12px rgba(0, 0, 0, .25); }
 .cmp__handle i { position: absolute; top: 50%; left: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #1d1d1f; box-shadow: 0 4px 16px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .12); display: flex; align-items: center; justify-content: center; transition: transform .16s var(--ease-out); }
@@ -246,7 +249,7 @@ html:not(.js) .scrolly__shot:not(:first-child) { display: none; }
 .tile p { margin: 10px 0 0; font: 500 17px/1.4 var(--font-display); letter-spacing: -.01em; color: var(--text-2); }
 .tile--phone { flex-direction: row; gap: 32px; align-items: center; padding: 48px 48px 0; }
 .tile--phone .tile__text { flex: 1; padding-bottom: 48px; }
-.tile__phones { display: flex; gap: 18px; height: 380px; overflow: hidden; }
+.tile__phones { display: flex; align-items: flex-start; gap: 18px; height: 380px; overflow: hidden; } /* (each phone its whole height, cut straight by the tile's edge) */
 .tile__phones .phone { width: 220px; padding: 8px; border-radius: 42px; }
 .tile__phones .phone img { border-radius: 34px; }
 .tile__phones .phone:last-child { margin-top: 50px; }
@@ -336,10 +339,8 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   .rot__word.is-in { transform: translate(-50%, .32em); filter: blur(6px); transition: none; }
   .rot__word.is-out { opacity: 0; transform: translate(-50%, -.32em); filter: blur(6px); transition-duration: 280ms; }
   @keyframes stage-in { from { opacity: 0; transform: translateY(48px); } }
-  @supports (animation-timeline: scroll()) {
-    .stage__tilt { animation: flatten linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
-    @keyframes flatten { from { transform: rotateX(16deg) scale(.94); } to { transform: none; } }
-  }
+  /* the window lies back, then flattens over the first 60% of a screen's scroll (the script sets it as the page scrolls) */
+  .js .stage__tilt { transform: rotateX(16deg) scale(.94); }
   .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 800ms var(--ease-out), transform 1000ms var(--ease-out); transition-delay: var(--d, 0ms); }
   .js .reveal.is-in { opacity: 1; transform: none; }
   .js img.is-loading { opacity: 0; }
@@ -1060,6 +1061,22 @@ footer { background: var(--bg-2); padding: 22px 0 calc(30px + env(safe-area-inse
   if (q) {
     q.addEventListener('focus', load, { once: true });
     q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(check, 140); });
+  }
+
+  // ---- the hero's window flattens as the page scrolls. (Set here, not by a scroll-driven CSS animation: Safari runs
+  // those off the page's thread, and the Canvas half of the comparison stayed flat and out of place until a repaint.)
+  const tilt = document.querySelector('.stage__tilt');
+  if (tilt && !reduce) {
+    let queued = false;
+    const apply = () => {
+      queued = false;
+      const k = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.6)));
+      tilt.style.transform = `rotateX(${(16 * (1 - k)).toFixed(3)}deg) scale(${(0.94 + 0.06 * k).toFixed(4)})`;
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    apply();
   }
 
   // ---- the hero's before and after: the handle follows the range (drag, click, arrows); a nudge once in view
