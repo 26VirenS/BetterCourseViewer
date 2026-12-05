@@ -1,0 +1,3 @@
+2026-12-05 03:40:14.832 Simpl Courses[81113:208966] CoreText note: Client requested name ".SFCompact", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[UIFont systemFontOfSize:].
+2026-12-05 03:40:14.832 Simpl Courses[81113:208966] CoreText note: Set a breakpoint on CTFontLogSystemFontNameRequest to debug.
+com.simplcourses.app: 81113
