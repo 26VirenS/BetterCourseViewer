@@ -1796,13 +1796,23 @@
   function gradeModel(groupsRaw, courseInfo, whatIf, whatIfOn, dark, added = [], { ownWeights = null } = {}) {
     const own = ownWeights && typeof ownWeights === 'object' && Object.keys(ownWeights).length ? ownWeights : null;
     const weighted = !!courseInfo.weighted || !!own;
+    // (2.99.154) A Canvas course is worked out by Canvas's own grade calculator's rules — the ones its Grades page's
+    // What-If runs in the browser (AssignmentGroupGradeCalculator, CourseGradeCalculator): a score Canvas shows counts
+    // whatever the submission's state (work handed in again keeps its grade), points on a 0-point assignment are extra
+    // credit, "not graded" work never counts, the drops are its own, and a weighted total is scaled up only while the
+    // weights come to less than 100%. Brightspace keeps its own reading, as before.
+    const canvasCalc = !BCV.lms?.d2l;
     const rows = [];
     const groups = (groupsRaw || []).map((g) => ({ id: String(g.id), name: g.name, weight: own ? (Number(own[String(g.id)]) || 0) : (Number(g.group_weight) || 0), position: g.position, rules: g.rules || {}, assignments: g.assignments || [] }));
     for (const g of groups) {
       for (const a of g.assignments) {
         if (a.published === false) continue;
         const s = a.submission || {};
-        const graded = s.workflow_state === 'graded' && s.score !== null && s.score !== undefined && !s.excused && s.posted_at !== null; // (a mark the teacher holds back is not a grade yet)
+        const scoreShown = s.score !== null && s.score !== undefined && s.score !== '';
+        const graded = canvasCalc
+          ? scoreShown && s.workflow_state !== 'pending_review' && !s.excused && s.posted_at !== null // (a quiz still to be marked by hand, or a mark held back, is not a grade yet)
+          : s.workflow_state === 'graded' && scoreShown && !s.excused && s.posted_at !== null; // (a mark the teacher holds back is not a grade yet)
+        const notGraded = canvasCalc && Array.isArray(a.submission_types) && a.submission_types.length === 1 && a.submission_types[0] === 'not_graded';
         const key = String(a.id);
         const raw = whatIf?.[key];
         const hypNum = whatIfOn && raw !== undefined && raw !== '' ? Number(raw) : NaN;
@@ -1816,7 +1826,7 @@
         else if (s.late) badgeText = 'Late';
         rows.push({
           id: key, name: a.name, group: g.name, groupId: g.id, possible: Number(a.points_possible) || 0, earned: graded ? Number(s.score) : null,
-          counted: !a.omit_from_final_grade && !s.excused, due: a.due_at, submitted: s.submitted_at, badge: badgeText, gradingType: a.grading_type,
+          counted: !a.omit_from_final_grade && !s.excused && !notGraded, due: a.due_at, submitted: s.submitted_at, badge: badgeText, gradingType: a.grading_type,
           grade: graded && s.grade !== null && s.grade !== undefined && a.grading_type && a.grading_type !== 'points' ? String(s.grade) : null, // (a letter, pass/fail, percent: the grade as Canvas names it)
           stats: graded && a.score_statistics ? a.score_statistics : null, // (the class's mean, high and low)
           hypothetical: hyp !== null && (!graded || hyp !== Number(s.score)), effective, url: a.html_url, graded,
@@ -1874,15 +1884,74 @@
       const dropped = cands.filter((r) => !kept.includes(r));
       return { kept: items.filter((r) => !dropped.includes(r)), dropped };
     };
+    // (2.99.154) Canvas's own drops, step for step as its grade calculator makes them (dropAssignments): never-drop work
+    // held and counted; the lowest N then the highest N, each found by bisecting for the grade q at which the work kept
+    // scores nothing over it (Kane & Kane); work with no points at all, by its score alone. Ties go by assignment id.
+    const canvasDrops = (items, rules) => {
+      let dropLow = Number(rules?.drop_lowest) || 0;
+      let dropHigh = Number(rules?.drop_highest) || 0;
+      if (!(dropLow || dropHigh)) return { kept: items, dropped: [] };
+      const never = new Set((rules?.never_drop || []).map(String));
+      const cannot = items.filter((r) => never.has(String(r.id)));
+      const droppable = items.filter((r) => !never.has(String(r.id)));
+      if (!droppable.length) return { kept: items, dropped: [] };
+      dropLow = Math.min(dropLow, droppable.length - 1);
+      dropHigh = dropLow + dropHigh >= droppable.length ? 0 : dropHigh;
+      const keepHighest = droppable.length - dropLow;
+      const keepLowest = keepHighest - dropHigh;
+      const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+      const byId = (a, b) => (Number(a.id) - Number(b.id)) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+      let kept;
+      if (droppable.some((r) => r.possible > 0)) {
+        const maxTotal = Math.max(...droppable.map((r) => r.possible));
+        const keepHelper = (subs, initialKeep, desc) => {
+          const keepCount = Math.max(1, initialKeep);
+          if (subs.length <= keepCount) return subs;
+          const all = [...subs, ...cannot];
+          const unpointed = all.filter((r) => r.possible === 0);
+          const pointed = all.filter((r) => r.possible !== 0);
+          const grades = pointed.map((r) => r.effective / r.possible).sort(); // (as Canvas sorts them: as text)
+          if (!grades.length) return [...subs].sort((a, b) => (desc ? b.effective - a.effective : a.effective - b.effective) || byId(a, b)).slice(0, keepCount);
+          let qHigh = unpointed.length
+            ? (Math.max(sum(pointed, (r) => r.possible), sum(pointed, (r) => r.effective)) + sum(unpointed, (r) => r.effective)) / sum(pointed, (r) => r.possible)
+            : Math.max(...grades);
+          let qLow = grades[0];
+          let qMid = (qLow + qHigh) / 2;
+          const bigF = (q) => {
+            const rated = subs.map((r) => [r.effective - q * r.possible, r]).sort(([x, a], [y, b]) => (desc ? y - x : x - y) || byId(a, b));
+            const top = rated.slice(0, keepCount);
+            return [sum(top, ([x]) => x) + sum(cannot, (r) => r.effective - q * r.possible), top.map(([, r]) => r)];
+          };
+          let [x, keep] = bigF(qMid);
+          const threshold = 1 / (2 * keepCount * maxTotal ** 2);
+          while (qHigh - qLow >= threshold) {
+            if (x < 0) qHigh = qMid;
+            else qLow = qMid;
+            qMid = (qLow + qHigh) / 2;
+            if (qMid === qHigh || qMid === qLow) break;
+            [x, keep] = bigF(qMid);
+          }
+          return keep;
+        };
+        kept = keepHelper(keepHelper(droppable, keepHighest, true), keepLowest, false);
+      } else {
+        const sorted = [...droppable].sort((a, b) => a.effective - b.effective);
+        kept = sorted.slice(Math.max(0, sorted.length - keepHighest)).slice(0, keepLowest);
+      }
+      const keptAll = new Set([...kept, ...cannot]);
+      const dropped = items.filter((r) => !keptAll.has(r));
+      return { kept: items.filter((r) => keptAll.has(r)), dropped };
+    };
     const groupStats = ordered.map((g, i) => {
-      const scoredItems = rows.filter((r) => r.groupId === g.id && r.counted && r.possible > 0 && r.effective !== null);
-      const { kept: items, dropped } = applyRules(scoredItems, g.rules);
+      // (Canvas: a 0-point assignment's points are extra credit, counted in its group's score)
+      const scoredItems = rows.filter((r) => r.groupId === g.id && r.counted && (canvasCalc || r.possible > 0) && r.effective !== null);
+      const { kept: items, dropped } = canvasCalc ? canvasDrops(scoredItems, g.rules) : applyRules(scoredItems, g.rules);
       for (const r of dropped) r.dropped = true;
       const omitted = rows.filter((r) => r.groupId === g.id && !r.counted).map((r) => r.name);
       const earned = items.reduce((s, r) => s + r.effective, 0);
       const possible = items.reduce((s, r) => s + r.possible, 0);
       return {
-        ...g, color: GROUP_COLORS[i % GROUP_COLORS.length], graded: items.length > 0, earned, possible, omitted, dropped: dropped.map((r) => r.name),
+        ...g, color: GROUP_COLORS[i % GROUP_COLORS.length], graded: items.length > 0 && possible > 0, earned, possible, omitted, dropped: dropped.map((r) => r.name),
         // (2.99.33) a whole percent, half up on the decimal figure (87 of 120 is 72.5: 73, where Math.round read 72.4999…)
         pct: possible > 0 ? roundHalfUp((earned / possible) * 100, 0) : null, hypothetical: items.some((r) => r.hypothetical), zero: weighted && g.weight === 0,
         exact: possible > 0 ? (earned / possible) * 100 : null, // (the unrounded figure: what a weighted total is worked out from, as Canvas works it out)
@@ -1892,14 +1961,24 @@
     const round1 = (x) => roundHalfUp(x, 1); // (one decimal, as Canvas shows a total: 89.5 is not 90)
     let total = null;
     let note = '';
-    if (weighted) {
+    if (weighted && canvasCalc) {
+      // (Canvas: each group with points to count adds its fraction times its weight; the sum is scaled up to 100 only
+      // while those weights come to less — weights over 100% are extra credit, never divided back down — and rounded to
+      // two places, as Canvas keeps a score, before the one place shown)
+      const full = scored.reduce((s, g) => s + g.weight, 0);
+      const sum = scored.reduce((s, g) => s + (g.earned ? (g.earned / g.possible) * g.weight : 0), 0);
+      total = full > 0 ? round1(roundHalfUp(full < 100 ? (sum * 100) / full : sum, 2)) : null;
+      note = full > 0 ? (own ? 'Weighted by your own weights, across the groups with graded work.' : 'Weighted across the groups that have graded work.') : 'No weighted group has graded work yet.';
+    } else if (weighted) {
       const denom = scored.reduce((s, g) => s + g.weight, 0);
       total = denom > 0 ? round1(scored.reduce((s, g) => s + g.weight * g.exact, 0) / denom) : null; // (each group's own fraction, never its whole percent: two groups at 2/3 are 66.7%, not 67%)
       note = denom > 0 ? (own ? 'Weighted by your own weights, across the groups with graded work.' : 'Weighted across the groups that have graded work.') : 'No weighted group has graded work yet.';
     } else {
-      const earned = scored.reduce((s, g) => s + g.earned, 0);
-      const possible = scored.reduce((s, g) => s + g.possible, 0);
-      total = possible > 0 ? round1((earned / possible) * 100) : null;
+      // (Canvas: every group's points, extra credit in a group with nothing else to count included)
+      const from = canvasCalc ? groupStats : scored;
+      const earned = from.reduce((s, g) => s + g.earned, 0);
+      const possible = from.reduce((s, g) => s + g.possible, 0);
+      total = possible > 0 ? round1(canvasCalc ? roundHalfUp((earned / possible) * 100, 2) : (earned / possible) * 100) : null;
       note = possible > 0 ? `${fmtPts(earned)} / ${fmtPts(possible)} pts, graded work only.` : 'Nothing graded yet.';
     }
     if (whatIfOn) note = `What-if ${note.charAt(0).toLowerCase()}${note.slice(1)}`;

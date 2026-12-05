@@ -4056,7 +4056,7 @@ try {
   // (2.99.145, as the Mac and the iPhone since 2.99.33) turned on with nothing typed, the total stays Canvas's — it no
   // longer jumps to Simpl's own reading of the scores (100%) — and says how far that reading is from Canvas's
   const wfIdle = { total: (await texts('.bcv-gr__total'))[0], letter: (await texts('.bcv-gr__letter'))[0], note: (await texts('.bcv-gr__note'))[0], est: (await texts('.bcv-gr__estimate'))[0] };
-  check(wfIdle.total === '92.4%' && wfIdle.letter === 'A−' && wfIdle.note === 'Canvas’s total. Try a score to see where it would land.' && /differs from Canvas’s total by 7\.6 points/.test(wfIdle.est || ''), `what-if on, nothing typed: Canvas's total, not a jump: ${JSON.stringify(wfIdle)}`);
+  check(wfIdle.total === '92.4%' && wfIdle.letter === 'A−' && wfIdle.note === 'Canvas’s total. Try a score to see where it would land.' && /this works out 7\.6 points from Canvas’s total/.test(wfIdle.est || ''), `what-if on, nothing typed: Canvas's total, not a jump: ${JSON.stringify(wfIdle)}`);
   const inputs = await page.$$('.bcv-whatif__input');
   check(inputs.length === 18, 'what-if inputs for every row');
   const midterm = (await page.$$('.bcv-grades__main .bcv-row')).find(async () => true);
@@ -4065,7 +4065,7 @@ try {
   for (const r of rows) if (/Midterm 1/.test(await r.textContent())) { const inp = await r.$('.bcv-whatif__input'); await inp.fill('80'); await inp.press('Enter'); break; }
   await page.waitForFunction(() => document.querySelector('.bcv-whatif__input.is-hyp'), null, { timeout: 5000 });
   const legend2 = await texts('.bcv-legend__row');
-  check((await texts('.bcv-gr__label'))[0].toLowerCase() === 'what-if total' && (await texts('.bcv-gr__note'))[0] === 'Canvas’s total, moved by the scores you tried.' && legend2.some((t) => t === 'Midterms 80 / 100 pts · includes what-if 80% 57% of grade') && (await page.$$('.bcv-wbar__seg--ungraded')).length === 1 && (await page.$('.bcv-whatif-btn.is-on')), `what-if recomputes: ${(await texts('.bcv-gr__total'))[0]} | ${legend2.find((t) => /Midterms/.test(t))}`);
+  check((await texts('.bcv-gr__label'))[0].toLowerCase() === 'what-if total' && (await texts('.bcv-gr__note'))[0] === 'Worked out the way Canvas’s own What-If works it out.' && legend2.some((t) => t === 'Midterms 80 / 100 pts · includes what-if 80% 57% of grade') && (await page.$$('.bcv-wbar__seg--ungraded')).length === 1 && (await page.$('.bcv-whatif-btn.is-on')), `what-if recomputes: ${(await texts('.bcv-gr__total'))[0]} | ${legend2.find((t) => /Midterms/.test(t))}`);
   check((await page.$$('.bcv-rings__svg > circle')).length === 10 && (await page.$$eval('.bcv-rings__svg > circle', (els) => els.every((e) => !/#(0a84ff|34c759|ff9500|30b0c7)/i.test(e.getAttribute('stroke') || '')))), 'what-if adds the Midterms ring and greys every ring');
   await shot(page, '17-grades-whatif');
   // a stray "." (or "1.2.3") typed as a score is no score at all, never NaN through the rings and the total
@@ -4074,8 +4074,9 @@ try {
   await page.locator('.bcv-grades__main .bcv-row', { hasText: 'Lec01-PreQuiz' }).locator('.bcv-whatif__input').press('Enter');
   await page.waitForTimeout(300);
   const wfTexts = [...(await texts('.bcv-gr__total')), ...(await texts('.bcv-legend__row')), ...(await texts('.bcv-gr__note'))].join(' | ');
-  // (Canvas's 92.4% moved by what the Midterms 80 changes in Simpl's reading: 100% to 84.8%, so 92.4 − 15.2 = 77.2%)
-  check(!/NaN/.test(wfTexts) && (await texts('.bcv-gr__total'))[0] === '77.2%', `a score that is not a number is treated as cleared, not NaN — the Midterms what-if still stands: ${(await texts('.bcv-gr__total'))[0]}`);
+  // (2.99.154: worked out as Canvas's own What-If works it out — 100% of the 18% and 80% of the 57%, scaled up from 75 to
+  // 100: 84.8% — never Canvas's 92.4% shifted by Simpl's reading, the 77.2% it was)
+  check(!/NaN/.test(wfTexts) && (await texts('.bcv-gr__total'))[0] === '84.8%', `a score that is not a number is treated as cleared, not NaN — the Midterms what-if still stands: ${(await texts('.bcv-gr__total'))[0]}`);
   // the grade model applies a group's drop rules the way Canvas does (a dropped zero no longer drags the group down), and what-if junk is cleared
   const dropModel = await sw.evaluate(async (base) => { const [t] = await chrome.tabs.query({ url: `${base}/*` }); const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: t.id }, world: 'ISOLATED', func: () => { const S = self.BCV.store; const g = [{ id: 'g1', name: 'Homework', group_weight: 0, position: 1, rules: { drop_lowest: 1, never_drop: ['a3'] }, assignments: [1, 2, 3].map((i) => ({ id: `a${i}`, name: `HW ${i}`, points_possible: 100, submission: { workflow_state: 'graded', score: i === 1 ? 50 : i === 3 ? 60 : 100 } })) }]; const m = S.gradeModel(g, { id: 'x', weighted: false, score: null }, {}, false, false); const nan = S.gradeModel(g, { id: 'x', weighted: false, score: null }, { a2: '1.2.3' }, true, false); return { total: m.total, legend: m.legend[0]?.detail || '', nanTotal: nan.total }; } }); return result; }, BASE);
   check(dropModel.total === 80 && /HW 1 dropped/.test(dropModel.legend) && Number.isFinite(dropModel.nanTotal), `drop_lowest drops the lowest scored item (never_drop held): total ${dropModel.total} (100 + 60 of 200), legend "${dropModel.legend}", junk what-if total ${dropModel.nanTotal}`);
@@ -4111,11 +4112,11 @@ try {
   await page.press('.bcv-wfadd__num >> nth=1', 'Enter');
   await page.waitForSelector('.bcv-grades__main .bcv-row.is-wfadded', { timeout: 5000 });
   const added = await page.evaluate(() => { const sec = [...document.querySelectorAll('.bcv-gr__gsec')].find((x) => x.querySelector('.bcv-gr__gname')?.textContent === 'Final'); const r = sec?.querySelector('.bcv-card--list .bcv-row'); return { first: r.classList.contains('is-wfadded'), tag: r.tagName, name: r.querySelector('.bcv-grade__name')?.textContent, badge: r.querySelector('.bcv-badge')?.textContent, sub: r.querySelector('.bcv-row__sub')?.textContent, value: r.querySelector('.bcv-whatif__input')?.value, chip: r.querySelector('.bcv-bandchip')?.textContent, total: document.querySelector('.bcv-gr__total')?.textContent, final: [...document.querySelectorAll('.bcv-legend__row')].map((e) => e.innerText.replace(/\s+/g, ' ')).find((t) => /^Final/.test(t)), focus: document.activeElement?.classList.contains('bcv-wfadd__name') }; });
-  check(noScore.err && noScore.text === 'Give it a score to test.' && added.first && added.tag === 'DIV' && added.name === 'Final exam' && added.badge === 'What-if' && added.sub === 'made up to test, not in Canvas' && added.value === '70' && added.chip === 'C' && added.total === '73.5%' && added.final === 'Final 70 / 100 pts · includes what-if 70% 25% of grade' && added.focus, `a what-if Final exam at 70/100 counts in Final at its 25%: the total ${added.total} (Canvas’s 92.4% moved as Simpl’s reading moves, its 100% to 81.1%: 100·18 + 80·57 + 70·25 over 100), the group's ring and row, the row on top of Final's section with its C (a missing score is said first: "${noScore.text}"): ${JSON.stringify(added)}`);
+  check(noScore.err && noScore.text === 'Give it a score to test.' && added.first && added.tag === 'DIV' && added.name === 'Final exam' && added.badge === 'What-if' && added.sub === 'made up to test, not in Canvas' && added.value === '70' && added.chip === 'C' && added.total === '81.1%' && added.final === 'Final 70 / 100 pts · includes what-if 70% 25% of grade' && added.focus, `a what-if Final exam at 70/100 counts in Final at its 25%: the total ${added.total} (as Canvas's What-If works it out: 100·18 + 80·57 + 70·25 over 100), the group's ring and row, the row on top of Final's section with its C (a missing score is said first: "${noScore.text}"): ${JSON.stringify(added)}`);
   await shot(page, '17c-grades-whatif-added');
   await page.click('.bcv-grades__main .bcv-row.is-wfadded .bcv-wfadd__rm');
   await page.waitForFunction(() => !document.querySelector('.bcv-row.is-wfadded'), null, { timeout: 5000 });
-  check((await texts('.bcv-gr__total'))[0] === '77.2%' && !(await texts('.bcv-legend__row')).some((t) => /^Final \d/.test(t)), `its X takes it away, and the total back to ${(await texts('.bcv-gr__total'))[0]}`);
+  check((await texts('.bcv-gr__total'))[0] === '84.8%' && !(await texts('.bcv-legend__row')).some((t) => /^Final \d/.test(t)), `its X takes it away, and the total back to ${(await texts('.bcv-gr__total'))[0]}`);
   await page.fill('.bcv-wfadd__num >> nth=0', '5');
   await page.press('.bcv-wfadd__num >> nth=0', 'Enter');
   await page.waitForSelector('.bcv-grades__main .bcv-row.is-wfadded', { timeout: 5000 });

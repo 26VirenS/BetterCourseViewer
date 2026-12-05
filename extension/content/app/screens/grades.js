@@ -156,9 +156,13 @@
       if (st.on && canvasTotal !== null) {
         const base = store.gradeModel(groups, c, {}, true, dark, [], { ownWeights: own }).total;
         const gap = base !== null && base !== undefined ? store.roundHalfUp(Math.abs(store.roundHalfUp(base, 1) - canvasTotal), 1) : 0;
-        if (gap > 0) estimate = `Simpl’s own estimate differs from ${lms}’s total by ${store.fmtPts(gap)} ${gap === 1 ? 'point' : 'points'}.`;
+        const pts = `${store.fmtPts(gap)} ${gap === 1 ? 'point' : 'points'}`;
+        if (gap > 0) estimate = BCV.lms?.d2l ? `Simpl’s own estimate differs from ${lms}’s total by ${pts}.` : `Before any score is tried, this works out ${pts} from ${lms}’s total.`;
         if (!typed) { total = canvasTotal; fromCanvas = true; note = `${lms}’s total. Try a score to see where it would land.`; }
-        else if (base !== null && base !== undefined && total !== null) { total = Math.max(0, store.roundHalfUp(canvasTotal + (total - Number(base)), 1)); note = `${lms}’s total, moved by the scores you tried.`; }
+        else if (BCV.lms?.d2l) {
+          // (Brightspace: its total, moved by what the scores tried change in Simpl's reading)
+          if (base !== null && base !== undefined && total !== null) { total = Math.max(0, store.roundHalfUp(canvasTotal + (total - Number(base)), 1)); note = `${lms}’s total, moved by the scores you tried.`; }
+        } else note = `Worked out the way ${lms}’s own What-If works it out.`; // (2.99.154: Canvas's calculation itself, never a shift of its total)
       }
       const totalText = total === null ? '—' : `${store.fmtPts(total)}%`;
       // the letter: Canvas's own beside its own total, else the course's scale's for the figure shown
