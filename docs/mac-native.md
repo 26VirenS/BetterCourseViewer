@@ -1513,11 +1513,10 @@ Simpl for Mac keeps itself up to date (`Support/Updater.swift`, a port of the Sa
   test): `{ "version": "1.2", "url": "<the zip>", "sha256": "<hex>", "size": 41404983, "notes": "…",
   "published": "<ISO 8601>", "minimumOS": "14.0" }`. Only `version` and `url` are required. A version newer
   than the app's `CFBundleShortVersionString` is offered unless its `minimumOS` is above the Mac's macOS.
-- **Every Mac takes the newest (1.3.207).** The app reads `https://simplcourses.com/app/mac-beta.json` (the usual
-  feed when there is none): the newest `mac-v*` release of all, a beta or not, with `"beta": true` when it is one — and
-  the usual feed names the same now (`scripts/publish-site.sh`), so a copy from before 1.3.207 is not left behind
-  either. *Get beta updates* is gone: with most versions out as betas, a Mac on the usual feed (releases proper alone)
-  found nothing newer for weeks.
+- **Betas for those who ask, again (1.3.226).** From 1.3.207 to 1.3.225 every Mac read the beta feed and the usual
+  feed named the newest beta too, *Get beta updates* gone. That was never asked for: the switch is back, and the usual
+  feed (`/app/mac-latest.json`) names releases proper alone again (`scripts/publish-site.sh`). A copy from 1.3.207 to
+  1.3.225 still reads the beta feed, so it takes the next version whatever it is; from that one on, its switch decides.
 - **An update kept waiting (1.3.207).** One that would go in by itself but has waited a day for what is open (a tool,
   an assignment, a popup) is put to the student over the window in front: *Simpl Needs to Update*, with a countdown —
   half an hour, then it goes in whatever is open. Later puts the prompt away; it comes back once, five minutes before.

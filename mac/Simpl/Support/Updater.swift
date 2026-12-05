@@ -43,8 +43,9 @@ private struct UpdateFailure: LocalizedError {
 /// Update alone, before) (`scanFeed`), and as the Mac wakes or Simpl comes to the front when the last look is older than
 /// that: the feed read without the cache, and nothing shown unless it names a newer version — then the usual check runs
 /// and the update goes in as ever.
-/// (1.3.207) Every Mac takes the newest version, a beta or not (the feed of all, `betaFeed`): with most versions out as
-/// betas, a Mac on the usual feed found nothing newer and stayed where it was. An update kept waiting a day by what is
+/// (1.3.226) Betas only for a Mac with Get beta updates on (Settings ▸ Updates), as from 1.3.17: the rest read the usual
+/// feed, which names releases proper alone. (1.3.207 to 1.3.225 gave every Mac the newest version, a beta or not, and
+/// took the switch away.) An update kept waiting a day by what is
 /// open (`waitBeforeForcing`) is put to the student over the window — it goes in half an hour on (`forceGrace`) whatever
 /// is open, Later putting the prompt away till then — and no update goes in while a quiz is under way (`quizOpen`), not
 /// a forced one, not a Critical one.
@@ -63,10 +64,9 @@ final class Updater: ObservableObject {
 
     static let shared = Updater()
 
-    /// The feed: Info.plist's `SimplUpdateFeed` when it names one (a test feed), else the site's — (1.3.207) its feed of
-    /// the newest version of all, a beta or not, for every Mac (1.3.17 to 1.3.206: only for a Mac with Get beta updates
-    /// on, the rest reading the usual feed, which named releases proper alone and so, with most versions out as betas,
-    /// nothing newer for weeks).
+    /// The feed: Info.plist's `SimplUpdateFeed` when it names one (a test feed), else the site's — its beta feed, the newest
+    /// version of all, for a Mac with Get beta updates on (1.3.17; 1.3.207 to 1.3.225 every Mac's), else the usual feed,
+    /// the newest release proper (a Critical Update named in both).
     var feedURL: URL {
         // (1.3.72) the Developer window's own feed, when one is set there
         if let o = UserDefaults.standard.string(forKey: "SimplUpdateFeedOverride"), !o.isEmpty, let url = URL(string: o) { return url }
@@ -75,12 +75,20 @@ final class Updater: ObservableObject {
         // (1.3.209) a Mac on the test channel (Developer ▸ Updates ▸ Test Builds, joined with its code): its own feed,
         // the newest test build or the newest version of all, whichever is newer
         if let channel = TestChannel.channel { return TestChannel.feed(channel) }
-        return Self.betaFeed
+        return beta ? Self.betaFeed : Self.stableFeed
     }
     static let stableFeed = URL(string: "https://simplcourses.com/app/mac-latest.json")!
     static let betaFeed = URL(string: "https://simplcourses.com/app/mac-beta.json")!
-    /// (1.3.17 to 1.3.206) Get beta updates' setting: forgotten — every Mac takes the newest now.
-    private static let oldBetaKey = "SimplBetaUpdates"
+    /// (1.3.17; back in 1.3.226) Get beta updates (Settings ▸ Updates): the beta feed read in place of the usual one, at
+    /// once. Turned off, Simpl stays on a beta it has until a release newer than it comes.
+    @Published var beta: Bool = UserDefaults.standard.bool(forKey: Updater.betaKey) {
+        didSet {
+            guard beta != oldValue else { return }
+            UserDefaults.standard.set(beta, forKey: Self.betaKey)
+            check()
+        }
+    }
+    private static let betaKey = "SimplBetaUpdates"
     /// Simpl for Mac's releases, for Earlier Versions (each `mac-v<version>`, its zip `Simpl-Mac-<version>.zip`).
     private static let releasesAPI = "https://api.github.com/repos/26VirenS/BetterCourseViewer/releases"
     let interval: TimeInterval = 3600 // (1.2.19: every hour; a check is one small request)
@@ -146,7 +154,6 @@ final class Updater: ObservableObject {
         }
         let last = UserDefaults.standard.double(forKey: Self.lastKey)
         lastCheck = last > 0 ? Date(timeIntervalSince1970: last) : nil
-        defaults.removeObject(forKey: Self.oldBetaKey)
         // (1.3.207) an update waiting, as this copy left it — not once this copy is another version (it went in)
         if defaults.string(forKey: Self.waitingFromKey) != currentVersion {
             for key in [Self.waitingKey, Self.waitingFromKey, Self.forceKey] { defaults.removeObject(forKey: key) }
