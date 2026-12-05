@@ -3214,11 +3214,27 @@
     return { id: String(id), name: file.name, size: file.size, sizeText: sizeText(file.size) };
   }
   async function star({ id, on = true } = {}) { await store.setStarred(String(id), !!on); return { ok: true }; }
+  // (2.99.155) A person found says what they are in the courses you share and those courses by the names the app gives
+  // them: "Teacher · Writing 10", "Student · Writing 10 and Spark 10" — Canvas sends each shared course's kinds of
+  // enrolment ("StudentEnrollment", once a section), which the apps showed as they came. With a course chosen, the role
+  // alone; a course, section or group found, how many people it reaches.
+  const ROLE_WORDS = [['TeacherEnrollment', 'Teacher'], ['TaEnrollment', 'TA'], ['DesignerEnrollment', 'Designer'], ['StudentEnrollment', 'Student'], ['ObserverEnrollment', 'Observer']];
   async function recipients({ q = '', context = null } = {}) {
     const term = String(q || '').trim();
     if (term.length < 2 && !context) return { rows: [] };
-    const list = await store.searchRecipients(term, context || null);
-    return { rows: (list || []).map((r) => ({ id: String(r.id), name: r.name || 'Someone', sub: r.user_count ? U.plural(r.user_count, 'person', 'people') : Object.values(r.common_courses || {}).flat().join(', ') })) };
+    const [list, all, favs] = await Promise.all([store.searchRecipients(term, context || null), store.courses().catch(() => []), store.favorites().catch(() => [])]);
+    const nameOf = new Map((all || []).map((c) => [String(c.id), c.nickname || c.name || c.code]));
+    for (const f of favs || []) if (f.shortName) nameOf.set(String(f.id), f.shortName);
+    const sub = (r) => {
+      if (r.user_count) return U.plural(r.user_count, 'person', 'people');
+      const shared = Object.entries(r.common_courses || {});
+      const kinds = new Set(shared.flatMap(([, ks]) => (Array.isArray(ks) ? ks : [])));
+      const role = ROLE_WORDS.find(([k]) => kinds.has(k))?.[1] || '';
+      const names = context ? [] : shared.map(([id]) => nameOf.get(String(id))).filter(Boolean);
+      const where = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(' and ');
+      return [role, where].filter(Boolean).join(' · ');
+    };
+    return { rows: (list || []).map((r) => ({ id: String(r.id), name: r.name || 'Someone', sub: sub(r) })) };
   }
   async function composeContexts() {
     const favs = await store.favorites().catch(() => []);

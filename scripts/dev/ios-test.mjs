@@ -661,8 +661,17 @@ try {
   const recentAt = (recent34.groups || []).flatMap((g) => g.rows);
   check(localAsg && localAsg === fullAsg && !localAgain.groups.some((g) => g.title === 'People') && localMs < 1500 && recentAt.length > 0 && recentAt.every((r) => /\/(files|pages)\//.test(r.url)),
     `the apps' instant search (searchLocal) answers from the courses and the index at once — the full search's assignments, no people — in ${localMs} ms; searchRecent lists the files and pages changed last: ${JSON.stringify({ localAsg, fullAsg, recent: recentAt.slice(0, 3).map((r) => r.title) })}`);
+  // (2.99.155) a person found says their role in words and the courses shared by name, never Canvas's enrolment kinds
+  // ("StudentEnrollment, StudentEnrollment"); with a course chosen, the role alone; a course, how many it reaches
+  const rcAl = await nc('recipients', { q: 'al' });
+  const rcYue = await nc('recipients', { q: 'yue' });
+  const rcIn = await nc('recipients', { q: 'al', context: 'course_101' });
+  const rcCourse = await nc('recipients', { q: 'math' });
+  const alan = rcAl.rows?.find((r) => r.name === 'Alan Aguilar');
+  check(/^Student · \S.* and \S.*$/.test(alan?.sub || '') && !/Enrollment/.test(JSON.stringify([rcAl, rcYue, rcIn])) && /^Teacher · \S/.test(rcYue.rows?.[0]?.sub || '') && rcIn.rows?.find((r) => r.name === 'Alan Aguilar')?.sub === 'Student' && /^\d+ people$/.test(rcCourse.rows?.find((r) => r.id === 'course_101')?.sub || ''),
+    `a person found: their role and the courses shared, in words: ${JSON.stringify({ alan: alan?.sub, yue: rcYue.rows?.[0]?.sub, inCourse: rcIn.rows?.map((r) => r.sub), course: rcCourse.rows?.map((r) => r.sub) })}`);
   // a file to a message: uploaded, named on the message, and there when the conversation is read
-  const up34 = await nc('messageUpload', { name: 'notes.txt', type: 'text/plain', data: Buffer.from('Lab notes').toString('base64') });
+  const up34 = await nc('messageUpload',{ name: 'notes.txt', type: 'text/plain', data: Buffer.from('Lab notes').toString('base64') });
   const sent34 = await nc('sendMessage', { recipients: ['12'], subject: 'With a file', body: 'See the file', attachments: [up34.id] });
   const inb34 = await nc('inbox', { scope: 'inbox' });
   const conv34 = await nc('conversation', { id: inb34.rows.find((r) => r.subject === 'With a file')?.id });

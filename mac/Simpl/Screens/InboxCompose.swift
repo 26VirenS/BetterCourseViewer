@@ -94,6 +94,8 @@ struct ComposeSheet: View {
             if let path = LaunchOpen.take("", key: "SimplAttach"), !path.isEmpty {
                 files.add([URL(fileURLWithPath: path)], engine: engine)
             }
+            // (1.3.226, the screenshot suite: -SimplComposeQuery <words> types them in To, so the people found are pictured)
+            if let q = LaunchOpen.take("", key: "SimplComposeQuery"), !q.isEmpty { query = q }
         }
         .task(id: "\(query)|\(course ?? "")") { await search() }
         .confirmationDialog("Discard this message?", isPresented: $confirmDiscard) {
@@ -107,10 +109,13 @@ struct ComposeSheet: View {
     private var fields: some View {
         VStack(alignment: .leading, spacing: 0) {
             recipientsRow
-                .overlay(alignment: .bottomLeading) { suggestionPanel }
-                .zIndex(1)
+            // (1.3.226) the people found hang from the line under To, their top at its foot, over Course, Subject and the
+            // message. (Lifted off To's own foot by an alignment guide, they rose over the sheet's title instead, the
+            // sheet's top cutting off all but the last two or so.)
             Divider()
                 .padding(.leading, ComposeMetrics.side)
+                .overlay(alignment: .topLeading) { suggestionPanel }
+                .zIndex(1)
             if !contexts.isEmpty || context != nil {
                 courseRow
                 Divider()
@@ -244,7 +249,6 @@ struct ComposeSheet: View {
             .padding(.leading, ComposeMetrics.side + ComposeMetrics.label + ComposeMetrics.gap - 8)
             .padding(.trailing, ComposeMetrics.side)
             .padding(.top, 2)
-            .alignmentGuide(.bottom) { d in d[.top] }
             .transition(.opacity)
         }
     }
