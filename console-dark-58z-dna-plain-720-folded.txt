@@ -1,0 +1,13 @@
+2026-12-05 03:36:24.540 Simpl[18141:52515] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:36:25.324 Simpl[18141:52515] [Simpl] window: the app's screens (no page)
+2026-12-05 03:36:27.466 Simpl[18141:52515] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar away)
+2026-12-05 03:36:36.446 Simpl[18141:52515] [Simpl] popup tool: 680 × 428, 20 in from the window (sidebar away)
+2026-12-05 03:36:38.520 Simpl[18141:52515] [Simpl] popup tool: 680 × 480, 20 in from the window (sidebar away)
+2026-12-05 03:36:38.731 Simpl[18141:52515] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 2172 ms, 108 objects
+2026-12-05 03:36:38.768 Simpl[18141:52515] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 584 × 184, model 7% across, 84% up
+2026-12-05 03:36:38.768 Simpl[18141:52515] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 10798 ms, 108 objects
+2026-12-05 03:36:40.584 Simpl[18141:52515] [Simpl] call quietColors: 14270 ms
+2026-12-05 03:36:40.594 Simpl[18141:52515] [Simpl] call snapshot: 655 ms
+2026-12-05 03:36:41.081 Simpl[18141:52515] [Simpl] call courses: 411 ms
+2026-12-05 03:36:41.505 Simpl[18141:52515] [Simpl] call groups: 423 ms
+2026-12-05 03:36:42.510 Simpl[18141:52515] [Simpl] call moreFromCanvas: 1005 ms

@@ -1,0 +1,29 @@
+2026-12-05 03:39:33.828 Simpl[23449:65301] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:35.926 Simpl[23449:65301] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:36.649 Simpl[23449:65301] [Simpl] appear Dashboard: 1023 ms
+2026-12-05 03:39:37.307 Simpl[23449:65301] [Simpl] appear Dashboard: 1681 ms
+2026-12-05 03:39:41.323 Simpl[23449:65301] [Simpl] open Dashboard: 5697 ms (kept)
+2026-12-05 03:39:41.972 Simpl[23449:65301] [Simpl] call quietColors: 5329 ms
+2026-12-05 03:39:42.795 Simpl[23449:65301] [Simpl] call dashSilent: 6147 ms
+2026-12-05 03:39:42.796 Simpl[23449:65301] [Simpl] call dashSilent: 5490 ms
+2026-12-05 03:39:42.797 Simpl[23449:65301] [Simpl] call dashList: 1836 ms
+2026-12-05 03:39:43.578 Simpl[23449:65301] [Simpl] call dashList: 2619 ms
+2026-12-05 03:39:43.578 Simpl[23449:65301] [Simpl] call today: 2283 ms
+2026-12-05 03:39:43.578 Simpl[23449:65301] [Simpl] call today: 2285 ms
+2026-12-05 03:39:43.578 Simpl[23449:65301] [Simpl] call todayCounts: 2263 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call todayCounts: 2263 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call dashSkyline: 2620 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call todayCounts: 2263 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call todayCounts: 2263 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call dashSkyline: 2618 ms
+2026-12-05 03:39:43.579 Simpl[23449:65301] [Simpl] call snapshot: 1789 ms
+2026-12-05 03:39:43.742 Simpl[23449:65301] [Simpl] call today: 1349 ms
+2026-12-05 03:39:43.808 Simpl[23449:65301] [Simpl] open Dashboard: 8182 ms (live)
+2026-12-05 03:39:43.818 Simpl[23449:65301] [Simpl] call dashList: 1096 ms
+2026-12-05 03:39:43.819 Simpl[23449:65301] [Simpl] call todayCounts: 1029 ms
+2026-12-05 03:39:43.820 Simpl[23449:65301] [Simpl] call dashSkyline: 1108 ms
+2026-12-05 03:39:43.821 Simpl[23449:65301] [Simpl] call todayCounts: 1031 ms
+2026-12-05 03:39:43.822 Simpl[23449:65301] [Simpl] call snapshot: 1111 ms
+2026-12-05 03:39:44.005 Simpl[23449:65301] [Simpl] call courses: 364 ms
+2026-12-05 03:39:44.250 Simpl[23449:65301] [Simpl] call groups: 244 ms
+2026-12-05 03:39:45.724 Simpl[23449:65301] [Simpl] call moreFromCanvas: 1474 ms

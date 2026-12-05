@@ -1,0 +1,25 @@
+2026-12-05 03:33:40.994 Simpl[10071:31262] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:33:42.690 Simpl[10071:31262] [Simpl] window: the app's screens (no page)
+2026-12-05 03:33:43.354 Simpl[10071:31262] [Simpl] appear Dashboard: 936 ms
+2026-12-05 03:33:43.663 Simpl[10071:31262] [Simpl] appear Dashboard: 1244 ms
+2026-12-05 03:33:48.660 Simpl[10071:31262] [Simpl] open Dashboard: 6240 ms (kept)
+2026-12-05 03:33:51.464 Simpl[10071:31262] [Simpl] call quietColors: 8118 ms
+2026-12-05 03:33:51.468 Simpl[10071:31262] [Simpl] call dashList: 5824 ms
+2026-12-05 03:33:51.508 Simpl[10071:31262] [Simpl] call dashList: 5864 ms
+2026-12-05 03:33:51.583 Simpl[10071:31262] [Simpl] call snapshot: 646 ms
+2026-12-05 03:33:52.397 Simpl[10071:31262] [Simpl] call today: 6464 ms
+2026-12-05 03:33:52.398 Simpl[10071:31262] [Simpl] call todayCounts: 3765 ms
+2026-12-05 03:33:52.400 Simpl[10071:31262] [Simpl] call today: 6468 ms
+2026-12-05 03:33:52.401 Simpl[10071:31262] [Simpl] call todayCounts: 3768 ms
+2026-12-05 03:33:52.609 Simpl[10071:31262] [Simpl] counter: today fades in (Reduce Motion)
+2026-12-05 03:33:52.610 Simpl[10071:31262] [Simpl] open Dashboard: 10192 ms (live)
+2026-12-05 03:33:54.813 Simpl[10071:31262] [Simpl] call dashSkyline: 9168 ms
+2026-12-05 03:33:54.816 Simpl[10071:31262] [Simpl] call dashSkyline: 9173 ms
+2026-12-05 03:33:54.817 Simpl[10071:31262] [Simpl] call todayCounts: 6184 ms
+2026-12-05 03:33:54.817 Simpl[10071:31262] [Simpl] call todayCounts: 6184 ms
+2026-12-05 03:33:54.820 Simpl[10071:31262] [Simpl] counter: today fades in (Reduce Motion)
+2026-12-05 03:34:00.780 Simpl[10071:31262] [Simpl] call courses: 8866 ms
+2026-12-05 03:34:02.203 Simpl[10071:31262] [Simpl] call todaySheet: 7108 ms
+2026-12-05 03:34:03.962 Simpl[10071:31262] [Simpl] call groups: 3181 ms
+2026-12-05 03:34:07.473 Simpl[10071:31262] [Simpl] call moreFromCanvas: 3511 ms
+2026-12-05 03:34:07.523 Simpl[10071:31262] [Simpl] call assignment: 857 ms

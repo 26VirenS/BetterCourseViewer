@@ -1,0 +1,28 @@
+2026-12-05 03:42:16.187 Simpl[31873:89258] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:42:16.808 Simpl[31873:89258] [Simpl] window: the app's screens (no page)
+2026-12-05 03:42:17.099 Simpl[31873:89258] [Simpl] appear Calendar: 405 ms
+2026-12-05 03:42:17.242 Simpl[31873:89258] [Simpl] appear Calendar: 549 ms
+2026-12-05 03:42:19.444 Simpl[31873:89258] [Simpl] call quietColors: 2347 ms
+2026-12-05 03:42:19.445 Simpl[31873:89258] [Simpl] call calView: 2203 ms
+2026-12-05 03:42:19.447 Simpl[31873:89258] [Simpl] call calView: 2346 ms
+2026-12-05 03:42:19.578 Simpl[31873:89258] [Simpl] call snapshot: 344 ms
+2026-12-05 03:42:19.681 Simpl[31873:89258] [Simpl] call calendar: 234 ms
+2026-12-05 03:42:20.123 Simpl[31873:89258] [Simpl] calendar month: To Do beside the month
+2026-12-05 03:42:20.124 Simpl[31873:89258] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-05 03:42:20.124 Simpl[31873:89258] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-05 03:42:20.289 Simpl[31873:89258] [Simpl] call calendar: 842 ms
+2026-12-05 03:42:20.292 Simpl[31873:89258] [Simpl] open Calendar: 3599 ms (fetched)
+2026-12-05 03:42:20.328 Simpl[31873:89258] [Simpl] call courses: 711 ms
+2026-12-05 03:42:20.505 Simpl[31873:89258] [Simpl] call todo: 213 ms
+2026-12-05 03:42:20.829 Simpl[31873:89258] [Simpl] call groups: 500 ms
+2026-12-05 03:42:21.260 Simpl[31873:89258] [Simpl] live: calendar waits (loading)
+2026-12-05 03:42:21.583 Simpl[31873:89258] [Simpl] call moreFromCanvas: 753 ms
+2026-12-05 03:42:22.890 Simpl[31873:89258] [Simpl] live: calendar unchanged · 0 reads
+2026-12-05 03:42:24.141 Simpl[31873:89258] [Simpl] live: dev change task made (planner_note:note1)
+2026-12-05 03:42:24.864 Simpl[31873:89258] [Simpl] live: todo updated todo,sidebar · 8 reads
+2026-12-05 03:42:26.912 Simpl[31873:89258] [Simpl] live: calendar unchanged · 3 reads
+2026-12-05 03:42:28.955 Simpl[31873:89258] [Simpl] live: todo unchanged · 8 reads
+2026-12-05 03:42:31.170 Simpl[31873:89258] [Simpl] live: calendar unchanged · 3 reads
+2026-12-05 03:42:33.006 Simpl[31873:89258] [Simpl] live: todo unchanged · 8 reads
+2026-12-05 03:42:35.100 Simpl[31873:89258] [Simpl] live: calendar unchanged · 3 reads
+2026-12-05 03:42:37.197 Simpl[31873:89258] [Simpl] live: todo unchanged · 8 reads

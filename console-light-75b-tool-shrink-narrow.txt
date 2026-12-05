@@ -1,0 +1,12 @@
+2026-12-05 03:38:20.367 Simpl[22372:64455] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:21.808 Simpl[22372:64455] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:25.432 Simpl[22372:64455] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:38:28.906 Simpl[22372:64455] [Simpl] shrink photo.jpg: 104 KB → 70 KB, 33% smaller
+2026-12-05 03:38:29.063 Simpl[22372:64455] [Simpl] popup tool: 740 × 591, 20 in from the window (sidebar away)
+2026-12-05 03:38:30.696 Simpl[22372:64455] [Simpl] shrink calendar.png: 139 KB → 86 KB, 38% smaller
+2026-12-05 03:38:34.407 Simpl[22372:64455] [Simpl] call quietColors: 10495 ms
+2026-12-05 03:38:34.426 Simpl[22372:64455] [Simpl] call snapshot: 252 ms
+2026-12-05 03:38:36.326 Simpl[22372:64455] [Simpl] call courses: 1691 ms
+2026-12-05 03:38:37.731 Simpl[22372:64455] [Simpl] call groups: 1403 ms
+2026-12-05 03:38:38.825 Simpl[22372:64455] [Simpl] call moreFromCanvas: 1093 ms

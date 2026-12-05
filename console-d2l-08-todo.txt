@@ -1,0 +1,30 @@
+2026-12-05 03:48:49.624 Simpl[44468:118557] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:48:54.315 Simpl[44468:118557] [Simpl] window: the app's screens (/d2l/home)
+2026-12-05 03:48:55.597 Simpl[44468:118557] [Simpl] appear Dashboard: 3039 ms
+2026-12-05 03:48:55.769 Simpl[44468:118557] [Simpl] appear Dashboard: 3211 ms
+2026-12-05 03:48:57.824 Simpl[44468:118557] [Simpl] appear Calendar: 5266 ms
+2026-12-05 03:48:58.543 Simpl[44468:118557] [Simpl] call quietColors: 2976 ms
+2026-12-05 03:48:58.547 Simpl[44468:118557] [Simpl] call today: 429 ms
+2026-12-05 03:48:58.548 Simpl[44468:118557] [Simpl] call today: 2949 ms
+2026-12-05 03:48:58.985 Simpl[44468:118557] [Simpl] call calView: 1157 ms
+2026-12-05 03:48:58.986 Simpl[44468:118557] [Simpl] call snapshot: 1568 ms
+2026-12-05 03:48:59.045 Simpl[44468:118557] [Simpl] call dashSkyline: 929 ms
+2026-12-05 03:48:59.046 Simpl[44468:118557] [Simpl] call dashSkyline: 934 ms
+2026-12-05 03:48:59.047 Simpl[44468:118557] [Simpl] call dashList: 930 ms
+2026-12-05 03:48:59.047 Simpl[44468:118557] [Simpl] call dashList: 935 ms
+2026-12-05 03:48:59.047 Simpl[44468:118557] [Simpl] open Dashboard: 6489 ms (fetched)
+2026-12-05 03:49:00.136 Simpl[44468:118557] [Simpl] call todayCounts: 1595 ms
+2026-12-05 03:49:00.136 Simpl[44468:118557] [Simpl] call todayCounts: 1595 ms
+2026-12-05 03:49:00.136 Simpl[44468:118557] [Simpl] call todayCounts: 1595 ms
+2026-12-05 03:49:00.136 Simpl[44468:118557] [Simpl] call todayCounts: 1595 ms
+2026-12-05 03:49:00.375 Simpl[44468:118557] [Simpl] call dashSkyline: 1330 ms
+2026-12-05 03:49:00.376 Simpl[44468:118557] [Simpl] call dashSkyline: 1330 ms
+2026-12-05 03:49:00.466 Simpl[44468:118557] [Simpl] call courses: 1421 ms
+2026-12-05 03:49:00.691 Simpl[44468:118557] [Simpl] call calendar: 1706 ms
+2026-12-05 03:49:01.369 Simpl[44468:118557] [Simpl] calendar month: To Do beside the month
+2026-12-05 03:49:01.369 Simpl[44468:118557] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-05 03:49:01.369 Simpl[44468:118557] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-05 03:49:01.616 Simpl[44468:118557] [Simpl] open Calendar: 9058 ms (fetched)
+2026-12-05 03:49:01.619 Simpl[44468:118557] [Simpl] call groups: 1152 ms
+2026-12-05 03:49:01.928 Simpl[44468:118557] [Simpl] call todo: 311 ms
+2026-12-05 03:49:02.141 Simpl[44468:118557] [Simpl] call moreFromCanvas: 522 ms

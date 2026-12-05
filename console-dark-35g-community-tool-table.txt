@@ -1,0 +1,11 @@
+2026-12-05 03:45:17.798 Simpl[36468:98198] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:45:20.741 Simpl[36468:98198] [Simpl] window: the app's screens (no page)
+2026-12-05 03:45:30.000 Simpl[36468:98198] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-05 03:45:30.011 Simpl[36468:98198] community tools: added mockcook (Oven Temperatures, version 1)
+2026-12-05 03:45:31.047 Simpl[36468:98198] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:45:31.537 Simpl[36468:98198] community tools: mockcook worked out: In Celsius 218 °C
+2026-12-05 03:45:36.439 Simpl[36468:98198] [Simpl] call quietColors: 13707 ms
+2026-12-05 03:45:36.596 Simpl[36468:98198] [Simpl] call snapshot: 421 ms
+2026-12-05 03:45:37.551 Simpl[36468:98198] [Simpl] call courses: 788 ms
+2026-12-05 03:45:37.847 Simpl[36468:98198] [Simpl] call groups: 295 ms
+2026-12-05 03:45:40.514 Simpl[36468:98198] [Simpl] call moreFromCanvas: 2665 ms

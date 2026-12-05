@@ -1,0 +1,14 @@
+2026-12-05 03:32:54.223 Simpl[9582:30199] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:32:56.219 Simpl[9582:30199] [Simpl] window: the app's screens (no page)
+2026-12-05 03:33:00.077 Simpl[9582:30199] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:33:02.485 Simpl[9582:30199] [Simpl] bio launch: cell bacterium on the bacterium page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-05 03:33:13.966 Simpl[9582:30199] [Simpl] popup tool: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:33:16.378 Simpl[9582:30199] [Simpl] bio scene: bacterium|false|true|false|0.0||-|false|false|- made in 15071 ms, 257 objects
+2026-12-05 03:33:16.557 Simpl[9582:30199] [Simpl] bio frame bacterium|false|true|false|0.0||-|false|false|-: view 570 × 358, model 75% across, 68% up
+2026-12-05 03:33:26.028 Simpl[9582:30199] NSQuitAlwaysKeepsWindows=NO
+2026-12-05 03:33:28.413 Simpl[9582:30199] [Simpl] popup tool: 984 × 588, 20 in from the window (sidebar out)
+2026-12-05 03:33:30.400 Simpl[9582:30199] [Simpl] call snapshot: 14661 ms
+2026-12-05 03:33:31.000 Simpl[9582:30199] [Simpl] call quietColors: 32583 ms
+2026-12-05 03:33:31.033 Simpl[9582:30199] [Simpl] call courses: 562 ms
+2026-12-05 03:33:32.078 Simpl[9582:30199] [Simpl] call groups: 1044 ms
+2026-12-05 03:33:39.578 Simpl[9582:30199] [Simpl] call moreFromCanvas: 7494 ms

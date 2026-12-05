@@ -1,0 +1,13 @@
+2026-12-05 03:38:47.063 Simpl[23703:67788] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:48.932 Simpl[23703:67788] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:53.751 Simpl[23703:67788] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-05 03:38:53.808 Simpl[23703:67788] community tools: added mockohms (Ohm’s Law, version 1)
+2026-12-05 03:38:54.780 Simpl[23703:67788] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:38:55.256 Simpl[23703:67788] community tools: mockohms worked out: Current 3 A · Power 36 W
+2026-12-05 03:38:57.404 Simpl[23703:67788] [Simpl] call quietColors: 7267 ms
+2026-12-05 03:38:57.438 Simpl[23703:67788] [Simpl] call snapshot: 127 ms
+2026-12-05 03:38:58.193 Simpl[23703:67788] [Simpl] call courses: 700 ms
+2026-12-05 03:38:58.509 Simpl[23703:67788] [Simpl] call groups: 316 ms
+2026-12-05 03:38:59.113 Simpl[23703:67788] [Simpl] call moreFromCanvas: 603 ms
+2026-12-05 03:39:02.501 Simpl[23703:67788] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-05 03:39:07.053 Simpl[23703:67788] [Simpl] popup tool: 984 × 589, 20 in from the window (sidebar out)

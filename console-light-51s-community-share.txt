@@ -1,0 +1,24 @@
+2026-12-05 03:44:54.676 Simpl[31660:86667] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:45:06.957 Simpl[31660:86667] [Simpl] window: the app's screens (no page)
+2026-12-05 03:45:07.757 Simpl[31660:86667] [Simpl] appear Dashboard: 1188 ms
+2026-12-05 03:45:08.510 Simpl[31660:86667] [Simpl] appear Dashboard: 1940 ms
+2026-12-05 03:45:12.889 Simpl[31660:86667] community: 3 themes read
+2026-12-05 03:45:14.333 Simpl[31660:86667] [Simpl] open Dashboard: 7760 ms (kept)
+2026-12-05 03:45:16.910 Simpl[31660:86667] [Simpl] call quietColors: 9149 ms
+2026-12-05 03:45:17.470 Simpl[31660:86667] community: shared Ocean Notes (23wk5auw, 7 photos)
+2026-12-05 03:45:18.637 Simpl[31660:86667] [Simpl] call dashList: 6735 ms
+2026-12-05 03:45:18.644 Simpl[31660:86667] [Simpl] call dashList: 6750 ms
+2026-12-05 03:45:18.644 Simpl[31660:86667] [Simpl] call todayCounts: 4331 ms
+2026-12-05 03:45:18.644 Simpl[31660:86667] [Simpl] call todayCounts: 4331 ms
+2026-12-05 03:45:18.644 Simpl[31660:86667] [Simpl] call todayCounts: 4331 ms
+2026-12-05 03:45:18.644 Simpl[31660:86667] [Simpl] call todayCounts: 4331 ms
+2026-12-05 03:45:18.645 Simpl[31660:86667] [Simpl] call dashSkyline: 6748 ms
+2026-12-05 03:45:18.645 Simpl[31660:86667] [Simpl] call today: 5794 ms
+2026-12-05 03:45:18.645 Simpl[31660:86667] [Simpl] call dashSkyline: 6751 ms
+2026-12-05 03:45:18.646 Simpl[31660:86667] [Simpl] call snapshot: 1799 ms
+2026-12-05 03:45:18.922 Simpl[31660:86667] [Simpl] call today: 6070 ms
+2026-12-05 03:45:19.399 Simpl[31660:86667] [Simpl] open Dashboard: 12823 ms (live)
+2026-12-05 03:45:20.335 Simpl[31660:86667] [Simpl] call courses: 1414 ms
+2026-12-05 03:45:20.922 Simpl[31660:86667] [Simpl] call groups: 585 ms
+2026-12-05 03:45:22.428 Simpl[31660:86667] [Simpl] call moreFromCanvas: 1503 ms

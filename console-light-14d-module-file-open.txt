@@ -1,0 +1,18 @@
+2026-12-05 03:48:32.003 Simpl[43939:117252] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:48:33.751 Simpl[43939:117252] [Simpl] window: the app's screens (no page)
+2026-12-05 03:48:34.620 Simpl[43939:117252] [Simpl] appear Section Modules: 1275 ms
+2026-12-05 03:48:34.957 Simpl[43939:117252] [Simpl] appear Section Modules: 1612 ms
+2026-12-05 03:48:40.998 Simpl[43939:117252] [Simpl] open Section Modules: 7652 ms (kept)
+2026-12-05 03:48:42.152 Simpl[43939:117252] [Simpl] call quietColors: 7536 ms
+2026-12-05 03:48:42.181 Simpl[43939:117252] [Simpl] call fileInfo: 1182 ms
+2026-12-05 03:48:42.871 Simpl[43939:117252] SimplPreview: download.pdf in PDFKit (1 pages)
+2026-12-05 03:48:43.432 Simpl[43939:117252] [files] Preview: 1 item, download.pdf (Simpl's preview window, not downloaded)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:48:52.809 Simpl[43939:117252] [Simpl] call modules: 13470 ms
+2026-12-05 03:48:52.820 Simpl[43939:117252] [Simpl] call modules: 13473 ms
+2026-12-05 03:48:52.932 Simpl[43939:117252] [Simpl] call snapshot: 10888 ms
+2026-12-05 03:48:53.430 Simpl[43939:117252] [Simpl] call home: 14347 ms
+2026-12-05 03:48:53.430 Simpl[43939:117252] [Simpl] open Section Modules: 20085 ms (live)
+2026-12-05 03:48:54.319 Simpl[43939:117252] [Simpl] call courses: 887 ms
+2026-12-05 03:48:54.669 Simpl[43939:117252] [Simpl] call groups: 343 ms
+2026-12-05 03:48:55.748 Simpl[43939:117252] [Simpl] call moreFromCanvas: 1079 ms

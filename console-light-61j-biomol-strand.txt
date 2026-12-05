@@ -1,0 +1,12 @@
+2026-12-05 03:34:52.541 Simpl[14021:41719] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:34:53.451 Simpl[14021:41719] [Simpl] window: the app's screens (no page)
+2026-12-05 03:34:55.481 Simpl[14021:41719] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:35:07.113 Simpl[14021:41719] [Simpl] popup tool: 984 × 588, 20 in from the window (sidebar out)
+2026-12-05 03:35:08.649 Simpl[14021:41719] [Simpl] bio scene: nt/DA/ballStick/true/true/element/true/false made in 12659 ms, 75 objects
+2026-12-05 03:35:09.512 Simpl[14021:41719] [Simpl] call quietColors: 14706 ms
+2026-12-05 03:35:09.684 Simpl[14021:41719] [Simpl] call snapshot: 195 ms
+2026-12-05 03:35:10.296 Simpl[14021:41719] [Simpl] call courses: 552 ms
+2026-12-05 03:35:11.117 Simpl[14021:41719] [Simpl] call groups: 816 ms
+2026-12-05 03:35:12.188 Simpl[14021:41719] [Simpl] call moreFromCanvas: 1071 ms
+2026-12-05 03:35:14.138 Simpl[14021:41719] [Simpl] bio scene: strand/ATGCGT/true/ballStick/false/true/part/true/false/0 made in 12466 ms, 599 objects
+2026-12-05 03:35:14.263 Simpl[14021:41719] [Simpl] bio frame strand/ATGCGT/true/ballStick/false/true/part/true/false/0: view 570 × 335, model 34% across, 84% up

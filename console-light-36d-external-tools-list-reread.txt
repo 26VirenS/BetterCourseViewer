@@ -1,0 +1,23 @@
+2026-12-05 03:45:50.874 Simpl[37624:101161] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:45:56.719 Simpl[37624:101161] [Simpl] window: the app's screens (no page)
+2026-12-05 03:45:57.727 Simpl[37624:101161] [Simpl] appear External Tools: 4619 ms
+2026-12-05 03:45:58.445 Simpl[37624:101161] [Simpl] appear External Tools: 5337 ms
+2026-12-05 03:46:10.637 Simpl[37624:101161] [Simpl] call quietColors: 12910 ms
+2026-12-05 03:46:10.638 Simpl[37624:101161] [Simpl] call externalTools: 12192 ms
+2026-12-05 03:46:10.638 Simpl[37624:101161] [Simpl] tool list: opening Knewton Alta
+2026-12-05 03:46:10.638 Simpl[37624:101161] [Simpl] call externalTools: 12911 ms
+2026-12-05 03:46:10.638 Simpl[37624:101161] [Simpl] tool list: opening Knewton Alta
+2026-12-05 03:46:11.159 Simpl[37624:101161] [Simpl] tool list shown: Knewton Alta
+2026-12-05 03:46:11.159 Simpl[37624:101161] [Simpl] tool list shown: Knewton Alta
+2026-12-05 03:46:11.199 Simpl[37624:101161] [Simpl] tool list closed: Knewton Alta
+2026-12-05 03:46:11.419 Simpl[37624:101161] [Simpl] open External Tools: 18308 ms (fetched)
+2026-12-05 03:46:11.457 Simpl[37624:101161] [Simpl] call snapshot: 935 ms
+2026-12-05 03:46:11.849 Simpl[37624:101161] [Simpl] tool logo: tool.example.com none
+2026-12-05 03:46:11.883 Simpl[37624:101161] [Simpl] call courses: 326 ms
+2026-12-05 03:46:12.046 Simpl[37624:101161] [Simpl] call groups: 162 ms
+2026-12-05 03:46:13.201 Simpl[37624:101161] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-05 03:46:13.261 Simpl[37624:101161] [Simpl] tool list: the tools read again with Knewton Alta's list open
+2026-12-05 03:46:15.134 Simpl[37624:101161] [Simpl] tool logo: session.masteringphysics.com glyph
+2026-12-05 03:46:15.178 Simpl[37624:101161] [Simpl] call externalTools: 1917 ms
+2026-12-05 03:46:15.225 Simpl[37624:101161] [Simpl] call moreFromCanvas: 3179 ms
+2026-12-05 03:46:15.799 Simpl[37624:101161] [Simpl] tool list: read again; Knewton Alta's list still open

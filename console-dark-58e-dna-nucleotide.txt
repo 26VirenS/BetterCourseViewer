@@ -1,0 +1,12 @@
+2026-12-05 03:31:43.635 Simpl[6886:23315] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:31:45.998 Simpl[6886:23315] [Simpl] window: the app's screens (no page)
+2026-12-05 03:31:48.210 Simpl[6886:23315] [Simpl] popup tool: 984 × 607, 20 in from the window (sidebar out)
+2026-12-05 03:31:48.250 Simpl[6886:23315] [Simpl] bio launch: dna nucleotides:mol=DT:numbers:compare: style cartoon, grooves off, measure off, unzip 0.00, nucleotide DT (model3D), rna cloverleaf, step 1
+2026-12-05 03:31:59.395 Simpl[6886:23315] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:32:00.365 Simpl[6886:23315] [Simpl] bio scene: nt|DT|ballStick|true|true|true|true|true|true made in 11396 ms, 76 objects
+2026-12-05 03:32:00.459 Simpl[6886:23315] [Simpl] bio frame nt|DT|ballStick|true|true|true|true|true|true: view 570 × 339, model 49% across, 75% up
+2026-12-05 03:32:02.913 Simpl[6886:23315] [Simpl] call quietColors: 15603 ms
+2026-12-05 03:32:02.914 Simpl[6886:23315] [Simpl] call snapshot: 452 ms
+2026-12-05 03:32:04.227 Simpl[6886:23315] [Simpl] call courses: 1262 ms
+2026-12-05 03:32:06.343 Simpl[6886:23315] [Simpl] call groups: 2115 ms
+2026-12-05 03:32:08.860 Simpl[6886:23315] [Simpl] call moreFromCanvas: 2515 ms

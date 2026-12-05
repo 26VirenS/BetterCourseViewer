@@ -1,0 +1,21 @@
+2026-12-05 03:35:16.874 Simpl[15129:45127] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:35:19.628 Simpl[15129:45127] [Simpl] window: the app's screens (no page)
+2026-12-05 03:35:21.114 Simpl[15129:45127] [Simpl] appear Calendar: 2529 ms
+2026-12-05 03:35:22.365 Simpl[15129:45127] [Simpl] appear Calendar: 3779 ms
+2026-12-05 03:35:26.096 Simpl[15129:45127] [Simpl] call quietColors: 4981 ms
+2026-12-05 03:35:26.268 Simpl[15129:45127] [Simpl] call snapshot: 647 ms
+2026-12-05 03:35:26.724 Simpl[15129:45127] [Simpl] call calendar: 5598 ms
+2026-12-05 03:35:26.725 Simpl[15129:45127] [Simpl] call calendar: 4357 ms
+2026-12-05 03:35:27.241 Simpl[15129:45127] [Simpl] calendar head: one line, its tools named: none
+2026-12-05 03:35:27.513 Simpl[15129:45127] [Simpl] open Calendar: 8925 ms (fetched)
+2026-12-05 03:35:27.514 Simpl[15129:45127] [Simpl] call courses: 1186 ms
+2026-12-05 03:35:28.662 Simpl[15129:45127] [Simpl] call todo: 1149 ms
+2026-12-05 03:35:28.667 Simpl[15129:45127] [Simpl] call todo: 1154 ms
+2026-12-05 03:35:28.673 Simpl[15129:45127] [Simpl] call todo: 1159 ms
+2026-12-05 03:35:29.710 Simpl[15129:45127] [Simpl] call groups: 2192 ms
+2026-12-05 03:35:30.899 Simpl[15129:45127] [Simpl] call planDay: 2235 ms
+2026-12-05 03:35:30.900 Simpl[15129:45127] [Simpl] call planDay: 2232 ms
+2026-12-05 03:35:31.294 Simpl[15129:45127] [Simpl] call moreFromCanvas: 1582 ms
+2026-12-05 03:35:31.776 Simpl[15129:45127] [Simpl] call calendar: 875 ms
+2026-12-05 03:35:31.776 Simpl[15129:45127] [Simpl] call calendar: 876 ms
+2026-12-05 03:35:34.099 Simpl[15129:45127] [Simpl] shot: another copy of the app is in front; brought forward again

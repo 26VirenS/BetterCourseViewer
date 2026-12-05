@@ -1,0 +1,25 @@
+2026-12-05 03:41:22.708 Simpl[31196:85909] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:41:23.891 Simpl[31196:85909] [Simpl] window: the app's screens (no page)
+2026-12-05 03:41:24.555 Simpl[31196:85909] [Simpl] appear Dashboard: 1000 ms
+2026-12-05 03:41:24.963 Simpl[31196:85909] [Simpl] appear Dashboard: 1408 ms
+2026-12-05 03:41:30.976 Simpl[31196:85909] [Simpl] open Dashboard: 7421 ms (kept)
+2026-12-05 03:41:36.418 Simpl[31196:85909] [Simpl] call quizIntro: 1906 ms
+2026-12-05 03:41:36.536 Simpl[31196:85909] [Simpl] call quietColors: 11982 ms
+2026-12-05 03:41:36.538 Simpl[31196:85909] [Simpl] call todayCounts: 5610 ms
+2026-12-05 03:41:36.538 Simpl[31196:85909] [Simpl] call todayCounts: 5610 ms
+2026-12-05 03:41:36.538 Simpl[31196:85909] [Simpl] call todayCounts: 5610 ms
+2026-12-05 03:41:36.539 Simpl[31196:85909] [Simpl] call todayCounts: 5611 ms
+2026-12-05 03:41:36.541 Simpl[31196:85909] [Simpl] call today: 8170 ms
+2026-12-05 03:41:36.543 Simpl[31196:85909] [Simpl] call today: 8173 ms
+2026-12-05 03:41:36.545 Simpl[31196:85909] [Simpl] call dashList: 8465 ms
+2026-12-05 03:41:36.546 Simpl[31196:85909] [Simpl] call dashList: 8467 ms
+2026-12-05 03:41:36.547 Simpl[31196:85909] [Simpl] call dashSkyline: 8467 ms
+2026-12-05 03:41:36.549 Simpl[31196:85909] [Simpl] call dashSkyline: 8470 ms
+2026-12-05 03:41:36.553 Simpl[31196:85909] [Simpl] call quizBegin: 135 ms
+2026-12-05 03:41:36.555 Simpl[31196:85909] [Simpl] call snapshot: 4185 ms
+2026-12-05 03:41:42.215 Simpl[31196:85909] [Simpl] open Dashboard: 18660 ms (live)
+2026-12-05 03:41:42.252 Simpl[31196:85909] SimplQuizClick next at {899.5, 36.5} (frame {{863, 544.5}, {73, 28}}): active 0, key 0, sheet 1; hit SheetHostingView<SheetContent> < NSThemeFrame
+2026-12-05 03:41:47.265 Simpl[31196:85909] SimplQuizClick after: question 3 showing
+2026-12-05 03:41:48.075 Simpl[31196:85909] [Simpl] call courses: 10518 ms
+2026-12-05 03:41:48.939 Simpl[31196:85909] [Simpl] call groups: 864 ms
+2026-12-05 03:41:51.285 Simpl[31196:85909] [Simpl] call moreFromCanvas: 2345 ms

@@ -1,0 +1,41 @@
+2026-12-05 03:46:52.212 Simpl[40118:107584] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:46:53.137 Simpl[40118:107584] [Simpl] window: the app's screens (no page)
+2026-12-05 03:46:53.506 Simpl[40118:107584] [Simpl] appear Course home: 607 ms
+2026-12-05 03:46:53.834 Simpl[40118:107584] [Simpl] appear Course home: 936 ms
+2026-12-05 03:46:57.608 Simpl[40118:107584] [Simpl] open Course home: 4709 ms (kept)
+2026-12-05 03:47:01.408 Simpl[40118:107584] [Simpl] appear Assignment: 2135 ms
+2026-12-05 03:47:03.650 Simpl[40118:107584] [Simpl] call quietColors: 10148 ms
+2026-12-05 03:47:03.653 Simpl[40118:107584] [Simpl] call home: 7293 ms
+2026-12-05 03:47:03.654 Simpl[40118:107584] [Simpl] call home: 7368 ms
+2026-12-05 03:47:03.817 Simpl[40118:107584] [Simpl] call home: 7583 ms
+2026-12-05 03:47:03.823 Simpl[40118:107584] [Simpl] call snapshot: 4554 ms
+2026-12-05 03:47:04.041 Simpl[40118:107584] [Simpl] open Course home: 4772 ms (live)
+2026-12-05 03:47:04.243 Simpl[40118:107584] [Simpl] call neighbours: 2584 ms
+2026-12-05 03:47:04.294 Simpl[40118:107584] [Simpl] call assignment: 2818 ms
+2026-12-05 03:47:04.295 Simpl[40118:107584] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-05 03:47:06.085 Simpl[40118:107584] SimplMore group=Effort
+2026-12-05 03:47:07.456 Simpl[40118:107584] [Simpl] open Assignment: 8186 ms (fetched)
+2026-12-05 03:47:07.456 Simpl[40118:107584] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-05 03:47:07.705 Simpl[40118:107584] SimplHandIn adding file 1 of 4: long-reading.pdf
+2026-12-05 03:47:07.710 Simpl[40118:107584] SimplHandIn added long-reading.pdf (1 files)
+2026-12-05 03:47:07.933 Simpl[40118:107584] SimplHandIn added file 1 of 4: 1 in
+2026-12-05 03:47:08.022 Simpl[40118:107584] SimplPreview: long-reading.pdf in PDFKit (6 pages)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:47:12.514 Simpl[40118:107584] [Simpl] call courses: 8473 ms
+2026-12-05 03:47:12.517 Simpl[40118:107584] [Simpl] popup handin:101/1012: 977 × 560
+2026-12-05 03:47:12.615 Simpl[40118:107584] SimplHandIn adding file 2 of 4: calendar.png
+2026-12-05 03:47:12.618 Simpl[40118:107584] SimplHandIn added calendar.png (2 files)
+2026-12-05 03:47:12.686 Simpl[40118:107584] SimplHandIn added file 2 of 4: 2 in
+2026-12-05 03:47:12.686 Simpl[40118:107584] SimplHandIn adding file 3 of 4: reading.pdf
+2026-12-05 03:47:12.689 Simpl[40118:107584] SimplHandIn added reading.pdf (3 files)
+2026-12-05 03:47:12.718 Simpl[40118:107584] SimplPreview: calendar.png in Quick Look
+2026-12-05 03:47:12.973 Simpl[40118:107584] SimplHandIn added file 3 of 4: 3 in
+2026-12-05 03:47:12.990 Simpl[40118:107584] SimplPreview: reading.pdf in PDFKit (2 pages)
+2026-12-05 03:47:15.643 Simpl[40118:107584] SimplHandIn adding file 4 of 4: grades.png
+2026-12-05 03:47:15.644 Simpl[40118:107584] SimplHandIn added grades.png (4 files)
+2026-12-05 03:47:15.664 Simpl[40118:107584] SimplHandIn added file 4 of 4: 4 in
+2026-12-05 03:47:15.674 Simpl[40118:107584] SimplPreview: grades.png in Quick Look
+2026-12-05 03:47:15.917 Simpl[40118:107584] [Simpl] call neighbours: 9629 ms
+2026-12-05 03:47:16.204 Simpl[40118:107584] [Simpl] call groups: 3688 ms
+2026-12-05 03:47:18.078 Simpl[40118:107584] [Simpl] call moreFromCanvas: 1873 ms
+2026-12-05 03:47:20.220 Simpl[40118:107692] Drawing a PDFPage when its PDFDocument is nil is unsupported.

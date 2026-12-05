@@ -1,0 +1,24 @@
+2026-12-05 03:37:47.591 Simpl[21696:61732] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:37:48.695 Simpl[21696:61732] [Simpl] window: the app's screens (no page)
+2026-12-05 03:37:49.155 Simpl[21696:61732] [Simpl] appear Dashboard: 789 ms
+2026-12-05 03:37:49.517 Simpl[21696:61732] [Simpl] appear Dashboard: 1150 ms
+2026-12-05 03:37:53.699 Simpl[21696:61732] [Simpl] open Dashboard: 5333 ms (kept)
+2026-12-05 03:37:55.315 Simpl[21696:61732] [Simpl] call settingsInfo: 901 ms
+2026-12-05 03:37:55.466 Simpl[21696:61732] [Simpl] call settingsInfo: 972 ms
+2026-12-05 03:37:55.852 Simpl[21696:61732] [Simpl] call quietColors: 6697 ms
+2026-12-05 03:37:55.852 Simpl[21696:61732] [Simpl] call todayCounts: 2175 ms
+2026-12-05 03:37:55.852 Simpl[21696:61732] [Simpl] call todayCounts: 2175 ms
+2026-12-05 03:37:55.852 Simpl[21696:61732] [Simpl] call todayCounts: 2175 ms
+2026-12-05 03:37:55.855 Simpl[21696:61732] [Simpl] call todayCounts: 2176 ms
+2026-12-05 03:37:55.856 Simpl[21696:61732] [Simpl] call today: 4651 ms
+2026-12-05 03:37:55.857 Simpl[21696:61732] [Simpl] call today: 4650 ms
+2026-12-05 03:37:55.858 Simpl[21696:61732] [Simpl] call dashSkyline: 4799 ms
+2026-12-05 03:37:55.859 Simpl[21696:61732] [Simpl] call dashSkyline: 4731 ms
+2026-12-05 03:37:55.859 Simpl[21696:61732] [Simpl] call dashList: 4731 ms
+2026-12-05 03:37:55.859 Simpl[21696:61732] [Simpl] call dashList: 4800 ms
+2026-12-05 03:37:55.861 Simpl[21696:61732] [Simpl] call snapshot: 1890 ms
+2026-12-05 03:37:59.513 Simpl[21696:61732] [Simpl] open Dashboard: 11147 ms (live)
+2026-12-05 03:37:59.542 Simpl[21696:61732] [Simpl] call courses: 3305 ms
+2026-12-05 03:38:00.706 Simpl[21696:61732] [Simpl] call groups: 1160 ms
+2026-12-05 03:38:01.528 Simpl[21696:61732] [Simpl] call moreFromCanvas: 822 ms
+2026-12-05 03:38:03.706 Simpl[21696:61732] [Simpl] shot: another copy of the app is in front; brought forward again

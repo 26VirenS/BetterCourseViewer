@@ -1,0 +1,24 @@
+2026-12-05 03:38:06.381 Simpl[22499:63762] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:10.357 Simpl[22499:63762] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:11.279 Simpl[22499:63762] [Simpl] appear Dashboard: 2424 ms
+2026-12-05 03:38:11.949 Simpl[22499:63762] [Simpl] appear Dashboard: 3093 ms
+2026-12-05 03:38:16.999 Simpl[22499:63762] [Simpl] open Dashboard: 8144 ms (kept)
+2026-12-05 03:38:18.086 Simpl[22499:63762] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:38:19.210 Simpl[22499:63762] [Simpl] call quietColors: 7930 ms
+2026-12-05 03:38:19.215 Simpl[22499:63762] [Simpl] call today: 3574 ms
+2026-12-05 03:38:19.225 Simpl[22499:63762] [Simpl] call dashList: 3639 ms
+2026-12-05 03:38:19.242 Simpl[22499:63762] [Simpl] call dashList: 3657 ms
+2026-12-05 03:38:19.242 Simpl[22499:63762] [Simpl] call todayCounts: 2251 ms
+2026-12-05 03:38:19.242 Simpl[22499:63762] [Simpl] call todayCounts: 2252 ms
+2026-12-05 03:38:19.243 Simpl[22499:63762] [Simpl] call today: 3602 ms
+2026-12-05 03:38:19.254 Simpl[22499:63762] [Simpl] call snapshot: 1500 ms
+2026-12-05 03:38:19.519 Simpl[22499:63762] [Simpl] call todayCounts: 2528 ms
+2026-12-05 03:38:19.519 Simpl[22499:63762] [Simpl] call todayCounts: 2528 ms
+2026-12-05 03:38:19.519 Simpl[22499:63762] [Simpl] call dashSkyline: 3933 ms
+2026-12-05 03:38:19.519 Simpl[22499:63762] [Simpl] call dashSkyline: 3935 ms
+2026-12-05 03:38:20.018 Simpl[22499:63762] [Simpl] alta: view made 61 ms · asked 433 ms · page given · page 1787 ms · question 2097 ms · shown 2100 ms (question, quiet 308 ms, 307 ms after DOMContentLoaded)
+2026-12-05 03:38:20.129 Simpl[22499:63762] [Simpl] open Dashboard: 11274 ms (live)
+2026-12-05 03:38:20.215 Simpl[22499:63762] [Simpl] call courses: 697 ms
+2026-12-05 03:38:20.216 Simpl[22499:63762] [Simpl] call assignment: 1012 ms
+2026-12-05 03:38:20.492 Simpl[22499:63762] [Simpl] call groups: 276 ms
+2026-12-05 03:38:21.608 Simpl[22499:63762] [Simpl] call moreFromCanvas: 1116 ms

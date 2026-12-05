@@ -1,0 +1,25 @@
+2026-12-05 03:38:47.091 Simpl[23719:67827] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:48.970 Simpl[23719:67827] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:49.339 Simpl[23719:67827] [Simpl] appear Dashboard: 780 ms
+2026-12-05 03:38:49.685 Simpl[23719:67827] [Simpl] appear Dashboard: 1126 ms
+2026-12-05 03:38:52.260 Simpl[23719:67827] [Simpl] open Dashboard: 3700 ms (kept)
+2026-12-05 03:38:52.813 Simpl[23719:67827] [Simpl] call quietColors: 3473 ms
+2026-12-05 03:38:52.814 Simpl[23719:67827] [Simpl] call dashList: 2181 ms
+2026-12-05 03:38:52.815 Simpl[23719:67827] [Simpl] call dashList: 2183 ms
+2026-12-05 03:38:52.815 Simpl[23719:67827] [Simpl] call today: 2065 ms
+2026-12-05 03:38:52.815 Simpl[23719:67827] [Simpl] call today: 2065 ms
+2026-12-05 03:38:52.815 Simpl[23719:67827] [Simpl] call todayCounts: 589 ms
+2026-12-05 03:38:52.816 Simpl[23719:67827] [Simpl] call todayCounts: 589 ms
+2026-12-05 03:38:52.816 Simpl[23719:67827] [Simpl] call todayCounts: 589 ms
+2026-12-05 03:38:52.816 Simpl[23719:67827] [Simpl] call snapshot: 165 ms
+2026-12-05 03:38:53.042 Simpl[23719:67827] [Simpl] call todayCounts: 815 ms
+2026-12-05 03:38:53.935 Simpl[23719:67827] [Simpl] counter: tomorrow fades in (Reduce Motion)
+2026-12-05 03:38:53.955 Simpl[23719:67827] [Simpl] call dashSkyline: 3323 ms
+2026-12-05 03:38:53.956 Simpl[23719:67827] [Simpl] call dashSkyline: 3323 ms
+2026-12-05 03:38:53.993 Simpl[23719:67827] [Simpl] open Dashboard: 5431 ms (live)
+2026-12-05 03:38:53.993 Simpl[23719:67827] [Simpl] counter: tomorrow fades in (Reduce Motion)
+2026-12-05 03:38:55.229 Simpl[23719:67827] [Simpl] call courses: 2186 ms
+2026-12-05 03:38:56.203 Simpl[23719:67827] [Simpl] call todaySheet: 1288 ms
+2026-12-05 03:38:57.258 Simpl[23719:67827] [Simpl] call groups: 2027 ms
+2026-12-05 03:38:58.529 Simpl[23719:67827] [Simpl] call moreFromCanvas: 1270 ms
+2026-12-05 03:39:01.198 Simpl[23719:67827] [Simpl] shot: another copy of the app is in front; brought forward again

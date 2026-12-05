@@ -1,0 +1,20 @@
+2026-12-05 03:46:26.690 Simpl[39214:105206] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:46:29.264 Simpl[39214:105206] [Simpl] window: the app's screens (no page)
+2026-12-05 03:46:30.576 Simpl[39214:105206] [Simpl] appear Course home: 1617 ms
+2026-12-05 03:46:32.037 Simpl[39214:105206] [Simpl] appear Course home: 3077 ms
+2026-12-05 03:46:36.391 Simpl[39214:105206] [Simpl] appear Assignment: 284 ms
+2026-12-05 03:46:37.690 Simpl[39214:105206] [Simpl] call quietColors: 7126 ms
+2026-12-05 03:46:37.690 Simpl[39214:105206] [Simpl] call neighbours: 805 ms
+2026-12-05 03:46:37.691 Simpl[39214:105206] [Simpl] call snapshot: 1584 ms
+2026-12-05 03:46:37.807 Simpl[39214:105206] [Simpl] call home: 5750 ms
+2026-12-05 03:46:37.830 Simpl[39214:105206] [Simpl] call home: 2325 ms
+2026-12-05 03:46:37.830 Simpl[39214:105206] [Simpl] call home: 2402 ms
+2026-12-05 03:46:39.482 Simpl[39214:105206] [Simpl] call assignment: 1999 ms
+2026-12-05 03:46:39.483 Simpl[39214:105206] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-05 03:46:39.484 Simpl[39214:105206] [Simpl] open Course home: 3378 ms (fetched)
+2026-12-05 03:46:39.924 Simpl[39214:105206] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 6 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-05 03:46:42.070 Simpl[39214:105206] [Simpl] open Assignment: 5963 ms (fetched)
+2026-12-05 03:46:42.245 Simpl[39214:105206] [Simpl] call courses: 4407 ms
+2026-12-05 03:46:43.215 Simpl[39214:105206] [Simpl] call neighbours: 2945 ms
+2026-12-05 03:46:43.324 Simpl[39214:105206] [Simpl] call groups: 1078 ms
+2026-12-05 03:46:45.512 Simpl[39214:105206] [Simpl] call moreFromCanvas: 2186 ms

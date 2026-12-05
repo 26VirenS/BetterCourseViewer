@@ -1,0 +1,25 @@
+2026-12-05 03:43:51.419 Simpl[29168:80366] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:43:52.698 Simpl[29168:80366] [Simpl] window: the app's screens (no page)
+2026-12-05 03:43:53.418 Simpl[29168:80366] [Simpl] appear Dashboard: 982 ms
+2026-12-05 03:43:53.658 Simpl[29168:80366] [Simpl] appear Dashboard: 1222 ms
+2026-12-05 03:44:07.605 Simpl[29168:80366] [Simpl] open Dashboard: 15162 ms (kept)
+2026-12-05 03:44:13.479 Simpl[29168:80366] [Simpl] call toolLaunch: 3771 ms
+2026-12-05 03:44:14.765 Simpl[29168:80366] [Simpl] call quietColors: 21338 ms
+2026-12-05 03:44:14.765 Simpl[29168:80366] [Simpl] call todayCounts: 7219 ms
+2026-12-05 03:44:14.765 Simpl[29168:80366] [Simpl] call todayCounts: 7230 ms
+2026-12-05 03:44:14.766 Simpl[29168:80366] [Simpl] call dashSkyline: 14686 ms
+2026-12-05 03:44:14.767 Simpl[29168:80366] [Simpl] call dashSkyline: 14700 ms
+2026-12-05 03:44:14.768 Simpl[29168:80366] [Simpl] call dashList: 14688 ms
+2026-12-05 03:44:14.769 Simpl[29168:80366] [Simpl] call dashList: 14702 ms
+2026-12-05 03:44:14.770 Simpl[29168:80366] [Simpl] call today: 14268 ms
+2026-12-05 03:44:14.771 Simpl[29168:80366] [Simpl] call today: 14269 ms
+2026-12-05 03:44:14.771 Simpl[29168:80366] [Simpl] call todayCounts: 7225 ms
+2026-12-05 03:44:14.771 Simpl[29168:80366] [Simpl] call todayCounts: 7237 ms
+2026-12-05 03:44:15.007 Simpl[29168:80366] [Simpl] call snapshot: 6602 ms
+2026-12-05 03:44:15.171 Simpl[29168:80366] [Simpl] open Dashboard: 22725 ms (live)
+2026-12-05 03:44:15.822 Simpl[29168:80366] [Simpl] call courses: 651 ms
+2026-12-05 03:44:17.023 Simpl[29168:80366] [Simpl] tool window: the school's page for the tool, its launch sent on in this window
+2026-12-05 03:44:17.116 Simpl[29168:80366] [Simpl] recorder: on, into /tmp/simpl-shots.R2azyx/own-light-21m-tool-record/Downloads/Simpl Recordings/Smartwork- CH05HW (Part 2) 2026-12-05 at 03.44.17
+2026-12-05 03:44:18.161 Simpl[29168:80366] [Simpl] call groups: 2338 ms
+2026-12-05 03:44:21.654 Simpl[29168:80366] [Simpl] recorder: step 1 (0001 page.html.gz, 0001 screenshot.jpg, 0001 data.json), 39590 bytes so far
+2026-12-05 03:44:22.330 Simpl[29168:80366] [Simpl] call moreFromCanvas: 4165 ms

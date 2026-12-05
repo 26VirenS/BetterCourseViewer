@@ -1,0 +1,18 @@
+2026-12-05 03:31:14.273 Simpl[5237:18911] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:31:15.665 Simpl[5237:18911] [Simpl] window: the app's screens (no page)
+2026-12-05 03:31:16.663 Simpl[5237:18911] [Simpl] appear Calendar: 1196 ms
+2026-12-05 03:31:17.173 Simpl[5237:18911] [Simpl] appear Calendar: 1705 ms
+2026-12-05 03:31:24.253 Simpl[5237:18911] [Simpl] call quietColors: 7590 ms
+2026-12-05 03:31:24.253 Simpl[5237:18911] [Simpl] call calView: 7076 ms
+2026-12-05 03:31:24.283 Simpl[5237:18911] [Simpl] call calView: 7614 ms
+2026-12-05 03:31:24.314 Simpl[5237:18911] [Simpl] call snapshot: 1431 ms
+2026-12-05 03:31:25.389 Simpl[5237:18911] [Simpl] call calendar: 1107 ms
+2026-12-05 03:31:29.390 Simpl[5237:18911] [Simpl] calendar month: To Do beside the month
+2026-12-05 03:31:29.390 Simpl[5237:18911] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-05 03:31:29.451 Simpl[5237:18911] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-05 03:31:32.369 Simpl[5237:18911] [Simpl] call calendar: 8080 ms
+2026-12-05 03:31:32.373 Simpl[5237:18911] [Simpl] call courses: 7977 ms
+2026-12-05 03:31:34.062 Simpl[5237:18911] [Simpl] open Calendar: 18585 ms (fetched)
+2026-12-05 03:31:34.993 Simpl[5237:18911] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-05 03:31:35.683 Simpl[5237:18911] [Simpl] call todo: 1614 ms
+2026-12-05 03:31:35.685 Simpl[5237:18911] [Simpl] call groups: 3310 ms

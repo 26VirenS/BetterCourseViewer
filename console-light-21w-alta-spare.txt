@@ -1,0 +1,27 @@
+2026-12-05 03:42:12.292 Simpl[29291:80077] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:42:14.807 Simpl[29291:80077] [Simpl] window: the app's screens (no page)
+2026-12-05 03:42:15.476 Simpl[29291:80077] [Simpl] appear Dashboard: 990 ms
+2026-12-05 03:42:16.030 Simpl[29291:80077] [Simpl] appear Dashboard: 1544 ms
+2026-12-05 03:42:24.118 Simpl[29291:80077] [Simpl] open Dashboard: 9632 ms (kept)
+2026-12-05 03:42:25.108 Simpl[29291:80077] [Simpl] alta: a spare web view made ahead (657 ms)
+2026-12-05 03:42:26.040 Simpl[29291:80077] [Simpl] call quietColors: 10565 ms
+2026-12-05 03:42:26.055 Simpl[29291:80077] [Simpl] call dashList: 6281 ms
+2026-12-05 03:42:26.058 Simpl[29291:80077] [Simpl] call dashList: 6285 ms
+2026-12-05 03:42:26.062 Simpl[29291:80077] [Simpl] call dashSkyline: 6290 ms
+2026-12-05 03:42:26.063 Simpl[29291:80077] [Simpl] call todayCounts: 1957 ms
+2026-12-05 03:42:26.064 Simpl[29291:80077] [Simpl] call todayCounts: 1957 ms
+2026-12-05 03:42:26.065 Simpl[29291:80077] [Simpl] call todayCounts: 1958 ms
+2026-12-05 03:42:26.065 Simpl[29291:80077] [Simpl] call todayCounts: 1959 ms
+2026-12-05 03:42:26.065 Simpl[29291:80077] [Simpl] call dashSkyline: 6294 ms
+2026-12-05 03:42:26.066 Simpl[29291:80077] [Simpl] call today: 5843 ms
+2026-12-05 03:42:26.128 Simpl[29291:80077] [Simpl] call today: 5845 ms
+2026-12-05 03:42:26.134 Simpl[29291:80077] [Simpl] call snapshot: 1684 ms
+2026-12-05 03:42:29.639 Simpl[29291:80077] [Simpl] alta: the spare web view taken
+2026-12-05 03:42:29.669 Simpl[29291:80077] [Simpl] open Dashboard: 15183 ms (live)
+2026-12-05 03:42:30.504 Simpl[29291:80077] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:42:31.604 Simpl[29291:80077] [Simpl] call toolLaunch: 67 ms
+2026-12-05 03:42:31.634 Simpl[29291:80077] [Simpl] call courses: 4269 ms
+2026-12-05 03:42:33.550 Simpl[29291:80077] [Simpl] alta: view spare · asked 1898 ms · launch 1965 ms · page 3620 ms · overview 3774 ms · shown 3776 ms (overview, quiet 126 ms, 148 ms after DOMContentLoaded)
+2026-12-05 03:42:34.085 Simpl[29291:80077] [Simpl] call groups: 2451 ms
+2026-12-05 03:42:34.535 Simpl[29291:80077] [Simpl] call assignment: 678 ms
+2026-12-05 03:42:36.294 Simpl[29291:80077] [Simpl] call moreFromCanvas: 2208 ms

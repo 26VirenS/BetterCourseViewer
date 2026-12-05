@@ -1,0 +1,23 @@
+2026-12-05 03:44:55.934 Simpl[31746:86903] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:44:57.057 Simpl[31746:86903] [Simpl] window: the app's screens (no page)
+2026-12-05 03:44:57.526 Simpl[31746:86903] [Simpl] appear Dashboard: 690 ms
+2026-12-05 03:44:57.908 Simpl[31746:86903] [Simpl] appear Dashboard: 1073 ms
+2026-12-05 03:45:10.118 Simpl[31746:86903] [Simpl] open Dashboard: 13274 ms (kept)
+2026-12-05 03:45:10.841 Simpl[31746:86903] [Simpl] call quietColors: 13309 ms
+2026-12-05 03:45:10.843 Simpl[31746:86903] [Simpl] call dashList: 10928 ms
+2026-12-05 03:45:10.843 Simpl[31746:86903] [Simpl] call dashList: 10980 ms
+2026-12-05 03:45:10.911 Simpl[31746:86903] [Simpl] call today: 10885 ms
+2026-12-05 03:45:10.911 Simpl[31746:86903] [Simpl] call today: 10893 ms
+2026-12-05 03:45:10.912 Simpl[31746:86903] [Simpl] call todayCounts: 834 ms
+2026-12-05 03:45:10.912 Simpl[31746:86903] [Simpl] call todayCounts: 834 ms
+2026-12-05 03:45:10.913 Simpl[31746:86903] [Simpl] call snapshot: 277 ms
+2026-12-05 03:45:13.256 Simpl[31746:86903] [Simpl] open Dashboard: 16413 ms (live)
+2026-12-05 03:45:13.497 Simpl[31746:86903] [Simpl] call todayCounts: 3418 ms
+2026-12-05 03:45:13.497 Simpl[31746:86903] [Simpl] call todayCounts: 3418 ms
+2026-12-05 03:45:13.498 Simpl[31746:86903] [Simpl] call dashSkyline: 13582 ms
+2026-12-05 03:45:13.573 Simpl[31746:86903] [Simpl] call dashSkyline: 13709 ms
+2026-12-05 03:45:13.574 Simpl[31746:86903] [Simpl] call courses: 1857 ms
+2026-12-05 03:45:13.867 Simpl[31746:86903] [Simpl] call groups: 293 ms
+2026-12-05 03:45:15.127 Simpl[31746:86903] [Simpl] call moreFromCanvas: 1258 ms
+2026-12-05 03:45:17.082 Simpl[31746:86903] [Simpl] what's new: 5 highlights of 31 notes from 18 versions (1.3.207 to 1.3.226), 2 for developers left out: Beta Updates; Tool Bubbles; More Details; Export Questions; Every Question at Once
+2026-12-05 03:45:18.628 Simpl[31746:86903] [Simpl] popup whatsnew: 500 × 560

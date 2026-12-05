@@ -1,0 +1,27 @@
+2026-12-05 03:33:48.223 Simpl[4925:17892] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:33:49.160 Simpl[4925:17892] [Simpl] window: the app's screens (no page)
+2026-12-05 03:33:49.619 Simpl[4925:17892] [Simpl] appear Dashboard: 597 ms
+2026-12-05 03:33:49.994 Simpl[4925:17892] [Simpl] appear Dashboard: 971 ms
+2026-12-05 03:34:04.383 Simpl[4925:17892] [Simpl] open Dashboard: 15352 ms (kept)
+2026-12-05 03:34:05.659 Simpl[4925:17892] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:34:07.628 Simpl[4925:17892] [Simpl] call toolLaunch: 677 ms
+2026-12-05 03:34:07.637 Simpl[4925:17892] [Simpl] call quietColors: 18009 ms
+2026-12-05 03:34:07.637 Simpl[4925:17892] [Simpl] call todayCounts: 3278 ms
+2026-12-05 03:34:07.693 Simpl[4925:17892] [Simpl] call todayCounts: 3359 ms
+2026-12-05 03:34:07.694 Simpl[4925:17892] [Simpl] call dashList: 15952 ms
+2026-12-05 03:34:07.694 Simpl[4925:17892] [Simpl] call todayCounts: 3335 ms
+2026-12-05 03:34:07.694 Simpl[4925:17892] [Simpl] call todayCounts: 3360 ms
+2026-12-05 03:34:07.695 Simpl[4925:17892] [Simpl] call today: 15853 ms
+2026-12-05 03:34:07.739 Simpl[4925:17892] [Simpl] call today: 15859 ms
+2026-12-05 03:34:07.740 Simpl[4925:17892] [Simpl] call dashList: 15999 ms
+2026-12-05 03:34:07.740 Simpl[4925:17892] [Simpl] call dashSkyline: 16000 ms
+2026-12-05 03:34:07.741 Simpl[4925:17892] [Simpl] call snapshot: 2903 ms
+2026-12-05 03:34:08.450 Simpl[4925:17892] [Simpl] call dashSkyline: 16707 ms
+2026-12-05 03:34:10.941 Simpl[4925:17892] [Simpl] alta: view made 22 ms · asked 2259 ms · launch 2937 ms · page 5988 ms · overview 6133 ms · shown 6134 ms (overview, quiet 125 ms, 142 ms after DOMContentLoaded)
+2026-12-05 03:34:10.972 Simpl[4925:17892] [Simpl] open Dashboard: 21940 ms (live)
+2026-12-05 03:34:11.217 Simpl[4925:17892] [Simpl] call courses: 2767 ms
+2026-12-05 03:34:11.559 Simpl[4925:17892] [Simpl] call assignment: 599 ms
+2026-12-05 03:34:11.569 Simpl[4925:17892] [Simpl] call groups: 351 ms
+2026-12-05 03:34:12.897 Simpl[4925:17892] NSQuitAlwaysKeepsWindows=NO
+2026-12-05 03:34:13.191 Simpl[4925:17892] [Simpl] call moreFromCanvas: 1621 ms
+2026-12-05 03:34:20.529 Simpl[4925:17892] [Simpl] popup alta: 984 × 589, 20 in from the window (sidebar out)

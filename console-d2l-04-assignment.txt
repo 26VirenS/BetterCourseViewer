@@ -1,0 +1,27 @@
+2026-12-05 03:48:44.598 Simpl[44419:118410] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:48:53.705 Simpl[44419:118410] [Simpl] window: the app's screens (/d2l/home)
+2026-12-05 03:48:54.785 Simpl[44419:118410] [Simpl] appear Dashboard: 2978 ms
+2026-12-05 03:48:55.048 Simpl[44419:118410] [Simpl] appear Course home: 137 ms
+2026-12-05 03:48:55.387 Simpl[44419:118410] [Simpl] appear Dashboard: 476 ms
+2026-12-05 03:48:55.387 Simpl[44419:118410] [Simpl] appear Course home: 476 ms
+2026-12-05 03:48:57.808 Simpl[44419:118410] [Simpl] appear Assignment: 2897 ms
+2026-12-05 03:48:58.422 Simpl[44419:118410] [Simpl] call quietColors: 3638 ms
+2026-12-05 03:48:58.432 Simpl[44419:118410] [Simpl] call dashSkyline: 3383 ms
+2026-12-05 03:48:58.432 Simpl[44419:118410] [Simpl] call dashList: 3383 ms
+2026-12-05 03:48:58.439 Simpl[44419:118410] [Simpl] call snapshot: 3391 ms
+2026-12-05 03:48:58.676 Simpl[44419:118410] [Simpl] call today: 3627 ms
+2026-12-05 03:48:58.677 Simpl[44419:118410] [Simpl] call home: 1095 ms
+2026-12-05 03:48:58.677 Simpl[44419:118410] [Simpl] call home: 1095 ms
+2026-12-05 03:48:58.677 Simpl[44419:118410] [Simpl] call neighbours: 910 ms
+2026-12-05 03:48:58.678 Simpl[44419:118410] [Simpl] call home: 1095 ms
+2026-12-05 03:48:59.239 Simpl[44419:118410] [Simpl] call todayCounts: 867 ms
+2026-12-05 03:48:59.240 Simpl[44419:118410] [Simpl] call todayCounts: 854 ms
+2026-12-05 03:48:59.241 Simpl[44419:118410] [Simpl] call assignment: 846 ms
+2026-12-05 03:48:59.242 Simpl[44419:118410] SimplAssignment 702: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-05 03:48:59.243 Simpl[44419:118410] [Simpl] open Course home: 4332 ms (fetched)
+2026-12-05 03:49:00.154 Simpl[44419:118410] [Simpl] open Assignment: 5243 ms (fetched)
+2026-12-05 03:49:00.191 Simpl[44419:118410] [Simpl] call dashSkyline: 1759 ms
+2026-12-05 03:49:00.305 Simpl[44419:118410] [Simpl] call neighbours: 580 ms
+2026-12-05 03:49:00.306 Simpl[44419:118410] [Simpl] call courses: 1729 ms
+2026-12-05 03:49:00.623 Simpl[44419:118410] [Simpl] call groups: 308 ms
+2026-12-05 03:49:00.745 Simpl[44419:118410] [Simpl] call moreFromCanvas: 122 ms

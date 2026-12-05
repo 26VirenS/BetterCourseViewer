@@ -1,0 +1,26 @@
+2026-12-05 03:46:32.639 Simpl[39466:105846] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:46:34.119 Simpl[39466:105846] [Simpl] window: the app's screens (no page)
+2026-12-05 03:46:35.064 Simpl[39466:105846] [Simpl] appear Dashboard: 1288 ms
+2026-12-05 03:46:35.534 Simpl[39466:105846] [Simpl] appear Dashboard: 1758 ms
+2026-12-05 03:46:47.847 Simpl[39466:105846] [Simpl] open Dashboard: 14071 ms (kept)
+2026-12-05 03:46:52.977 Simpl[39466:105846] [Simpl] call quizIntro: 2205 ms
+2026-12-05 03:46:53.149 Simpl[39466:105846] [Simpl] call quietColors: 18089 ms
+2026-12-05 03:46:53.149 Simpl[39466:105846] [Simpl] call todayCounts: 5317 ms
+2026-12-05 03:46:53.150 Simpl[39466:105846] [Simpl] call todayCounts: 5322 ms
+2026-12-05 03:46:53.150 Simpl[39466:105846] [Simpl] call todayCounts: 5318 ms
+2026-12-05 03:46:53.150 Simpl[39466:105846] [Simpl] call todayCounts: 5321 ms
+2026-12-05 03:46:53.150 Simpl[39466:105846] [Simpl] call today: 13538 ms
+2026-12-05 03:46:53.150 Simpl[39466:105846] [Simpl] call today: 13538 ms
+2026-12-05 03:46:53.151 Simpl[39466:105846] [Simpl] call dashSkyline: 13961 ms
+2026-12-05 03:46:53.151 Simpl[39466:105846] [Simpl] call dashSkyline: 13974 ms
+2026-12-05 03:46:53.151 Simpl[39466:105846] [Simpl] call dashList: 13961 ms
+2026-12-05 03:46:53.152 Simpl[39466:105846] [Simpl] call dashList: 13975 ms
+2026-12-05 03:46:53.336 Simpl[39466:105846] [Simpl] call snapshot: 3754 ms
+2026-12-05 03:46:53.518 Simpl[39466:105846] [Simpl] open Dashboard: 19743 ms (live)
+2026-12-05 03:46:54.239 Simpl[39466:105846] [Simpl] call quizBegin: 1261 ms
+2026-12-05 03:46:55.155 Simpl[39466:105846] [Simpl] call courses: 1661 ms
+2026-12-05 03:46:56.675 Simpl[39466:105846] [Simpl] call groups: 1519 ms
+2026-12-05 03:46:58.331 Simpl[39466:105846] SimplQuizClick 4 at {166, 454} (frame {{150, 125}, {32, 32}}): active 0, key 0, sheet 1; hit NSClipView < HostingScrollView < PlatformContainer < SheetHostingView<SheetContent> < NSThemeFrame
+2026-12-05 03:47:02.543 Simpl[39466:105846] SimplQuizClick after: question 4 showing
+2026-12-05 03:47:03.632 Simpl[39466:105846] [Simpl] call moreFromCanvas: 6956 ms
+2026-12-05 03:47:06.811 Simpl[39466:105846] [Simpl] shot: another copy of the app is in front; brought forward again

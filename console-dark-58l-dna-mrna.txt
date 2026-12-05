@@ -1,0 +1,10 @@
+2026-12-05 03:34:19.835 Simpl[12812:38652] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:34:23.300 Simpl[12812:38652] [Simpl] window: the app's screens (no page)
+2026-12-05 03:34:27.125 Simpl[12812:38652] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:34:27.191 Simpl[12812:38652] [Simpl] bio launch: dna rna:view=mrna: style cartoon, grooves off, measure off, unzip 0.00, nucleotide DA (model3D), rna mrna, step 1
+2026-12-05 03:34:32.075 Simpl[12812:38652] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:34:33.516 Simpl[12812:38652] [Simpl] call quietColors: 7745 ms
+2026-12-05 03:34:33.600 Simpl[12812:38652] [Simpl] call snapshot: 330 ms
+2026-12-05 03:34:33.866 Simpl[12812:38652] [Simpl] call courses: 240 ms
+2026-12-05 03:34:34.180 Simpl[12812:38652] [Simpl] call groups: 314 ms
+2026-12-05 03:34:34.751 Simpl[12812:38652] [Simpl] call moreFromCanvas: 570 ms

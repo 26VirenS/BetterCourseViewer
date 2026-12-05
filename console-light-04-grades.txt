@@ -1,0 +1,13 @@
+2026-12-05 03:31:09.029 Simpl[4428:16644] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:31:10.676 Simpl[4428:16644] [Simpl] window: the app's screens (no page)
+2026-12-05 03:31:11.283 Simpl[4428:16644] [Simpl] appear Grades: 1007 ms
+2026-12-05 03:31:11.696 Simpl[4428:16644] [Simpl] appear Grades: 1420 ms
+2026-12-05 03:31:14.739 Simpl[4428:16644] NSQuitAlwaysKeepsWindows=NO
+2026-12-05 03:31:17.904 Simpl[4428:16644] [Simpl] call quietColors: 6622 ms
+2026-12-05 03:31:17.907 Simpl[4428:16644] [Simpl] call snapshot: 1597 ms
+2026-12-05 03:31:19.189 Simpl[4428:16644] [Simpl] call grades: 7492 ms
+2026-12-05 03:31:19.190 Simpl[4428:16644] [Simpl] call grades: 7907 ms
+2026-12-05 03:31:26.070 Simpl[4428:16644] [Simpl] call courses: 7740 ms
+2026-12-05 03:31:26.072 Simpl[4428:16644] [Simpl] open Grades: 15796 ms (fetched)
+2026-12-05 03:31:26.833 Simpl[4428:16644] [Simpl] call courseGrades: 5066 ms
+2026-12-05 03:31:26.836 Simpl[4428:16644] [Simpl] call groups: 763 ms

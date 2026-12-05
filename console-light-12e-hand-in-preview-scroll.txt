@@ -1,0 +1,27 @@
+2026-12-05 03:41:43.606 Simpl[32089:88076] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:41:45.321 Simpl[32089:88076] [Simpl] window: the app's screens (no page)
+2026-12-05 03:41:46.265 Simpl[32089:88076] [Simpl] appear Course home: 1152 ms
+2026-12-05 03:41:46.467 Simpl[32089:88076] [Simpl] appear Course home: 1354 ms
+2026-12-05 03:41:51.030 Simpl[32089:88076] [Simpl] open Course home: 5918 ms (kept)
+2026-12-05 03:41:51.387 Simpl[32089:88076] [Simpl] appear Assignment: 131 ms
+2026-12-05 03:41:53.074 Simpl[32089:88076] [Simpl] call quietColors: 6810 ms
+2026-12-05 03:41:53.087 Simpl[32089:88076] [Simpl] call neighbours: 973 ms
+2026-12-05 03:41:53.088 Simpl[32089:88076] [Simpl] call home: 4271 ms
+2026-12-05 03:41:53.234 Simpl[32089:88076] [Simpl] call home: 4418 ms
+2026-12-05 03:41:53.234 Simpl[32089:88076] [Simpl] call home: 4492 ms
+2026-12-05 03:41:53.617 Simpl[32089:88076] [Simpl] open Course home: 2361 ms (live)
+2026-12-05 03:41:53.622 Simpl[32089:88076] [Simpl] call snapshot: 2366 ms
+2026-12-05 03:41:54.070 Simpl[32089:88076] [Simpl] call assignment: 1255 ms
+2026-12-05 03:41:54.072 Simpl[32089:88076] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-05 03:41:55.213 Simpl[32089:88076] SimplMore group=Effort
+2026-12-05 03:41:56.927 Simpl[32089:88076] [Simpl] open Assignment: 5671 ms (fetched)
+2026-12-05 03:41:56.936 Simpl[32089:88076] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-05 03:41:56.981 Simpl[32089:88076] SimplHandIn added long-reading.pdf (1 files)
+2026-12-05 03:41:57.154 Simpl[32089:88076] SimplPreview: long-reading.pdf in PDFKit (6 pages)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:41:58.242 Simpl[32089:88076] [Simpl] popup handin:101/1012: 977 × 560
+2026-12-05 03:41:58.615 Simpl[32089:88076] [Simpl] call courses: 4965 ms
+2026-12-05 03:41:58.808 Simpl[32089:88076] [Simpl] call neighbours: 2969 ms
+2026-12-05 03:41:58.984 Simpl[32089:88076] [Simpl] call groups: 369 ms
+2026-12-05 03:42:01.107 Simpl[32089:88076] [Simpl] call moreFromCanvas: 2122 ms
+2026-12-05 03:42:03.175 Simpl[32089:88076] SimplScrollProbe: PDF, pages 6, scrolled yes (4000 → 3624)

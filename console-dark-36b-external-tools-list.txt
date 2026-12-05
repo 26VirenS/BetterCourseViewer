@@ -1,0 +1,20 @@
+2026-12-05 03:40:38.435 Simpl[28132:79383] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:40:40.229 Simpl[28132:79383] [Simpl] window: the app's screens (no page)
+2026-12-05 03:40:40.999 Simpl[28132:79383] [Simpl] appear External Tools: 1005 ms
+2026-12-05 03:40:41.804 Simpl[28132:79383] [Simpl] appear External Tools: 1810 ms
+2026-12-05 03:40:46.293 Simpl[28132:79383] [Simpl] call quietColors: 5349 ms
+2026-12-05 03:40:46.335 Simpl[28132:79383] [Simpl] call snapshot: 144 ms
+2026-12-05 03:40:47.252 Simpl[28132:79383] [Simpl] call externalTools: 5409 ms
+2026-12-05 03:40:47.253 Simpl[28132:79383] [Simpl] tool list: opening Knewton Alta
+2026-12-05 03:40:47.253 Simpl[28132:79383] [Simpl] call externalTools: 6246 ms
+2026-12-05 03:40:47.253 Simpl[28132:79383] [Simpl] tool list: opening Knewton Alta
+2026-12-05 03:40:48.226 Simpl[28132:79383] [Simpl] tool list shown: Knewton Alta
+2026-12-05 03:40:48.226 Simpl[28132:79383] [Simpl] tool list shown: Knewton Alta
+2026-12-05 03:40:48.273 Simpl[28132:79383] [Simpl] tool list closed: Knewton Alta
+2026-12-05 03:40:48.686 Simpl[28132:79383] [Simpl] open External Tools: 8689 ms (fetched)
+2026-12-05 03:40:48.701 Simpl[28132:79383] [Simpl] call courses: 2095 ms
+2026-12-05 03:40:48.895 Simpl[28132:79383] [Simpl] tool logo: tool.example.com none
+2026-12-05 03:40:49.324 Simpl[28132:79383] [Simpl] call groups: 622 ms
+2026-12-05 03:40:49.829 Simpl[28132:79383] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-05 03:40:49.954 Simpl[28132:79383] [Simpl] call moreFromCanvas: 629 ms
+2026-12-05 03:40:52.329 Simpl[28132:79383] [Simpl] tool logo: session.masteringphysics.com glyph

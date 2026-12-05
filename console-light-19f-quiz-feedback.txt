@@ -1,0 +1,24 @@
+2026-12-05 03:39:29.221 Simpl[25245:71869] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:30.685 Simpl[25245:71869] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:31.020 Simpl[25245:71869] [Simpl] appear Dashboard: 462 ms
+2026-12-05 03:39:31.424 Simpl[25245:71869] [Simpl] appear Dashboard: 866 ms
+2026-12-05 03:39:39.318 Simpl[25245:71869] [Simpl] open Dashboard: 8756 ms (kept)
+2026-12-05 03:39:42.547 Simpl[25245:71869] [Simpl] call quietColors: 11522 ms
+2026-12-05 03:39:42.547 Simpl[25245:71869] [Simpl] call quizIntro: 553 ms
+2026-12-05 03:39:42.590 Simpl[25245:71869] [Simpl] call dashList: 7905 ms
+2026-12-05 03:39:42.590 Simpl[25245:71869] [Simpl] call today: 7521 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call dashList: 8085 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call todayCounts: 3321 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call todayCounts: 3321 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call todayCounts: 3321 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call todayCounts: 3321 ms
+2026-12-05 03:39:42.591 Simpl[25245:71869] [Simpl] call today: 7523 ms
+2026-12-05 03:39:42.592 Simpl[25245:71869] [Simpl] call dashSkyline: 7907 ms
+2026-12-05 03:39:42.593 Simpl[25245:71869] [Simpl] call dashSkyline: 8087 ms
+2026-12-05 03:39:42.650 Simpl[25245:71869] [Simpl] open Dashboard: 12086 ms (live)
+2026-12-05 03:39:42.754 Simpl[25245:71869] [Simpl] call snapshot: 1820 ms
+2026-12-05 03:39:42.854 Simpl[25245:71869] [Simpl] call quizFeedback: 307 ms
+2026-12-05 03:39:51.162 Simpl[25245:71869] [Simpl] call courses: 8302 ms
+2026-12-05 03:39:51.782 Simpl[25245:71869] [Simpl] call groups: 618 ms
+2026-12-05 03:39:52.923 Simpl[25245:71869] [Simpl] call moreFromCanvas: 1138 ms
+2026-12-05 03:39:57.375 Simpl[25245:71869] [Simpl] shot: another copy of the app is in front; brought forward again

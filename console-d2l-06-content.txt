@@ -1,0 +1,27 @@
+2026-12-05 03:43:13.855 Simpl[35982:97808] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:43:15.180 Simpl[35982:97808] [Simpl] window: the app's screens (/d2l/home)
+2026-12-05 03:43:15.489 Simpl[35982:97808] [Simpl] appear Dashboard: 989 ms
+2026-12-05 03:43:15.524 Simpl[35982:97808] [Simpl] appear Dashboard: 1024 ms
+2026-12-05 03:43:16.586 Simpl[35982:97808] [Simpl] appear Section Modules: 2085 ms
+2026-12-05 03:43:17.058 Simpl[35982:97808] [Simpl] call quietColors: 1570 ms
+2026-12-05 03:43:17.082 Simpl[35982:97808] [Simpl] call dashSkyline: 602 ms
+2026-12-05 03:43:17.085 Simpl[35982:97808] [Simpl] call dashSkyline: 605 ms
+2026-12-05 03:43:17.085 Simpl[35982:97808] [Simpl] call dashList: 605 ms
+2026-12-05 03:43:17.086 Simpl[35982:97808] [Simpl] call dashList: 606 ms
+2026-12-05 03:43:17.087 Simpl[35982:97808] [Simpl] call today: 606 ms
+2026-12-05 03:43:17.095 Simpl[35982:97808] [Simpl] call today: 615 ms
+2026-12-05 03:43:18.386 Simpl[35982:97808] [Simpl] call snapshot: 1907 ms
+2026-12-05 03:43:18.437 Simpl[35982:97808] [Simpl] open Dashboard: 3936 ms (fetched)
+2026-12-05 03:43:18.582 Simpl[35982:97808] [Simpl] call todayCounts: 1524 ms
+2026-12-05 03:43:18.582 Simpl[35982:97808] [Simpl] call todayCounts: 1524 ms
+2026-12-05 03:43:18.582 Simpl[35982:97808] [Simpl] call todayCounts: 1524 ms
+2026-12-05 03:43:18.582 Simpl[35982:97808] [Simpl] call todayCounts: 1525 ms
+2026-12-05 03:43:18.583 Simpl[35982:97808] [Simpl] call home: 1575 ms
+2026-12-05 03:43:18.696 Simpl[35982:97808] [Simpl] call modules: 1682 ms
+2026-12-05 03:43:18.697 Simpl[35982:97808] [Simpl] call dashSkyline: 1612 ms
+2026-12-05 03:43:18.697 Simpl[35982:97808] [Simpl] call dashSkyline: 1613 ms
+2026-12-05 03:43:18.973 Simpl[35982:97808] [Simpl] open Section Content: 4472 ms (fetched)
+2026-12-05 03:43:18.973 Simpl[35982:97808] [Simpl] call courses: 537 ms
+2026-12-05 03:43:19.198 Simpl[35982:97808] [Simpl] call groups: 225 ms
+2026-12-05 03:43:19.873 Simpl[35982:97808] [Simpl] call moreFromCanvas: 673 ms
+2026-12-05 03:43:23.340 Simpl[35982:97808] [Simpl] shot: another copy of the app is in front; brought forward again

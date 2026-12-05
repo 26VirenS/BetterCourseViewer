@@ -1,0 +1,24 @@
+2026-12-05 03:39:20.644 Simpl[17835:51308] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:22.735 Simpl[17835:51308] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:23.316 Simpl[17835:51308] [Simpl] appear Dashboard: 1117 ms
+2026-12-05 03:39:23.516 Simpl[17835:51308] [Simpl] appear Dashboard: 1316 ms
+2026-12-05 03:39:29.553 Simpl[17835:51308] [Simpl] open Dashboard: 7350 ms (kept)
+2026-12-05 03:39:33.436 Simpl[17835:51308] [Simpl] call quizIntro: 2354 ms
+2026-12-05 03:39:33.760 Simpl[17835:51308] [Simpl] call quietColors: 10439 ms
+2026-12-05 03:39:33.782 Simpl[17835:51308] [Simpl] call dashList: 8505 ms
+2026-12-05 03:39:33.801 Simpl[17835:51308] [Simpl] call dashList: 8530 ms
+2026-12-05 03:39:33.803 Simpl[17835:51308] [Simpl] call dashSkyline: 8544 ms
+2026-12-05 03:39:33.812 Simpl[17835:51308] [Simpl] call dashSkyline: 8552 ms
+2026-12-05 03:39:33.856 Simpl[17835:51308] [Simpl] call todayCounts: 4371 ms
+2026-12-05 03:39:33.856 Simpl[17835:51308] [Simpl] call todayCounts: 4371 ms
+2026-12-05 03:39:33.856 Simpl[17835:51308] [Simpl] call todayCounts: 4366 ms
+2026-12-05 03:39:33.866 Simpl[17835:51308] [Simpl] call today: 8387 ms
+2026-12-05 03:39:33.869 Simpl[17835:51308] [Simpl] call today: 8390 ms
+2026-12-05 03:39:33.871 Simpl[17835:51308] [Simpl] call todayCounts: 4381 ms
+2026-12-05 03:39:34.730 Simpl[17835:51308] [Simpl] call quizBegin: 1294 ms
+2026-12-05 03:39:34.733 Simpl[17835:51308] [Simpl] call snapshot: 4788 ms
+2026-12-05 03:39:38.021 Simpl[17835:51308] [Simpl] open Dashboard: 15814 ms (live)
+2026-12-05 03:39:43.942 Simpl[17835:51308] [Simpl] call courses: 5932 ms
+2026-12-05 03:39:44.649 Simpl[17835:51308] [Simpl] call groups: 706 ms
+2026-12-05 03:39:45.885 Simpl[17835:51308] [Simpl] call moreFromCanvas: 1235 ms
+2026-12-05 03:39:48.238 Simpl[17835:51308] [Simpl] shot: another copy of the app is in front; brought forward again

@@ -1,0 +1,43 @@
+2026-12-05 03:41:11.306 Simpl[29621:83152] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:41:12.904 Simpl[29621:83152] [Simpl] window: the app's screens (no page)
+2026-12-05 03:41:13.441 Simpl[29621:83152] [Simpl] appear Course home: 762 ms
+2026-12-05 03:41:14.043 Simpl[29621:83152] [Simpl] appear Course home: 1363 ms
+2026-12-05 03:41:16.035 Simpl[29621:83152] [Simpl] appear Assignment: 138 ms
+2026-12-05 03:41:16.823 Simpl[29621:83152] [Simpl] call quietColors: 3382 ms
+2026-12-05 03:41:16.826 Simpl[29621:83152] [Simpl] call home: 1514 ms
+2026-12-05 03:41:16.827 Simpl[29621:83152] [Simpl] call home: 1584 ms
+2026-12-05 03:41:16.828 Simpl[29621:83152] [Simpl] call home: 1643 ms
+2026-12-05 03:41:17.731 Simpl[29621:83152] [Simpl] open Course home: 1830 ms (fetched)
+2026-12-05 03:41:17.748 Simpl[29621:83152] [Simpl] call neighbours: 1531 ms
+2026-12-05 03:41:17.828 Simpl[29621:83152] [Simpl] call snapshot: 1929 ms
+2026-12-05 03:41:18.517 Simpl[29621:83152] [Simpl] call assignment: 1722 ms
+2026-12-05 03:41:18.521 Simpl[29621:83152] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-05 03:41:19.014 Simpl[29621:83152] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 6 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-05 03:41:19.567 Simpl[29621:83152] [Simpl] open Assignment: 3667 ms (fetched)
+2026-12-05 03:41:19.593 Simpl[29621:83152] [Simpl] call courses: 1577 ms
+2026-12-05 03:41:19.745 Simpl[29621:83152] [Simpl] call neighbours: 570 ms
+2026-12-05 03:41:19.779 Simpl[29621:83152] [Simpl] call groups: 186 ms
+2026-12-05 03:41:20.076 Simpl[29621:83152] [Simpl] walk: filelink
+2026-12-05 03:41:20.253 Simpl[29621:83152] [Simpl] call moreFromCanvas: 472 ms
+2026-12-05 03:41:20.277 Simpl[29621:83152] [Simpl] call fileInfo: 132 ms
+2026-12-05 03:41:20.390 Simpl[29621:83152] SimplPreview: download.pdf in PDFKit (3 pages)
+2026-12-05 03:41:20.466 Simpl[29621:83152] [files] Preview: 1 item, download.pdf (Simpl's preview window, not downloaded)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:41:20.596 Simpl[29621:83152] [Simpl] walk: file link http://localhost:8800/courses/101/files/f1?wrap=1, Quick Look checked
+2026-12-05 03:41:20.596 Simpl[29621:83152] [Simpl] walk: done
+2026-12-05 03:41:21.686 Simpl[29621:83152] [Simpl] read ahead todayCounts: 11 ms
+2026-12-05 03:41:21.687 Simpl[29621:83152] [Simpl] read ahead today: 12 ms
+2026-12-05 03:41:21.818 Simpl[29621:83152] [Simpl] read ahead dashSkyline: 5 ms
+2026-12-05 03:41:21.819 Simpl[29621:83152] [Simpl] read ahead dashList: 7 ms
+2026-12-05 03:41:21.963 Simpl[29621:83152] [Simpl] read ahead calView: 1 ms
+2026-12-05 03:41:21.970 Simpl[29621:83152] [Simpl] read ahead todo: 8 ms
+2026-12-05 03:41:22.006 Simpl[29621:83152] [Simpl] read ahead calendar: 39 ms
+2026-12-05 03:41:22.116 Simpl[29621:83152] [Simpl] read ahead grades: 14 ms
+2026-12-05 03:41:22.138 Simpl[29621:83152] [Simpl] read ahead notifications: 5 ms
+2026-12-05 03:41:22.252 Simpl[29621:83152] [Simpl] read ahead inbox: 5 ms
+2026-12-05 03:41:22.289 Simpl[29621:83152] [Simpl] read ahead allCourses: 11 ms
+2026-12-05 03:41:22.397 Simpl[29621:83152] [Simpl] read ahead coursesProgress: 11 ms
+2026-12-05 03:41:22.447 Simpl[29621:83152] [Simpl] read ahead home: 11 ms
+2026-12-05 03:41:22.529 Simpl[29621:83152] [Simpl] read ahead home: 12 ms
+2026-12-05 03:41:22.583 Simpl[29621:83152] [Simpl] read ahead home: 6 ms
+2026-12-05 03:41:22.675 Simpl[29621:83152] [Simpl] read ahead home: 4 ms

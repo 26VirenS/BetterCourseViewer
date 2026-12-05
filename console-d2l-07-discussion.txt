@@ -1,0 +1,26 @@
+2026-12-05 03:47:04.390 Simpl[36567:99071] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:47:09.617 Simpl[36567:99071] [Simpl] window: the app's screens (/d2l/home)
+2026-12-05 03:47:10.174 Simpl[36567:99071] [Simpl] appear Dashboard: 2423 ms
+2026-12-05 03:47:10.225 Simpl[36567:99071] [Simpl] appear Course home: 43 ms
+2026-12-05 03:47:10.260 Simpl[36567:99071] [Simpl] appear Dashboard: 78 ms
+2026-12-05 03:47:10.260 Simpl[36567:99071] [Simpl] appear Course home: 78 ms
+2026-12-05 03:47:14.014 Simpl[36567:99071] [Simpl] appear Discussion: 3829 ms
+2026-12-05 03:47:14.673 Simpl[36567:99071] [Simpl] call quietColors: 4502 ms
+2026-12-05 03:47:14.717 Simpl[36567:99071] [Simpl] call dashSkyline: 4488 ms
+2026-12-05 03:47:14.718 Simpl[36567:99071] [Simpl] call dashList: 4489 ms
+2026-12-05 03:47:14.719 Simpl[36567:99071] [Simpl] call today: 4490 ms
+2026-12-05 03:47:14.722 Simpl[36567:99071] [Simpl] call snapshot: 4493 ms
+2026-12-05 03:47:15.103 Simpl[36567:99071] [Simpl] call home: 1233 ms
+2026-12-05 03:47:15.105 Simpl[36567:99071] [Simpl] call home: 1236 ms
+2026-12-05 03:47:15.336 Simpl[36567:99071] [Simpl] call home: 1466 ms
+2026-12-05 03:47:15.569 Simpl[36567:99071] [Simpl] open Course home: 5383 ms (fetched)
+2026-12-05 03:47:15.569 Simpl[36567:99071] [Simpl] call todayCounts: 918 ms
+2026-12-05 03:47:15.569 Simpl[36567:99071] [Simpl] call todayCounts: 917 ms
+2026-12-05 03:47:15.571 Simpl[36567:99071] [Simpl] call dashSkyline: 853 ms
+2026-12-05 03:47:15.587 Simpl[36567:99071] [Simpl] call topic: 930 ms
+2026-12-05 03:47:15.588 Simpl[36567:99071] [Simpl] call courses: 807 ms
+2026-12-05 03:47:16.878 Simpl[36567:99071] [Simpl] open Discussion: 6692 ms (fetched)
+2026-12-05 03:47:16.904 Simpl[36567:99071] [Simpl] call groups: 1063 ms
+2026-12-05 03:47:17.160 Simpl[36567:99071] [Simpl] call neighbours: 970 ms
+2026-12-05 03:47:17.194 Simpl[36567:99071] [Simpl] call moreFromCanvas: 213 ms
+2026-12-05 03:47:19.395 Simpl[36567:99071] [Simpl] shot: another copy of the app is in front; brought forward again

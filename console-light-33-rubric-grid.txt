@@ -1,0 +1,24 @@
+2026-12-05 03:48:22.902 Simpl[43745:116709] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:48:23.855 Simpl[43745:116709] [Simpl] window: the app's screens (no page)
+2026-12-05 03:48:24.229 Simpl[43745:116709] [Simpl] appear Course home: 590 ms
+2026-12-05 03:48:24.725 Simpl[43745:116709] [Simpl] appear Course home: 1086 ms
+2026-12-05 03:48:29.502 Simpl[43745:116709] [Simpl] open Course home: 5863 ms (kept)
+2026-12-05 03:48:29.937 Simpl[43745:116709] [Simpl] appear Assignment: 160 ms
+2026-12-05 03:48:33.806 Simpl[43745:116709] SimplMore group=Assignments
+2026-12-05 03:48:35.478 Simpl[43745:116709] [Simpl] open Assignment: 5701 ms (kept)
+2026-12-05 03:48:35.664 Simpl[43745:116709] [Simpl] call quietColors: 11436 ms
+2026-12-05 03:48:35.668 Simpl[43745:116709] [Simpl] call home: 7775 ms
+2026-12-05 03:48:35.673 Simpl[43745:116709] [Simpl] call home: 7867 ms
+2026-12-05 03:48:35.673 Simpl[43745:116709] [Simpl] call home: 7918 ms
+2026-12-05 03:48:35.674 Simpl[43745:116709] [Simpl] call snapshot: 5897 ms
+2026-12-05 03:48:36.282 Simpl[43745:116709] [Simpl] call neighbours: 6040 ms
+2026-12-05 03:48:36.283 Simpl[43745:116709] [Simpl] call neighbours: 1647 ms
+2026-12-05 03:48:36.859 Simpl[43745:116709] [Simpl] open Course home: 7082 ms (live)
+2026-12-05 03:48:38.224 Simpl[43745:116709] [Simpl] call assignment: 5560 ms
+2026-12-05 03:48:38.424 Simpl[43745:116709] [Simpl] popup rubric: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:48:39.286 Simpl[43745:116709] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-05 03:48:39.378 Simpl[43745:116709] [Simpl] open Assignment: 9601 ms (live)
+2026-12-05 03:48:39.525 Simpl[43745:116709] [Simpl] call courses: 3243 ms
+2026-12-05 03:48:40.018 Simpl[43745:116709] [Simpl] call groups: 492 ms
+2026-12-05 03:48:40.931 Simpl[43745:116709] [Simpl] call moreFromCanvas: 913 ms
+2026-12-05 03:48:50.011 Simpl[43745:116709] [Simpl] popup rubric: 984 × 589, 20 in from the window (sidebar out)

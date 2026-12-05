@@ -1,0 +1,10 @@
+2026-12-05 03:31:59.730 Simpl[7394:24709] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:32:01.738 Simpl[7394:24709] [Simpl] window: the app's screens (no page)
+2026-12-05 03:32:04.011 Simpl[7394:24709] [Simpl] popup tool: 984 × 611, 20 in from the window (sidebar out)
+2026-12-05 03:32:04.043 Simpl[7394:24709] [Simpl] bio launch: gene express:eukaryote:gene=teaching:step=22: teaching gene, eukaryote, codons as a grid, lookup none, step 22 of 99
+2026-12-05 03:32:10.252 Simpl[7394:24709] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:32:11.324 Simpl[7394:24709] [Simpl] call quietColors: 8356 ms
+2026-12-05 03:32:11.389 Simpl[7394:24709] [Simpl] call snapshot: 240 ms
+2026-12-05 03:32:11.921 Simpl[7394:24709] [Simpl] call courses: 445 ms
+2026-12-05 03:32:12.172 Simpl[7394:24709] [Simpl] call groups: 250 ms
+2026-12-05 03:32:13.193 Simpl[7394:24709] [Simpl] call moreFromCanvas: 1020 ms

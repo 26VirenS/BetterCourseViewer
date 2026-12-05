@@ -1,0 +1,30 @@
+2026-12-05 03:42:45.474 Simpl[34860:94946] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:42:47.781 Simpl[34860:94946] [Simpl] window: the app's screens (no page)
+2026-12-05 03:42:48.857 Simpl[34860:94946] [Simpl] appear Course home: 1350 ms
+2026-12-05 03:42:49.328 Simpl[34860:94946] [Simpl] appear Course home: 1822 ms
+2026-12-05 03:42:53.181 Simpl[34860:94946] [Simpl] appear Assignment: 283 ms
+2026-12-05 03:42:54.535 Simpl[34860:94946] [Simpl] call quietColors: 5678 ms
+2026-12-05 03:42:54.537 Simpl[34860:94946] [Simpl] call neighbours: 957 ms
+2026-12-05 03:42:54.537 Simpl[34860:94946] [Simpl] call home: 2169 ms
+2026-12-05 03:42:54.542 Simpl[34860:94946] [Simpl] call snapshot: 1643 ms
+2026-12-05 03:42:55.407 Simpl[34860:94946] [Simpl] call home: 3050 ms
+2026-12-05 03:42:55.408 Simpl[34860:94946] [Simpl] call home: 3228 ms
+2026-12-05 03:42:56.647 Simpl[34860:94946] [Simpl] open Course home: 3743 ms (fetched)
+2026-12-05 03:42:56.679 Simpl[34860:94946] [Simpl] call assignment: 2259 ms
+2026-12-05 03:42:56.681 Simpl[34860:94946] SimplAssignment 1013: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-05 03:42:56.681 Simpl[34860:94946] [Simpl] call courses: 1274 ms
+2026-12-05 03:42:58.134 Simpl[34860:94946] SimplMore group=Collaboration | files=PDF only
+2026-12-05 03:42:59.665 Simpl[34860:94946] [Simpl] open Assignment: 6767 ms (fetched)
+2026-12-05 03:42:59.666 Simpl[34860:94946] [Simpl] popup handin:101/1013: 580 × 560
+2026-12-05 03:43:00.358 Simpl[34860:94946] SimplPhone ready http://192.168.64.12:54605/bvZiioisdh2pl5fcOeCMWg/ (Ethernet)
+2026-12-05 03:43:00.479 Simpl[34860:94946] [Simpl] call convertInfo: 2343 ms
+2026-12-05 03:43:00.761 Simpl[34860:94946] SimplPhone opened
+2026-12-05 03:43:00.926 Simpl[34860:94946] [Simpl] call neighbours: 2016 ms
+2026-12-05 03:43:00.952 Simpl[34860:94946] [Simpl] call groups: 2761 ms
+2026-12-05 03:43:01.762 Simpl[34860:94946] SimplPhone received IMG_0001.jpg 103579 bytes
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-05 03:43:01.983 Simpl[34860:94946] SimplPhone received IMG_0002.jpg 103579 bytes
+2026-12-05 03:43:02.641 Simpl[34860:94946] SimplHandIn added Group project.pdf (1 files)
+2026-12-05 03:43:03.477 Simpl[34860:94946] [Simpl] call moreFromCanvas: 2476 ms
+2026-12-05 03:43:03.644 Simpl[34860:94946] SimplHandIn added Group project.pdf (1 files)
+2026-12-05 03:43:08.914 Simpl[34860:94946] [Simpl] shot: another copy of the app is in front; brought forward again

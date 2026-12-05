@@ -1,0 +1,28 @@
+2026-12-05 03:41:23.888 Simpl[30023:84200] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:41:26.075 Simpl[30023:84200] [Simpl] window: the app's screens (/)
+2026-12-05 03:41:26.193 Simpl[30023:84200] [Simpl] appear Dashboard: 1935 ms
+2026-12-05 03:41:26.208 Simpl[30023:84200] [Simpl] appear Dashboard: 1950 ms
+2026-12-05 03:41:26.668 Simpl[30023:84200] [Simpl] call quietColors: 473 ms
+2026-12-05 03:41:26.699 Simpl[30023:84200] [Simpl] call dashSkyline: 134 ms
+2026-12-05 03:41:26.701 Simpl[30023:84200] [Simpl] call dashSkyline: 136 ms
+2026-12-05 03:41:26.728 Simpl[30023:84200] [Simpl] call dashList: 164 ms
+2026-12-05 03:41:26.729 Simpl[30023:84200] [Simpl] call dashList: 164 ms
+2026-12-05 03:41:26.813 Simpl[30023:84200] [Simpl] call todayCounts: 234 ms
+2026-12-05 03:41:26.813 Simpl[30023:84200] [Simpl] call todayCounts: 234 ms
+2026-12-05 03:41:26.813 Simpl[30023:84200] [Simpl] call todayCounts: 234 ms
+2026-12-05 03:41:26.813 Simpl[30023:84200] [Simpl] call todayCounts: 234 ms
+2026-12-05 03:41:26.814 Simpl[30023:84200] [Simpl] call today: 249 ms
+2026-12-05 03:41:26.814 Simpl[30023:84200] [Simpl] call dashSkyline: 113 ms
+2026-12-05 03:41:26.814 Simpl[30023:84200] [Simpl] call dashSkyline: 115 ms
+2026-12-05 03:41:26.815 Simpl[30023:84200] [Simpl] call snapshot: 736 ms
+2026-12-05 03:41:26.844 Simpl[30023:84200] [Simpl] call today: 279 ms
+2026-12-05 03:41:27.571 Simpl[30023:84200] [Simpl] open Dashboard: 3312 ms (fetched)
+2026-12-05 03:41:27.576 Simpl[30023:84200] [Simpl] call courses: 732 ms
+2026-12-05 03:41:27.838 Simpl[30023:84200] [Simpl] call groups: 262 ms
+2026-12-05 03:41:28.475 Simpl[30023:84200] [Simpl] call moreFromCanvas: 636 ms
+2026-12-05 03:41:30.847 Simpl[30023:84200] [Simpl] live: dashboard unchanged · 0 reads · 0 redraws
+2026-12-05 03:41:32.749 Simpl[30023:84200] [Simpl] live: dev change done made (assignment:1009)
+2026-12-05 03:41:34.894 Simpl[30023:84200] [Simpl] live: dashboard updated counters,day,greeting,list,sidebar · 15 reads · 2 redraws
+2026-12-05 03:41:38.939 Simpl[30023:84200] [Simpl] live: dashboard unchanged · 15 reads · 0 redraws
+2026-12-05 03:41:43.031 Simpl[30023:84200] [Simpl] live: dashboard unchanged · 15 reads · 0 redraws
+2026-12-05 03:41:47.173 Simpl[30023:84200] [Simpl] live: dashboard unchanged · 15 reads · 0 redraws

@@ -1,0 +1,22 @@
+2026-12-05 03:32:11.906 Simpl[7650:25333] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:32:13.105 Simpl[7650:25333] [Simpl] window: the app's screens (no page)
+2026-12-05 03:32:13.547 Simpl[7650:25333] [Simpl] appear Course home: 536 ms
+2026-12-05 03:32:13.923 Simpl[7650:25333] [Simpl] appear Course home: 938 ms
+2026-12-05 03:32:15.988 Simpl[7650:25333] [Simpl] open Course home: 3001 ms (kept)
+2026-12-05 03:32:16.617 Simpl[7650:25333] [Simpl] appear Assignment: 321 ms
+2026-12-05 03:32:18.130 Simpl[7650:25333] [Simpl] call quietColors: 4607 ms
+2026-12-05 03:32:18.131 Simpl[7650:25333] [Simpl] call home: 2698 ms
+2026-12-05 03:32:18.132 Simpl[7650:25333] [Simpl] call home: 2733 ms
+2026-12-05 03:32:18.132 Simpl[7650:25333] [Simpl] call neighbours: 1059 ms
+2026-12-05 03:32:18.133 Simpl[7650:25333] [Simpl] call home: 2798 ms
+2026-12-05 03:32:18.417 Simpl[7650:25333] [Simpl] call snapshot: 2122 ms
+2026-12-05 03:32:18.499 Simpl[7650:25333] [Simpl] call assignment: 569 ms
+2026-12-05 03:32:18.554 Simpl[7650:25333] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-05 03:32:18.554 Simpl[7650:25333] [Simpl] open Course home: 2259 ms (live)
+2026-12-05 03:32:19.925 Simpl[7650:25333] SimplMore group=Effort
+2026-12-05 03:32:21.509 Simpl[7650:25333] [Simpl] open Assignment: 5212 ms (fetched)
+2026-12-05 03:32:21.509 Simpl[7650:25333] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-05 03:32:22.672 Simpl[7650:25333] [Simpl] call neighbours: 2398 ms
+2026-12-05 03:32:22.673 Simpl[7650:25333] [Simpl] call courses: 4173 ms
+2026-12-05 03:32:23.752 Simpl[7650:25333] [Simpl] call groups: 1058 ms
+2026-12-05 03:32:25.499 Simpl[7650:25333] [Simpl] call moreFromCanvas: 1745 ms

@@ -1,0 +1,25 @@
+2026-12-05 03:32:39.302 Simpl[7892:25614] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:32:43.078 Simpl[7892:25614] [Simpl] window: the app's screens (no page)
+2026-12-05 03:32:44.088 Simpl[7892:25614] [Simpl] appear Dashboard: 1841 ms
+2026-12-05 03:32:44.904 Simpl[7892:25614] [Simpl] appear Dashboard: 2655 ms
+2026-12-05 03:32:56.789 Simpl[7892:25614] [Simpl] open Dashboard: 14542 ms (kept)
+2026-12-05 03:32:58.569 Simpl[7892:25614] [Simpl] call quietColors: 14486 ms
+2026-12-05 03:32:58.715 Simpl[7892:25614] [Simpl] call dashList: 9082 ms
+2026-12-05 03:32:58.717 Simpl[7892:25614] [Simpl] call dashList: 9086 ms
+2026-12-05 03:32:58.738 Simpl[7892:25614] [Simpl] call today: 8906 ms
+2026-12-05 03:32:58.740 Simpl[7892:25614] [Simpl] call snapshot: 292 ms
+2026-12-05 03:33:01.491 Simpl[7892:25614] [Simpl] call today: 11660 ms
+2026-12-05 03:33:01.496 Simpl[7892:25614] [Simpl] call todayCounts: 4835 ms
+2026-12-05 03:33:01.496 Simpl[7892:25614] [Simpl] call todayCounts: 4839 ms
+2026-12-05 03:33:01.507 Simpl[7892:25614] [Simpl] open Dashboard: 19260 ms (live)
+2026-12-05 03:33:01.507 Simpl[7892:25614] [Simpl] counter: today fades in (Reduce Motion)
+2026-12-05 03:33:02.472 Simpl[7892:25614] [Simpl] counter: today fades in (Reduce Motion)
+2026-12-05 03:33:03.505 Simpl[7892:25614] [Simpl] call todayCounts: 6849 ms
+2026-12-05 03:33:03.506 Simpl[7892:25614] [Simpl] call todayCounts: 6849 ms
+2026-12-05 03:33:03.506 Simpl[7892:25614] [Simpl] call dashSkyline: 13873 ms
+2026-12-05 03:33:03.506 Simpl[7892:25614] [Simpl] call dashSkyline: 13875 ms
+2026-12-05 03:33:03.584 Simpl[7892:25614] [Simpl] call courses: 4190 ms
+2026-12-05 03:33:03.585 Simpl[7892:25614] [Simpl] call todaySheet: 1644 ms
+2026-12-05 03:33:04.936 Simpl[7892:25614] [Simpl] call groups: 1352 ms
+2026-12-05 03:33:07.745 Simpl[7892:25614] [Simpl] call moreFromCanvas: 2807 ms
+2026-12-05 03:33:07.759 Simpl[7892:25614] [Simpl] call assignment: 1095 ms

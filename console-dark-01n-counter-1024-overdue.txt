@@ -1,0 +1,24 @@
+2026-12-05 03:40:28.352 Simpl[27884:78723] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:40:28.832 Simpl[27884:78723] [Simpl] window: the app's screens (no page)
+2026-12-05 03:40:28.998 Simpl[27884:78723] [Simpl] appear Dashboard: 249 ms
+2026-12-05 03:40:29.121 Simpl[27884:78723] [Simpl] appear Dashboard: 372 ms
+2026-12-05 03:40:31.177 Simpl[27884:78723] [Simpl] open Dashboard: 2427 ms (kept)
+2026-12-05 03:40:32.715 Simpl[27884:78723] [Simpl] call quietColors: 3715 ms
+2026-12-05 03:40:32.718 Simpl[27884:78723] [Simpl] call dashList: 3013 ms
+2026-12-05 03:40:32.718 Simpl[27884:78723] [Simpl] call dashList: 3015 ms
+2026-12-05 03:40:32.720 Simpl[27884:78723] [Simpl] call today: 2957 ms
+2026-12-05 03:40:32.721 Simpl[27884:78723] [Simpl] call todayCounts: 1561 ms
+2026-12-05 03:40:32.721 Simpl[27884:78723] [Simpl] call snapshot: 1053 ms
+2026-12-05 03:40:32.996 Simpl[27884:78723] [Simpl] call todayCounts: 1836 ms
+2026-12-05 03:40:32.997 Simpl[27884:78723] [Simpl] call today: 3234 ms
+2026-12-05 03:40:33.590 Simpl[27884:78723] [Simpl] counter: overdue fades in (Reduce Motion)
+2026-12-05 03:40:33.604 Simpl[27884:78723] [Simpl] open Dashboard: 4852 ms (live)
+2026-12-05 03:40:35.790 Simpl[27884:78723] [Simpl] counter: overdue fades in (Reduce Motion)
+2026-12-05 03:40:36.675 Simpl[27884:78723] [Simpl] call todayCounts: 5513 ms
+2026-12-05 03:40:36.676 Simpl[27884:78723] [Simpl] call courses: 3678 ms
+2026-12-05 03:40:36.677 Simpl[27884:78723] [Simpl] call todayCounts: 5515 ms
+2026-12-05 03:40:36.678 Simpl[27884:78723] [Simpl] call dashSkyline: 6972 ms
+2026-12-05 03:40:36.679 Simpl[27884:78723] [Simpl] call dashSkyline: 6973 ms
+2026-12-05 03:40:37.487 Simpl[27884:78723] [Simpl] call todaySheet: 1179 ms
+2026-12-05 03:40:38.321 Simpl[27884:78723] [Simpl] call groups: 1643 ms
+2026-12-05 03:40:39.333 Simpl[27884:78723] [Simpl] call moreFromCanvas: 1011 ms

@@ -1,0 +1,10 @@
+2026-12-05 03:41:44.650 Simpl[23708:66470] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:41:46.361 Simpl[23708:66470] [Simpl] window: the app's screens (no page)
+2026-12-05 03:41:50.436 Simpl[23708:66470] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:42:05.701 Simpl[23708:66470] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:42:08.036 Simpl[23708:66470] [Simpl] call snapshot: 463 ms
+2026-12-05 03:42:08.750 Simpl[23708:66470] [Simpl] call quietColors: 19965 ms
+2026-12-05 03:42:08.751 Simpl[23708:66470] [Simpl] call courses: 561 ms
+2026-12-05 03:42:08.952 Simpl[23708:66470] [Simpl] call groups: 201 ms
+2026-12-05 03:42:10.259 Simpl[23708:66470] [Simpl] call moreFromCanvas: 1305 ms
+2026-12-05 03:42:13.401 Simpl[23708:66470] [Simpl] shot: another copy of the app is in front; brought forward again

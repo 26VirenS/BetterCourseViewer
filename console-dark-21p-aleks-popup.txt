@@ -1,0 +1,31 @@
+2026-12-05 03:39:06.933 Simpl[24453:69715] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:08.440 Simpl[24453:69715] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:08.918 Simpl[24453:69715] [Simpl] appear Dashboard: 682 ms
+2026-12-05 03:39:09.307 Simpl[24453:69715] [Simpl] appear Dashboard: 1071 ms
+2026-12-05 03:39:12.144 Simpl[24453:69715] [Simpl] open Dashboard: 3906 ms (kept)
+2026-12-05 03:39:12.898 Simpl[24453:69715] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:39:13.344 Simpl[24453:69715] [Simpl] call quietColors: 4426 ms
+2026-12-05 03:39:13.345 Simpl[24453:69715] [Simpl] call toolLaunch: 326 ms
+2026-12-05 03:39:13.345 Simpl[24453:69715] [Simpl] aleks popup: opened
+2026-12-05 03:39:13.489 Simpl[24453:69715] [Simpl] call dashList: 3273 ms
+2026-12-05 03:39:13.490 Simpl[24453:69715] [Simpl] call dashList: 3327 ms
+2026-12-05 03:39:13.490 Simpl[24453:69715] [Simpl] call today: 3108 ms
+2026-12-05 03:39:13.493 Simpl[24453:69715] [Simpl] call today: 3112 ms
+2026-12-05 03:39:13.494 Simpl[24453:69715] [Simpl] call todayCounts: 1357 ms
+2026-12-05 03:39:13.494 Simpl[24453:69715] [Simpl] call todayCounts: 1358 ms
+2026-12-05 03:39:13.495 Simpl[24453:69715] [Simpl] call todayCounts: 1358 ms
+2026-12-05 03:39:13.495 Simpl[24453:69715] [Simpl] call todayCounts: 1358 ms
+2026-12-05 03:39:13.495 Simpl[24453:69715] [Simpl] call dashSkyline: 3279 ms
+2026-12-05 03:39:13.496 Simpl[24453:69715] [Simpl] call dashSkyline: 3333 ms
+2026-12-05 03:39:13.658 Simpl[24453:69715] [Simpl] open Dashboard: 5420 ms (live)
+2026-12-05 03:39:13.762 Simpl[24453:69715] [Simpl] call snapshot: 1073 ms
+2026-12-05 03:39:14.418 Simpl[24453:69715] [Simpl] call courses: 573 ms
+2026-12-05 03:39:14.763 Simpl[24453:69715] [Simpl] aleks popup: front end, buttons Explanation, Recheck
+2026-12-05 03:39:14.763 Simpl[24453:69715] [Simpl] aleks popup: the question drawn for dark glass
+2026-12-05 03:39:14.763 Simpl[24453:69715] [Simpl] aleks popup: rail heard, topic progress 0 of 5
+2026-12-05 03:39:14.763 Simpl[24453:69715] [Simpl] look popup: page at 69% (its 1024 wide in 703)
+2026-12-05 03:39:14.763 Simpl[24453:69715] [Simpl] aleks look: drawn in localhost:8800, Check found, 5 tools
+2026-12-05 03:39:14.935 Simpl[24453:69715] [Simpl] call groups: 515 ms
+2026-12-05 03:39:15.801 Simpl[24453:69715] [Simpl] call moreFromCanvas: 865 ms
+2026-12-05 03:39:21.530 Simpl[24453:69715] [Simpl] popup look: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:39:27.041 Simpl[24453:69715] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)

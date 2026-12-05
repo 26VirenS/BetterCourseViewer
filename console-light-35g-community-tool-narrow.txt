@@ -1,0 +1,11 @@
+2026-12-05 03:40:31.956 Simpl[28844:80074] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:40:34.238 Simpl[28844:80074] [Simpl] window: the app's screens (no page)
+2026-12-05 03:40:42.827 Simpl[28844:80074] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-05 03:40:42.945 Simpl[28844:80074] community tools: added mocktip (Tip Splitter, version 1)
+2026-12-05 03:40:43.408 Simpl[28844:80074] [Simpl] popup tool: 740 × 591, 20 in from the window (sidebar away)
+2026-12-05 03:40:43.988 Simpl[28844:80074] community tools: mocktip worked out: Each pays, rounded up 26 $ · Tip 11.59 $ · Total 75.99 $
+2026-12-05 03:40:47.630 Simpl[28844:80074] [Simpl] call quietColors: 12036 ms
+2026-12-05 03:40:47.808 Simpl[28844:80074] [Simpl] call snapshot: 889 ms
+2026-12-05 03:40:48.487 Simpl[28844:80074] [Simpl] call courses: 585 ms
+2026-12-05 03:40:49.024 Simpl[28844:80074] [Simpl] call groups: 537 ms
+2026-12-05 03:40:49.888 Simpl[28844:80074] [Simpl] call moreFromCanvas: 864 ms

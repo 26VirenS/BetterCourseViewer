@@ -1,0 +1,25 @@
+2026-12-05 03:36:28.874 Simpl[17955:52842] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:36:33.046 Simpl[17955:52842] [Simpl] window: the app's screens (no page)
+2026-12-05 03:36:33.559 Simpl[17955:52842] [Simpl] appear Dashboard: 947 ms
+2026-12-05 03:36:33.715 Simpl[17955:52842] [Simpl] appear Dashboard: 1103 ms
+2026-12-05 03:36:36.903 Simpl[17955:52842] [Simpl] open Dashboard: 4289 ms (kept)
+2026-12-05 03:36:38.060 Simpl[17955:52842] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:36:40.249 Simpl[17955:52842] [Simpl] call quietColors: 6688 ms
+2026-12-05 03:36:40.253 Simpl[17955:52842] [Simpl] call today: 5096 ms
+2026-12-05 03:36:40.254 Simpl[17955:52842] [Simpl] call today: 5097 ms
+2026-12-05 03:36:40.254 Simpl[17955:52842] [Simpl] call todayCounts: 3369 ms
+2026-12-05 03:36:40.255 Simpl[17955:52842] [Simpl] call todayCounts: 3369 ms
+2026-12-05 03:36:40.257 Simpl[17955:52842] [Simpl] call dashSkyline: 5259 ms
+2026-12-05 03:36:40.258 Simpl[17955:52842] [Simpl] call todayCounts: 3373 ms
+2026-12-05 03:36:40.258 Simpl[17955:52842] [Simpl] call todayCounts: 3374 ms
+2026-12-05 03:36:40.259 Simpl[17955:52842] [Simpl] call dashList: 5260 ms
+2026-12-05 03:36:40.260 Simpl[17955:52842] [Simpl] call dashSkyline: 5262 ms
+2026-12-05 03:36:40.260 Simpl[17955:52842] [Simpl] call snapshot: 2647 ms
+2026-12-05 03:36:40.403 Simpl[17955:52842] [Simpl] call dashList: 5405 ms
+2026-12-05 03:36:40.868 Simpl[17955:52842] [Simpl] alta: view made 17 ms · asked 369 ms · page given · page 2918 ms · question 3060 ms · shown 3063 ms (question, quiet 131 ms, 132 ms after DOMContentLoaded)
+2026-12-05 03:36:40.944 Simpl[17955:52842] [Simpl] open Dashboard: 8328 ms (live)
+2026-12-05 03:36:41.075 Simpl[17955:52842] [Simpl] call assignment: 919 ms
+2026-12-05 03:36:41.091 Simpl[17955:52842] [Simpl] call courses: 688 ms
+2026-12-05 03:36:41.321 Simpl[17955:52842] [Simpl] call groups: 229 ms
+2026-12-05 03:36:42.031 Simpl[17955:52842] [Simpl] call moreFromCanvas: 710 ms
+2026-12-05 03:36:52.309 Simpl[17955:52842] [Simpl] popup alta: 984 × 589, 20 in from the window (sidebar out)

@@ -1,0 +1,30 @@
+2026-12-05 03:38:49.236 Simpl[23845:68150] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:49.913 Simpl[23845:68150] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:50.196 Simpl[23845:68150] [Simpl] appear Dashboard: 379 ms
+2026-12-05 03:38:50.390 Simpl[23845:68150] [Simpl] appear Dashboard: 573 ms
+2026-12-05 03:38:54.036 Simpl[23845:68150] [Simpl] open Dashboard: 4218 ms (kept)
+2026-12-05 03:38:54.995 Simpl[23845:68150] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:38:56.172 Simpl[23845:68150] [Simpl] call toolLaunch: 931 ms
+2026-12-05 03:38:56.172 Simpl[23845:68150] [Simpl] macmillan popup: opened
+2026-12-05 03:38:56.410 Simpl[23845:68150] [Simpl] call quietColors: 6210 ms
+2026-12-05 03:38:56.485 Simpl[23845:68150] [Simpl] call today: 4582 ms
+2026-12-05 03:38:56.485 Simpl[23845:68150] [Simpl] call today: 4582 ms
+2026-12-05 03:38:56.487 Simpl[23845:68150] [Simpl] call dashSkyline: 4778 ms
+2026-12-05 03:38:56.489 Simpl[23845:68150] [Simpl] call dashSkyline: 4785 ms
+2026-12-05 03:38:56.490 Simpl[23845:68150] [Simpl] call todayCounts: 2477 ms
+2026-12-05 03:38:56.496 Simpl[23845:68150] [Simpl] call todayCounts: 2483 ms
+2026-12-05 03:38:56.496 Simpl[23845:68150] [Simpl] call todayCounts: 2483 ms
+2026-12-05 03:38:56.496 Simpl[23845:68150] [Simpl] call todayCounts: 2484 ms
+2026-12-05 03:38:56.499 Simpl[23845:68150] [Simpl] call dashList: 4789 ms
+2026-12-05 03:38:56.513 Simpl[23845:68150] [Simpl] call snapshot: 2115 ms
+2026-12-05 03:38:56.693 Simpl[23845:68150] [Simpl] call dashList: 4990 ms
+2026-12-05 03:38:58.104 Simpl[23845:68150] [Simpl] open Dashboard: 8279 ms (live)
+2026-12-05 03:38:58.515 Simpl[23845:68150] [Simpl] call courses: 1821 ms
+2026-12-05 03:38:59.293 Simpl[23845:68150] [Simpl] call groups: 776 ms
+2026-12-05 03:39:00.209 Simpl[23845:68150] [Simpl] macmillan popup: front end, buttons Resources, Solution, Next Question
+2026-12-05 03:39:00.209 Simpl[23845:68150] [Simpl] macmillan popup: the question drawn for light glass
+2026-12-05 03:39:00.209 Simpl[23845:68150] [Simpl] macmillan popup: rail heard, 4 questions, 1 done, question 1 open
+2026-12-05 03:39:00.210 Simpl[23845:68150] [Simpl] look popup: page at 69% (its 1016 wide in 703)
+2026-12-05 03:39:00.211 Simpl[23845:68150] [Simpl] macmillan look: drawn in localhost:8800, 4 questions, item-1-success-row marked
+2026-12-05 03:39:00.920 Simpl[23845:68150] [Simpl] call moreFromCanvas: 1615 ms
+2026-12-05 03:39:19.914 Simpl[23845:68150] [Simpl] shot: another copy of the app is in front; brought forward again

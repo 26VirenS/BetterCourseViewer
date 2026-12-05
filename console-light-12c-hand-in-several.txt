@@ -1,0 +1,32 @@
+2026-12-05 03:44:54.728 Simpl[31693:86767] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:44:56.360 Simpl[31693:86767] [Simpl] window: the app's screens (no page)
+2026-12-05 03:44:56.773 Simpl[31693:86767] [Simpl] appear Course home: 609 ms
+2026-12-05 03:44:57.196 Simpl[31693:86767] [Simpl] appear Course home: 1031 ms
+2026-12-05 03:45:00.383 Simpl[31693:86767] [Simpl] open Course home: 4217 ms (kept)
+2026-12-05 03:45:01.294 Simpl[31693:86767] [Simpl] appear Assignment: 439 ms
+2026-12-05 03:45:03.965 Simpl[31693:86767] SimplMore group=Effort
+2026-12-05 03:45:07.433 Simpl[31693:86767] [Simpl] open Assignment: 6575 ms (kept)
+2026-12-05 03:45:07.557 Simpl[31693:86767] [Simpl] call quietColors: 10778 ms
+2026-12-05 03:45:08.048 Simpl[31693:86767] [Simpl] call neighbours: 2098 ms
+2026-12-05 03:45:08.048 Simpl[31693:86767] [Simpl] call neighbours: 6397 ms
+2026-12-05 03:45:08.049 Simpl[31693:86767] [Simpl] call home: 8784 ms
+2026-12-05 03:45:08.077 Simpl[31693:86767] [Simpl] call home: 8919 ms
+2026-12-05 03:45:08.080 Simpl[31693:86767] [Simpl] call snapshot: 7220 ms
+2026-12-05 03:45:08.573 Simpl[31693:86767] [Simpl] call home: 9359 ms
+2026-12-05 03:45:08.955 Simpl[31693:86767] [Simpl] call assignment: 5734 ms
+2026-12-05 03:45:08.955 Simpl[31693:86767] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-05 03:45:08.955 Simpl[31693:86767] [Simpl] open Course home: 8097 ms (live)
+2026-12-05 03:45:11.249 Simpl[31693:86767] [Simpl] open Assignment: 10388 ms (live)
+2026-12-05 03:45:11.249 Simpl[31693:86767] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-05 03:45:11.276 Simpl[31693:86767] [Simpl] call courses: 2700 ms
+2026-12-05 03:45:12.080 Simpl[31693:86767] [Simpl] call groups: 801 ms
+2026-12-05 03:45:12.721 Simpl[31693:86767] SimplHandIn adding 3 files at once
+2026-12-05 03:45:12.728 Simpl[31693:86767] SimplHandIn added calendar.png (1 files)
+2026-12-05 03:45:12.731 Simpl[31693:86767] SimplHandIn added grades.png (2 files)
+2026-12-05 03:45:12.734 Simpl[31693:86767] SimplHandIn added dashboard.png (3 files)
+2026-12-05 03:45:12.945 Simpl[31693:86767] SimplHandIn added 3 files at once: 3 in
+2026-12-05 03:45:13.011 Simpl[31693:86767] SimplPreview: dashboard.png in Quick Look
+2026-12-05 03:45:13.429 Simpl[31693:86767] [Simpl] popup handin:101/1012: 977 × 560
+2026-12-05 03:45:15.745 Simpl[31693:86767] [Simpl] call moreFromCanvas: 3663 ms
+2026-12-05 03:45:17.210 Simpl[31693:86767] [Simpl] what's new: 5 highlights of 31 notes from 18 versions (1.3.207 to 1.3.226), 2 for developers left out: Beta Updates; Tool Bubbles; More Details; Export Questions; Every Question at Once
+2026-12-05 03:45:18.807 Simpl[31693:86767] [Simpl] popup whatsnew: 500 × 560

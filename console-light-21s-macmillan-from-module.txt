@@ -1,0 +1,32 @@
+2026-12-05 03:45:50.179 Simpl[37554:100952] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:45:52.344 Simpl[37554:100952] [Simpl] window: the app's screens (no page)
+2026-12-05 03:45:53.076 Simpl[37554:100952] [Simpl] appear Dashboard: 1159 ms
+2026-12-05 03:45:53.436 Simpl[37554:100952] [Simpl] appear Dashboard: 1519 ms
+2026-12-05 03:46:01.337 Simpl[37554:100952] [Simpl] open Dashboard: 9419 ms (kept)
+2026-12-05 03:46:04.726 Simpl[37554:100952] [Simpl] call quietColors: 11652 ms
+2026-12-05 03:46:04.728 Simpl[37554:100952] [Simpl] call dashList: 6692 ms
+2026-12-05 03:46:04.730 Simpl[37554:100952] [Simpl] call dashList: 6697 ms
+2026-12-05 03:46:04.732 Simpl[37554:100952] [Simpl] call today: 6458 ms
+2026-12-05 03:46:04.738 Simpl[37554:100952] [Simpl] call today: 6464 ms
+2026-12-05 03:46:04.742 Simpl[37554:100952] [Simpl] call modules: 3074 ms
+2026-12-05 03:46:04.746 Simpl[37554:100952] [Simpl] macmillan popup: opened from a module (its tool on lmslink.bfwpub.com)
+2026-12-05 03:46:06.213 Simpl[37554:100952] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:46:06.799 Simpl[37554:100952] [Simpl] open Dashboard: 14881 ms (live)
+2026-12-05 03:46:06.904 Simpl[37554:100952] [Simpl] call toolLaunch: 469 ms
+2026-12-05 03:46:06.905 Simpl[37554:100952] [Simpl] macmillan popup: opened
+2026-12-05 03:46:07.275 Simpl[37554:100952] [Simpl] call snapshot: 5608 ms
+2026-12-05 03:46:07.574 Simpl[37554:100952] [Simpl] call todayCounts: 6263 ms
+2026-12-05 03:46:07.576 Simpl[37554:100952] [Simpl] call todayCounts: 6266 ms
+2026-12-05 03:46:07.576 Simpl[37554:100952] [Simpl] call todayCounts: 6266 ms
+2026-12-05 03:46:07.577 Simpl[37554:100952] [Simpl] call todayCounts: 6267 ms
+2026-12-05 03:46:07.579 Simpl[37554:100952] [Simpl] call dashSkyline: 9544 ms
+2026-12-05 03:46:07.581 Simpl[37554:100952] [Simpl] call dashSkyline: 9548 ms
+2026-12-05 03:46:10.673 Simpl[37554:100952] [Simpl] popup look: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:46:11.235 Simpl[37554:100952] [Simpl] call courses: 3708 ms
+2026-12-05 03:46:11.813 Simpl[37554:100952] [Simpl] macmillan popup: cover heard, 4 questions, 5 grading settings
+2026-12-05 03:46:11.814 Simpl[37554:100952] [Simpl] macmillan popup: rail heard, 0 questions, 0 done, question 0 open
+2026-12-05 03:46:11.816 Simpl[37554:100952] [Simpl] look popup: page at 69% (its 1024 wide in 703)
+2026-12-05 03:46:12.076 Simpl[37554:100952] [Simpl] call groups: 837 ms
+2026-12-05 03:46:15.079 Simpl[37554:100952] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:46:15.349 Simpl[37554:100952] [Simpl] call moreFromCanvas: 3272 ms
+2026-12-05 03:46:18.017 Simpl[37554:100952] [Simpl] shot: another copy of the app is in front; brought forward again

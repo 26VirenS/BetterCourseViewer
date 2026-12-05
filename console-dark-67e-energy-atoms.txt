@@ -1,0 +1,10 @@
+2026-12-05 03:36:20.791 Simpl[17838:51738] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:36:21.964 Simpl[17838:51738] [Simpl] window: the app's screens (no page)
+2026-12-05 03:36:25.039 Simpl[17838:51738] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:36:25.553 Simpl[17838:51738] [Simpl] bio launch: energy atoms:trace=carbon:step=4: carbon, step 4
+2026-12-05 03:36:29.458 Simpl[17838:51738] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:36:30.754 Simpl[17838:51738] [Simpl] call quietColors: 7500 ms
+2026-12-05 03:36:30.819 Simpl[17838:51738] [Simpl] call snapshot: 231 ms
+2026-12-05 03:36:31.649 Simpl[17838:51738] [Simpl] call courses: 760 ms
+2026-12-05 03:36:32.068 Simpl[17838:51738] [Simpl] call groups: 419 ms
+2026-12-05 03:36:32.796 Simpl[17838:51738] [Simpl] call moreFromCanvas: 722 ms

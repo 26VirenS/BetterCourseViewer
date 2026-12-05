@@ -1,0 +1,24 @@
+2026-12-05 03:38:47.366 Simpl[23739:67877] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:49.068 Simpl[23739:67877] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:49.375 Simpl[23739:67877] [Simpl] appear Dashboard: 659 ms
+2026-12-05 03:38:49.695 Simpl[23739:67877] [Simpl] appear Dashboard: 979 ms
+2026-12-05 03:38:52.254 Simpl[23739:67877] [Simpl] open Dashboard: 3537 ms (kept)
+2026-12-05 03:38:52.755 Simpl[23739:67877] [Simpl] call quietColors: 3379 ms
+2026-12-05 03:38:52.756 Simpl[23739:67877] [Simpl] call dashList: 2124 ms
+2026-12-05 03:38:52.770 Simpl[23739:67877] [Simpl] call dashList: 2131 ms
+2026-12-05 03:38:52.781 Simpl[23739:67877] [Simpl] call dashSkyline: 2140 ms
+2026-12-05 03:38:52.783 Simpl[23739:67877] [Simpl] call dashSkyline: 2150 ms
+2026-12-05 03:38:52.783 Simpl[23739:67877] [Simpl] call snapshot: 298 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call todayCounts: 1270 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call todayCounts: 1270 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call todayCounts: 1270 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call todayCounts: 1270 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call today: 2753 ms
+2026-12-05 03:38:53.516 Simpl[23739:67877] [Simpl] call today: 2753 ms
+2026-12-05 03:38:53.805 Simpl[23739:67877] [Simpl] counter: next grows, held 0.5 of the way
+2026-12-05 03:38:53.808 Simpl[23739:67877] [Simpl] open Dashboard: 5089 ms (live)
+2026-12-05 03:38:54.161 Simpl[23739:67877] [Simpl] call courses: 1114 ms
+2026-12-05 03:38:54.164 Simpl[23739:67877] [Simpl] counter: next grows, held 0.5 of the way
+2026-12-05 03:38:56.123 Simpl[23739:67877] [Simpl] call todaySheet: 1047 ms
+2026-12-05 03:38:57.162 Simpl[23739:67877] [Simpl] call groups: 2998 ms
+2026-12-05 03:38:58.826 Simpl[23739:67877] [Simpl] call moreFromCanvas: 1661 ms

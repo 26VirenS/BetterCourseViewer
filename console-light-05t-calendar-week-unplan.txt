@@ -1,0 +1,14 @@
+2026-12-05 03:39:31.772 Simpl[18264:52381] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:34.143 Simpl[18264:52381] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:37.008 Simpl[18264:52381] [Simpl] appear Calendar: 3621 ms
+2026-12-05 03:39:38.338 Simpl[18264:52381] [Simpl] appear Calendar: 4950 ms
+2026-12-05 03:39:47.426 Simpl[18264:52381] [Simpl] call quietColors: 10413 ms
+2026-12-05 03:39:47.428 Simpl[18264:52381] [Simpl] call snapshot: 218 ms
+2026-12-05 03:39:48.074 Simpl[18264:52381] [Simpl] call courses: 564 ms
+2026-12-05 03:39:48.224 Simpl[18264:52381] [Simpl] call calendar: 9878 ms
+2026-12-05 03:39:48.227 Simpl[18264:52381] [Simpl] call calendar: 11211 ms
+2026-12-05 03:39:50.040 Simpl[18264:52381] [Simpl] calendar head: one line, its tools named: none
+2026-12-05 03:39:52.996 Simpl[18264:52381] [Simpl] open Calendar: 19601 ms (fetched)
+2026-12-05 03:39:53.074 Simpl[18264:52381] [Simpl] call groups: 4997 ms
+2026-12-05 03:39:53.555 Simpl[18264:52381] [Simpl] call todo: 558 ms
+2026-12-05 03:39:56.709 Simpl[18264:52381] [Simpl] call moreFromCanvas: 3631 ms

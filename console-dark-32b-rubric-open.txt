@@ -1,0 +1,21 @@
+2026-12-05 03:46:02.599 Simpl[34366:93442] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:46:04.314 Simpl[34366:93442] [Simpl] window: the app's screens (no page)
+2026-12-05 03:46:05.010 Simpl[34366:93442] [Simpl] appear Course home: 918 ms
+2026-12-05 03:46:05.452 Simpl[34366:93442] [Simpl] appear Course home: 1361 ms
+2026-12-05 03:46:09.497 Simpl[34366:93442] [Simpl] appear Assignment: 266 ms
+2026-12-05 03:46:12.687 Simpl[34366:93442] [Simpl] call quietColors: 7676 ms
+2026-12-05 03:46:12.689 Simpl[34366:93442] [Simpl] call neighbours: 2458 ms
+2026-12-05 03:46:12.691 Simpl[34366:93442] [Simpl] call home: 7676 ms
+2026-12-05 03:46:12.692 Simpl[34366:93442] [Simpl] call snapshot: 3458 ms
+2026-12-05 03:46:13.133 Simpl[34366:93442] [Simpl] call home: 4745 ms
+2026-12-05 03:46:13.135 Simpl[34366:93442] [Simpl] call home: 4586 ms
+2026-12-05 03:46:15.662 Simpl[34366:93442] [Simpl] open Course home: 6429 ms (fetched)
+2026-12-05 03:46:15.678 Simpl[34366:93442] [Simpl] call assignment: 3944 ms
+2026-12-05 03:46:15.908 Simpl[34366:93442] [Simpl] popup rubric: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:46:17.802 Simpl[34366:93442] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-05 03:46:19.267 Simpl[34366:93442] SimplMore group=Assignments
+2026-12-05 03:46:21.250 Simpl[34366:93442] [Simpl] open Assignment: 12013 ms (fetched)
+2026-12-05 03:46:21.600 Simpl[34366:93442] [Simpl] call courses: 8467 ms
+2026-12-05 03:46:23.316 Simpl[34366:93442] [Simpl] call neighbours: 3453 ms
+2026-12-05 03:46:23.680 Simpl[34366:93442] [Simpl] call groups: 2078 ms
+2026-12-05 03:46:24.684 Simpl[34366:93442] [Simpl] call moreFromCanvas: 1003 ms

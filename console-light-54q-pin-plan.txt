@@ -1,0 +1,26 @@
+2026-12-05 03:43:08.190 Simpl[27136:75259] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:43:10.307 Simpl[27136:75259] [Simpl] window: the app's screens (no page)
+2026-12-05 03:43:10.915 Simpl[27136:75259] [Simpl] appear Dashboard: 875 ms
+2026-12-05 03:43:11.482 Simpl[27136:75259] [Simpl] appear Dashboard: 1442 ms
+2026-12-05 03:43:26.230 Simpl[27136:75259] [Simpl] open Dashboard: 16183 ms (kept)
+2026-12-05 03:43:30.237 Simpl[27136:75259] [Simpl] call quietColors: 19314 ms
+2026-12-05 03:43:30.269 Simpl[27136:75259] [Simpl] call dashList: 12163 ms
+2026-12-05 03:43:30.270 Simpl[27136:75259] [Simpl] call dashList: 12566 ms
+2026-12-05 03:43:30.314 Simpl[27136:75259] [Simpl] call reminders: 10753 ms
+2026-12-05 03:43:30.339 Simpl[27136:75259] [Simpl] call snapshot: 275 ms
+2026-12-05 03:43:31.152 Simpl[27136:75259] [Simpl] call today: 11993 ms
+2026-12-05 03:43:31.153 Simpl[27136:75259] [Simpl] call today: 11994 ms
+2026-12-05 03:43:31.154 Simpl[27136:75259] [Simpl] call todayCounts: 4935 ms
+2026-12-05 03:43:31.154 Simpl[27136:75259] [Simpl] call todayCounts: 4936 ms
+2026-12-05 03:43:31.290 Simpl[27136:75259] [Simpl] open Dashboard: 21240 ms (live)
+2026-12-05 03:43:31.406 Simpl[27136:75259] [Simpl] call todayCounts: 5187 ms
+2026-12-05 03:43:31.406 Simpl[27136:75259] [Simpl] call todayCounts: 5187 ms
+2026-12-05 03:43:31.407 Simpl[27136:75259] [Simpl] call dashSkyline: 13300 ms
+2026-12-05 03:43:31.407 Simpl[27136:75259] [Simpl] call dashList: 1092 ms
+2026-12-05 03:43:31.407 Simpl[27136:75259] [Simpl] call dashSkyline: 13702 ms
+2026-12-05 03:43:31.514 Simpl[27136:75259] [Simpl] call courses: 754 ms
+2026-12-05 03:43:31.767 Simpl[27136:75259] [Simpl] call calendar: 259 ms
+2026-12-05 03:43:31.771 Simpl[27136:75259] [Simpl] call groups: 256 ms
+2026-12-05 03:43:33.628 Simpl[27136:75259] [Simpl] call moreFromCanvas: 1855 ms
+2026-12-05 03:43:41.320 Simpl[27136:75259] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-05 03:43:42.666 Simpl[27136:75259] [Simpl] call reminders: 12 ms

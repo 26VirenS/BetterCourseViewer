@@ -1,0 +1,27 @@
+2026-12-05 03:40:32.360 Simpl[20631:58466] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:40:34.029 Simpl[20631:58466] [Simpl] window: the app's screens (no page)
+2026-12-05 03:40:34.700 Simpl[20631:58466] [Simpl] appear Dashboard: 980 ms
+2026-12-05 03:40:34.982 Simpl[20631:58466] [Simpl] appear Dashboard: 1262 ms
+2026-12-05 03:40:39.093 Simpl[20631:58466] [Simpl] open Dashboard: 5371 ms (kept)
+2026-12-05 03:40:40.405 Simpl[20631:58466] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:40:41.813 Simpl[20631:58466] [Simpl] call quietColors: 7085 ms
+2026-12-05 03:40:41.816 Simpl[20631:58466] [Simpl] call toolLaunch: 265 ms
+2026-12-05 03:40:41.841 Simpl[20631:58466] [Simpl] call dashList: 4431 ms
+2026-12-05 03:40:41.841 Simpl[20631:58466] [Simpl] call dashList: 4499 ms
+2026-12-05 03:40:41.844 Simpl[20631:58466] [Simpl] call today: 4342 ms
+2026-12-05 03:40:41.845 Simpl[20631:58466] [Simpl] call todayCounts: 2765 ms
+2026-12-05 03:40:41.845 Simpl[20631:58466] [Simpl] call todayCounts: 2765 ms
+2026-12-05 03:40:41.845 Simpl[20631:58466] [Simpl] call todayCounts: 2765 ms
+2026-12-05 03:40:41.845 Simpl[20631:58466] [Simpl] call today: 4343 ms
+2026-12-05 03:40:41.846 Simpl[20631:58466] [Simpl] call todayCounts: 2766 ms
+2026-12-05 03:40:41.847 Simpl[20631:58466] [Simpl] call dashSkyline: 4438 ms
+2026-12-05 03:40:41.847 Simpl[20631:58466] [Simpl] call dashSkyline: 4505 ms
+2026-12-05 03:40:43.429 Simpl[20631:58466] [Simpl] call snapshot: 3803 ms
+2026-12-05 03:40:43.639 Simpl[20631:58466] [Simpl] open Dashboard: 9915 ms (live)
+2026-12-05 03:40:43.653 Simpl[20631:58466] [Simpl] popup alta: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:40:44.289 Simpl[20631:58466] [Simpl] alta: view made 15 ms · asked 2037 ms · launch 2305 ms · page 3905 ms · overview 4054 ms · shown 4057 ms (overview, quiet 125 ms, 149 ms after DOMContentLoaded)
+2026-12-05 03:40:44.472 Simpl[20631:58466] [Simpl] call courses: 834 ms
+2026-12-05 03:40:44.692 Simpl[20631:58466] [Simpl] call assignment: 1283 ms
+2026-12-05 03:40:44.711 Simpl[20631:58466] [Simpl] call groups: 239 ms
+2026-12-05 03:40:45.838 Simpl[20631:58466] [Simpl] call moreFromCanvas: 1126 ms
+2026-12-05 03:40:48.710 Simpl[20631:58466] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)

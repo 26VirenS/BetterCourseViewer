@@ -1,0 +1,31 @@
+2026-12-05 03:33:04.617 Simpl[2921:12418] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:33:06.048 Simpl[2921:12418] [Simpl] window: the app's screens (no page)
+2026-12-05 03:33:06.537 Simpl[2921:12418] [Simpl] appear Dashboard: 749 ms
+2026-12-05 03:33:06.845 Simpl[2921:12418] [Simpl] appear Dashboard: 1057 ms
+2026-12-05 03:33:12.322 Simpl[2921:12418] [Simpl] open Dashboard: 6532 ms (kept)
+2026-12-05 03:33:14.368 Simpl[2921:12418] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:33:15.570 Simpl[2921:12418] [Simpl] calculator: its page loaded
+2026-12-05 03:33:15.858 Simpl[2921:12418] [Simpl] call quietColors: 9318 ms
+2026-12-05 03:33:15.867 Simpl[2921:12418] [Simpl] call dashList: 7195 ms
+2026-12-05 03:33:15.868 Simpl[2921:12418] [Simpl] call today: 6958 ms
+2026-12-05 03:33:15.868 Simpl[2921:12418] [Simpl] call today: 6975 ms
+2026-12-05 03:33:15.868 Simpl[2921:12418] [Simpl] call dashList: 7182 ms
+2026-12-05 03:33:15.869 Simpl[2921:12418] [Simpl] call todayCounts: 3563 ms
+2026-12-05 03:33:15.869 Simpl[2921:12418] [Simpl] call todayCounts: 3567 ms
+2026-12-05 03:33:15.869 Simpl[2921:12418] [Simpl] call todayCounts: 3567 ms
+2026-12-05 03:33:15.869 Simpl[2921:12418] [Simpl] call todayCounts: 3563 ms
+2026-12-05 03:33:15.869 Simpl[2921:12418] [Simpl] call toolLaunch: 233 ms
+2026-12-05 03:33:15.876 Simpl[2921:12418] [Simpl] call dashSkyline: 7202 ms
+2026-12-05 03:33:15.885 Simpl[2921:12418] [Simpl] call dashSkyline: 7191 ms
+2026-12-05 03:33:16.301 Simpl[2921:12418] [Simpl] call snapshot: 2207 ms
+2026-12-05 03:33:16.494 Simpl[2921:12418] [Simpl] open Dashboard: 10702 ms (live)
+2026-12-05 03:33:18.741 Simpl[2921:12418] [Simpl] alta: view made 87 ms · asked 1791 ms · launch 2024 ms · page 4720 ms · overview 4873 ms · shown 4875 ms (overview, quiet 125 ms, 150 ms after DOMContentLoaded)
+2026-12-05 03:33:19.130 Simpl[2921:12418] [Simpl] call courses: 2636 ms
+2026-12-05 03:33:19.756 Simpl[2921:12418] [Simpl] call assignment: 908 ms
+2026-12-05 03:33:19.787 Simpl[2921:12418] [Simpl] call groups: 656 ms
+2026-12-05 03:33:20.709 Simpl[2921:12418] [Simpl] calculator: GeoGebra is ready
+2026-12-05 03:33:21.073 Simpl[2921:12418] [Simpl] call moreFromCanvas: 1286 ms
+2026-12-05 03:33:21.634 Simpl[2921:12723] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-05 03:33:22.266 Simpl[2921:12723] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-05 03:33:22.842 Simpl[2921:12723] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-05 03:33:34.932 Simpl[2921:12418] [Simpl] shot: another copy of the app is in front; brought forward again

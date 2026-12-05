@@ -1,0 +1,28 @@
+2026-12-05 03:36:03.245 Simpl[16724:49697] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:36:04.241 Simpl[16724:49697] [Simpl] window: the app's screens (no page)
+2026-12-05 03:36:04.525 Simpl[16724:49697] [Simpl] appear Dashboard: 417 ms
+2026-12-05 03:36:05.026 Simpl[16724:49697] [Simpl] appear Dashboard: 917 ms
+2026-12-05 03:36:13.788 Simpl[16724:49697] [Simpl] open Dashboard: 9675 ms (kept)
+2026-12-05 03:36:16.255 Simpl[16724:49697] [Simpl] call quietColors: 11724 ms
+2026-12-05 03:36:16.256 Simpl[16724:49697] [Simpl] call todayCounts: 2508 ms
+2026-12-05 03:36:16.256 Simpl[16724:49697] [Simpl] call todayCounts: 2512 ms
+2026-12-05 03:36:16.256 Simpl[16724:49697] [Simpl] call todayCounts: 2508 ms
+2026-12-05 03:36:16.256 Simpl[16724:49697] [Simpl] call todayCounts: 2512 ms
+2026-12-05 03:36:16.265 Simpl[16724:49697] [Simpl] call today: 10185 ms
+2026-12-05 03:36:16.272 Simpl[16724:49697] [Simpl] call today: 10191 ms
+2026-12-05 03:36:16.273 Simpl[16724:49697] [Simpl] call dashSkyline: 10274 ms
+2026-12-05 03:36:16.276 Simpl[16724:49697] [Simpl] call dashSkyline: 10266 ms
+2026-12-05 03:36:16.276 Simpl[16724:49697] [Simpl] call dashList: 10266 ms
+2026-12-05 03:36:16.283 Simpl[16724:49697] [Simpl] call dashList: 10284 ms
+2026-12-05 03:36:17.170 Simpl[16724:49697] [Simpl] open Dashboard: 13055 ms (live)
+2026-12-05 03:36:17.536 Simpl[16724:49697] [Simpl] call snapshot: 1851 ms
+2026-12-05 03:36:19.080 Simpl[16724:49697] [Simpl] call courses: 1314 ms
+2026-12-05 03:36:19.081 Simpl[16724:49697] [Simpl] graph: drew y=x^2 for the picture
+2026-12-05 03:36:19.660 Simpl[16724:49697] [Simpl] call groups: 579 ms
+2026-12-05 03:36:20.927 Simpl[16724:49697] [Simpl] call moreFromCanvas: 1266 ms
+2026-12-05 03:36:24.349 Simpl[16724:49697] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:36:25.287 Simpl[16724:49697] [Simpl] pin full screen: graph (carried: nothing)
+2026-12-05 03:36:28.196 Simpl[16724:49697] [Simpl] popup tool: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:36:28.271 Simpl[16724:49697] [Simpl] graph: the pin's graph read (463 characters)
+2026-12-05 03:36:30.031 Simpl[16724:49697] [Simpl] graph: the pin's graph put in the whole one
+2026-12-05 03:36:33.309 Simpl[16724:49697] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar out)

@@ -1,0 +1,10 @@
+2026-12-05 03:38:43.706 Simpl[16531:47841] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:38:44.885 Simpl[16531:47841] [Simpl] window: the app's screens (no page)
+2026-12-05 03:38:48.382 Simpl[16531:47841] [Simpl] popup tool: 984 × 608, 20 in from the window (sidebar away)
+2026-12-05 03:39:01.334 Simpl[16531:47841] [Simpl] popup tool: 984 × 591, 20 in from the window (sidebar away)
+2026-12-05 03:39:01.944 Simpl[16531:47841] [Simpl] bio scene: amino/F/false/ballStick/true/true/element/true/true made in 12392 ms, 50 objects
+2026-12-05 03:39:02.236 Simpl[16531:47841] [Simpl] bio frame amino/F/false/ballStick/true/true/element/true/true: view 570 × 338, model 26% across, 84% up
+2026-12-05 03:39:16.705 Simpl[16531:47841] [Simpl] call snapshot: 2834 ms
+2026-12-05 03:39:18.658 Simpl[16531:47841] [Simpl] call courses: 1882 ms
+2026-12-05 03:39:20.094 Simpl[16531:47841] [Simpl] call groups: 1434 ms
+2026-12-05 03:39:22.976 Simpl[16531:47841] [Simpl] call moreFromCanvas: 2880 ms

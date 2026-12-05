@@ -1,0 +1,12 @@
+2026-12-05 03:34:20.522 Simpl[11725:35382] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:34:21.954 Simpl[11725:35382] [Simpl] window: the app's screens (no page)
+2026-12-05 03:34:28.839 Simpl[11725:35382] [Simpl] popup tool: 984 × 609, 20 in from the window (sidebar out)
+2026-12-05 03:34:31.708 Simpl[11725:35382] [Simpl] bio launch: cell membrane:select=integral:channel:osmosis on the membrane page: osmosis on, selected part:integral:channel
+2026-12-05 03:34:42.532 Simpl[11725:35382] [Simpl] popup tool: 984 × 588, 20 in from the window (sidebar out)
+2026-12-05 03:34:44.001 Simpl[11725:35382] [Simpl] call quietColors: 19815 ms
+2026-12-05 03:34:44.020 Simpl[11725:35382] [Simpl] call snapshot: 230 ms
+2026-12-05 03:34:45.010 Simpl[11725:35382] [Simpl] call courses: 798 ms
+2026-12-05 03:34:45.892 Simpl[11725:35382] [Simpl] bio scene: membrane|false|true|true|false|true|true made in 14933 ms, 24 objects
+2026-12-05 03:34:46.207 Simpl[11725:35382] [Simpl] bio frame membrane|false|true|true|false|true|true: view 570 × 357, model 72% across, 75% up
+2026-12-05 03:34:50.663 Simpl[11725:35382] [Simpl] call groups: 5652 ms
+2026-12-05 03:34:54.151 Simpl[11725:35382] [Simpl] call moreFromCanvas: 3485 ms

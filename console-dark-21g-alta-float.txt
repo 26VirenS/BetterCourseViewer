@@ -1,0 +1,28 @@
+2026-12-05 03:30:27.515 Simpl[3804:15179] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:30:29.181 Simpl[3804:15179] [Simpl] window: the app's screens (no page)
+2026-12-05 03:30:30.131 Simpl[3804:15179] [Simpl] appear Dashboard: 1177 ms
+2026-12-05 03:30:30.805 Simpl[3804:15179] [Simpl] appear Dashboard: 1850 ms
+2026-12-05 03:30:38.150 Simpl[3804:15179] [Simpl] open Dashboard: 9191 ms (kept)
+2026-12-05 03:30:40.025 Simpl[3804:15179] [Simpl] popup alta: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:30:40.624 Simpl[3804:15179] [Simpl] calculator: its page loaded
+2026-12-05 03:30:43.479 Simpl[3804:15179] [Simpl] calculator: GeoGebra is ready
+2026-12-05 03:30:44.026 Simpl[3804:15179] [Simpl] call quietColors: 13881 ms
+2026-12-05 03:30:44.032 Simpl[3804:15179] [Simpl] call toolLaunch: 2328 ms
+2026-12-05 03:30:44.043 Simpl[3804:15179] [Simpl] call dashList: 11210 ms
+2026-12-05 03:30:44.045 Simpl[3804:15179] [Simpl] call dashList: 11215 ms
+2026-12-05 03:30:44.046 Simpl[3804:15179] [Simpl] call today: 10416 ms
+2026-12-05 03:30:44.049 Simpl[3804:15179] [Simpl] call today: 10419 ms
+2026-12-05 03:30:44.049 Simpl[3804:15179] [Simpl] call todayCounts: 6333 ms
+2026-12-05 03:30:44.050 Simpl[3804:15179] [Simpl] call todayCounts: 6333 ms
+2026-12-05 03:30:44.050 Simpl[3804:15179] [Simpl] call todayCounts: 6333 ms
+2026-12-05 03:30:44.050 Simpl[3804:15179] [Simpl] call todayCounts: 6333 ms
+2026-12-05 03:30:44.050 Simpl[3804:15179] [Simpl] call dashSkyline: 11218 ms
+2026-12-05 03:30:44.051 Simpl[3804:15179] [Simpl] call dashSkyline: 11221 ms
+2026-12-05 03:30:44.051 Simpl[3804:15179] [Simpl] call snapshot: 4943 ms
+2026-12-05 03:30:45.099 Simpl[3804:15179] [Simpl] open Dashboard: 16136 ms (live)
+2026-12-05 03:30:45.726 Simpl[3804:15179] [Simpl] alta: view made 15 ms · asked 2900 ms · launch 5229 ms · page 6296 ms · overview 6803 ms · shown 6804 ms (overview, quiet 488 ms, 504 ms after DOMContentLoaded)
+2026-12-05 03:30:45.794 Simpl[3804:15179] [Simpl] call courses: 1474 ms
+2026-12-05 03:30:46.086 Simpl[3804:15179] [Simpl] call assignment: 997 ms
+2026-12-05 03:30:46.900 Simpl[3804:15179] [Simpl] call groups: 1105 ms
+2026-12-05 03:30:47.260 Simpl[3804:15179] [Simpl] call moreFromCanvas: 358 ms
+2026-12-05 03:30:54.799 Simpl[3804:15179] [Simpl] popup alta: 984 × 589, 20 in from the window (sidebar out)

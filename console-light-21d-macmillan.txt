@@ -1,0 +1,29 @@
+2026-12-05 03:45:24.842 Simpl[36871:99140] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:45:26.426 Simpl[36871:99140] [Simpl] window: the app's screens (no page)
+2026-12-05 03:45:27.149 Simpl[36871:99140] [Simpl] appear Dashboard: 1074 ms
+2026-12-05 03:45:27.659 Simpl[36871:99140] [Simpl] appear Dashboard: 1585 ms
+2026-12-05 03:45:38.488 Simpl[36871:99140] [Simpl] open Dashboard: 12413 ms (kept)
+2026-12-05 03:45:43.487 Simpl[36871:99140] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:45:45.643 Simpl[36871:99140] [Simpl] call quietColors: 18495 ms
+2026-12-05 03:45:45.644 Simpl[36871:99140] [Simpl] call toolLaunch: 1750 ms
+2026-12-05 03:45:45.644 Simpl[36871:99140] [Simpl] macmillan popup: opened
+2026-12-05 03:45:45.645 Simpl[36871:99140] [Simpl] call today: 13581 ms
+2026-12-05 03:45:45.649 Simpl[36871:99140] [Simpl] call today: 13584 ms
+2026-12-05 03:45:45.650 Simpl[36871:99140] [Simpl] call dashList: 13902 ms
+2026-12-05 03:45:50.336 Simpl[36871:99140] [Simpl] call dashList: 18591 ms
+2026-12-05 03:45:50.338 Simpl[36871:99140] [Simpl] call todayCounts: 11900 ms
+2026-12-05 03:45:50.338 Simpl[36871:99140] [Simpl] call todayCounts: 11900 ms
+2026-12-05 03:45:50.339 Simpl[36871:99140] [Simpl] call todayCounts: 11901 ms
+2026-12-05 03:45:50.339 Simpl[36871:99140] [Simpl] call todayCounts: 11901 ms
+2026-12-05 03:45:50.341 Simpl[36871:99140] [Simpl] call dashSkyline: 18593 ms
+2026-12-05 03:45:50.342 Simpl[36871:99140] [Simpl] call dashSkyline: 18598 ms
+2026-12-05 03:45:50.342 Simpl[36871:99140] [Simpl] call snapshot: 7563 ms
+2026-12-05 03:45:50.825 Simpl[36871:99140] [Simpl] open Dashboard: 24750 ms (live)
+2026-12-05 03:45:50.826 Simpl[36871:99140] [Simpl] popup look: 984 × 589, 20 in from the window (sidebar out)
+2026-12-05 03:45:52.824 Simpl[36871:99140] [Simpl] popup look: 984 × 591, 20 in from the window (sidebar out)
+2026-12-05 03:45:53.242 Simpl[36871:99140] [Simpl] call courses: 2470 ms
+2026-12-05 03:45:53.824 Simpl[36871:99140] [Simpl] call groups: 581 ms
+2026-12-05 03:45:54.618 Simpl[36871:99140] [Simpl] macmillan popup: cover heard, 4 questions, 5 grading settings
+2026-12-05 03:45:54.618 Simpl[36871:99140] [Simpl] macmillan popup: rail heard, 0 questions, 0 done, question 0 open
+2026-12-05 03:45:54.618 Simpl[36871:99140] [Simpl] look popup: page at 69% (its 1024 wide in 703)
+2026-12-05 03:45:56.292 Simpl[36871:99140] [Simpl] call moreFromCanvas: 2468 ms

@@ -1,0 +1,26 @@
+2026-12-05 03:35:02.003 Simpl[14538:43531] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:35:05.157 Simpl[14538:43531] [Simpl] window: the app's screens (no page)
+2026-12-05 03:35:06.518 Simpl[14538:43531] [Simpl] appear Dashboard: 1897 ms
+2026-12-05 03:35:06.958 Simpl[14538:43531] [Simpl] appear Dashboard: 2336 ms
+2026-12-05 03:35:18.405 Simpl[14538:43531] [Simpl] open Dashboard: 13778 ms (kept)
+2026-12-05 03:35:19.029 Simpl[14538:43531] [Simpl] calculator: its page loaded
+2026-12-05 03:35:19.290 Simpl[14538:43531] [Simpl] call quietColors: 12767 ms
+2026-12-05 03:35:19.488 Simpl[14538:43531] [Simpl] call todayCounts: 1167 ms
+2026-12-05 03:35:19.488 Simpl[14538:43531] [Simpl] call todayCounts: 1168 ms
+2026-12-05 03:35:19.488 Simpl[14538:43531] [Simpl] call todayCounts: 1168 ms
+2026-12-05 03:35:19.488 Simpl[14538:43531] [Simpl] call todayCounts: 1168 ms
+2026-12-05 03:35:19.489 Simpl[14538:43531] [Simpl] call today: 7576 ms
+2026-12-05 03:35:19.490 Simpl[14538:43531] [Simpl] call snapshot: 323 ms
+2026-12-05 03:35:21.489 Simpl[14538:43531] [Simpl] call today: 9575 ms
+2026-12-05 03:35:21.493 Simpl[14538:43531] [Simpl] open Dashboard: 16865 ms (live)
+2026-12-05 03:35:22.333 Simpl[14538:43531] [Simpl] calculator: GeoGebra is ready
+2026-12-05 03:35:22.334 Simpl[14538:43531] [Simpl] call dashList: 12319 ms
+2026-12-05 03:35:22.335 Simpl[14538:43531] [Simpl] call dashList: 12321 ms
+2026-12-05 03:35:22.361 Simpl[14538:43531] [Simpl] call dashSkyline: 12346 ms
+2026-12-05 03:35:22.362 Simpl[14538:43531] [Simpl] call dashSkyline: 12348 ms
+2026-12-05 03:35:22.364 Simpl[14538:43531] [Simpl] call courses: 2521 ms
+2026-12-05 03:35:22.579 Simpl[14538:43531] [Simpl] call groups: 214 ms
+2026-12-05 03:35:23.092 Simpl[14538:43531] [Simpl] call moreFromCanvas: 513 ms
+2026-12-05 03:35:28.346 Simpl[14538:43531] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-05 03:35:33.759 Simpl[14538:43531] [Simpl] calculator: its page loaded
+2026-12-05 03:35:35.324 Simpl[14538:43531] [Simpl] calculator: GeoGebra is ready

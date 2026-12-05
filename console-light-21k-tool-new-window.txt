@@ -1,0 +1,24 @@
+2026-12-05 03:39:21.453 Simpl[25057:71349] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-05 03:39:23.258 Simpl[25057:71349] [Simpl] window: the app's screens (no page)
+2026-12-05 03:39:24.010 Simpl[25057:71349] [Simpl] appear Dashboard: 1059 ms
+2026-12-05 03:39:24.507 Simpl[25057:71349] [Simpl] appear Dashboard: 1556 ms
+2026-12-05 03:39:28.153 Simpl[25057:71349] [Simpl] open Dashboard: 5196 ms (kept)
+2026-12-05 03:39:31.623 Simpl[25057:71349] [Simpl] call quietColors: 7611 ms
+2026-12-05 03:39:31.623 Simpl[25057:71349] [Simpl] call toolLaunch: 1589 ms
+2026-12-05 03:39:31.624 Simpl[25057:71349] [Simpl] call dashList: 5457 ms
+2026-12-05 03:39:32.071 Simpl[25057:71349] [Simpl] call dashList: 5906 ms
+2026-12-05 03:39:32.071 Simpl[25057:71349] [Simpl] call todayCounts: 3938 ms
+2026-12-05 03:39:32.072 Simpl[25057:71349] [Simpl] call todayCounts: 3939 ms
+2026-12-05 03:39:32.072 Simpl[25057:71349] [Simpl] call todayCounts: 3939 ms
+2026-12-05 03:39:32.073 Simpl[25057:71349] [Simpl] call todayCounts: 3940 ms
+2026-12-05 03:39:32.074 Simpl[25057:71349] [Simpl] call today: 5758 ms
+2026-12-05 03:39:32.075 Simpl[25057:71349] [Simpl] call today: 5760 ms
+2026-12-05 03:39:32.079 Simpl[25057:71349] [Simpl] call dashSkyline: 5912 ms
+2026-12-05 03:39:32.080 Simpl[25057:71349] [Simpl] call dashSkyline: 5914 ms
+2026-12-05 03:39:32.519 Simpl[25057:71349] [Simpl] open Dashboard: 9564 ms (live)
+2026-12-05 03:39:32.708 Simpl[25057:71349] [Simpl] tool window: the school's page for the tool, its launch sent on in this window
+2026-12-05 03:39:32.727 Simpl[25057:71349] [Simpl] call snapshot: 4132 ms
+2026-12-05 03:39:34.182 Simpl[25057:71349] [Simpl] call courses: 1396 ms
+2026-12-05 03:39:35.077 Simpl[25057:71349] [Simpl] call groups: 894 ms
+2026-12-05 03:39:37.876 Simpl[25057:71349] [Simpl] call moreFromCanvas: 2797 ms
+2026-12-05 03:39:52.476 Simpl[25057:71349] [Simpl] shot: another copy of the app is in front; brought forward again
