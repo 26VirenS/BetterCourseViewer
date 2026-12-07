@@ -4996,7 +4996,9 @@ try {
   // one question at a time + no going back. Canvas's API refuses to list these questions ("Cannot receive one
   // question at a time questions in the API"; the mock refuses too), so each one is read from Canvas's own quiz
   // page and every move goes through that page's record-answer form — which is also how Canvas enforces no
-  // going back. Answers, flags, the clock and the submit stay API calls.
+  // going back. (2.99.155) Canvas's API will not even start such an attempt, nor take its answers ("that type of
+  // quizzes is not supported yet"; the mock refuses as it does): it is begun as Canvas's Take button begins it, each
+  // answer goes up with Next in the form's own fields, and it is handed in with the page's own Submit.
   // A quiz Canvas locks seals each answer as you pass it and cannot be gone back to. It is taken
   // here like any other now — the sealing is what the screen enforces, and it says so.
   await page.goto(`${BASE}/courses/101/quizzes/9014`);
@@ -5013,16 +5015,16 @@ try {
   check((await page.$$('.bcv-qz__pill')).length === 4 && (await page.$('.bcv-qz__pill:first-child.is-current')) && (await texts('.bcv-qz__qnum'))[0] === 'Question 1' && (await texts('.bcv-qz__qof'))[0] === 'of 4 · 4 points' && (await texts('.bcv-qz__optlabel')).join('|') === '-3.15 m/s|-2 m/s|0 m/s|1.37 m/s|None of the above', `question 1 as read from Canvas's own quiz page, the list of four from its right column: ${(await texts('.bcv-qz__optlabel')).join(' | ')}`);
   check((await page.$$('.bcv-qz__mode')).length === 0 && (await texts('.bcv-qz__foot .bcv-qz__btn')).join(',') === 'Next,Review answers', 'one question at a time: no switch (never all on one scroll), and no Back button when the quiz forbids it');
   await page.click('.bcv-qz__opt');
-  await waitText('.bcv-qz__answered', /1 of 4 answered · Saved/);
+  await waitText('.bcv-qz__answered', /^1 of 4 answered$/); // (no "Saved": nothing goes up before Next)
   const oqSub = (await noteApi('GET', '/api/v1/courses/101/quizzes/9014/submissions')).quiz_submissions.find((s) => s.workflow_state === 'untaken');
   let oq = await noteApi('GET', `/__mock/quizsub/${oqSub.id}`);
-  check(String(oq.answers['90141']) === '901411' && !oq.read['90141'], 'the pick went through the quiz-submission API; nothing is marked read yet');
+  check(oq.answers['90141'] === undefined && !oq.read['90141'], 'the pick is held until Next (Canvas takes no answer through its API here); nothing is marked read yet');
   await page.click('.bcv-qz__flag');
   await page.waitForSelector('.bcv-qz__flag.is-on', { timeout: 5000 });
   await page.click('.bcv-qz__btn--next');
   await waitText('.bcv-qz__qnum', /Question 2/);
   oq = await noteApi('GET', `/__mock/quizsub/${oqSub.id}`);
-  check(oq.read['90141'] === true && oq.flags['90141'] === true && (await page.$('.bcv-qz__pill:first-child:disabled')) && (await page.$('.bcv-qz__pill:first-child.is-answered.is-flagged')) && (await page.$('.bcv-qz__pill:nth-child(2).is-current')), 'Next posted Canvas\'s record-answer form: question 1 is marked read (and locked here), the flag went through the API, question 2 came from the next page');
+  check(oq.read['90141'] === true && String(oq.answers['90141']) === '901411' && (await page.$('.bcv-qz__pill:first-child:disabled')) && (await page.$('.bcv-qz__pill:first-child.is-answered.is-flagged')) && (await page.$('.bcv-qz__pill:nth-child(2).is-current')), 'Next posted Canvas\'s record-answer form: question 1 is marked read (and locked here), the flag went through the API, question 2 came from the next page');
   await page.click('.bcv-qz__exit');
   await page.waitForSelector('.bcv-qzi', { timeout: 10000 });
   check(page.url() === `${BASE}/courses/101/quizzes/9014` && (await texts('.bcv-qz__begin'))[0] === 'Continue Attempt' && / · started /.test((await texts('.bcv-qzi__note'))[0] || ''), `Save and exit keeps the attempt open: the intro offers to continue it (${(await texts('.bcv-qzi__note'))[0]})`);
@@ -5030,7 +5032,7 @@ try {
   await page.waitForSelector('.bcv-qz__opt', { timeout: 10000 });
   check((await texts('.bcv-qz__qnum'))[0] === 'Question 2' && (await page.$('.bcv-qz__pill:first-child.is-answered:disabled')) && (await texts('.bcv-qz__answered'))[0].startsWith('1 of 4 answered'), 'resuming lands on the first unread question, as Canvas decides, with question 1 still counted as answered');
   await page.click('.bcv-qz__opt:nth-child(4)');
-  await waitText('.bcv-qz__answered', /2 of 4 answered · Saved/);
+  await waitText('.bcv-qz__answered', /^2 of 4 answered$/);
   await page.click('.bcv-qz__btn--next');
   // while question 3 is on its way, question 2 stays on screen (inert) and pill 3 fills: the pill is the loading animation
   await page.waitForSelector('.bcv-qz__pill:nth-child(3).is-loading', { timeout: 4000 });
@@ -5040,12 +5042,12 @@ try {
   await noteApi('POST', '/__mock/config', { quizPageDelay: 0 });
   await page.click('.bcv-qz__opt:nth-child(1)');
   await page.click('.bcv-qz__opt:nth-child(3)');
-  await waitText('.bcv-qz__answered', /3 of 4 answered · Saved/);
+  await waitText('.bcv-qz__answered', /^3 of 4 answered$/);
   check((await page.$$('.bcv-qz__opt.is-selected')).length === 2, 'a multiple-answer question read from the page keeps every pick');
   await page.click('.bcv-qz__btn--next');
   await waitText('.bcv-qz__qnum', /Question 4/);
   await page.fill('.bcv-qz__q input', '3.15');
-  await waitText('.bcv-qz__answered', /4 of 4 answered · Saved/);
+  await waitText('.bcv-qz__answered', /^4 of 4 answered$/);
   check((await texts('.bcv-qz__foot .bcv-qz__btn')).join(',') === 'Review answers', 'the last page offers the review');
   await page.click('.bcv-qz__foot .bcv-qz__btn--primary');
   await page.waitForSelector('.bcv-qz__sum', { timeout: 5000 });
@@ -5055,7 +5057,7 @@ try {
   page.once('dialog', (d) => d.accept());
   await page.click('.bcv-qz__big--primary');
   await page.waitForSelector('.bcv-qz__done', { timeout: 10000 });
-  check((await texts('.bcv-qz__h1'))[0] === 'Attempt submitted' && /Score \d+ \/ 20/.test((await texts('.bcv-qz__donecard'))[1] || ''), `submitted through the API, with the score Canvas returned: ${(await texts('.bcv-qz__donecard')).join(' | ')}`);
+  check((await texts('.bcv-qz__h1'))[0] === 'Attempt submitted' && /Score \d+ \/ 20/.test((await texts('.bcv-qz__donecard'))[1] || ''), `submitted with Canvas's own Submit, the last answer with it, and the score Canvas keeps: ${(await texts('.bcv-qz__donecard')).join(' | ')}`);
   await page.click('.bcv-qz__donebtns .bcv-qz__big--primary');
   await page.waitForSelector('.bcv-qfb__q', { timeout: 10000 });
   const oneYours = await texts('.bcv-qfb__ans.is-yours .bcv-qfb__ansval');
@@ -5383,7 +5385,7 @@ try {
   check((await page.$$('.bcv-qz__qtext .bcv-qz__inblank')).length === 2 && !(await page.$('.bcv-qz__blanks')) && !(await page.$('.bcv-qz__qtext select')) && (await readPaged()) === 'Velocity is the Choose… of Choose… with respect to time.', `a blank on Canvas's own page becomes the field in that sentence, drawn once: ${await readPaged()}`);
   await pickIn('.bcv-qz__qtext .bcv-qz__inblank >> nth=0', 'rate of change');
   await pickIn('.bcv-qz__qtext .bcv-qz__inblank >> nth=1', 'position');
-  await waitText('.bcv-qz__answered', /1 of 7 answered · Saved/);
+  await waitText('.bcv-qz__answered', /^1 of 7 answered$/);
   check((await readPaged()) === 'Velocity is the rate of change of position with respect to time.', `and both picks save from the sentence: ${await readPaged()}`);
   // the review reads the same question: a gap where the blank is, never the dropdown itself or the
   // run-together list of everything it offered

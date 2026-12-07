@@ -2405,6 +2405,15 @@
     return Q;
   }
   const isSurvey = (quiz) => /survey/.test(quiz.quiz_type || '');
+  // (2.99.155) One at a time with no going back: Canvas's API will neither start such an attempt nor take its answers
+  // ("that type of quizzes is not supported yet"), so it runs wholly through Canvas's own page — begun as its Take
+  // button begins it, each answer going up with Next as its form sends it, handed in with its own Submit.
+  const sealedQuiz = (Q) => !!Q.paged && !!Q.quiz.cant_go_back;
+  /** The answers to the question(s) Canvas's page shows now, in its form's own fields. */
+  const pageAnswers = (Q) => Object.assign({}, ...(Q.page?.questions || []).map((shown) => {
+    const q = Q.questions.find((x) => String(x.id) === String(shown.id)) || shown;
+    return BCV.quizPage.answerFields(q, q.answer);
+  }));
   const finishedSub = (s) => !!s && (s.workflow_state === 'complete' || s.workflow_state === 'pending_review');
   const latestFinished = (Q) => [...Q.subs, ...(Q.done && finishedSub(Q.done) ? [Q.done] : [])].filter(finishedSub).sort((a, b) => (Number(b.attempt) || 0) - (Number(a.attempt) || 0))[0] || null;
   /** Why an attempt's results are kept back (a sentence), or null when Canvas shows them (the web screen's rule). */
@@ -2471,7 +2480,8 @@
     const lockdown = !!quiz.require_lockdown_browser;
     const rules = [
       noBack ? ['lock.fill', 'orange', 'Each question is sealed once you leave it: an answer cannot be changed and you cannot go back.'] : null,
-      survey ? ['checkmark.circle.fill', 'green', 'A survey has no right answers. Your responses save as you go, and you can leave and come back.'] : ['checkmark.circle.fill', 'green', 'Answers save as you pick them. You can leave and come back.'],
+      noBack ? ['checkmark.circle.fill', 'green', `${survey ? 'A survey has no right answers. ' : ''}Each answer is saved as you go on to the next question.`]
+        : survey ? ['checkmark.circle.fill', 'green', 'A survey has no right answers. Your responses save as you go, and you can leave and come back.'] : ['checkmark.circle.fill', 'green', 'Answers save as you pick them. You can leave and come back.'],
       quiz.anonymous_submissions ? ['person.2.fill', 'gray', 'Your responses are anonymous.'] : null,
       timed ? ['timer', 'orange', `Time limit: ${quiz.time_limit} minutes. The clock starts when you begin and keeps running if you leave.`] : null,
       quiz.one_question_at_a_time ? ['rectangle.portrait', 'gray', noBack ? 'One question at a time, with no going back.' : 'One question at a time.'] : null,
@@ -2644,7 +2654,7 @@
       const full = shown.get(String(e.id));
       if (full) return L.tidy({ ...full, position: k + 1 });
       const old = known.get(String(e.id));
-      if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged };
+      if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged || (sealedQuiz(Q) && !!old.flagged) }; // (a sealed quiz's flag is this screen's own)
       return { id: String(e.id), position: k + 1, question_name: e.name, question_type: e.textOnly ? 'text_only_question' : 'unknown_question', question_text: '', answers: [], answer: null, answered: !!e.answered, flagged: !!e.flagged, loaded: false };
     });
     const at = Q.questions.findIndex((q) => String(q.id) === String(pg.questions[0].id));
@@ -2690,8 +2700,19 @@
     if (typed) Q.code = typed;
     const needsCode = !!(Q.quiz.access_code || Q.quiz.has_access_code || Q.needsCode);
     if (needsCode && !codeOf(Q)) return { needsCode: true, refused: 'Enter the access code first.' };
+    let firstPage = null;
     try {
-      Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+      try {
+        Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+      } catch (e) {
+        if (!/not supported yet/i.test(String(e?.message || ''))) throw e;
+        // (2.99.155) begun the way Canvas's own Take button begins it, then the attempt it opened read back
+        const me = await store.me().catch(() => null);
+        firstPage = await BCV.quizPage.startPage(Q.url, { accessCode: codeOf(Q), userId: me?.id });
+        if (!firstPage.ok) throw BCV.quizPage.notShown(firstPage);
+        Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+        Q.paged = true;
+      }
     } catch (e) {
       const msg = String(e?.message || '');
       if (codeRefused(e)) { Q.needsCode = true; return { needsCode: true, refused: codeOf(Q) ? 'That access code was refused. Check it with your instructor.' : 'This quiz needs an access code. Enter it, then begin.' }; }
@@ -2701,7 +2722,8 @@
     if (codeOf(Q)) rememberCode(Q.qid, codeOf(Q));
     Q.questions = [];
     Q.page = null;
-    await readQuestions(L, Q);
+    if (firstPage) foldPage(L, Q, firstPage);
+    else await readQuestions(L, Q);
     return { attempt: attemptOut(L, Q) };
   }
   /** The attempt as it stands (the screen opened again on an attempt in progress). */
@@ -2731,6 +2753,7 @@
   }
   async function saveQuizAnswer(Q, q, answer) {
     q.answer = answer;
+    if (sealedQuiz(Q)) return; // (held here: it goes up with Next, as Canvas's page sends it)
     await inTurn(Q, () => store.quizApi.answer(Q.sub, q.id, answer, codeOf(Q)));
   }
   const counted = (L, Q) => ({ answered: Q.questions.filter(L.isAnswered).length, total: Q.questions.length });
@@ -2753,7 +2776,7 @@
     const { Q } = await openAttempt(course, id);
     const q = Q.questions.find((x) => String(x.id) === String(question));
     if (!q) throw new Error('That question is not in this attempt.');
-    await inTurn(Q, () => store.quizApi.flag(Q.sub, q.id, !!on, codeOf(Q)));
+    if (!sealedQuiz(Q)) await inTurn(Q, () => store.quizApi.flag(Q.sub, q.id, !!on, codeOf(Q))); // (a sealed question is never come back to)
     q.flagged = !!on;
     return { ok: true, flagged: q.flagged };
   }
@@ -2783,6 +2806,7 @@
     await settledQuiz(Q);
     const f = Q.page?.form || {};
     const fields = { attempt: f.attempt ?? Q.sub.attempt, validation_token: f.validationToken || Q.sub.validation_token, last_question_id: f.lastQuestionId || Q.questions[Q.idx]?.id || null };
+    if (sealedQuiz(Q) && move === 'next' && f.nextAction) Object.assign(fields, pageAnswers(Q)); // (2.99.155: the answer goes up with the move)
     const prevId = Q.questions[Q.idx - 1]?.id || null;
     const pg = move === 'next' && f.nextAction ? await BCV.quizPage.advance(f.nextAction, fields)
       : move === 'prev' && f.prevAction ? await BCV.quizPage.advance(f.prevAction, fields)
@@ -2795,6 +2819,17 @@
     if (Q.paged) return null;
     const list = await store.quizApi.questions(Q.sub).catch(() => null);
     return list ? new Map(list.map((q) => [String(q.id), L.tidy({ ...q }).answer])) : null;
+  }
+  /** (2.99.155) A sealed attempt handed in the way Canvas's page hands it in — its form posted to Submit, the last
+   *  question's answer with it — then read back as Canvas keeps it. */
+  async function handInPage(Q) {
+    const f = Q.page?.form || {};
+    if (!f.submitAction) throw new Error('Canvas’s page gave no way to submit this attempt.');
+    await BCV.quizPage.advance(f.submitAction, { attempt: f.attempt ?? Q.sub.attempt, validation_token: f.validationToken || Q.sub.validation_token, ...pageAnswers(Q) });
+    const subs = await store.quizSubmissions(Q.cid, Q.qid, { force: true }).catch(() => []);
+    const done = (subs || []).find((s) => String(s.id) === String(Q.sub.id) && finishedSub(s));
+    if (!done) throw new Error('Canvas did not take the attempt. Open the quiz in Canvas to check it.');
+    return done;
   }
   /** Hand the attempt in. First every answer given here is on Canvas: one it does not hold is sent again, and one that
    *  will not stay comes back (missing, by number) for the student to decide — `force` hands it in all the same. */
@@ -2812,7 +2847,7 @@
         if (missing.length) return { ok: false, missing: missing.map((q) => Q.questions.indexOf(q) + 1) };
       }
     }
-    const done = await store.quizApi.complete(Q.cid, Q.qid, Q.sub, codeOf(Q));
+    const done = sealedQuiz(Q) ? await handInPage(Q) : await store.quizApi.complete(Q.cid, Q.qid, Q.sub, codeOf(Q));
     const answeredNow = counted(L, Q);
     const survey = isSurvey(Q.quiz), gradedSurvey = Q.quiz.quiz_type === 'graded_survey';
     Q.done = done || { ...Q.sub, workflow_state: 'complete', finished_at: new Date().toISOString() };

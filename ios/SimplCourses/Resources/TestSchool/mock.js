@@ -1349,7 +1349,8 @@ const messageFiles = (body) => (Array.isArray(body.attachment_ids) ? body.attach
 on('POST', /^\/api\/v1\/conversations\/(\w+)\/add_message$/, (url, m, body) => { const c = conversations.find((x) => x.id === m[1]); c.messages.unshift({ id: `m${Date.now()}`, author_id: '7', created_at: new Date().toISOString(), body: body.body, attachments: messageFiles(body) }); c.last_message = body.body; c.last_message_at = new Date().toISOString(); c.message_count = c.messages.length; return c; });
 on('POST', /^\/api\/v1\/conversations$/, (url, m, body) => { const c = { id: `c${conversations.length + 1}`, subject: body.subject || '(no subject)', workflow_state: 'read', last_message: body.body, last_message_at: new Date().toISOString(), starred: false, context_code: body.context_code, participants: [{ id: '7', name: 'Sam Student' }, ...(body.recipients || []).map((r) => ({ id: r, name: `User ${r}` }))], messages: [{ id: 'mx', author_id: '7', created_at: new Date().toISOString(), body: body.body, attachments: messageFiles(body) }] }; conversations.unshift(c); return [c]; });
 // like Canvas: a person's row says which courses you share (common_courses, by course id); a course's how many people it reaches
-on('GET', /^\/api\/v1\/search\/recipients$/, (url) => { const q = (url.searchParams.get('search') || '').toLowerCase(); return [{ id: 't101', name: 'Dana Reyes', common_courses: { 101: ['TeacherEnrollment'] } }, { id: 'u2', name: 'Alex Kim', common_courses: { 101: ['StudentEnrollment'], 102: ['StudentEnrollment'] } }, { id: 'course_101', name: 'MATH 140: Calculus I', user_count: 120, type: 'context' }].filter((r) => r.name.toLowerCase().includes(q)); });
+// (2.99.155: made-up people more, so a search for "an" finds several)
+on('GET', /^\/api\/v1\/search\/recipients$/, (url) => { const q = (url.searchParams.get('search') || '').toLowerCase(); return [{ id: 't101', name: 'Dana Reyes', common_courses: { 101: ['TeacherEnrollment'] } }, { id: 'u2', name: 'Alex Kim', common_courses: { 101: ['StudentEnrollment'], 102: ['StudentEnrollment'] } }, { id: 'u31', name: 'Dana Whitfield', common_courses: { 101: ['StudentEnrollment'] } }, { id: 'u32', name: 'Hana Okafor', common_courses: { 102: ['StudentEnrollment'] } }, { id: 'u33', name: 'Jordan Alvarez', common_courses: { 101: ['TaEnrollment'] } }, { id: 'course_101', name: 'MATH 140: Calculus I', user_count: 120, type: 'context' }].filter((r) => r.name.toLowerCase().includes(q)); });
 const groupList = [{ id: '66729', name: 'Attestation Fall 2026 1', course_id: '201', members_count: 4, group_category: { name: 'Attestation' }, description: '<p>Complete the student attestation with your group.</p>', context_type: 'Course' }, { id: '66730', name: 'Study group B', course_id: '301', members_count: 5, context_type: 'Course' }];
 on('GET', /^\/api\/v1\/users\/self\/groups$/, () => (mockConfig.groupsFail ? { __status: 500, errors: [{ message: 'groups are having a moment' }] } : groupList));
 on('GET', /^\/api\/v1\/groups\/(\w+)\/tabs$/, (url, m) => [['home', 'Home', ''], ['announcements', 'Announcements', '/announcements'], ['pages', 'Pages', '/pages'], ['people', 'People', '/users'], ['discussions', 'Discussions', '/discussion_topics'], ['files', 'Files', '/files'], ['conferences', 'BigBlueButton', '/conferences'], ['collaborations', 'Collaborations', '/collaborations']].map(([id, label, seg], i) => ({ id, label, html_url: `/groups/${m[1]}${seg}`, type: 'internal', position: i + 1, visibility: 'public' })));
@@ -1666,7 +1667,14 @@ on('GET', /^\/api\/v1\/courses\/(\w+)\/files$/, (url, m) => { const term = (url.
 // one file by id, as the File API gives it (folder_id, and a preview_url only where Canvadocs would provide one: none here)
 on('GET', /^\/api\/v1\/files\/(\w+)$/, (url, m) => { for (const [fid, list] of Object.entries(files)) { const f = list.find((x) => x.id === m[1]); if (f) return { ...f, folder_id: fid, preview_url: null, mime_class: (f['content-type'] || '').split('/')[0] }; } return { __status: 404, errors: [{ message: 'not found' }] }; });
 on('GET', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions$/, (url, m) => ({ quiz_submissions: (quizSubs.get(m[2]) || []).map(pubSub) }));
-on('POST', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions$/, (url, m, body) => {
+// (2.99.155) one question at a time with no going back: Canvas's API will not start the attempt, nor take its answers,
+// flags or hand-in, as the real API refuses them — its own page does all of it (startTake, recordAnswer, submitTake)
+const sealedQuiz = (courseId, quizId) => { const q = quizzes(courseId).find((x) => x.id === quizId); return !!(q?.one_question_at_a_time && q?.cant_go_back); };
+const notSupported = () => ({ __status: 501, errors: [{ message: 'that type of quizzes is not supported yet' }] });
+const sealedSub = (s) => !!(s?.course_id && sealedQuiz(s.course_id, s.quiz_id));
+on('POST', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions$/, (url, m, body) => (sealedQuiz(m[1], m[2]) ? notSupported() : startAttempt(m[1], m[2], body)));
+function startAttempt(courseId, quizId, body) {
+  const m = [null, courseId, quizId];
   const list = quizSubs.get(m[2]) || [];
   const q = quizzes(m[1]).find((x) => x.id === m[2]);
   if (!q) return null;
@@ -1677,7 +1685,7 @@ on('POST', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions$/, (url, m, 
   list.push(s);
   quizSubs.set(m[2], list);
   return { quiz_submissions: [pubSub(s)] };
-});
+}
 // Canvas refuses the questions of a one-question-at-a-time quiz (its own page shows them), exactly as the real API does
 const oneAtATime = (s) => !!(s.course_id && quizzes(s.course_id).find((q) => q.id === s.quiz_id)?.one_question_at_a_time);
 on('GET', /^\/api\/v1\/quiz_submissions\/([\w-]+)\/questions$/, (url, m) => {
@@ -1697,6 +1705,7 @@ function backup(s, change) {
 }
 on('POST', /^\/api\/v1\/quiz_submissions\/([\w-]+)\/questions$/, (url, m, body) => {
   const s = findSub(m[1]);
+  if (sealedSub(s)) return notSupported();
   if (!s || body.validation_token !== s.validation_token) return null;
   const refused = codeRefused(s, body);
   if (refused) return refused;
@@ -1719,19 +1728,23 @@ on('POST', /^\/api\/v1\/quiz_submissions\/([\w-]+)\/questions$/, (url, m, body) 
   }
   return backup(s, (state) => { for (const [id, answer] of kept) state[id] = { ...(state[id] || {}), answer }; });
 });
-on('PUT', /^\/api\/v1\/quiz_submissions\/([\w-]+)\/questions\/(\w+)\/(flag|unflag)$/, (url, m, body) => { const s = findSub(m[1]); if (!s) return null; const refused = codeRefused(s, body); if (refused) return refused; return backup(s, (state) => { state[m[2]] = { ...(state[m[2]] || {}), flagged: m[3] === 'flag' }; }); });
+on('PUT', /^\/api\/v1\/quiz_submissions\/([\w-]+)\/questions\/(\w+)\/(flag|unflag)$/, (url, m, body) => { const s = findSub(m[1]); if (!s) return null; if (sealedSub(s)) return notSupported(); const refused = codeRefused(s, body); if (refused) return refused; return backup(s, (state) => { state[m[2]] = { ...(state[m[2]] || {}), flagged: m[3] === 'flag' }; }); });
 on('GET', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions\/([\w-]+)\/time$/, (url, m) => { const s = findSub(m[3]); return s ? { end_at: s.end_at, time_left: s.end_at ? Math.round((new Date(s.end_at) - Date.now()) / 1000) : null } : null; });
 // test-only: an answer the attempt lost (a save written over by another, as Canvas's whole-record saves can be)
 on('POST', /^\/__mock\/lose-answer$/, (url, m, body) => { const s = findSub(body.subId); if (!s) return { __status: 404, errors: [{ message: 'no attempt' }] }; if (s.state[body.questionId]) delete s.state[body.questionId].answer; return { ok: true }; });
 on('POST', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/submissions\/([\w-]+)\/complete$/, (url, m) => {
   const s = findSub(m[3]);
   if (!s) return null;
+  if (sealedSub(s)) return notSupported();
+  return completeAttempt(s);
+});
+function completeAttempt(s) {
   s.workflow_state = 'complete';
   s.finished_at = new Date().toISOString();
   s.score = quizQuestionBank(s.quiz_id).reduce((sum, q) => sum + (gradeQuestion(q, s.state[q.id]?.answer) ? q.points_possible : 0), 0);
   s.kept_score = s.score;
   return { quiz_submissions: [pubSub(s)] };
-});
+}
 // the quiz's question set as one attempt saw it (Quiz Questions API): a student reads only a finished attempt whose results are visible
 on('GET', /^\/api\/v1\/courses\/(\w+)\/quizzes\/(\w+)\/questions$/, (url, m) => {
   let s = url.searchParams.get('quiz_submission_id') ? findSub(url.searchParams.get('quiz_submission_id')) : null;
@@ -2321,6 +2334,19 @@ if (sample === 'right' || sample === 'wrong') window.mockVerdict(sample === 'rig
       if (!html) { res.writeHead(302, { location: `/courses/${qm[1]}/quizzes/${qm[2]}` }); return res.end(); } // (no results to show: back to the quiz page, as Canvas does)
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(html);
+    }
+    if (req.method === 'POST' && (qm = path.match(/^\/courses\/(\w+)\/quizzes\/(\w+)\/take$/))) { // (2.99.155) Canvas's Take the Quiz: the attempt begun (or the open one kept), then its first page
+      const [cid, quizId] = [qm[1], qm[2]];
+      if (!(quizSubs.get(quizId) || []).some((x) => x.workflow_state === 'untaken')) startAttempt(cid, quizId, Object.fromEntries(new URLSearchParams(raw)));
+      res.writeHead(302, { location: `/courses/${cid}/quizzes/${quizId}/take` });
+      return res.end();
+    }
+    if (req.method === 'POST' && (qm = path.match(/^\/courses\/(\w+)\/quizzes\/(\w+)\/submissions$/))) { // (2.99.155) its Submit: the last answers kept, the attempt handed in
+      const [cid, quizId] = [qm[1], qm[2]];
+      const s = (quizSubs.get(quizId) || []).find((x) => x.workflow_state === 'untaken');
+      if (s && new URLSearchParams(raw).get('validation_token') === s.validation_token) { recordAnswer(cid, quizId, s.id, raw); completeAttempt(s); }
+      res.writeHead(302, { location: `/courses/${cid}/quizzes/${quizId}` });
+      return res.end();
     }
     if (req.method === 'POST' && (qm = path.match(/^\/courses\/(\w+)\/quizzes\/(\w+)\/submissions\/([\w-]+)\/record_answer$/))) { // its Next / Previous
       const [cid, quizId, sid] = [qm[1], qm[2], qm[3]];

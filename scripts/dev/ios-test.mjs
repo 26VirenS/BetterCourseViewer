@@ -769,7 +769,17 @@ try {
   check(!qasg.error && qasg.title === 'Lec06-PreQuiz' && qasg.id === '1011' && 'status' in qasg && JSON.stringify(qasg.status) === JSON.stringify(qown.status) && JSON.stringify(qasg.grade) === JSON.stringify(qown.grade) && qasg.status?.word !== 'Not submitted', `a quiz's card reads the quiz's own assignment (its grade and when it was handed in): ${JSON.stringify({ title: qasg.title, id: qasg.id, status: qasg.status, grade: qasg.grade, error: qasg.error })}`);
   const qp = await nc('quizBegin', { course: '101', quiz: '9014' }); // (Lec07: one question at a time, no going back — read from Canvas's own take page)
   const qpa = qp.attempt || {};
+  // (2.99.155) Canvas's API will not start this attempt nor take its answers ("that type of quizzes is not supported
+  // yet"): begun through Canvas's Take, an answer is held until Next and goes up with it, in the form's own fields
+  const q1 = qpa.questions?.[qpa.idx];
+  const pick1 = q1?.options?.[0]?.id;
+  const ans1 = pick1 ? await nc('quizAnswer', { course: '101', quiz: '9014', question: q1.id, value: { pick: pick1 } }) : null;
+  const mockSub = async () => { const subs = await sp.evaluate(() => fetch('/api/v1/courses/101/quizzes/9014/submissions').then((r) => r.text()).then((t) => JSON.parse(t.replace(/^while\(1\);/, '')))); const open = (subs.quiz_submissions || []).find((x) => x.workflow_state === 'untaken'); return open ? sp.evaluate((id) => fetch(`/__mock/quizsub/${id}`).then((r) => r.text()).then((t) => JSON.parse(t.replace(/^while\(1\);/, ''))), open.id) : null; };
+  const before1 = await mockSub();
   const qn = qpa.questions?.length ? await nc('quizGo', { course: '101', quiz: '9014', move: 'next' }) : null;
+  const after1 = await mockSub();
+  check(ans1?.ok && before1 && before1.answers?.[q1.id] === undefined && after1 && String(after1.answers?.[q1.id]) === String(pick1) && after1.read?.[q1.id] === true,
+    `a sealed quiz's answer goes up with Next, never through the API: ${JSON.stringify({ ans1, before: before1?.answers?.[q1?.id], after: after1?.answers?.[q1?.id], read: after1?.read?.[q1?.id] })}`);
   check(!qp.error && qpa.paged && qpa.noBack && qpa.questions.length >= 4 && qpa.questions[qpa.idx]?.loaded && qn && !qn.error && qn.idx === qpa.idx + 1 && qn.questions[qn.idx].loaded, `a one-at-a-time quiz in the app: its questions from Canvas's take page, and Next moves through that page: ${JSON.stringify({ paged: qpa.paged, n: qpa.questions?.length, idx: qpa.idx, next: qn?.idx, error: qp.error || qn?.error })}`);
   const coded = await nc('quizBegin', { course: '102', quiz: '10019' });
   check(coded.needsCode && /access code/i.test(coded.refused || ''), `a quiz with an access code asks for it before it begins (no attempt opened): ${JSON.stringify(coded)}`);
