@@ -208,7 +208,7 @@ struct InboxView: View {
         } label: {
             Image(systemName: on ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.sTitle3.weight(.regular))
-                .foregroundStyle(on ? Theme.accent : Color.secondary)
+                .foregroundStyle(on ? Theme.accentIcon : Color.secondary) // (1.3.231: readable on the glass, as a glyph)
                 .frame(width: 38, height: 38)
                 .contentShape(Circle())
         }
@@ -770,13 +770,15 @@ private struct InboxMailboxSwitcher: View {
                 }
             }
             .font(.sCallout.weight(.semibold))
-            .foregroundStyle(on ? Theme.accent : Color.secondary)
+            // (1.3.231) the mailbox showing in white on the accent itself, stepped dark enough for white to read on it
+            // (Theme.accentFill): the accent's own colour on a faint wash of it all but vanished on a tinted glass
+            .foregroundStyle(on ? Color.white : Color.secondary)
             .padding(.horizontal, on || named ? 12 : 6)
             .frame(maxWidth: on && !named ? nil : CGFloat.infinity, minHeight: 34)
             .background {
                 if on {
                     Capsule()
-                        .fill(Theme.accent.opacity(0.15))
+                        .fill(Theme.accentFill)
                         .matchedGeometryEffect(id: named ? "mailbox-named" : "mailbox", in: pill)
                 }
             }
