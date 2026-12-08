@@ -381,6 +381,9 @@ jobs:
           # (a counter's panel with the page scrolled under it: it goes with its tile, cut under the page's header)
           Shot 'dashboard-counter-scrolled' '1024x681' 45 ($mock + @('--appearance', 'light', '--sheet', 'next', '--open', 'sheetscroll'))
           Shot 'dashboard-1280' '1280x820' 45 ($mock + @('--appearance', 'light'))
+          # (0.3.114) the pane folded to its rail by the title bar's button on a wide window, and opened out over the page by the pointer on it
+          Shot 'pane-rail-1280' '1280x820' 45 ($mock + @('--appearance', 'light', '--pane-rail'))
+          Shot 'pane-rail-hover-1280' '1280x820' 45 ($mock + @('--appearance', 'light', '--pane-rail', '--pane-open', '--pane-hover'))
           Shot 'theme-dusk-1024' '1024x681' 45 ($mock + @('--appearance', 'light', '--theme', 'Dusk'))
           Shot 'dashboard-1080p' '1920x1050' 45 ($mock + @('--appearance', 'dark'))
           Shot 'grades-1080p' '1920x1050' 45 ($mock + @('--appearance', 'light', '--place', 'grades'))

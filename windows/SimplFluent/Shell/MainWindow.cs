@@ -137,7 +137,7 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
             turning.RenderTransformOrigin = new Point(0.5, 0.5);
             turning.RenderTransform = refreshTurn;
         }
-        menuButton = TitleButton(SymbolRegular.LineHorizontal320, () => shell?.TogglePane(), "Navigation", 16);
+        menuButton = TitleButton(SymbolRegular.LineHorizontal320, () => { shell?.PaneButton(); UpdateTitleButtons(); }, "Navigation", 16);
         searchButton = TitleButton(SymbolRegular.Search24, () => shell?.FocusSearch(), "Search (Ctrl+F)", 16);
         searchButton.Mark(TourSpot.Search); // (the tour's Search on a narrow window, the pane's box folded away)
         titleBar = new TitleBar
@@ -463,7 +463,8 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         var app = engine != null && engine.Phase == Phase.Native && !engine.Login.Covers;
         var narrow = app && shell != null && shell.Narrow;
         var x = 4.0;
-        foreach (var (b, shown) in new[] { (back, app), (refresh, app), (menuButton, narrow), (searchButton, narrow) })
+        // (0.3.114) the pane's button first and at every width: it folds the pane to its rail of symbols and back
+        foreach (var (b, shown) in new[] { (menuButton, app), (back, app), (refresh, app), (searchButton, narrow) })
         {
             b.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
             if (!shown) continue;

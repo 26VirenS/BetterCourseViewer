@@ -85,6 +85,16 @@ public sealed partial class AppShell : Grid, IDisposable
     private readonly LiveCheck live;
     private Screen? current;
     private bool narrow, compact, paneOpen, sheetOpen;
+    /// <summary>(0.3.114) The pane folded to the compact rail by the title bar's button, at any width (kept for next
+    /// time); the pointer on the rail opens the whole pane out over the page, the page not moving, and leaving folds it.</summary>
+    private bool railChosen = Prefs.Bool("paneRail") || Launch.Flag("pane-rail");
+    /// <summary>The whole pane is over the page because the pointer came onto the rail (no scrim; leaving folds it).</summary>
+    private bool openedByPointer;
+    /// <summary>The account's menu is up (from the pane opened by the pointer: it stays open under it).</summary>
+    private bool menuUp;
+    private double lastWidth;
+    private readonly System.Windows.Threading.DispatcherTimer hoverOpen = new() { Interval = TimeSpan.FromMilliseconds(110) };
+    private readonly System.Windows.Threading.DispatcherTimer hoverShut = new() { Interval = TimeSpan.FromMilliseconds(220) };
     /// <summary>The compact rail's head: the button that opens the whole pane over the page (kept at the head of the pane
     /// while it is open, to close it again), and Search.</summary>
     private readonly Button railMenu, railSearch;
@@ -163,6 +173,11 @@ public sealed partial class AppShell : Grid, IDisposable
         navScroll.ScrollChanged += (_, _) => MaskScene();
         foot.SizeChanged += (_, _) => MaskScene();
         paneHolder.SizeChanged += (_, _) => { MaskScene(); FootFits(); };
+        // (0.3.114) the rail opened out by the pointer on it, after a moment's intent; folded again a moment after it leaves
+        hoverOpen.Tick += (_, _) => { hoverOpen.Stop(); if (Rail && paneHolder.IsMouseOver) OpenPane(byPointer: true); };
+        hoverShut.Tick += (_, _) => { hoverShut.Stop(); if (paneOpen && openedByPointer && !paneHolder.IsMouseOver && !menuUp) ClosePane(); };
+        paneHolder.MouseEnter += (_, _) => { hoverShut.Stop(); if (Rail) hoverOpen.Start(); };
+        paneHolder.MouseLeave += (_, _) => { hoverOpen.Stop(); if (paneOpen && openedByPointer) hoverShut.Start(); };
         pane.Mark(TourSpot.Pane);
         pane.Place("side"); // (0.3.31: Appearance's photo button on it)
         searchBox.Mark(TourSpot.Search);
@@ -811,6 +826,8 @@ public sealed partial class AppShell : Grid, IDisposable
         menu.Items.Add(Item("Sign out…", SymbolRegular.SignOut24, () => Dialogs.Confirm(window, $"Sign out of {engine.LmsName} on this PC?",
             $"Your {engine.LmsName} session and any saved sign-in are cleared; settings stay.", "Sign out", engine.SignOut)));
         menu.Items.Add(Item("Quit Simpl", SymbolRegular.Power24, EraseAll.Quit));
+        menu.Opened += (_, _) => menuUp = true;
+        menu.Closed += (_, _) => { menuUp = false; if (paneOpen && openedByPointer && !paneHolder.IsMouseOver) hoverShut.Start(); };
         menu.IsOpen = true;
     }
 
@@ -1059,8 +1076,9 @@ public sealed partial class AppShell : Grid, IDisposable
     /// </summary>
     public void WindowWidth(double w)
     {
+        lastWidth = w;
         var n = w < NarrowBelow;
-        var c = !n && w < CompactBelow;
+        var c = !n && (w < CompactBelow || railChosen); // (0.3.114: or folded to the rail by the title bar's button)
         if (n == narrow && c == compact && laidOut) return;
         laidOut = true;
         // (the pane open over the page closes at once: it is laid out afresh for the new width)
@@ -1141,19 +1159,37 @@ public sealed partial class AppShell : Grid, IDisposable
 
     public void TogglePane() { if (paneOpen) ClosePane(); else OpenPane(); }
 
+    /// <summary>(0.3.114) The title bar's pane button: a narrow window's pane over the page, as before; otherwise the pane
+    /// folded to its rail of symbols, or back to the whole pane (a window too narrow for the whole pane keeps the rail,
+    /// the button opening the pane over the page).</summary>
+    public void PaneButton()
+    {
+        if (narrow || (compact && !railChosen)) { TogglePane(); return; }
+        railChosen = !railChosen;
+        Prefs.Set("paneRail", railChosen ? true : null);
+        laidOut = false;
+        WindowWidth(lastWidth);
+        if (Shot.Asked || Launch.IsDevelopment) Log.Write($"pane: {(railChosen ? "folded to the rail by its button" : "whole again by its button")}");
+    }
+
+    /// <summary>The pane is folded to the rail by the title bar's button (for the button's tooltip).</summary>
+    public bool RailChosen => railChosen;
+
     /// <summary>The whole pane over the page (the title bar's button on a narrow window, the rail's own): it slides in
     /// from the left — out of the rail, which it covers — on the flyout's ground, the page behind it taking a click to close it.</summary>
-    private void OpenPane()
+    private void OpenPane(bool byPointer = false)
     {
         if ((!narrow && !compact) || paneOpen) return;
         paneOpen = true;
+        openedByPointer = byPointer;
         Grid.SetColumnSpan(paneHolder, 2);
         paneHolder.HorizontalAlignment = HorizontalAlignment.Left;
         paneHolder.Width = PaneWidth;
         paneHolder.Visibility = Visibility.Visible;
         Chrome(over: true);
         if (compact) PaneLook();
-        scrim.Visibility = Visibility.Visible;
+        // (opened by the pointer on the rail: no scrim — the page stays as it is, the pane folding when the pointer leaves)
+        scrim.Visibility = byPointer ? Visibility.Collapsed : Visibility.Visible;
         WebScreen.SheetOver(true);
         var hidden = -(PaneWidth - (compact ? RailWidth : 0));
         if (Shot.Asked) Log.Write($"pane: opened over the page ({(compact ? "from the compact rail" : "folded away")})");
@@ -1168,6 +1204,8 @@ public sealed partial class AppShell : Grid, IDisposable
     {
         if (!paneOpen) return;
         paneOpen = false;
+        openedByPointer = false;
+        hoverShut.Stop();
         scrim.Visibility = Visibility.Collapsed;
         WebScreen.SheetOver(sheetOpen);
         var hidden = -(PaneWidth - (compact ? RailWidth : 0));
@@ -1187,7 +1225,7 @@ public sealed partial class AppShell : Grid, IDisposable
         // (a picture asked for with the narrow window: the pane shown open)
         Loaded += async (_, _) =>
         {
-            if ((narrow || compact) && Launch.Flag("pane-open")) OpenPane();
+            if ((narrow || compact) && Launch.Flag("pane-open")) OpenPane(byPointer: Launch.Flag("pane-hover")); // (--pane-hover: as the pointer on the rail opens it, no scrim)
             // (the screenshot suite: --search-bar presses a narrow window's Search, a moment before --open palette:… types)
             if (narrow && Launch.Flag("search-bar")) { await Task.Delay(2500); FocusSearch(); }
             // (the screenshot suite: --open menu shows the account menu once the window has settled)
