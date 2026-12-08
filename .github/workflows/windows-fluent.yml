@@ -2645,9 +2645,20 @@ jobs:
             if [ "$critical" = "true" ]; then echo "published as a Critical Update"; fi
             if [ "$beta" = "true" ]; then echo "published as a beta"; fi
           fi
-          gh release create "$tag" release/Simpl-Setup.exe release/Simpl-Windows-x64.zip --target "$sha" --prerelease \
+          # (0.3.111) GitHub refused the run's token a tag at the Windows branch's commit (HTTP 403, "Resource not accessible
+          #  by integration"): then the tag goes at the default branch's newest commit instead. The files are the build's
+          #  either way, and nothing reads the tag's commit (Simpl's Updates reads the tag's name and its files)
+          if ! gh release create "$tag" release/Simpl-Setup.exe release/Simpl-Windows-x64.zip --target "$sha" --prerelease \
             --title "$title" \
-            --notes-file "$notes"
+            --notes-file "$notes"; then
+            gh release view "$tag" -R "${{ github.repository }}" >/dev/null 2>&1 && { echo "::error::$tag was made but not finished"; exit 1; }
+            base=$(gh api "repos/${{ github.repository }}" --jq .default_branch)
+            at=$(gh api "repos/${{ github.repository }}/commits/$base" --jq .sha)
+            echo "::warning::the tag could not go at $sha: put at $base ($at) instead"
+            gh release create "$tag" release/Simpl-Setup.exe release/Simpl-Windows-x64.zip --target "$at" --prerelease \
+              --title "$title" \
+              --notes-file "$notes"
+          fi
           echo "https://github.com/${{ github.repository }}/releases/tag/$tag"
           # (Simpl 0.3.0 and earlier read only the first 40 releases GitHub lists for the repository, the Mac's and the
           #  extension's among them, and in GitHub's order, which is not quite the order of publishing: a usual release
