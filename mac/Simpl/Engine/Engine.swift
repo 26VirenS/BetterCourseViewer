@@ -183,7 +183,22 @@ final class Engine: ObservableObject, ShellListener {
     }
     /// A new message (File → New Message): (1.3.79) its popup — asked for again while up, brought to the front.
     @Published var newMessage = false {
-        didSet { if newMessage && oldValue { popups.raise("compose") } }
+        didSet {
+            if newMessage && oldValue { popups.raise("compose") }
+            if !newMessage { composeDraft = nil } // (1.3.229: the next New Message is a new one)
+        }
+    }
+    /// (1.3.229) The draft New Message opens with (Inbox ▸ Drafts ▸ Continue Writing); nil, a new message.
+    @Published var composeDraft: String?
+
+    /// (1.3.229) A draft opened in New Message (one already being written is brought to the front instead, as it is).
+    func continueDraft(_ id: String) {
+        guard !newMessage else {
+            popups.raise("compose")
+            return
+        }
+        composeDraft = id
+        newMessage = true
     }
     /// (1.3.79) This window's popups over it, none of which blocks it (Shell/FloatingPopup.swift).
     private(set) lazy var popups = FloatingPopups(engine: self)
@@ -499,6 +514,9 @@ final class Engine: ObservableObject, ShellListener {
             newTask()
         } else if LaunchOpen.take("compose") != nil {
             newMessage = true
+        } else if let d = LaunchOpen.take("draft:") {
+            // (1.3.229, the screenshot suite: -SimplOpen draft:first opens the newest draft in New Message)
+            if let id = d == "first" ? MessageDrafts.shared.drafts(host).first?.id : d { continueDraft(id) }
         } else if let m = LaunchOpen.take("more:") {
             // (-SimplOpen more:history | more:help — the sidebar's History or Help popup; more:tool — its first tool,
             // once the sidebar has read it)

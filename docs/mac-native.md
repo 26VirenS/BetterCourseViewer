@@ -181,7 +181,11 @@ Mac's Safari). `scripts/dev/make-mac-project.py` lists them (`SHARED`); run it a
   (`struck`, `past`). Notifications says a row's kind by its symbol (its word is the tooltip) and has Mark All Read and
   Clear All once (the toolbar's). The Inbox names every mailbox where the list has room, and New Message and a reply
   take files (Attach, or dropped on New Message): each is uploaded to the student's conversation-attachments folder as
-  it is picked (`messageUpload`) and goes with the message by its id. The rubric is modal: the window under it rests
+  it is picked (`messageUpload`) and goes with the message by its id. (1.3.229) Save Draft (⌘S) in New Message, or Save
+  Draft when Cancel asks, keeps the message on this Mac (Canvas has no drafts): who, the course, the subject, the words
+  and the files already uploaded, sealed in Application Support ▸ Simpl ▸ message-drafts.json (Vault), each school's
+  apart and erased at sign-out. The Inbox's Drafts mailbox lists them; Continue Writing opens one in New Message, and
+  sending it deletes it. The rubric is modal: the window under it rests
   (its toolbar's buttons and title too); the ring has a gap between criteria and its names are chips; inside a
   criterion, "‹ Ring" goes back, ‹ 1 of 2 › switches, the levels stack under the description (all of it where there
   is room) with a leader to their points on the bar, and a mark that is not its level's points says so ("Your mark ·

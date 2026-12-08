@@ -15,6 +15,11 @@ struct InboxView: View {
     @EnvironmentObject private var engine: Engine
     @StateObject private var model = Loader<InboxData>()
     @ObservedObject private var store = InboxStore.shared
+    /// (1.3.229) The drafts of new messages kept on this Mac (the Drafts mailbox), the one chosen, and the one asked about
+    /// before it is deleted.
+    @ObservedObject private var drafts = MessageDrafts.shared
+    @State private var draftChosen: String?
+    @State private var deleting: MessageDraft?
     @State private var scope = "inbox"
     @State private var selection: String?
     /// Another mailbox on its way: the one shown stays, dimmed, until the new one swaps in (no blank list).
@@ -45,6 +50,13 @@ struct InboxView: View {
             .liveChecks("inbox", since: { model.marks.at }) { engine, age in try await liveCheck(engine, age) }
             .onChange(of: scope) { _, _ in switchMailbox() }
             .onChange(of: selection) { _, id in chose(id) }
+            .onAppear {
+                // (1.3.229, the screenshot suite: -SimplOpen mailbox:drafts shows Drafts, its newest chosen)
+                if let m = LaunchOpen.take("mailbox:"), InboxMailbox.all.contains(where: { $0.id == m }) {
+                    scope = m
+                    if m == "drafts" { draftChosen = drafts.drafts(engine.host).first?.id }
+                }
+            }
             .onChange(of: compact) { _, narrow in
                 // (the conversation beside the list put away: on a narrow window one opens on a screen of its own)
                 if narrow { selection = nil }
@@ -53,7 +65,13 @@ struct InboxView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let d = model.data {
+        if drafting {
+            GeometryReader { geo in
+                draftPanes(width: geo.size.width)
+                    .onAppear { width = geo.size.width }
+                    .onChange(of: geo.size.width) { _, w in width = w }
+            }
+        } else if let d = model.data {
             GeometryReader { geo in
                 panes(d, width: geo.size.width)
                     .onAppear { width = geo.size.width }
@@ -313,6 +331,123 @@ struct InboxView: View {
         }
     }
 
+    // MARK: Drafts
+
+    /// (1.3.229) The Drafts mailbox showing: new messages kept on this Mac to finish later.
+    private var drafting: Bool { scope == "drafts" }
+
+    /// This school's drafts, the newest first, narrowed to those with the words typed.
+    private var myDrafts: [MessageDraft] {
+        let all = drafts.drafts(engine.host)
+        let q = trimmedQuery
+        guard !q.isEmpty else { return all }
+        return all.filter { d in [d.to, d.subject, d.body, d.courseName ?? ""].contains { $0.localizedCaseInsensitiveContains(q) } }
+    }
+
+    /// The drafts and the one chosen side by side, as the conversations are; on a narrow window the list alone.
+    @ViewBuilder
+    private func draftPanes(width w: CGFloat) -> some View {
+        if w < InboxLayout.twoPanes {
+            draftListPane
+        } else {
+            let lw = InboxLayout.listWidth(listWidth, in: w)
+            HStack(spacing: 0) {
+                draftListPane
+                    .frame(width: lw)
+                InboxSplitHandle(width: lw, range: InboxLayout.listRange(in: w)) { listWidth = $0 }
+                    .zIndex(1)
+                draftReader
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    /// The switcher and the filter over the drafts; a double-click, Return or Continue Writing opens one in New
+    /// Message; a swipe or a right-click deletes one (asked first).
+    private var draftListPane: some View {
+        let rows = myDrafts
+        return VStack(spacing: 0) {
+            GlassGroup(spacing: 6) {
+                VStack(alignment: .leading, spacing: 10) {
+                    InboxMailboxSwitcher(scope: $scope)
+                    InboxFilterField(text: $query, focus: $filtering)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            List(selection: $draftChosen) {
+                ForEach(rows) { d in
+                    DraftRowView(draft: d)
+                        .tag(d.id)
+                        .listRowSeparator(.visible)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                deleting = d
+                            } label: {
+                                Label("Delete Draft", systemImage: "trash")
+                            }
+                        }
+                }
+            }
+            .listStyle(.inset)
+            .scrollContentBackground(.hidden)
+            .contextMenu(forSelectionType: String.self) { ids in
+                if let id = ids.first, let d = drafts.draft(id) {
+                    Button("Continue Writing") { engine.continueDraft(id) }
+                    Divider()
+                    Button("Delete Draft…", role: .destructive) { deleting = d }
+                } else {
+                    Button("New Message") { engine.newMessage = true }
+                }
+            } primaryAction: { ids in
+                if let id = ids.first { engine.continueDraft(id) }
+            }
+            .overlay {
+                if rows.isEmpty {
+                    if trimmedQuery.isEmpty {
+                        ContentUnavailableView("No Drafts", systemImage: "doc", description: Text("Save Draft in New Message keeps a message here to finish later. Drafts stay on this Mac."))
+                    } else {
+                        ContentUnavailableView.search(text: trimmedQuery)
+                    }
+                }
+            }
+        }
+        .background(Theme.card)
+        .confirmationDialog("Delete this draft?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { d in
+            Button("Delete Draft", role: .destructive) {
+                if draftChosen == d.id { draftChosen = nil }
+                drafts.delete(d.id)
+            }
+        } message: { _ in
+            Text("It can't be brought back.")
+        }
+        .onChange(of: draftChosen) { _, id in
+            // (a narrow window has no room to read it beside the list: chosen, it opens in New Message)
+            if compact, let id {
+                draftChosen = nil
+                engine.continueDraft(id)
+            }
+        }
+    }
+
+    /// The draft chosen, read beside the list, or a word on choosing one.
+    @ViewBuilder
+    private var draftReader: some View {
+        if let id = draftChosen, let d = drafts.draft(id) {
+            DraftReader(draft: d, delete: { deleting = d }, resume: { engine.continueDraft(d.id) })
+                .id(d.id)
+        } else {
+            ContentUnavailableView {
+                Label("No Draft Selected", systemImage: "doc")
+            } description: {
+                Text("Choose a draft to read it, then Continue Writing to finish and send it.")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(PageGround())
+        }
+    }
+
     // MARK: What it does
 
     private var shown: InboxMailbox { InboxMailbox.all.first { $0.id == scope } ?? InboxMailbox.all[0] }
@@ -327,6 +462,10 @@ struct InboxView: View {
 
     /// Under the title: how many are unread, else how many there are.
     private var subtitle: String {
+        if drafting {
+            let n = myDrafts.count
+            return n == 0 ? "" : "\(n) \(n == 1 ? "draft" : "drafts")"
+        }
         guard let rows = model.data?.rows, !rows.isEmpty else { return "" }
         let n = rows.filter { isUnread($0) }.count
         if n > 0 { return "\(n) unread" }
@@ -424,6 +563,11 @@ struct InboxView: View {
     /// until the new one is in; a conversation not in it is put away.
     private func switchMailbox() {
         let wanted = scope
+        if drafting { // (1.3.229: the drafts are on this Mac; Canvas is not asked)
+            switching = false
+            selection = nil
+            return
+        }
         if let kept = store.lists[wanted] {
             withAnimation(Motion.gentle) { model.data = kept }
         } else {
@@ -441,6 +585,7 @@ struct InboxView: View {
     /// picked in a row), and a conversation opened here stays read until Canvas says so too.
     private func load(animated: Bool = false) async {
         store.bind(engine)
+        guard !drafting else { return } // (1.3.229: the drafts are on this Mac)
         let wanted = scope
         if model.data == nil, let kept = store.lists[wanted] ?? engine.recent("inbox", ["scope": wanted], as: InboxData.self)?.value {
             shownFrom = "cached" // (1.3.78: or read ahead)
@@ -479,7 +624,7 @@ struct InboxView: View {
     /// others are left as they are (the list draws them by their ids).
     private func liveCheck(_ engine: Engine, _ age: Double) async throws -> LiveFound {
         let wanted = scope
-        guard let shown = model.data,
+        guard !drafting, let shown = model.data,
               let c = try await engine.liveCheck("inbox", ["scope": wanted], as: InboxData.self, shown: shown, marks: model.marks, maxAge: age) else {
             model.marks.at = Date()
             return .unchanged
@@ -509,6 +654,7 @@ private struct InboxMailbox: Identifiable {
         InboxMailbox(id: "unread", label: "Unread", symbol: "envelope.badge"),
         InboxMailbox(id: "starred", label: "Starred", symbol: "star"),
         InboxMailbox(id: "sent", label: "Sent", symbol: "paperplane"),
+        InboxMailbox(id: "drafts", label: "Drafts", symbol: "doc"), // (1.3.229: kept on this Mac)
         InboxMailbox(id: "archived", label: "Archived", symbol: "archivebox"),
     ]
 }

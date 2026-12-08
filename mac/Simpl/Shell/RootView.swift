@@ -52,6 +52,7 @@ struct RootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .simplSignedOut)) { _ in
             engine.signedOut() // (back to the sign-in page, shown; nothing of this account's for the next)
+            MessageDrafts.shared.forget(engine.host) // (1.3.229: its drafts of new messages too)
         }
         .onReceive(NotificationCenter.default.publisher(for: .simplInterfaceToggled)) { _ in engine.reload() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -115,7 +116,7 @@ struct EngineSheets: ViewModifier {
                     .environmentObject(engine)
             }
             .floatingPopup("compose", title: "New Message", isPresented: $engine.newMessage, engine: engine) {
-                ComposeSheet()
+                ComposeSheet(draft: engine.composeDraft.flatMap { MessageDrafts.shared.draft($0) })
             }
             .onChange(of: engine.tool) { _, t in
                 guard let t else { return }

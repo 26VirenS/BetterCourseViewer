@@ -582,6 +582,11 @@ ui_review() {
   # the courses shared in words
   MODE=light shoot light-25c-compose-people 16 -SimplPlace inbox -SimplOpen compose -SimplComposeQuery an
   MODE=dark shoot dark-25c-compose-people 16 -SimplPlace inbox -SimplOpen compose -SimplComposeQuery an
+  # (1.3.229) message drafts: Inbox ▸ Drafts (two made up for it), the newest read beside the list; one opened again
+  # in New Message, Save Draft beside Send
+  MODE=light shoot light-25d-drafts 16 -SimplPlace inbox -SimplOpen mailbox:drafts -SimplDraftsSample YES
+  MODE=dark shoot dark-25d-drafts 16 -SimplPlace inbox -SimplOpen mailbox:drafts -SimplDraftsSample YES
+  MODE=light shoot light-25e-draft-opened 16 -SimplPlace inbox -SimplOpen draft:first -SimplDraftsSample YES
   MODE=light SIZE=1720x1040 shoot light-45-wide-grades 14 -SimplPlace grades
   MODE=light SIZE=1440x900 shoot light-46-wide-todo 12 -SimplPlace todo
   MODE=light SIZE=1440x900 shoot light-47-wide-notifications 12 -SimplPlace notifications

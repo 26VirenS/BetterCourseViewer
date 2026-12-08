@@ -9,10 +9,13 @@ import UniformTypeIdentifiers
 /// with a hairline under it and no boxes; Cancel and Send in glass at the foot. ⌘Return sends; Escape cancels, asking
 /// first when something is written. (planning-18) Attach (the paperclip at the foot, or a file dropped on the sheet)
 /// sends files with it, shown as chips over the foot; (planning-33) the sheet fits a window 680 points tall, the message
-/// box giving way first.
+/// box giving way first. (1.3.229) Save Draft (⌘S) keeps it on this Mac to finish later (Inbox ▸ Drafts), and Cancel
+/// with something written offers to; a draft opened again is sent, saved again or left as it was.
 struct ComposeSheet: View {
     private let to: [Recipient]
     private let context: String?
+    /// (1.3.229) The draft it was opened from, if any: sending it, or saving it again, takes its place.
+    private let draft: MessageDraft?
     private let sent: () -> Void
     @EnvironmentObject private var engine: Engine
     /// (1.3.79) Its popup over the window (never blocking it: Shell/FloatingPopup.swift), which Cancel and Send close.
@@ -30,18 +33,26 @@ struct ComposeSheet: View {
     @State private var sending = false
     @State private var error: String?
     @State private var confirmDiscard = false
+    /// (1.3.229) The message as it was opened (a new one's, empty), to tell whether anything has changed since.
+    @State private var original: ComposeSnapshot
     /// The files going with it, and the file chooser's being up.
     @StateObject private var files = MessageAttachments()
     @State private var attaching = false
     @State private var dropping = false
     @FocusState private var focus: ComposeFocus?
 
-    init(to: [Recipient] = [], context: String? = nil, sent: @escaping () -> Void = {}) {
-        self.to = to
-        self.context = context
+    init(to: [Recipient] = [], context: String? = nil, draft: MessageDraft? = nil, sent: @escaping () -> Void = {}) {
+        self.to = draft?.people ?? to
+        self.context = draft?.course ?? context
+        self.draft = draft
         self.sent = sent
-        _people = State(initialValue: to)
-        _course = State(initialValue: context)
+        _people = State(initialValue: draft?.people ?? to)
+        _course = State(initialValue: draft?.course ?? context)
+        _subject = State(initialValue: draft?.subject ?? "")
+        _message = State(initialValue: draft?.body ?? "")
+        _original = State(initialValue: ComposeSnapshot(
+            people: (draft?.people ?? to).map(\.id), course: draft?.course ?? context, subject: draft?.subject ?? "",
+            message: draft?.body ?? "", files: draft?.files.map(\.fileId) ?? []))
     }
 
     var body: some View {
@@ -87,9 +98,10 @@ struct ComposeSheet: View {
         }
         .defaultFocus($focus, firstFocus)
         // (1.3.79) never closed by Escape or ⌘W with something written, or on its way: Cancel asks first
-        .popupCloseHeld(sending || !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.items.isEmpty)
+        .popupCloseHeld(sending || (written && changed))
         .task { await loadContexts() }
         .onAppear {
+            if let draft, !draft.files.isEmpty, files.items.isEmpty { files.restore(draft.files) } // (1.3.229)
             // (the screenshot suite: -SimplAttach <file> attaches that file as the sheet comes up)
             if let path = LaunchOpen.take("", key: "SimplAttach"), !path.isEmpty {
                 files.add([URL(fileURLWithPath: path)], engine: engine)
@@ -98,10 +110,15 @@ struct ComposeSheet: View {
             if let q = LaunchOpen.take("", key: "SimplComposeQuery"), !q.isEmpty { query = q }
         }
         .task(id: "\(query)|\(course ?? "")") { await search() }
-        .confirmationDialog("Discard this message?", isPresented: $confirmDiscard) {
-            Button("Discard", role: .destructive) { dismiss() }
+        // (1.3.229) Cancel with something written: kept as a draft, thrown away (a draft opened again: as it was saved),
+        // or back to it
+        .confirmationDialog(draft == nil ? "Save this message as a draft?" : "Save the changes to this draft?", isPresented: $confirmDiscard) {
+            Button("Save Draft") { saveDraft() }
+                .keyboardShortcut(.defaultAction)
+            Button(draft == nil ? "Discard" : "Discard Changes", role: .destructive) { dismiss() }
+            Button("Keep Writing", role: .cancel) {}
         } message: {
-            Text("It has not been sent.")
+            Text(draft == nil ? "You can finish it later in Inbox › Drafts." : "The draft stays in Inbox › Drafts either way.")
         }
     }
 
@@ -339,6 +356,16 @@ struct ComposeSheet: View {
                         .glassButton()
                         .keyboardShortcut(.cancelAction)
                         .disabled(sending)
+                    // (1.3.229) kept on this Mac to finish later, the popup closed
+                    Button {
+                        saveDraft()
+                    } label: {
+                        Label("Save Draft", systemImage: "doc")
+                    }
+                    .glassButton()
+                    .keyboardShortcut("s", modifiers: .command)
+                    .disabled(!canSaveDraft)
+                    .help(files.uploading ? "Save Draft once the files are up" : "Save Draft (⌘S)")
                     Button {
                         send()
                     } label: {
@@ -380,7 +407,7 @@ struct ComposeSheet: View {
         }
     }
 
-    private var firstFocus: ComposeFocus { to.isEmpty ? .to : .subject }
+    private var firstFocus: ComposeFocus { draft != nil ? .message : to.isEmpty ? .to : .subject } // (1.3.229: a draft, where it stopped)
 
     /// Someone to send it to and words to send, and (planning-18) every file picked up in Canvas (one that could not go
     /// up is taken out first: its chip says why).
@@ -462,12 +489,40 @@ struct ComposeSheet: View {
         return .handled
     }
 
+    /// (1.3.229) Cancel: asks first only when something written has changed since it was opened.
     private func cancel() {
-        if message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && files.items.isEmpty {
-            dismiss()
-        } else {
+        if written && changed {
             confirmDiscard = true
+        } else {
+            dismiss()
         }
+    }
+
+    /// (1.3.229) Words, a subject or files in it.
+    private var written: Bool {
+        !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !files.items.isEmpty
+    }
+
+    private var snapshot: ComposeSnapshot {
+        ComposeSnapshot(people: people.map(\.id), course: course, subject: subject, message: message, files: files.items.compactMap(\.fileId))
+    }
+
+    private var changed: Bool { snapshot != original || files.items.contains { $0.fileId == nil } }
+
+    /// (1.3.229) Something to keep, and every file up (one still going has no id in Canvas to keep yet).
+    private var canSaveDraft: Bool { !sending && !files.uploading && (written || !people.isEmpty) }
+
+    /// (1.3.229) Kept on this Mac as a draft (one opened again takes its own place), and the popup closed.
+    private func saveDraft() {
+        guard canSaveDraft else { return }
+        let c = contexts.first { $0.code == course }
+        MessageDrafts.shared.save(MessageDraft(
+            id: draft?.id ?? UUID().uuidString, host: engine.host, people: people, course: course,
+            courseName: c?.name ?? (course == draft?.course ? draft?.courseName : nil),
+            courseColor: c?.color ?? (course == draft?.course ? draft?.courseColor : nil),
+            subject: subject, body: message, files: files.saved, saved: Date()))
+        dismiss()
     }
 
     private func send() {
@@ -481,6 +536,7 @@ struct ComposeSheet: View {
         Task {
             do {
                 _ = try await engine.call("sendMessage", payload, as: OK.self)
+                if let draft { MessageDrafts.shared.delete(draft.id) } // (1.3.229: a draft sent is a draft no more)
                 sent()
                 engine.changed()
                 dismiss()
@@ -490,6 +546,15 @@ struct ComposeSheet: View {
             sending = false
         }
     }
+}
+
+/// (1.3.229) What New Message holds, to tell whether it has changed since it was opened.
+private struct ComposeSnapshot: Equatable {
+    var people: [String]
+    var course: String?
+    var subject: String
+    var message: String
+    var files: [String]
 }
 
 /// Where the typing is in New Message.

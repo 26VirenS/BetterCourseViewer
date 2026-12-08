@@ -251,6 +251,16 @@ final class MessageAttachments: ObservableObject {
         items = []
     }
 
+    /// (1.3.229) A draft's files, back as they were saved: already in Canvas, so nothing goes up again.
+    func restore(_ files: [DraftFile]) {
+        items = files.map { MessageAttachment(name: $0.name, sizeText: $0.sizeText, fileId: $0.fileId) }
+    }
+
+    /// (1.3.229) The files that are up, as a draft keeps them.
+    var saved: [DraftFile] {
+        items.compactMap { i in i.fileId.map { DraftFile(name: i.name, sizeText: i.sizeText, fileId: $0) } }
+    }
+
     private func upload(_ id: UUID, name: String, type: String, data: Data, engine: Engine) {
         let args: [String: Any] = ["name": name, "type": type, "data": data.base64EncodedString()]
         Task {
