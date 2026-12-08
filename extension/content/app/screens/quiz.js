@@ -168,6 +168,10 @@
   const flat = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
   // (a blank's field — a box or a list rendered into the words on the attempt being taken, [name] on a finished one's — is no word of the question)
   const wordsOf = (q) => flat(htmlToText(String(q.question_text || '').replace(/<select[\s\S]*?<\/select>/gi, ' ').replace(/<input[^>]*>/gi, ' ').replace(/\[[^\]\s]+\]/g, ' '), 8000));
+  // (2.99.156) An answer's own words, unless its rich content holds what they lose — an equation (Canvas's image of it),
+  // a picture, a superscript, a table: Canvas's plain text of "<equation>, depending on the tip angle" is ", depending on
+  // the tip angle", the same for every option that differs only by its equation, so the rich content is shown instead
+  const plainOf = (a) => (/<(img|math|sup|sub|table)\b/i.test(String(a?.html || '')) ? '' : String(a?.text || '').trim());
   const optWords = (a) => flat(a.text || a.left || htmlToText(a.html || '', 400));
   const optSet = (q) => (q.answers || []).map(optWords).sort().join('|');
   /** The very same question: of the same kind, in the same words, with the same options (their words, in any order). */
@@ -1371,7 +1375,7 @@
           // formula (an equation image with the LaTeX on the tag — the image is shown, never the LaTeX)
           const cell = h('span', { class: `bcv-qz__suma ${txt === null && !INFO.has(q.question_type) && !isAnswered(q) ? 'is-blank' : ''}` });
           if (INFO.has(q.question_type)) cell.textContent = '—';
-          else if (parts) parts.forEach((p2, i) => { if (i) cell.append(', '); if (String(p2.text || '').trim()) cell.append(p2.text); else if (String(p2.html || '').trim()) cell.append(BCV.screens.course.prose(p2.html, { cls: 'bcv-qz__sumrich' })); else cell.append('—'); });
+          else if (parts) parts.forEach((p2, i) => { if (i) cell.append(', '); if (plainOf(p2)) cell.append(p2.text); else if (String(p2.html || '').trim()) cell.append(BCV.screens.course.prose(p2.html, { cls: 'bcv-qz__sumrich' })); else cell.append('—'); });
           else cell.textContent = isAnswered(q) ? 'Answered' : 'Not answered';
           return h('button', { type: 'button', class: 'bcv-qz__sum', disabled: noBack || null, onclick: () => {
             if (noBack) return;
@@ -1575,7 +1579,7 @@
       const list = U.el('bcv-fb__opts', opts.map((o, j) => {
         const picked = mine.has(String(o.id));
         const right = marksRight && r.rightIds.has(String(o.id));
-        const body = String(o.text || '').trim()
+        const body = plainOf(o)
           ? h('span', { class: 'bcv-fb__opttext', text: o.text })
           : String(o.html || '').trim()
             ? CS().prose(o.html, { cls: 'bcv-fb__opttext bcv-fb__chiprich' })
@@ -1624,7 +1628,7 @@
       const out = [];
       parts.forEach((p, i) => {
         if (i) out.push(h('span', { class: 'bcv-qfb__sep', text: ', ' }));
-        if (String(p.text || '').trim()) out.push(h('span', { text: p.text }));
+        if (plainOf(p)) out.push(h('span', { text: p.text }));
         else if (String(p.html || '').trim()) out.push(CS().prose(p.html, { cls: 'bcv-fb__chiprich' }));
         else out.push(h('span', { text: '—' }));
       });

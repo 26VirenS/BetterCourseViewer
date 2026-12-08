@@ -175,10 +175,14 @@
     return Number.isFinite(n) ? n : null;
   };
   const shownText = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  // (2.99.156) Canvas's stand-ins where an answer has no plain words: "answer_text" in a number answer's words (its value
+  // is in its own fields), "No answer text provided." beside rich content (store.js reads the API's the same way)
+  const STAND_IN = /^\s*(no answer text provided\.?|answer_text)\s*$/i;
   /** An answer as the page draws it: its words or its rich content, or a numerical answer's value. */
   function answerOf(a) {
     const html = a.querySelector(':scope .answer_html')?.innerHTML.trim() || '';
-    const text = shownText(a.querySelector(':scope .answer_text'));
+    const said = shownText(a.querySelector(':scope .answer_text'));
+    const text = STAND_IN.test(said) ? '' : said;
     const kind = shownText(a.querySelector('.numerical_answer_type'));
     if (kind && !text && !html) {
       const exact = shownText(a.querySelector('.answer_exact'));

@@ -2480,7 +2480,15 @@
     return L.CHOICE.has(t) ? 'choice' : L.MULTI.has(t) ? 'multi' : t === 'essay_question' ? 'essay' : L.NUMERIC.has(t) ? 'number' : L.TEXT.has(t) ? 'text'
       : L.MATCH.has(t) ? 'match' : L.DROPS.has(t) ? 'drops' : L.BLANKS.has(t) ? 'blanks' : L.FILE.has(t) ? 'file' : L.INFO.has(t) ? 'info' : 'other';
   };
-  const optOf = (a, j) => ({ id: String(a.id), letter: L_LETTERS[j] || String(j + 1), text: String(a.text || a.left || '').trim(), html: String(a.html || '').trim() ? clean(a.html) : '' });
+  // (2.99.156) An answer whose rich content holds what its plain words lose — an equation (Canvas's own image of it), a
+  // picture, a superscript, a table — shows the rich content: Canvas's plain text of "<equation>, depending on the tip
+  // angle" is ", depending on the tip angle", the same for every option that differs only by its equation.
+  const RICH_HTML = /<(img|math|sup|sub|table)\b/i;
+  const richOf = (html) => RICH_HTML.test(String(html || ''));
+  const optOf = (a, j) => {
+    const html = String(a.html || '').trim();
+    return { id: String(a.id), letter: L_LETTERS[j] || String(j + 1), text: html && richOf(html) ? '' : String(a.text || a.left || '').trim(), html: html ? clean(html) : '' };
+  };
   const L_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   /** One question as the app draws it, with its answer as picked. */
   function questionOut(L, Q, q, k) {
@@ -2727,7 +2735,11 @@
       feedback: scoreVisible && !resultsHidden(L, fresh, d),
     };
   }
-  const partsOut = (parts) => (parts || []).map((p) => ({ text: String(p.text || '').trim(), html: String(p.html || '').trim() && !String(p.text || '').trim() ? clean(p.html) : '', block: !!p.block }));
+  const partsOut = (parts) => (parts || []).map((p) => {
+    const html = String(p.html || '').trim();
+    const text = html && richOf(html) ? '' : String(p.text || '').trim(); // (2.99.156: the equation, not the words left round it)
+    return { text, html: html && !text ? clean(html) : '', block: !!p.block };
+  });
   const VERDICT_WORD = { right: 'Correct', wrong: 'Incorrect', partial: 'Partly Right', none: 'Not Marked Yet' };
   /** A finished attempt, question by question (the web screen's feedback): what you answered, the correct answer
    *  where the quiz shows it, every option, the worked solution, the instructor's comments. */
