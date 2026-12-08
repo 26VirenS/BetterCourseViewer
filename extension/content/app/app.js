@@ -1803,14 +1803,24 @@
       reload,
       h('div', { id: 'bcv-toptitle', class: 'bcv-toptitle' }, [U.text('bcv-toptitle__t bcv-ellip', '', 'div'), U.text('bcv-toptitle__s bcv-ellip', '', 'div')]),
     ]));
-    // the sidebar's own button, at its top right corner (the Mac's, beside the window's buttons): the sidebar folds away and back
-    const side = h('button', { type: 'button', id: 'bcv-sidetoggle', class: 'bcv-sidetoggle', title: 'Hide Sidebar', 'aria-label': 'Hide Sidebar', 'aria-pressed': 'false', onclick: () => {
-      const off = !html.classList.contains('bcv-side-off');
-      html.classList.toggle('bcv-side-off', off);
-      side.title = off ? 'Show Sidebar' : 'Hide Sidebar';
+    // the sidebar's own button, at its top right corner (the Mac's, beside the window's buttons). (2.99.158) It folds the
+    // sidebar to a rail of its icons, which opens out over the page under the pointer (app.css), and back; kept for next time
+    const RAIL_KEY = 'bcv-side-rail';
+    const setRail = (on) => {
+      html.classList.toggle('bcv-side-rail', on);
+      side.title = on ? 'Expand Sidebar' : 'Collapse Sidebar';
       side.setAttribute('aria-label', side.title);
-      side.setAttribute('aria-pressed', off ? 'true' : 'false');
+      side.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    const side = h('button', { type: 'button', id: 'bcv-sidetoggle', class: 'bcv-sidetoggle', title: 'Collapse Sidebar', 'aria-label': 'Collapse Sidebar', 'aria-pressed': 'false', onclick: () => {
+      const on = !html.classList.contains('bcv-side-rail');
+      setRail(on);
+      try { if (on) localStorage.setItem(RAIL_KEY, '1'); else localStorage.removeItem(RAIL_KEY); } catch { /* not kept: the whole sidebar next time */ }
+      side.blur(); // (the rail opens under the pointer, not because the button kept the focus)
     } }, U.svg('M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM9 5v14M5.5 8.5h1.5M5.5 11h1.5', { size: 17, stroke: 'currentColor', width: 1.9 }));
+    let railKept = false;
+    try { railKept = localStorage.getItem(RAIL_KEY) === '1'; } catch { /* none kept */ }
+    setRail(railKept);
     document.body.append(side);
   }
   /** (2.99.53) Where the right of the bar sits, measured: the search box at the right edge (with Previous / Next in its
@@ -2099,9 +2109,11 @@
   // this page, red for good.)
   const LOOK_MARK = '<svg viewBox="22.9 22.4 75 75" width="16" height="16" aria-hidden="true"><path d="M50.55 24.94L50.27 25.03L46.73 25.11L46.23 25.29L44.82 25.39L44.32 25.57L43.28 25.64L42.95 25.84L42.19 25.91L41.86 26.11L41.05 26.20L40.77 26.38L40.45 26.39L39.36 26.76L39.09 26.94L38.55 27.03L38.32 27.20L37.18 27.57L34.61 28.91L32.18 30.57L30.07 32.50L28.15 34.82L28.00 35.21L27.57 35.68L27.18 36.57L26.77 37.01L26.56 37.50L26.58 37.73L26.01 38.86L26.03 39.09L25.68 39.82L25.08 42.55L25.03 44.27L24.84 45.64L25.03 46.77L25.11 48.68L25.29 49.18L25.39 50.32L25.56 50.55L25.65 51.09L25.84 51.36L26.19 52.59L27.03 54.27L28.41 56.34L30.02 58.05L31.55 59.36L32.41 59.93L32.76 60.05L34.05 61.02L36.68 62.30L36.91 62.29L38.86 63.12L39.09 63.11L40.50 63.67L44.64 64.63L44.86 64.76L51.91 66.11L55.45 66.92L56.05 67.21L56.27 67.20L56.86 67.49L57.09 67.47L57.68 67.76L57.91 67.74L59.05 68.30L59.27 68.29L59.55 68.55L59.82 68.56L60.19 68.91L61.05 69.30L62.32 70.50L62.92 71.27L63.47 72.36L63.56 72.91L63.75 73.18L63.79 76.00L63.38 77.32L63.39 77.55L63.13 78.09L62.16 79.55L61.30 80.41L59.86 81.47L58.23 82.29L56.86 82.65L56.59 82.84L55.85 82.91L55.05 83.15L53.82 83.21L53.32 83.39L49.23 83.39L46.50 83.03L43.92 82.32L43.18 81.92L42.91 81.92L42.64 81.65L42.36 81.64L42.09 81.38L41.82 81.37L40.67 80.50L40.28 80.36L38.82 78.91L38.23 78.17L37.12 75.95L37.02 75.09L36.84 74.86L36.83 74.55L36.68 74.40L23.77 74.39L23.55 74.44L23.47 74.64L23.47 75.36L23.66 75.91L23.75 77.32L23.92 77.77L24.01 78.64L24.21 78.95L24.29 79.73L24.50 80.09L24.57 80.86L25.56 82.73L25.67 83.32L26.10 83.82L26.47 84.55L27.82 86.39L29.86 88.50L30.59 88.95L31.45 89.82L32.49 90.32L33.68 91.22L34.23 91.49L34.45 91.47L34.77 91.76L35.00 91.74L35.41 91.91L36.77 92.62L39.95 93.67L44.09 94.49L44.55 94.47L47.05 94.84L49.59 94.89L54.68 94.84L55.45 94.66L58.64 94.32L59.39 94.09L60.14 94.02L60.36 93.85L61.18 93.76L61.45 93.57L62.23 93.50L63.41 93.01L63.95 92.93L64.36 92.69L64.82 92.64L68.59 90.74L69.91 89.76L70.23 89.65L72.15 88.00L73.77 86.27L74.23 85.55L74.91 84.85L75.59 83.38L76.02 82.91L77.30 79.45L77.85 76.73L77.83 75.73L77.98 74.50L77.93 71.27L77.75 70.77L77.66 69.64L77.49 69.18L77.38 68.27L77.20 68.00L76.84 66.64L75.73 64.42L74.64 62.80L73.03 61.09L72.46 60.73L71.77 60.05L71.10 59.64L70.67 59.23L69.68 58.77L69.27 58.39L67.05 57.28L66.64 57.10L66.41 57.12L65.27 56.56L65.05 56.58L64.41 56.26L62.82 55.74L62.59 55.76L59.82 54.92L57.59 54.51L57.36 54.38L48.95 52.76L45.56 51.77L44.14 51.20L42.50 50.38L42.04 49.95L41.65 49.82L40.18 48.36L39.85 47.86L39.30 46.77L39.02 44.59L39.12 44.23L39.11 43.50L39.40 42.64L39.38 42.41L40.41 40.44L41.47 39.27L42.09 38.76L42.41 38.65L42.91 38.21L44.50 37.41L44.95 37.35L45.36 37.12L46.23 37.02L46.45 36.85L47.59 36.75L48.14 36.56L51.00 36.47L53.82 36.66L55.87 37.14L56.77 37.44L57.95 38.03L58.23 38.04L58.56 38.36L59.41 38.76L60.43 39.59L61.27 40.44L62.08 41.50L62.65 42.64L62.76 43.23L62.93 43.45L63.20 44.50L63.27 45.32L63.41 45.49L76.45 45.52L76.65 45.41L76.57 43.77L76.39 43.23L76.30 41.59L76.10 41.27L75.52 38.95L75.30 38.59L74.92 37.45L74.36 36.33L73.00 34.16L71.64 32.53L69.32 30.33L68.92 30.18L68.45 29.75L68.10 29.64L67.67 29.23L67.28 29.09L66.85 28.68L64.64 27.57L61.18 26.29L58.36 25.63L55.41 25.19Z" fill="#fff"/><circle cx="89.73" cy="87.0" r="7.56" fill="#fff"/></svg>';
   // the two buttons, in the order they float down: green on, red off (its list under it)
+  // (2.99.158) green is the power symbol, always on the right (where the pointer comes in); red is a tick — turn off for the
+  // length its pill says — with a timer ring round it: the length chosen, or while Simpl is off for a while, the time left
   const LOOK_OPTS = [
-    { pos: 1, key: 'on', color: '#34c759', label: 'Turn on Simpl', title: 'Simpl Courses on', glyph: 'M20 6L9 17l-5-5' },
-    { pos: -1, key: 'off', color: '#ff453a', label: 'Turn off Simpl', title: 'Turn Simpl Courses off: for this page, for a while, or indefinitely', glyph: 'M12 4v8M6.3 7.3a8 8 0 1011.4 0' },
+    { pos: 1, key: 'on', color: '#34c759', label: 'Turn on Simpl', title: 'Simpl Courses on', glyph: 'M12 4v8M6.3 7.3a8 8 0 1011.4 0' },
+    { pos: -1, key: 'off', color: '#ff453a', label: 'Turn off Simpl', title: 'Turn Simpl Courses off: for this page, for a while, or indefinitely', glyph: 'M19 7.5L10 16.5l-4.5-4.5' },
   ];
   // how long red turns it off for: 'page' is this page view alone; a number is that long (ms); null is until turned on again.
   // (2.99.147) The steps red's − and + walk, shortest first; `pill` is what its pill says for each (2.99.148: short — red and
@@ -2140,35 +2152,62 @@
     ]);
     const dot = (o) => h('span', { class: 'bcv-look__optdot', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24"><path d="${o.glyph}"/></svg>` });
     const [ON, OFF] = LOOK_OPTS;
-    const onBtn = h('button', { type: 'button', class: 'bcv-look__opt bcv-look__opt--on', dataset: { pos: '1' }, style: { '--bcv-opt': ON.color, '--bcv-i': '0' }, title: ON.title, 'aria-pressed': 'false' }, [
-      h('span', { class: 'bcv-look__optlbl', text: ON.label }), dot(ON),
-    ]);
-    const offHead = h('button', { type: 'button', class: 'bcv-look__offhead', title: OFF.title, 'aria-expanded': 'false', 'aria-pressed': 'false' }, [
-      h('span', { class: 'bcv-look__optlbl', text: OFF.label }), dot(OFF),
-    ]);
+    const onBtn = h('button', { type: 'button', class: 'bcv-look__opt bcv-look__opt--on', dataset: { pos: '1' }, style: { '--bcv-opt': ON.color, '--bcv-i': '0' }, title: ON.title, 'aria-pressed': 'false', 'aria-label': ON.label }, [dot(ON)]);
+    // red's timer: a ring along red's own border — round the tick while it is a disc, round the whole pill as it opens out —
+    // run like a timer (pathLength 100: --bcv-ring is how much of it is drawn, clockwise from the top)
+    const ring = h('span', { class: 'bcv-look__ring', 'aria-hidden': 'true', html: '<svg><rect class="bcv-look__ringbg"/><rect class="bcv-look__ringfg" pathLength="100"/></svg>' });
+    const offHead = h('button', { type: 'button', class: 'bcv-look__offhead', title: OFF.title, 'aria-expanded': 'false', 'aria-pressed': 'false', 'aria-label': OFF.label }, [dot(OFF)]);
+    const setRing = (f) => ring.style.setProperty('--bcv-ring', String(Math.round(Math.max(0, Math.min(1, f)) * 1000) / 10));
+    let runningOff = 0; // (while Simpl is off for a while: when that ends; the ring is the time left, not the length chosen)
     // red's pill: − and + walk the lengths, the words between them say the one chosen (a press on them turns it off for that long)
     let stepI = lookStepAt();
     const minus = h('button', { type: 'button', class: 'bcv-look__stepbtn bcv-look__minus', tabIndex: -1, title: 'Shorter', 'aria-label': 'Shorter' }, U.svg('M6 12h12', { size: 14, stroke: 'currentColor', width: 2.6 }));
     const plus = h('button', { type: 'button', class: 'bcv-look__stepbtn bcv-look__plus', tabIndex: -1, title: 'Longer', 'aria-label': 'Longer' }, U.svg('M12 6v12M6 12h12', { size: 14, stroke: 'currentColor', width: 2.6 }));
     const forBtn = h('button', { type: 'button', class: 'bcv-look__forbtn', tabIndex: -1 });
+    /** The ring: while Simpl is off for a while, the share of that time still to run (the length it was turned off for, kept
+     *  with the step); otherwise the length chosen, a timer's dial — a page a sliver, No limit the whole ring. */
+    const paintRing = () => {
+      if (runningOff) {
+        const o = LOOK_FOR[stepI];
+        const total = typeof o.ms === 'number' ? o.ms : 0;
+        const left = runningOff - Date.now();
+        setRing(total > 0 ? left / total : 1);
+        return;
+      }
+      setRing((stepI + 1) / LOOK_FOR.length);
+    };
     const paintStep = () => {
       const o = LOOK_FOR[stepI];
       forBtn.dataset.for = o.key;
       forBtn.textContent = o.pill;
       forBtn.title = o.ms === null ? 'Turn Simpl off until you turn it on again' : o.ms === 'page' ? 'Turn Simpl off for this page only' : `Turn Simpl off ${o.label.toLowerCase()}`;
       forBtn.setAttribute('aria-label', forBtn.title);
+      offHead.title = forBtn.title;
       minus.disabled = stepI === 0;
       plus.disabled = stepI === LOOK_FOR.length - 1;
+      paintRing();
     };
     const step = (d) => {
       stepI = Math.max(0, Math.min(LOOK_FOR.length - 1, stepI + d));
       try { localStorage.setItem(LOOK_STEP_KEY, LOOK_FOR[stepI].key); } catch { /* not kept: an hour next time */ }
+      runningOff = 0; // (stepping: the ring is the length being chosen now)
       paintStep();
     };
     paintStep();
     const fors = [minus, forBtn, plus];
     const list = h('div', { class: 'bcv-look__step', role: 'group', 'aria-label': 'Turn Simpl off for how long' }, fors);
-    const offBox = h('div', { class: 'bcv-look__opt bcv-look__opt--off', dataset: { pos: '-1' }, style: { '--bcv-opt': OFF.color, '--bcv-i': '1' } }, [list, offHead]);
+    const offBox = h('div', { class: 'bcv-look__opt bcv-look__opt--off', dataset: { pos: '-1' }, style: { '--bcv-opt': OFF.color, '--bcv-i': '1' } }, [list, offHead, ring]);
+    /** The ring drawn to red's size as it is now — every frame of its opening out (a pill's border: a rounded rectangle whose
+     *  ends are half circles; a disc's, a circle starting at the top). */
+    const ST = 2.2;
+    const shapeRing = () => {
+      const w = offBox.offsetWidth, ht = offBox.offsetHeight;
+      if (!w || !ht) return;
+      const svg = ring.firstChild;
+      svg.setAttribute('width', w); svg.setAttribute('height', ht); svg.setAttribute('viewBox', `0 0 ${w} ${ht}`);
+      for (const r of svg.children) { r.setAttribute('x', ST / 2); r.setAttribute('y', ST / 2); r.setAttribute('width', Math.max(0, w - ST)); r.setAttribute('height', Math.max(0, ht - ST)); r.setAttribute('rx', Math.max(0, (ht - ST) / 2)); }
+    };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(shapeRing).observe(offBox);
     const opts = [onBtn, offBox];
     const menu = h('div', { class: 'bcv-look__menu', role: 'group', 'aria-label': 'Turn Simpl Courses on or off' }, opts);
     const box = h('div', { class: 'bcv-look' }, [main, menu]);
@@ -2184,6 +2223,7 @@
       const w = list.scrollWidth;
       const end = offHead.querySelector('.bcv-look__optdot')?.offsetWidth || 24;
       if (w > 0) offBox.style.setProperty('--bcv-off-w', `${Math.ceil(w) + end}px`);
+      shapeRing();
     };
     const show = (p, until = 0) => {
       for (const el of [box, main]) { el.classList.toggle('is-on', p === 1); el.classList.toggle('is-off', p !== 1); el.classList.toggle('is-page', p === 0); el.classList.toggle('is-lock', p === -1); }
@@ -2194,22 +2234,25 @@
       text.textContent = words;
       onBtn.classList.toggle('is-selected', p === 1);
       onBtn.setAttribute('aria-pressed', p === 1 ? 'true' : 'false');
-      onBtn.querySelector('.bcv-look__optlbl').textContent = p === 1 ? 'Active' : ON.label;
+      onBtn.setAttribute('aria-label', p === 1 ? 'Active' : ON.label);
       offBox.classList.toggle('is-selected', p !== 1);
       offHead.setAttribute('aria-pressed', p !== 1 ? 'true' : 'false');
-      offHead.querySelector('.bcv-look__optlbl').textContent = p === 1 ? OFF.label : words;
-
+      offHead.setAttribute('aria-label', p === 1 ? OFF.label : words); // (no words on it now: how it is off, for the accessibility tree)
+      runningOff = p === -1 && until > Date.now() ? until : 0;
+      box.classList.toggle('is-timed', !!runningOff);
+      paintRing();
       fit();
     };
-    return { box, main, opts, onBtn, offBox, offHead, fors, list, text, show, expand, fit, forBtn, minus, plus, step, chosen: () => LOOK_FOR[stepI] };
+    return { box, main, opts, onBtn, offBox, offHead, fors, list, text, show, expand, fit, forBtn, minus, plus, step, chosen: () => LOOK_FOR[stepI], paintRing };
   }
   function mountLookToggle() {
     if (self.BCVBridge?.native || document.getElementById('bcv-look')) return; // the app has its own settings sheet
     const E = () => BCV.early;
     const pos = () => (E()?.lookPos ? E().lookPos() : E()?.isOn?.() ? 1 : 0);
     const until = () => E()?.offUntil?.() || 0;
-    const { box, main: mainBtn, onBtn, offBox, offHead, fors, list, show, expand, fit, forBtn, minus, plus, step, chosen } = lookSwitch();
+    const { box, main: mainBtn, onBtn, offBox, offHead, fors, list, show, expand, fit, forBtn, minus, plus, step, chosen, paintRing } = lookSwitch();
     box.id = 'bcv-look';
+    setInterval(() => { if (box.classList.contains('is-timed') && !document.hidden) paintRing(); }, 20000); // (the time-left ring runs down)
     const paint = () => show(pos(), until());
     const busy = (p) => {
       box.classList.add('is-busy'); // the page loads afresh; until then the press is not repeated

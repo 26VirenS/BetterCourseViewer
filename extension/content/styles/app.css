@@ -284,14 +284,12 @@ html[data-bcv-theme="dark"] .bcv-skel { --bcv-skel: linear-gradient(90deg, rgba(
 .bcv-look__main { transition: transform .16s var(--bcv-spring-snappy), box-shadow .18s ease, opacity .14s ease; }
 #bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__main { opacity: 0; transform: none; box-shadow: none; }
 .bcv-look__opt { order: 1; flex: none; position: relative; display: flex; align-items: center; justify-content: flex-end; box-sizing: border-box; height: var(--bcv-sw); width: auto; max-width: var(--bcv-sw); padding: 0; border-radius: calc(var(--bcv-sw) / 2); background: var(--bcv-opt); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.25); overflow: hidden; white-space: nowrap; opacity: 0; transform: translateX(12px) scale(.9); transform-origin: 100% 50%; pointer-events: none; transition: max-width .26s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)), opacity .16s ease, transform .26s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)), box-shadow .18s ease; }
-.bcv-look__opt.is-selected { order: 0; transform: none; } /* (in the disc's place: it does not slide in, it is there) */
+.bcv-look__opt--on { order: 0; transform: none; } /* (2.99.158: green, the power symbol, is always in the disc's place — where the pointer came in; red slides in left of it) */
 #bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__opt { opacity: 1; transform: none; pointer-events: auto; }
-#bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__opt:not(.is-selected) { transition-delay: 0s, 40ms, 40ms, 0s; }
+#bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__opt--off { transition-delay: 0s, 40ms, 40ms, 0s; }
 /* words: the state's own unfold while open; the other's (green's Turn on) under the pointer */
 .bcv-look__optlbl { max-width: 0; padding: 0; opacity: 0; overflow: hidden; font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; transition: max-width .26s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)), opacity .15s ease, padding .26s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)); }
-/* (2.99.148) green is its tick alone, never words; red says how it is off (Off until 3:42 PM) when that is the state */
-#bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__opt--off.is-selected { max-width: 220px; }
-#bcv-look:is(:hover, .is-tour-open, .is-expanded, :has(:focus-visible)) .bcv-look__opt--off.is-selected .bcv-look__optlbl { max-width: 180px; padding: 0 2px 0 11px; opacity: 1; }
+/* (2.99.158) neither says anything: green is the power symbol, red its tick in a timer ring, its pill − how long + alone */
 .bcv-look__opt:hover { box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .bcv-look__optdot { flex: none; width: var(--bcv-sw); height: var(--bcv-sw); display: flex; align-items: center; justify-content: center; }
 .bcv-look__optdot svg { display: block; width: calc(var(--bcv-sw) * .54); height: calc(var(--bcv-sw) * .54); fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -303,6 +301,14 @@ html[data-bcv-theme="dark"] .bcv-skel { --bcv-skel: linear-gradient(90deg, rgba(
 #bcv-look .bcv-look__opt--off.is-expanded { max-width: var(--bcv-off-w, 236px); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 #bcv-look .bcv-look__offhead { flex: none; display: flex; align-items: center; justify-content: flex-end; height: var(--bcv-sw); padding: 0; border-radius: calc(var(--bcv-sw) / 2); background: transparent; color: #fff; white-space: nowrap; }
 #bcv-look .bcv-look__offhead:focus-visible { outline-offset: -2px; }
+/* red's timer ring (2.99.158): along red's own border — round the tick as a disc, round the whole pill as it opens out
+ * (app.js draws it to red's size every frame) — drawn as far as --bcv-ring (of 100): the length chosen, or the time left */
+.bcv-look__ring { position: absolute; inset: 0; display: block; pointer-events: none; }
+.bcv-look__ring svg { display: block; overflow: visible; }
+.bcv-look__ring rect { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.bcv-look__ringbg { stroke: rgba(255,255,255,.3); }
+.bcv-look__ringfg { stroke: #fff; stroke-dasharray: var(--bcv-ring, 50) 100; transition: stroke-dasharray .3s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)); }
+#bcv-look .bcv-look__opt--off .bcv-look__optdot > svg { width: calc(var(--bcv-sw) * .46); height: calc(var(--bcv-sw) * .46); stroke-width: 2.6; }
 #bcv-look .bcv-look__opt--off.is-expanded .bcv-look__optlbl { max-width: 0; padding: 0; opacity: 0; } /* (open, the pill says it: its own words step aside) */
 .bcv-look__step { flex: none; display: flex; align-items: center; gap: 2px; height: var(--bcv-sw); padding: 0 0 0 3px; opacity: 0; transition: opacity .12s ease; }
 .bcv-look__opt--off.is-expanded .bcv-look__step { opacity: 1; transition: opacity .18s ease .06s; }
@@ -1374,8 +1380,8 @@ html.bcv-on.bcv-silent-on:not(.bcv-phone):not(.bcv-punch) .bcv-side .bcv-account
  * as it is with less colour: the courses' own colours a hint of each (store.courses, U.quiet) and a photo at a page's
  * head grey, while what a colour means — late, done, a grade, a button, a link — and what the page holds keep theirs. */
 html.bcv-on.bcv-silent-on:not(.bcv-phone):not(.bcv-punch) .bcv-head__pic { filter: grayscale(1); }
-html.bcv-on.bcv-dash-silent:not(.bcv-phone):not(.bcv-punch):not(.bcv-side-off) #bcv-sidetoggle { opacity: 0; pointer-events: none; }
-html.bcv-on.bcv-dash-silent:not(.bcv-phone):not(.bcv-punch).bcv-side-off #bcv-sidetoggle { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); } /* (the sidebar folded away: its button over the black) */
+html.bcv-on.bcv-dash-silent:not(.bcv-phone):not(.bcv-punch):not(.bcv-side-rail) #bcv-sidetoggle { opacity: 0; pointer-events: none; }
+html.bcv-on.bcv-dash-silent:not(.bcv-phone):not(.bcv-punch).bcv-side-rail #bcv-sidetoggle { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); } /* (the sidebar folded to its rail: its button over the black) */
 .bcv-dash__coming { justify-content: flex-start; align-items: baseline; gap: 12px; padding: 0 4px; margin-bottom: -12px; }
 .bcv-dash__coming > .bcv-dash__count { margin-left: auto; font: 400 13px/1.2 var(--bcv-font); color: var(--bcv-ink3); }
 .bcv-dash__coming > .bcv-dash__done { align-self: center; }
@@ -6092,18 +6098,40 @@ html.bcv-onebar .bcv-screen--ctx[data-bcv-ctx^="courses:"] .bcv-cmain { border-l
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) { --bcv-search-w: clamp(170px, 19vw, 250px); }
 #bcv-sidetoggle { display: none; }
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-sidetoggle { display: grid; place-items: center; position: fixed; top: 7px; left: calc(var(--bcv-side-w) - 46px); width: 34px; height: 30px; padding: 0; border: 0; border-radius: 15px; background: var(--bcv-fill); color: var(--bcv-ink2); cursor: pointer; z-index: calc(var(--bcv-z-bar) + 2); transition: left .45s var(--bcv-ease), translate .45s var(--bcv-ease), opacity .3s ease; }
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-side-off #bcv-sidetoggle { left: 12px; }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-side-rail #bcv-sidetoggle { left: calc(var(--bcv-side-w) + 10px); } /* (folded to its rail: in the bar, just right of it) */
 @media (hover: hover) { #bcv-sidetoggle:hover { background: var(--bcv-hover); color: var(--bcv-ink); } }
 #bcv-sidetoggle:active { scale: .94; }
 html.bcv-setup-open #bcv-sidetoggle { display: none !important; }
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-quiz #bcv-sidetoggle { translate: 0 -64px; opacity: 0; pointer-events: none; }
-/* the sidebar folded away by its button: as an attempt folds it */
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-side-off { --bcv-side-w: 0px; }
-html.bcv-on.bcv-side-off:not(.bcv-phone) #bcv-app:has(> .bcv-side)::before { width: 0; }
-html.bcv-side-off:not(.bcv-phone) .bcv-side { width: 0; padding-left: 0; padding-right: 0; opacity: 0; overflow: hidden; border-right-width: 0; pointer-events: none; }
+/* (2.99.158) The sidebar's button folds it to a rail of its icons — the places' glyphs, the courses' colours, the account's
+ * picture — and the page takes the room. The pointer on the rail (a moment's intent) opens the whole sidebar out over the
+ * page, the page not moving under it; leaving it folds it again. The keyboard's focus in it, or the account's menu open
+ * from it, keeps it open. Its rows are laid out at the open width all the while — the rail is the left of them, clipped —
+ * so nothing moves as it opens: the words fade in, each glyph stays where it is. */
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab):not(.bcv-quiz).bcv-side-rail { --bcv-side-w: 68px; }
+html.bcv-on.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) #bcv-app:has(> .bcv-side)::before { width: 68px; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) .bcv-side { --bcv-side-open: 264px; width: 68px; padding: 14px 12px; z-index: calc(var(--bcv-z-bar) + 3); transition: width .24s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)) .16s, box-shadow .24s ease .16s; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) .bcv-side > :not(.bcv-side__pic):not(.bcv-side__bottom) { flex-shrink: 0; min-width: calc(var(--bcv-side-open) - 24px); }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) .bcv-side > .bcv-side__bottom { min-width: var(--bcv-side-open); }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) .bcv-side__pic { min-width: var(--bcv-side-open); }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz) .bcv-side:is(:hover, :has(:focus-visible)), html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):has(.bcv-menu--account) .bcv-side { width: var(--bcv-side-open); box-shadow: 0 18px 50px rgba(0,0,0,.22), 0 0 0 .5px var(--bcv-edge); transition-delay: .1s; }
+/* folded: the words out of sight; a row's ground (the place on show, the account's panel) drawn round its glyph instead */
+.bcv-side :is(.bcv-side__label, .bcv-brand__mark, .bcv-brand__text, .bcv-nav__item > span:not(.bcv-nav__ic), .bcv-fav > .bcv-ellip, .bcv-fav__chev, .bcv-ctab > .bcv-ellip, .bcv-account > :not(.bcv-account__avatar), .bcv-theme-btn > :not(.bcv-theme-btn__ic), .bcv-side__hint, .bcv-acctbar__text, .bcv-acctbar .bcv-account) { transition: opacity .2s ease .2s; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) :is(.bcv-side__label, .bcv-brand__mark, .bcv-brand__text, .bcv-nav__item > span:not(.bcv-nav__ic), .bcv-fav > .bcv-ellip, .bcv-fav__chev, .bcv-ctab > .bcv-ellip, .bcv-account > :not(.bcv-account__avatar), .bcv-theme-btn > :not(.bcv-theme-btn__ic), .bcv-side__hint, .bcv-acctbar__text, .bcv-acctbar .bcv-account) { opacity: 0; transition: opacity .1s ease; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) :is(.bcv-nav__item, .bcv-fav, .bcv-ctab, .bcv-account, .bcv-theme-btn) { background: transparent; box-shadow: none; }
+.bcv-side :is(.bcv-nav__ic, .bcv-ctab__ic) { border-radius: 7px; transition: background-color .2s ease, box-shadow .2s ease; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) :is(.bcv-nav__item.is-active .bcv-nav__ic, .bcv-ctab.is-active .bcv-ctab__ic) { background: var(--bcv-card); box-shadow: 0 0 0 7px var(--bcv-card), 0 2px 12px 6px rgba(0,0,0,.08); }
+/* a course: its dot grown into a disc of its colour under the glyphs (the one on show ringed) */
+.bcv-side .bcv-fav__dot { transition: transform .24s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)), box-shadow .2s ease; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-fav__dot { transform: translateX(7.5px) scale(2); }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-fav.is-active .bcv-fav__dot { box-shadow: 0 0 0 1.2px var(--bcv-chrome, #fff), 0 0 0 2.2px var(--bcv-c, currentColor); }
+/* a place with something waiting (To Do, Notifications, Inbox): a dot on its glyph in place of its count */
+.bcv-side .bcv-nav__ic::after { content: ''; position: absolute; top: -1px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--bcv-accent, #0a84ff); box-shadow: 0 0 0 2px var(--bcv-chrome, #fff); opacity: 0; transform: scale(.4); transition: opacity .15s ease, transform .2s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)); pointer-events: none; }
+html.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-nav__item:has(.bcv-nav__count:not(:empty)) .bcv-nav__ic::after { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html.bcv-side-rail .bcv-side, html.bcv-side-rail .bcv-side * { transition-duration: .01s !important; } }
 /* the left: the history capsule, Refresh and the title, one row */
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-tophist { top: 7px; height: 30px; gap: 8px; padding: 0; background: transparent; border-radius: 0; left: calc(var(--bcv-side-w) + 14px); transition: left .45s var(--bcv-ease), translate .45s var(--bcv-ease), opacity .3s ease; }
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-side-off #bcv-tophist { left: 58px; }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab).bcv-side-rail #bcv-tophist { left: calc(var(--bcv-side-w) + 52px); }
 #bcv-tophist .bcv-tophist__pill { display: flex; align-items: center; gap: 0; height: 30px; padding: 0 2px; border-radius: 15px; background: var(--bcv-fill); }
 #bcv-tophist .bcv-tophist__pill .bcv-tophist__btn + .bcv-tophist__btn { position: relative; }
 #bcv-tophist .bcv-tophist__pill .bcv-tophist__btn + .bcv-tophist__btn::before { content: ''; position: absolute; left: -1px; top: 7px; bottom: 7px; width: 1px; background: var(--bcv-sep); }
@@ -6134,14 +6162,17 @@ html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-look .bcv-loo
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-look .bcv-look__mark::after { content: ''; width: 18px; height: 18px; background: var(--bcv-ink2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M12 3.6v8'/%3E%3Cpath d='M7 6.6a7.6 7.6 0 1010 0'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M12 3.6v8'/%3E%3Cpath d='M7 6.6a7.6 7.6 0 1010 0'/%3E%3C/svg%3E") center / contain no-repeat; }
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-look { --bcv-sw: 30px; } /* (2.99.147: its two buttons open out beside it at the bar's own height) */
 /* (2.99.147) Report a Bug in the bar again, right of the switch: a round button of the bar's fill like it, the bug in
- * its own purple; its words in the tooltip (it opens no wider here — the switch is right beside it). Still in the
- * account's ⋯ menu too. */
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report { top: 7px; right: var(--bcv-report-r, 12px); width: 30px; max-width: 30px; height: 30px; border-radius: 15px; justify-content: center; background: var(--bcv-fill); box-shadow: none; }
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report:is(:hover, :focus-visible) { max-width: 30px; background: var(--bcv-hover); box-shadow: none; }
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__lbl { display: none; }
+ * its own purple. (2.99.158) Under the pointer it opens out to the left with its words and turns bright purple, the bug
+ * white — over the switch beside it while it is open. Still in the account's ⋯ menu too. */
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report { top: 7px; right: var(--bcv-report-r, 12px); width: auto; max-width: 30px; height: 30px; border-radius: 15px; justify-content: flex-end; background: var(--bcv-fill); box-shadow: none; transition: max-width .26s var(--bcv-ease-out, cubic-bezier(.23,1,.32,1)), background-color .18s ease, box-shadow .18s ease, transform .16s var(--bcv-spring-snappy), opacity .2s ease, translate .45s var(--bcv-ease); }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report:is(:hover, :focus-visible) { max-width: 150px; background: #9b3cff; box-shadow: 0 6px 18px rgba(155,60,255,.42); }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__lbl { color: #fff; font: 600 12.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.01em; }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report:is(:hover, :focus-visible) .bcv-report__lbl { max-width: 116px; padding: 0 0 0 13px; opacity: 1; }
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__dot { width: 30px; height: 30px; }
-html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__dot svg { width: 17px; height: 17px; stroke: #8e4fe6; stroke-width: 1.9; }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__dot svg { width: 17px; height: 17px; stroke: #8e4fe6; stroke-width: 1.9; transition: stroke .18s ease; }
 html.bcv-on[data-bcv-theme="dark"]:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report .bcv-report__dot svg { stroke: #b582ff; }
+html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-report:is(:hover, :focus-visible) .bcv-report__dot svg { stroke: #fff; }
+@media (prefers-reduced-motion: reduce) { html.bcv-on #bcv-report, html.bcv-on .bcv-report__lbl { transition-duration: .01s; } }
 /* (the switch's list folds down under it and stays clear of the bar's buttons: Report a Bug does not step aside for it here) */
 html.bcv-on:not(.bcv-phone):not(.bcv-punch):not(.bcv-tooltab) #bcv-look:hover ~ #bcv-report { opacity: 1; pointer-events: auto; }
 /* the pinned tools: one capsule of the bar's fill, each tool its glyph in its own colour (the Mac's toolbar group) */

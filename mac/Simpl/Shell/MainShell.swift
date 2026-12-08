@@ -30,6 +30,8 @@ struct MainShell: View {
     @ObservedObject private var silent = SilentMode.shared
     /// The courses' colours were last made quiet (so turning Silent off reads every screen again in its own colours).
     @State private var quietWas = false
+    /// (1.3.232) The sidebar folded to its rail: the pointer on it opens the whole sidebar out over the screen (SidebarRail).
+    @StateObject private var rail = RailHover()
 
     var body: some View {
         let touring = tour.step != nil || appearanceMode.on
@@ -41,8 +43,19 @@ struct MainShell: View {
                 .tourSpot(.sidebar)
                 .navigationSplitViewColumnWidth(min: 210, ideal: 270, max: 360)
         } detail: {
+            // (1.3.232) folded by its button (or a narrow window), the sidebar is a rail of its icons at the screen's left,
+            // the screen keeping its width; the pointer on it opens the whole sidebar out over the screen (SidebarRail)
             DetailStack()
                 .id(appearance.revision)
+                .safeAreaInset(edge: .leading, spacing: 0) {
+                    if columns == .detailOnly { Color.clear.frame(width: SidebarRail.width) }
+                }
+                .overlay(alignment: .leading) {
+                    if columns == .detailOnly {
+                        SidebarRailPanel(hover: rail)
+                            .transition(.move(edge: .leading).combined(with: .opacity))
+                    }
+                }
         }
         .navigationSplitViewStyle(.balanced)
         .background {
@@ -140,6 +153,7 @@ struct MainShell: View {
         // (1.3.79) another screen (its own toolbar buttons) or the sidebar shown or hidden: the pins' room measured afresh
         .onChange(of: engine.nav.current) { _, _ in fit.reset() }
         .onChange(of: columns) { _, now in
+            if now != .detailOnly { rail.fold() }
             fit.reset()
             engine.popups.sidebarMoved(shown: now != .detailOnly) // (1.3.79: a tool's popup kept in the screen's side of the window)
         }
