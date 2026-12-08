@@ -422,7 +422,7 @@ public sealed partial class AppShell : Grid, IDisposable
     private void HeadShown()
     {
         var rail = Rail;
-        railMenu.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        railMenu.Visibility = compact && !railChosen ? Visibility.Visible : Visibility.Collapsed; // (0.3.114: folded by the title bar's button, that button is the one: no second ☰ on the rail)
         railSearch.Visibility = rail && !silentLook ? Visibility.Visible : Visibility.Collapsed;
         searchBox.Visibility = !rail && !silentLook ? Visibility.Visible : Visibility.Collapsed;
     }
