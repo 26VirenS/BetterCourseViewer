@@ -780,7 +780,7 @@ public sealed partial class AppShell : Grid, IDisposable
     }
 
     /// <summary>The account menu (the Mac's ⋯ by your name), over the account bar, in Windows 11's sentence case:
-    /// Settings…, What's new, Take the tour, the school's profile, Report a bug…, Sign out…, and Quit Simpl (closing the
+    /// Settings…, Take the tour, the school's profile and settings, Report a bug…, Sign out…, and Quit Simpl (closing the
     /// window only puts Simpl in the notification area).</summary>
     private void AccountMenu(FrameworkElement at)
     {
@@ -796,9 +796,15 @@ public sealed partial class AppShell : Grid, IDisposable
         menu.Items.Add(Item("Appearance…", SymbolRegular.PaintBrush24, () => { ClosePane(); window.StartAppearance(); }));
         // (0.3.86) Silent mode from any screen, and the way out of it off the Dashboard (the web's 2.99.127)
         menu.Items.Add(Item(SilentMode.On ? "Exit Silent mode" : "Silent mode", SymbolRegular.WeatherMoon24, () => SilentMode.Set(!SilentMode.On)));
-        menu.Items.Add(Item("What’s new", SymbolRegular.Sparkle24, () => engine.ShowWhatsNew(WhatsNew.All)));
         menu.Items.Add(Item("Take the tour", SymbolRegular.Map24, window.StartTour));
+        // (0.3.114) no What's new here (Settings has it); the school's own profile and settings a press away
+        menu.Items.Add(new Separator());
         menu.Items.Add(Item($"{engine.LmsName} profile", SymbolRegular.Person24, () => engine.OpenWebScreen("/profile", "Profile")));
+        if (!engine.OnBrightspace)
+        {
+            menu.Items.Add(Item($"{engine.LmsName} settings", SymbolRegular.Settings24, () => engine.OpenWebScreen("/profile/settings", $"{engine.LmsName} settings")));
+            menu.Items.Add(Item("Notification settings", SymbolRegular.Alert24, () => engine.OpenWebScreen("/profile/communication", "Notification settings")));
+        }
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Report a bug…", SymbolRegular.Bug24, () => Engine.Engine.OpenExternally(new Uri("https://simplcourses.com/report/"))));
         menu.Items.Add(new Separator());
