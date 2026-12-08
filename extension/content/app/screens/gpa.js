@@ -17,7 +17,6 @@
   const OLD_SCALE = ['A', 'A−', 'B+', 'B', 'B−', 'C+', 'C', 'C−', 'D', 'F']; // targets saved before A+ existed were indices into this
   const POINTS = { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, 'D-': 0.7, F: 0 };
   const DEFAULT_GOAL = 4; // where the goal's stepper starts while none is set (the setup's own starting point)
-  const TARGET = 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM12 11a1 1 0 100 2 1 1 0 000-2z'; // (a goal not set yet: no arrow up or down)
   const norm = (g) => String(g || '').replace(/−/g, '-').toUpperCase().trim();
   /** A saved target (a letter, or an index into the scale before A+) → its index on SCALE, or -1. */
   const targetIndex = (t) => {
@@ -95,7 +94,6 @@
   const TREND = 'M4 17l5-6 4 3 6-8';
   const EYE_OFF = 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16';
   const MIN_Y = 2.4, MAX_Y = 4.0;
-  const LOWER_BY = 10; // the "if ungraded work lands lower" what-if: every remaining score 10 points under today's
   const NS = 'http://www.w3.org/2000/svg';
   const RING_R = 22; // the 56px course ring
   const CAT_R = [16, 10.5, 5]; // nested group rings inside it
@@ -283,19 +281,18 @@
   /** The header, as the page draws it: Grades, and under it `sub` (a placeholder bar the sub's size while it loads). */
   const headOf = (sub) => U.el('bcv-head', U.el('bcv-head__in', U.el('bcv-head__row', h('div', {}, [h('h1', { class: 'bcv-h1', text: 'Grades' }), sub]))));
   /** The page's shapes while it loads, as it will stand: the GPA card and what stands beside it — the trend with
-   *  tracking on, else the two stats and the slim tracking card — Momentum and the stats under them with tracking on,
-   *  the course cards' title, then the cards. Read from what this tab already holds: nothing waited for. */
+   *  tracking on, else the slim tracking card — then the course bar's title, the bar and the picked course's panel.
+   *  Read from what this tab already holds: nothing waited for. */
   function skeletonParts(tracking = !!store.prefNow?.('gpaTracking')) {
     const b = (cls) => h('span', { class: `bcv-skel__b ${cls}` });
-    const stat = () => U.el('bcv-gpa__skstat', [b('bcv-skel__l2'), b('bcv-skel__l3'), b('bcv-skel__l1')]);
     return U.el('bcv-skel bcv-gpa__skel', [
       U.el('bcv-gpa__top', [
         b('bcv-gpa__skhero'),
-        tracking ? b('bcv-gpa__sktrend') : U.el('bcv-gpa__side', [stat(), stat(), b('bcv-gpa__sktrack')]),
+        tracking ? b('bcv-gpa__sktrend') : U.el('bcv-gpa__side', [b('bcv-gpa__sktrack')]),
       ]),
-      tracking ? U.el('bcv-gpa__stats', [stat(), stat(), stat()]) : null,
       b('bcv-gpa__sktitle'),
-      U.loading('cards', 6),
+      b('bcv-gpa__skbar'),
+      b('bcv-gpa__skpanel'),
     ].filter(Boolean), { 'aria-hidden': 'true', role: 'presentation' });
   }
   /** What the app shows while the page loads (app.js, after 150ms): the real header at once, the page's shapes under it. */
@@ -350,7 +347,6 @@
     const targets = targetsPref && typeof targetsPref === 'object' ? { ...targetsPref } : {};
     let snaps = Array.isArray(snapsPref) ? snapsPref : [];
     const hidden = new Set(Array.isArray(hiddenPref) ? hiddenPref.map(String) : []); // dropped from the overview and the GPA, reversible
-    let infoOpen = null;
     let current = null; // the latest model, shared with the sheets
     let entered = false; // entry motion (mockup 11) plays on the first draw only: GPA rolls, the trend line draws, rings sweep
     const gmCache = new Map();
@@ -394,21 +390,9 @@
       });
       const n = rows.length;
       const termGpa = n ? rows.reduce((s, r) => s + r.pts, 0) / n : null;
-      // the range's low end: the remaining work of each course landing LOWER_BY points under its
-      // current score (a course with nothing left to grade stays where it is)
-      const lowGpa = n ? rows.reduce((s, r) => s + pointsFor(null, r.m.known && r.m.slope > 0 ? r.m.project(Math.max(0, r.pct - LOWER_BY) / 100) : r.pct, r.S), 0) / n : null;
-      const cum = hasPrior() && termGpa !== null ? (tracking.priorGpa * tracking.priorCourses + termGpa * n) / (tracking.priorCourses + n) : null;
-      // on-time: every submitted, dated assignment across the shown courses; Canvas's own `late` flag decides
-      let submitted = 0, onTime = 0;
-      for (const c of shown) for (const g of groupsBy.get(c.id) || []) for (const a of g.assignments || []) {
-        const s = a.submission;
-        if (!s?.submitted_at || !a.due_at) continue;
-        submitted++;
-        if (!s.late) onTime++;
-      }
       const today = dayKey();
       const prev = [...snaps].reverse().find((s) => s.date !== today) || null;
-      return { rows, unscored, passFail, n, shownCount: shown.length, hiddenList: courses.filter((c) => hidden.has(String(c.id))), termGpa, lowGpa, cum, submitted, onTime, prev };
+      return { rows, unscored, passFail, n, shownCount: shown.length, hiddenList: courses.filter((c) => hidden.has(String(c.id))), termGpa, prev };
     }
     const courseLabel = (m) => `${U.plural(m.shownCount, 'course')} · ${m.n} with grades so far`;
     const needText = (r) => (!r.m.known ? 'Target maths needs the course’s assignment list'
@@ -443,9 +427,9 @@
       if (!entered && value !== null && value !== undefined) U.roll(el, value, { decimals: 2, seed });
       return el;
     };
+    /** (2.99.157) The term GPA and what it is worked out from — the cumulative line, the lower range and the goal it
+     *  carried at its foot are gone (the goal is still the trend's dashed line, and set in settings). */
     function hero(m) {
-      const goalMet = hasGoal() && m.termGpa !== null && m.termGpa >= goal;
-      const gap = !hasGoal() || m.termGpa === null ? null : Math.abs(m.termGpa - goal);
       return U.el('bcv-gpa__hero', [
         U.el('bcv-gpa__hero-head', [
           U.text('bcv-gpa__kicker', `Term GPA${term ? ` · ${term}` : ''}`, 'span'),
@@ -453,30 +437,6 @@
         ]),
         U.el('bcv-gpa__big', [gpaFigure('bcv-gpa__value', m.termGpa, 0), U.text('bcv-gpa__of', 'of 4.00', 'span')]),
         U.text('bcv-gpa__hero-note', m.shownCount ? `${courseLabel(m)} · computed from your ${BCV.lms.name} scores` : 'No current course to score'),
-        U.el('bcv-gpa__hero-foot', [
-          tracking
-            ? h('div', {}, [
-              U.el('bcv-gpa__line', [U.text('bcv-gpa__line-k', 'Cumulative', 'span'), gpaFigure('bcv-gpa__line-v', hasPrior() ? m.cum : m.termGpa, 1.3)]),
-              U.text('bcv-gpa__hero-sub', hasPrior() ? `${gpa2(tracking.priorGpa)} across ${U.plural(tracking.priorCourses, 'course')} before this term${tracking.record?.name ? ` · from ${tracking.record.name}` : ''}` : 'This term so far; add your record before this term in settings, or upload a CSV of past courses there'),
-            ])
-            : null, // (E16: tracking off, the cumulative line waits on it; the one ask to turn it on is the History card beside)
-          U.el('bcv-gpa__line', [U.text('bcv-gpa__line-k bcv-gpa__line-k--sm', `If ungraded work lands ${LOWER_BY} pts lower`, 'span'), U.text('bcv-gpa__line-v bcv-gpa__line-v--sm', m.termGpa === null ? '—' : `${gpa2(m.lowGpa)} – ${gpa2(m.termGpa)}`, 'span')]),
-          // (E15) no goal set: a neutral ask that opens the settings at the goal, never "below your goal"
-          hasGoal() ? U.el('bcv-gpa__goal', [
-            U.svg(goalMet ? 'M5 13l4 4L19 7' : 'M12 5v14M6 13l6 6 6-6', { size: 16, stroke: '#fff', width: 2.1, style: { flex: 'none' } }),
-            h('div', { style: { flex: '1', minWidth: '0' } }, [
-              U.text('bcv-gpa__goal-h', gap === null ? 'No score to compare yet' : goalMet ? `+${gpa2(gap)} above your goal` : `${gpa2(gap)} below your goal`),
-              U.text('bcv-gpa__goal-s', `Goal ${gpa2(goal)} · set it in settings`),
-            ]),
-          ]) : h('button', { type: 'button', class: 'bcv-gpa__goal bcv-gpa__goal--set', onclick: (e) => openSettings(m, { from: e.currentTarget }) }, [
-            U.svg(TARGET, { size: 16, stroke: '#fff', width: 2, style: { flex: 'none' } }),
-            h('div', { style: { flex: '1', minWidth: '0' } }, [
-              U.text('bcv-gpa__goal-h', 'Set a goal'),
-              U.text('bcv-gpa__goal-s', 'The term GPA you are aiming for, and how far off it you are'),
-            ]),
-            U.svg(IC.chevron, { size: 13, stroke: 'rgba(255,255,255,.8)', width: 2.2, style: { flex: 'none' } }),
-          ]),
-        ]),
       ]);
     }
 
@@ -504,37 +464,6 @@
       ]);
     }
 
-    /** The stat cards: Momentum (with tracking on: it compares snapshots), On-time submissions, Grade mix. */
-    function statCards(m) {
-      const momentum = tracking && m.prev && m.termGpa !== null ? m.termGpa - m.prev.gpa : null;
-      const best = [...m.rows].sort((a, b) => b.pct - a.pct)[0];
-      const worst = [...m.rows].sort((a, b) => a.pct - b.pct)[0];
-      const card = (key, label, icon, color, value, note, extra = null, info = null) => U.el('bcv-gpa__stat', [
-        U.el('bcv-gpa__stat-head', [
-          U.svg(icon, { size: 14, stroke: color, width: 1.9, style: { flex: 'none' } }),
-          U.text('bcv-gpa__stat-label', label, 'span'),
-          info ? h('button', { type: 'button', class: 'bcv-gpa__info', title: info, 'aria-label': `About ${label}`, text: 'i', onclick: () => { infoOpen = infoOpen === key ? null : key; draw(); } }) : null,
-        ]),
-        info && infoOpen === key ? U.el('bcv-gpa__pop', [h('div', { class: 'bcv-pretty', text: info }), h('button', { type: 'button', text: 'Got it', onclick: () => { infoOpen = null; draw(); } })]) : null,
-        extra,
-        value !== null ? U.text('bcv-gpa__stat-value', value, 'span') : null,
-        U.text('bcv-gpa__stat-note bcv-pretty', note, 'span'),
-      ]);
-      return [
-        tracking ? card('momentum', 'Momentum', IC.chart, momentum !== null && momentum < 0 ? '#ff453a' : '#34c759',
-          momentum === null ? '—' : `${momentum >= 0 ? '+' : ''}${gpa2(momentum)}`,
-          !tracking ? 'Turn on tracking to compare snapshots' : !m.prev ? 'Needs a second snapshot, on another day' : `Change since the ${U.fmtShort(`${m.prev.date}T12:00:00`)} snapshot`,
-          null, `Momentum is today’s term GPA minus the GPA in the last daily snapshot this page saved. Positive means your scores moved up since then. It needs at least two snapshots, and it only changes when a score in ${BCV.lms.name} changes.`) : null,
-        card('ontime', 'On-time submissions', IC.clock, '#0a84ff', m.submitted ? `${Math.round((m.onTime / m.submitted) * 100)}%` : '—', m.submitted ? `${m.onTime} of ${m.submitted} submitted before the due time` : 'Nothing submitted yet'),
-        card('mix', 'Grade mix', IC.check, '#5856d6', null,
-          best ? `Highest ${shortCode(best.c)} at ${best.pct}% · lowest ${shortCode(worst.c)} at ${worst.pct}%` : 'No scores yet',
-          m.rows.length ? U.el('bcv-gpa__chips', [...m.rows].sort((a, b) => b.pct - a.pct).map((r) => h('span', { class: 'bcv-gpa__chip', title: `${shortCode(r.c)} · ${r.pct}%` }, [
-            h('span', { class: 'bcv-gpa__chip-l', style: { background: r.c.palette.tint, color: r.c.palette.text }, text: r.letter }),
-            U.text('bcv-gpa__chip-p', `${r.pct}%`, 'span'),
-          ]))) : null),
-      ].filter(Boolean).map((el, i) => U.enter(el, i, 50));
-    }
-    const stats = (m) => U.el('bcv-gpa__stats', statCards(m));
     /** (E16) Tracking off: the trend and the momentum, which both need the page's own daily record, folded into one slim
      *  card — the page's one ask to turn tracking on — rather than an empty chart, an empty stat, a banner and a line in
      *  the GPA card all asking the same. */
@@ -666,43 +595,91 @@
       paint();
       return card;
     }
-    function courseGrid(m) {
-      const cards = [...m.rows, ...m.passFail.map((c) => (c.score === null || c.score === undefined ? { c, ungraded: true, passFail: true } : { c, passFail: true, pct: Number(c.score) })), ...m.unscored.map((c) => ({ c, ungraded: true }))];
-      return h('div', {}, [
-        U.el('bcv-group__head', [U.h2('All courses'), U.text('bcv-group__sub bcv-ml-auto', 'Hover a ring for the group breakdown', 'span')]),
-        cards.length ? U.el('bcv-gpa__grid', cards.map((r, i) => U.enter(courseCard(r, i), i, 55))) : U.emptyCard(m.hiddenList.length ? 'Every course is hidden.' : 'No current courses.'),
+    // ---- (2.99.157) the course bar and the picked course's panel ----------------------------------------------------
+    /** Every course shown, in the cards' old order: those with a score, then pass/fail, then those with none. */
+    const tilesOf = (m) => [...m.rows, ...m.passFail.map((c) => (c.score === null || c.score === undefined ? { c, ungraded: true, passFail: true } : { c, passFail: true, pct: Number(c.score) })), ...m.unscored.map((c) => ({ c, ungraded: true }))];
+    let picked = null; // the course whose panel shows (the first until one is picked; kept while the page lives)
+    const pickedOf = (list) => list.find((r) => String(r.c.id) === String(picked)) || list[0] || null;
+    /** A course in the bar: its ring, its name, its score and letter; pressed, its panel shows under the bar. */
+    function courseTile(r, i, on) {
+      const c = r.c;
+      const ungraded = !!r.ungraded;
+      const pf = !!r.passFail;
+      const pct = ungraded ? null : r.pct;
+      const label = c.shortName || c.name;
+      return h('button', {
+        type: 'button', class: `bcv-gpa__tile ${on ? 'is-on' : ''}`, 'aria-pressed': String(on), dataset: { course: c.id },
+        style: { '--bcv-cc': c.color }, title: `${label}: its groups and what is not graded yet`,
+        onclick: () => { if (picked === c.id) return; picked = c.id; draw(); document.querySelector(`.bcv-gpa__tile[data-course="${CSS.escape(String(c.id))}"]`)?.focus(); },
+      }, h('span', { class: 'bcv-gpa__tile-box' }, h('span', { class: 'bcv-gpa__tile-in' }, [
+        h('span', { class: 'bcv-gpa__tring' }, ringSvg(c, pct, [], false, entered ? null : Math.min(i * 60, 360))),
+        h('span', { class: 'bcv-gpa__tbody' }, [
+          h('span', { class: 'bcv-gpa__tname bcv-ellip', style: { color: c.palette.text }, text: label }),
+          h('span', { class: 'bcv-gpa__tsub bcv-ellip', text: c.nickname ? c.originalName : (c.code || c.name) }),
+          h('span', { class: 'bcv-gpa__tscore' }, [
+            h('span', { class: `bcv-gpa__tpct ${pct === null ? 'is-none' : ''}`, text: pct === null ? (pf ? 'Pass/Fail' : c.hideFinal ? 'Hidden' : 'No grade') : `${store.fmtPts(pct)}%` }),
+            pct !== null ? h('span', { class: 'bcv-gpa__tletter', style: { background: c.palette.tint, color: c.palette.text }, text: pf ? 'P/F' : r.letter }) : null,
+          ]),
+        ]),
+      ])));
+    }
+    /** The bar under the GPA and the trend: every course always in sight, up to eight on a line, two lines past eight
+     *  (split evenly, 9 as 5 and 4); on a narrow page the tiles wrap. */
+    function courseBar(list) {
+      const on = pickedOf(list);
+      const per = list.length <= 8 ? list.length : Math.ceil(list.length / 2);
+      return h('div', { class: 'bcv-gpa__courses' }, [
+        U.el('bcv-group__head', [U.h2('Courses'), U.text('bcv-group__sub bcv-ml-auto', list.length ? 'Pick a course to see all of it' : '', 'span')]),
+        list.length
+          ? U.el('bcv-gpa__coursebar', U.el('bcv-gpa__cgrid', list.map((r, i) => U.enter(courseTile(r, i, r === on), i, 40)), { style: { '--per': String(Math.max(1, per)) }, role: 'group', 'aria-label': 'Courses' }))
+          : null,
       ]);
     }
-    /** Item grades: every graded assignment across the courses shown, by letter — the slider lists one
-     *  letter's work alone, course by course in the cards' order, each course's by due date. */
-    const itemSt = { band: 'all', more: false };
-    const ITEMS_AT_ONCE = 12;
-    function itemGrades() {
-      const { items, counts } = gradedItems(courses.filter((c) => !hidden.has(String(c.id))), gmFor);
-      if (!items.length) return null;
-      const host = h('div');
-      const paint = () => {
-        const pick = itemSt.band === 'all' ? items : items.filter((it) => it.band === itemSt.band);
-        const n = itemSt.more ? pick.length : Math.min(pick.length, ITEMS_AT_ONCE);
-        const rows = pick.slice(0, n).map(({ c, g, band, pct }) => U.row([
-          h('span', { class: 'bcv-dot bcv-dot--7', style: { background: c.color }, title: c.shortName || c.name }),
-          U.el('bcv-row__body', [
-            U.text('bcv-grade__name bcv-pretty', g.name),
-            U.text('bcv-row__sub', [c.shortName || c.name, g.group, `${store.fmtPts(Math.round(pct * 10) / 10)}%`].join(' · ')),
-          ]),
-          U.bandChip(band, `${store.fmtPts(Math.round(pct * 10) / 10)}% · ${band}`),
-          h('span', { class: 'bcv-grade__score', text: `${g.grade ? `${g.grade} · ` : ''}${store.fmtPts(g.earned)} / ${store.fmtPts(g.possible)}` }),
-          g.url ? U.chev() : null,
-        ], { href: g.url || null, cls: 'bcv-gpa__item' }));
-        const more = pick.length > n ? h('button', { type: 'button', class: 'bcv-gpa__itemsmore', text: `Show all ${pick.length}`, onclick: () => { itemSt.more = true; paint(); } }) : null;
-        host.replaceChildren(pick.length ? U.card([...rows, more].filter(Boolean), 'bcv-card--list') : U.emptyCard(`No ${itemSt.band} grades in your courses.`));
-      };
-      paint();
-      return h('div', { class: 'bcv-gpa__items' }, [
-        U.el('bcv-group__head', [U.h2('Item grades'), U.text('bcv-group__sub bcv-ml-auto', 'Every graded assignment, by letter', 'span')]),
-        U.el('bcv-gr__bandrow', [U.bandSlider(counts, itemSt.band, (b) => { itemSt.band = b; itemSt.more = false; paint(); })]),
-        host,
+    /** The course picked: its card (the ring, its score and target, Details for every grade and what-if scores), and
+     *  under it its assignment groups and what is not graded yet. No list of the latest grades: every grade is in
+     *  Details. */
+    function coursePanel(list, m) {
+      const r = pickedOf(list);
+      if (!r) return U.emptyCard(m.hiddenList.length ? 'Every course is hidden.' : 'No current courses.');
+      const c = r.c;
+      const gm = gmFor(c);
+      const card = courseCard(r, 0);
+      card.classList.add('bcv-gpa__card--panel');
+      const colorOf = (id) => gm.legend.find((x) => x.id === id)?.color || gm.weightBar?.find((w) => w.id === id)?.color || 'var(--bcv-ink3)';
+      const groups = U.el('bcv-gpa__pcol', [
+        U.el('bcv-gpa__phrow', [U.text('bcv-gpa__kicker2', 'Assignment groups', 'span'), gm.weighted ? U.text('bcv-gpa__phsub', 'Weighted', 'span') : null]),
+        ...gm.legend.map((ct) => U.el('bcv-gpa__prow', [
+          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9', style: { background: ct.color } }),
+          U.text('bcv-gpa__pname bcv-pretty', ct.label, 'span'),
+          h('span', { class: 'bcv-gpa__pbar' }, h('span', { style: { width: `${clamp(ct.pct ?? 0, 0, 100)}%`, background: ct.color } })),
+          U.text('bcv-gpa__pweight', ct.weightText, 'span'),
+          U.text('bcv-gpa__ppct', ct.value, 'span'),
+        ])),
+        ...gm.ungraded.map((u) => U.el('bcv-gpa__prow bcv-gpa__prow--ungraded', [
+          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9 bcv-gpa__catdot--empty' }),
+          U.text('bcv-gpa__pname bcv-pretty', u.name, 'span'),
+          h('span', { class: 'bcv-gpa__pbar' }),
+          U.text('bcv-gpa__pweight', u.weightText ? `${u.weightText} of grade · nothing graded` : 'nothing graded', 'span'),
+          U.text('bcv-gpa__ppct', '—', 'span'),
+        ])),
+        gm.legend.length || gm.ungraded.length ? null : U.text('bcv-gpa__pnote', 'No assignment groups in this course.'),
       ]);
+      const SHOWN = 8;
+      const due = (g) => U.parse(g.due)?.getTime() ?? Infinity;
+      const waiting = gm.rows.filter((g) => !g.graded && !g.added && g.counted !== false && g.possible > 0).sort((a, b) => due(a) - due(b));
+      const waits = U.el('bcv-gpa__pcol', [
+        U.el('bcv-gpa__phrow', [U.text('bcv-gpa__kicker2', 'Not graded yet', 'span'), waiting.length > SHOWN ? U.text('bcv-gpa__phsub', `${SHOWN} of ${waiting.length}`, 'span') : null]),
+        ...waiting.slice(0, SHOWN).map((g) => h(g.url ? 'a' : 'div', { class: `bcv-gpa__wrow ${g.url ? 'is-link' : ''}`, href: g.url || null }, [
+          h('span', { class: 'bcv-gpa__catdot', style: { background: colorOf(g.groupId) } }),
+          h('span', { class: 'bcv-gpa__wbody' }, [
+            h('span', { class: 'bcv-gpa__wname bcv-ellip', text: g.name }),
+            h('span', { class: 'bcv-gpa__wsub bcv-ellip', text: [g.group, g.due ? `Due ${U.fmtShort(g.due)}` : '', g.badge].filter(Boolean).join(' · ') }),
+          ]),
+          h('span', { class: 'bcv-gpa__wpts', text: `— / ${store.fmtPts(g.possible)}` }),
+        ])),
+        waiting.length ? null : U.text('bcv-gpa__pnote', 'Everything with points has a grade.'),
+      ]);
+      return U.el('bcv-gpa__panel', [card, U.el('bcv-gpa__pcols', [groups, waits])], { dataset: { course: c.id } });
     }
     function hiddenTray(m) {
       if (!m.hiddenList.length) return null;
@@ -1210,15 +1187,14 @@
       const m = current || model();
       sub.textContent = `${term ? `${term} · ` : ''}${m.shownCount ? courseLabel(m) : 'no current courses'}`;
       body.replaceChildren(...[
-        // tracking on: the hero and the trend, the stats under them; off (E16): the hero, and beside it the two stats that
-        // need no history with the one slim card that asks for tracking — no empty chart, no empty Momentum
+        // tracking on: the hero and the trend; off (E16): the hero, and beside it the one slim card that asks for tracking
         tracking
           ? U.el('bcv-gpa__top', [U.enter(hero(m), 1, 40, 400), U.enter(trend(), 1, 110, 400)]) // hero, then trend
-          : U.el('bcv-gpa__top', [U.enter(hero(m), 1, 40, 400), U.el('bcv-gpa__side', [...statCards(m), U.enter(trackCard(m), 2, 50)])]),
-        tracking ? stats(m) : null,
-        courseGrid(m),
+          : U.el('bcv-gpa__top', [U.enter(hero(m), 1, 40, 400), U.el('bcv-gpa__side', [U.enter(trackCard(m), 2, 50)])]),
+        // (2.99.157) every course in a bar under them, the one picked shown under the bar
+        courseBar(tilesOf(m)),
+        coursePanel(tilesOf(m), m),
         hiddenTray(m),
-        itemGrades(),
         U.el('bcv-gpa__foot', [
           h('p', { class: 'bcv-pretty', text: tracking
             ? `Course scores come straight from ${BCV.lms.name}. GPA, targets and history are computed here from the standard 4.0 scale and the prior record you entered — your school’s official GPA may differ.`

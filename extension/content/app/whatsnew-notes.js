@@ -30,6 +30,9 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.157', date: '2026-12-08', notes: [
+      { kind: 'improved', title: 'Grades, Simpler', body: 'Your courses sit in one bar; pick one to see it all.', icon: P.layers },
+    ] },
     { version: '2.99.156', date: '2026-12-08', notes: [
       { kind: 'fixed', title: 'Quiz Answers Fixed', body: 'Feedback shows equations and number answers as Canvas does.', icon: P.check },
     ] },

@@ -225,91 +225,91 @@ struct GradesView: View {
 
     // MARK: - Courses
 
-    /// The courses: (1.2) a list with the one picked beside it on a wide window, cards on a narrow one.
+    /// (1.3.231) The courses in a bar under the GPA and the trend — every one always in sight: up to eight a line, two
+    /// lines past eight (split evenly), fewer a line where a window is too narrow for them — and the one picked shown
+    /// under it, the whole width of the page.
     private func courses(_ d: GradesData) -> some View {
-        let note: String? = d.rows.isEmpty ? nil : (split ? "Pick a course to see all of it" : "Click a course for each assignment’s grade and what-if scores")
+        let note: String? = d.rows.isEmpty ? nil : "Pick a course to see all of it"
         return PageSection(title: "Courses", trailing: note) {
             if d.rows.isEmpty {
                 EmptyNote(text: "No current courses.", symbol: "books.vertical")
                     .padding(.horizontal, 16)
                     .card()
-            } else if split {
-                courseSplit(d)
             } else {
-                // (planning-7) two cards side by side only where each has room for its course's name: below about 340
-                // points a card cut "F26-PHYS 008 01" to "F26-PHYS…", so the cards go one under the other first
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 16)], spacing: 16) {
-                    ForEach(d.rows) { r in courseCard(r) }
+                let shown = d.rows.first(where: { $0.id == picked }) ?? d.rows[0]
+                VStack(alignment: .leading, spacing: 16) {
+                    CourseBarLayout(perLine: d.rows.count <= 8 ? d.rows.count : (d.rows.count + 1) / 2) {
+                        ForEach(d.rows) { r in courseTile(r, on: r.id == shown.id) }
+                    }
+                    .padding(8)
+                    .card()
+                    GradeCourseDetail(row: shown, scale: d.scale, wide: split)
                 }
             }
         }
         .widthGate(900, wide: $split)
     }
 
-    /// The list of courses, and the one picked beside it.
-    private func courseSplit(_ d: GradesData) -> some View {
-        let shown = d.rows.first(where: { $0.id == picked }) ?? d.rows[0]
-        return HStack(alignment: .top, spacing: 22) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(d.rows.enumerated()), id: \.element.id) { i, r in
-                    if i > 0 { RowDivider(inset: 70) }
-                    courseRow(r, on: r.id == shown.id)
-                }
-            }
-            .padding(8)
-            .frame(width: 370)
-            .card()
-            GradeCourseDetail(row: shown, scale: d.scale)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
-    }
-
-    private func courseRow(_ r: GradeRow, on: Bool) -> some View {
+    /// A course in the bar: its rings, its name in its colour, its score and letter; pressed, it is the one shown under
+    /// the bar. A tile too narrow for its rings beside its name has them above it.
+    private func courseTile(_ r: GradeRow, on: Bool) -> some View {
         let color = Color(hex: r.color)
         let bands = NestedRings.bands(total: r.pct, color: color, groups: r.cats.map { (pct: $0.pct, color: $0.color) }, limit: 3)
+        let ring = NestedRings(bands: bands, outerWidth: 4.5, innerWidth: 3, gap: 1.2, key: "grades:\(r.id)")
+            .frame(width: 42, height: 42)
+            .onHover { inside in if inside { MacTour.shared.did(.ringHover) } }
+        let words = VStack(alignment: .leading, spacing: 2) {
+            Text(r.code)
+                .font(.sHeadline)
+                .foregroundStyle(color)
+                .lineLimit(1)
+            if let name = GradesView.secondName(r) {
+                Text(name)
+                    .font(.sCaption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            HStack(spacing: 6) {
+                Text(r.pctText)
+                    .font(.sTitle3.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(r.pct == nil ? .secondary : .primary)
+                    .contentTransition(.numericText(value: r.pct ?? 0))
+                    .lineLimit(1)
+                if let l = r.letter {
+                    LetterChip(letter: l)
+                } else if let why = GradesView.why(r) {
+                    Text(why)
+                        .font(.sCaption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.top, 3)
+        }
         return Button {
             withAnimation(Motion.snappy) { picked = r.id }
         } label: {
-            HStack(spacing: 14) {
-                NestedRings(bands: bands, outerWidth: 5.5, innerWidth: 3.5, gap: 1.5, key: "grades:\(r.id)")
-                    .frame(width: 48, height: 48)
-                    .onHover { on in if on { MacTour.shared.did(.ringHover) } }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(r.code)
-                        .font(.sHeadline)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let name = GradesView.secondName(r) {
-                        Text(name)
-                            .font(.sCallout)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Text(GradesView.gradedLine(r))
-                        .font(.sFootnote)
-                        .foregroundStyle(.tertiary)
-                }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(r.pctText)
-                        .font(.sTitle3)
-                        .monospacedDigit()
-                        .foregroundStyle(r.pct == nil ? .secondary : .primary)
-                        .contentTransition(.numericText(value: r.pct ?? 0))
-                    if let l = r.letter {
-                        LetterChip(letter: l)
-                    } else if let why = GradesView.why(r) {
-                        WhyNote(text: why, hidden: r.hidden == true)
-                    }
-                }
-                .fixedSize()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 11) { ring; words }
+                VStack(alignment: .leading, spacing: 8) { ring; words }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 11)
             .padding(.vertical, 10)
-            .modifier(PickedWash(picked: on))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                if on {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(color.opacity(0.12))
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(color, lineWidth: 1.5)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .animation(Motion.snappy, value: on)
         }
         .buttonStyle(RowButtonStyle())
-        .help(GradesView.why(r).map { "\(r.code): \($0)" } ?? "\(r.code): its groups and its latest grades")
+        .help(GradesView.why(r).map { "\(r.code): \($0)" } ?? "\(r.code): its groups and what is not graded yet")
         .accessibilityLabel(spoken(r))
         .accessibilityAddTraits(on ? .isSelected : [])
         .contextMenu { courseMenu(r) }
@@ -334,19 +334,6 @@ struct GradesView: View {
     fileprivate static func why(_ r: GradeRow) -> String? {
         guard r.pct == nil else { return nil }
         return PreviewFormat.text(r.why)
-    }
-
-    private func courseCard(_ r: GradeRow) -> some View {
-        Button {
-            engine.go(.section("courses/\(r.id)", "grades"))
-        } label: {
-            CourseGradeCard(row: r)
-        }
-        .buttonStyle(CardButtonStyle())
-        .tourSpot(.gradeDetails) // (the tour's "What if?": a card opens every grade)
-        .help("\(r.code): every assignment’s grade, and what-if scores")
-        .accessibilityLabel(spoken(r))
-        .contextMenu { courseMenu(r) }
     }
 
     @ViewBuilder
@@ -443,6 +430,8 @@ struct GradesView: View {
 private struct GradeCourseDetail: View {
     let row: GradeRow
     let scale: [ScaleStep]
+    /// (1.3.231) The page wide enough for the groups and what is not graded yet side by side.
+    var wide = true
     @EnvironmentObject private var engine: Engine
     @State private var detail: CourseGradesData?
     @State private var detailFor: String?
@@ -456,9 +445,18 @@ private struct GradeCourseDetail: View {
             header
             actions
             Divider()
-            groups
-            Divider()
-            work
+            if wide {
+                HStack(alignment: .top, spacing: 32) {
+                    groups
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    work
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
+            } else {
+                groups
+                Divider()
+                work
+            }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -569,26 +567,20 @@ private struct GradeCourseDetail: View {
         }
     }
 
-    /// The latest grades, newest first, and what is still to be graded, soonest first.
+    /// What is still to be graded, soonest first. (1.3.231: no list of the latest grades — every grade is in Every Grade &
+    /// What-If.)
     @ViewBuilder
     private var work: some View {
         if let d = detail {
-            let real = d.rows.filter { $0.added != true }
-            let graded = real.filter { $0.earned != nil }.sorted { ($0.due ?? "") > ($1.due ?? "") }
-            let waiting = real.filter { $0.earned == nil && $0.counted != false }.sorted { ($0.due ?? "9999") < ($1.due ?? "9999") }
-            let colors = gradeGroupColors(d.groups)
+            let waiting = d.rows.filter { $0.added != true && $0.earned == nil && $0.counted != false }.sorted { ($0.due ?? "9999") < ($1.due ?? "9999") }
             VStack(alignment: .leading, spacing: 6) {
-                if graded.isEmpty && waiting.isEmpty {
-                    EmptyNote(text: "Nothing with points in this course yet.", symbol: "doc.text")
-                }
-                if !graded.isEmpty {
-                    CardHeading(text: "Latest Grades", trailing: graded.count > GradeCourseDetail.firstShown ? "\(GradeCourseDetail.firstShown) of \(graded.count)" : nil)
-                    lines(Array(graded.prefix(GradeCourseDetail.firstShown)), d, colors: colors)
-                }
-                if !waiting.isEmpty {
-                    CardHeading(text: "Not Graded Yet", trailing: waiting.count > GradeCourseDetail.firstShown ? "\(GradeCourseDetail.firstShown) of \(waiting.count)" : nil)
-                        .padding(.top, graded.isEmpty ? 0 : 12)
-                    lines(Array(waiting.prefix(GradeCourseDetail.firstShown)), d, colors: colors)
+                CardHeading(text: "Not Graded Yet", trailing: waiting.count > GradeCourseDetail.firstShown ? "\(GradeCourseDetail.firstShown) of \(waiting.count)" : nil)
+                if waiting.isEmpty {
+                    Text("Everything with points has a grade.")
+                        .font(.sCallout)
+                        .foregroundStyle(.tertiary)
+                } else {
+                    lines(Array(waiting.prefix(GradeCourseDetail.firstShown)), d, colors: gradeGroupColors(d.groups))
                 }
             }
         } else if failed {
@@ -671,6 +663,49 @@ private struct GradeCourseDetail: View {
         } catch {
             guard !Task.isCancelled else { return }
             if detail == nil { failed = true }
+        }
+    }
+}
+
+/// (1.3.231) The Grades page's course bar: `perLine` tiles a line (every course up to eight; past eight, half of them,
+/// rounded up, so two lines split evenly), each line's tiles sharing its width alike; where a tile would come out
+/// narrower than `minTile`, fewer a line, so the tiles stay readable on a narrow window. Every tile is as tall as the
+/// tallest on its line.
+private struct CourseBarLayout: Layout {
+    var perLine: Int
+    var spacing: CGFloat = 6
+    var minTile: CGFloat = 118
+
+    private func columns(_ width: CGFloat, count: Int) -> Int {
+        let fit = Int(((width + spacing) / (minTile + spacing)).rounded(.down))
+        return max(1, min(perLine, fit, count))
+    }
+
+    private func lines(_ width: CGFloat, _ subviews: Subviews) -> (cols: Int, tile: CGFloat, heights: [CGFloat]) {
+        let cols = columns(width, count: subviews.count)
+        let tile = (width - spacing * CGFloat(cols - 1)) / CGFloat(cols)
+        let heights = stride(from: 0, to: subviews.count, by: cols).map { start in
+            subviews[start..<min(start + cols, subviews.count)].map { $0.sizeThatFits(ProposedViewSize(width: tile, height: nil)).height }.max() ?? 0
+        }
+        return (cols, tile, heights)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 900
+        guard !subviews.isEmpty else { return CGSize(width: width, height: 0) }
+        let l = lines(width, subviews)
+        return CGSize(width: width, height: l.heights.reduce(0, +) + spacing * CGFloat(max(0, l.heights.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let l = lines(bounds.width, subviews)
+        var y = bounds.minY
+        for (n, start) in stride(from: 0, to: subviews.count, by: l.cols).enumerated() {
+            for (i, index) in (start..<min(start + l.cols, subviews.count)).enumerated() {
+                subviews[index].place(at: CGPoint(x: bounds.minX + CGFloat(i) * (l.tile + spacing), y: y), proposal: ProposedViewSize(width: l.tile, height: l.heights[n]))
+            }
+            y += l.heights[n] + spacing
         }
     }
 }
@@ -803,88 +838,6 @@ private struct TrendCard: View {
         guard let day = proxy.value(atX: x, as: Date.self) else { return }
         let nearest = points.min { abs($0.id.timeIntervalSince(day)) < abs($1.id.timeIntervalSince(day)) }
         if nearest != hovered { hovered = nearest }
-    }
-}
-
-/// A course's card on Grades (a narrow window's): its rings (the total outermost, then its groups), its score and
-/// letter, its target, how much of it is graded, and each group's weight and score as a bar.
-private struct CourseGradeCard: View {
-    let row: GradeRow
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header
-            groups
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private var header: some View {
-        let color = Color(hex: row.color)
-        let bands = NestedRings.bands(total: row.pct, color: color, groups: row.cats.map { (pct: $0.pct, color: $0.color) }, limit: 3)
-        // (planning-7) the rings a little smaller and the name free to take a second line: a card's job is to say which
-        // course it is, and "F26-PHYS 008HL 01/PHYS 008L 01" is read whole
-        return HStack(alignment: .center, spacing: 12) {
-            NestedRings(bands: bands, outerWidth: 6, innerWidth: 4, gap: 2, key: "grades:\(row.id)")
-                .frame(width: 56, height: 56)
-                .tourSpot(.gradeRing)
-                .onHover { on in if on { MacTour.shared.did(.ringHover) } }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.code)
-                    .font(.sHeadline)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let name = GradesView.secondName(row) {
-                    Text(name)
-                        .font(.sCallout)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Text(GradesView.gradedLine(row))
-                    .font(.sFootnote)
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(2)
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(row.pctText)
-                    .font(.sTitle2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(row.pct == nil ? .secondary : .primary)
-                    .contentTransition(.numericText(value: row.pct ?? 0))
-                HStack(spacing: 6) {
-                    if let t = row.target {
-                        Text("Target \(t)")
-                            .font(.sFootnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    if let l = row.letter {
-                        LetterChip(letter: l)
-                    } else if let why = GradesView.why(row) {
-                        WhyNote(text: why, hidden: row.hidden == true)
-                    }
-                }
-            }
-            .fixedSize() // (the figure whole; the name takes what is left)
-        }
-    }
-
-    @ViewBuilder
-    private var groups: some View {
-        let cats = Array(row.cats.prefix(4))
-        let colors = gradeCategoryColors(cats)
-        if cats.isEmpty {
-            Text("No graded groups yet.")
-                .font(.sCallout)
-                .foregroundStyle(.tertiary)
-        } else {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(cats.enumerated()), id: \.offset) { i, cat in
-                    CategoryLine(name: cat.label, weight: cat.weight, value: cat.value, pct: cat.pct, color: colors[i], key: "grades:\(row.id)#cat\(i)")
-                }
-            }
-        }
     }
 }
 
