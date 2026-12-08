@@ -237,6 +237,21 @@ public sealed partial class AssignmentScreen
                 b.Click += (_, _) => Act(d, step);
                 row.Children.Add(b.Col(i * 2));
             }
+            // (0.3.111, as the Mac's 1.3.228) a tool's step: beside it, a square button that opens the tool in the browser instead
+            if (OpensInBrowser(d))
+            {
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var web = new Wpf.Ui.Controls.Button
+                {
+                    Content = new SymbolIcon { Symbol = SymbolRegular.Globe24, FontSize = 18 }, Appearance = ControlAppearance.Secondary,
+                    Width = 44, MinWidth = 44, MinHeight = 44, Padding = new Thickness(0), ToolTip = "Open in your browser",
+                    HorizontalContentAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Stretch,
+                };
+                System.Windows.Automation.AutomationProperties.SetName(web, "Open in browser");
+                web.Click += async (_, _) => await OpenInBrowser();
+                row.Children.Add(web.Col(row.ColumnDefinitions.Count - 1));
+            }
             var v = K.V(10, row);
             if (TakesDrops(d)) v.Children.Add(K.Text(d.Types.Contains("online_upload") ? "Or drop files on this page." : "Or drop a link on this page.", Ty.Body, B.Text2).Center());
             if (why.Length > 0) v.Children.Add(Note(SymbolRegular.Info24, why));
@@ -252,6 +267,27 @@ public sealed partial class AssignmentScreen
             inner.Children.Add(see);
         }
         return K.Card(inner);
+    }
+
+    /// <summary>(0.3.111) Whether the step is a tool's (Open tool, or a New Quizzes quiz's Take quiz), so the browser can open it too.</summary>
+    private static bool OpensInBrowser(AssignmentData d) => d.ToolUrl != null && !d.CanSubmit && d.QuizUrl == null && d.DiscussionUrl == null && d.QuizId == null;
+
+    private sealed class BrowserLaunch
+    {
+        public string Url { get; set; } = "";
+        public bool? Sessionless { get; set; }
+    }
+
+    /// <summary>(0.3.111) The tool opened in the default browser: Canvas's one-time launch address (it signs the tool in, no
+    /// Canvas sign-in needed there); should Canvas give none, the assignment's own page, which launches it after a sign-in.</summary>
+    private async Task OpenInBrowser()
+    {
+        BrowserLaunch? a = null;
+        try { a = await engine.Call<BrowserLaunch>("toolLaunch", new { course, assignment = id }); } catch { /* the assignment's own page */ }
+        var u = a != null && Uri.TryCreate(a.Url, UriKind.Absolute, out var one) ? one : engine.Absolute($"/courses/{course}/assignments/{id}");
+        if (u == null) return;
+        Simpl.Support.Log.Write($"tool opened in the browser ({(a?.Sessionless == true ? "one-time launch" : "the assignment's page")})");
+        Engine.Engine.OpenExternally(u);
     }
 
     /// <summary>A step's symbol and words — a spinner for the symbol while it waits on the quiz — and a title too long for
