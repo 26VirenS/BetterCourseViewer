@@ -71,8 +71,8 @@
   const sheet = () => $('.bcv-sheet-ov .bcv-sheet');
   const searchBox = () => $('#bcv-omni-box');
   const accountBtn = () => $('#bcv-account'); // (2.99.53: Appearance… is in the account's ⋯ menu, as the Mac's)
-  /** The first of the Grades page's cards whose ring opens into groups (a course with groups to show). */
-  const ringCard = () => [...document.querySelectorAll('.bcv-gpa__card')].find((c) => drawn(c.querySelector('.bcv-gpa__ringbox[title]'))) || null;
+  /** (2.99.158) The Grades page's course under its bar: the card with its rings (a course with groups to show). */
+  const ringCard = () => [...document.querySelectorAll('.bcv-gpa__panel .bcv-gr__card')].find((c) => drawn(c.querySelector('.bcv-rings__svg'))) || null;
   const plans = () => Object.keys(BCV.plan?.all?.() || {});
   /** A press the tour makes itself (a run started part way, the sheet put away): let through its own guard. */
   function press(el) { if (!el || !ui) return; ui.passing = true; try { el.click(); } finally { ui.passing = false; } }
@@ -122,12 +122,12 @@
         title: 'Grades', body: 'Every course’s grade in one place. Each ring breaks a grade into its parts, and what-if scores let you try grades you haven’t got yet.' },
     ],
     gradeHover: () => [
-      { id: 'grade-ring', name: 'a ring', screen: 'gpa', target: () => drawn(ringCard()?.querySelector('.bcv-gpa__ringbox')), wait: 9000, grades: true, act: 'next',
-        title: 'What makes a grade', body: 'Each ring breaks a course’s grade into its parts — point at one to see each part’s score and what it’s worth.' },
+      { id: 'grade-ring', name: 'a ring', screen: 'gpa', target: () => drawn(ringCard()?.querySelector('.bcv-rings__svg')), wait: 9000, grades: true, act: 'next',
+        title: 'What makes a grade', body: 'Each ring is a part of the course’s grade — press one to pick its work out below.' },
     ],
     whatIf: () => [
-      { id: 'grade-details', name: 'Details', screen: 'gpa', target: () => drawn((ringCard() || document).querySelector('.bcv-gpa__details')), wait: 6000, grades: true, act: 'next',
-        title: 'What if?', body: 'Details opens a course’s assignments. Turn on what-if scores there and type a score you haven’t got yet to see where your grade would land. Nothing is saved.' },
+      { id: 'grade-details', name: 'What-If Scores', screen: 'gpa', target: () => drawn((ringCard() || document).querySelector('.bcv-gr__wi')), wait: 6000, grades: true, act: 'next',
+        title: 'What if?', body: 'Turn on What-If Scores and type a score you haven’t got yet to see where your grade would land. Nothing is saved.' },
     ],
     // Tools: what they are, and pins beside the switch
     tools: () => [

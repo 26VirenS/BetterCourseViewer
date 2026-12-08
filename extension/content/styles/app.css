@@ -2404,7 +2404,7 @@ html[data-bcv-theme="dark"] .bcv-gpa__need--no { color: #ff8098; }
 .bcv-gpa__tpct.is-none { font: 600 12.5px/1.2 var(--bcv-font); color: var(--bcv-ink3); letter-spacing: 0; }
 .bcv-gpa__tletter { flex: none; padding: 3px 6px; border-radius: 7px; font: 700 11px/1.1 var(--bcv-font); }
 /* the course picked, under the bar: its card at the head, its groups and what is not graded yet side by side under it */
-.bcv-gpa__panel { border-radius: var(--bcv-r-card); background: var(--bcv-card); box-shadow: var(--bcv-shadow); padding: 4px 4px 18px; }
+.bcv-gpa__panel { display: flex; flex-direction: column; gap: 16px; } /* (2.99.158: the course's own view, its cards its own — no card round them) */
 .bcv-gpa__card--panel { background: transparent; box-shadow: none; padding: 16px 18px 14px; }
 @media (hover: hover) and (pointer: fine) { .bcv-gpa__card--panel:hover { transform: none; box-shadow: none; } }
 .bcv-gpa__card--panel:active { filter: none; }
@@ -7140,6 +7140,61 @@ button.bcv-std__head:focus-visible { outline: 2px solid var(--bcv-blue); outline
   .bcv-gr__gcols > .bcv-gr__gsec { display: inline-block; width: 100%; vertical-align: top; }
 }
 @media (prefers-contrast: more) { .bcv-wbar__seg--ungraded { background: var(--bcv-fill); box-shadow: inset 0 0 0 1px var(--bcv-ink3); } }
+/* ---- (2.99.158) A course's grades as the Mac lays them out — the Grades tab, and the Grades page under its course bar:
+ * the rings with the figure, its letter and the target beside them and What-If under them, the assignment groups in a card
+ * beside it (each its name, weight and score over a bar of its colour), then each group's work under its own head, the
+ * group's colour the ground of its card in place of a dot by every row. No words about what the figure is. */
+.bcv-grv .bcv-gr__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@container bcv-grades (min-width: 760px) { .bcv-grv .bcv-gr__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bcv-grv .bcv-gr__card--std { grid-column: 1 / -1; } }
+.bcv-grv .bcv-gr__card { position: relative; height: 100%; box-sizing: border-box; }
+.bcv-grv .bcv-gr--total { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding: 22px 24px; }
+.bcv-grv .bcv-gr--total > .bcv-gr__top { display: flex; flex-direction: row; align-items: center; gap: 26px; }
+.bcv-grv .bcv-gr--total .bcv-rings__svg { width: 140px; height: 140px; }
+.bcv-grv .bcv-gr--total .bcv-gr__center { gap: 8px; align-items: flex-start; }
+.bcv-grv .bcv-gr--total .bcv-gr__total { font: 700 46px/1 var(--bcv-display); letter-spacing: -.035em; }
+.bcv-grv .bcv-gr__letter { height: auto; padding: 0; border-radius: 0; background: none; font: 700 22px/1 var(--bcv-display); color: color-mix(in srgb, var(--bcv-band, var(--bcv-ink3)) 85%, var(--bcv-ink)); }
+.bcv-grv .bcv-gr__letter.is-hyp { box-shadow: none; text-decoration: underline dotted; text-underline-offset: 4px; }
+.bcv-gr__targetrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.bcv-gr__tlabel { font: 500 14px/1.2 var(--bcv-font); color: var(--bcv-ink); }
+.bcv-gr__tsel { position: relative; display: inline-flex; align-items: center; }
+.bcv-gr__target { appearance: none; -webkit-appearance: none; height: 30px; min-width: 96px; padding: 0 30px 0 12px; border: 0; border-radius: 8px; background: var(--bcv-fill); color: var(--bcv-ink); font: 600 13.5px/1 var(--bcv-font); cursor: pointer; }
+.bcv-gr__target:hover { background: var(--bcv-fill2); }
+.bcv-gr__target:focus-visible { outline: 2px solid var(--bcv-blue); outline-offset: 2px; }
+.bcv-gr__tchev { position: absolute; right: 9px; pointer-events: none; color: var(--bcv-ink3); }
+.bcv-gr__wi { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--bcv-sep); }
+.bcv-gr__wi-ic { flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
+.bcv-gr__wi-t { flex: 1; min-width: 0; font: 600 15px/1.2 var(--bcv-font); color: var(--bcv-ink); }
+.bcv-gr__hide { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 15px; background: transparent; color: var(--bcv-ink3); cursor: pointer; }
+.bcv-gr__hide:hover { background: var(--bcv-fill); color: var(--bcv-ink); }
+/* the groups' card */
+.bcv-grv .bcv-gr--groups { padding: 20px 24px; }
+.bcv-grv .bcv-gr--groups .bcv-gr__list { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.bcv-grv .bcv-gr--groups .bcv-wbar { height: 12px; gap: 4px; }
+.bcv-grv .bcv-legend__row { display: flex; flex-direction: column; align-items: stretch; gap: 7px; width: auto; }
+.bcv-legend__line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.bcv-grv .bcv-legend__line .bcv-legend__label { flex: 1; min-width: 0; font: 500 14.5px/1.25 var(--bcv-font); color: var(--bcv-ink); }
+.bcv-grv .bcv-legend__line .bcv-legend__weight { flex: none; font: 400 12.5px/1.2 var(--bcv-font); color: var(--bcv-ink3); white-space: nowrap; }
+.bcv-grv .bcv-legend__line .bcv-legend__value { flex: none; min-width: 0; font: 700 14.5px/1.2 var(--bcv-font); color: var(--bcv-ink); font-variant-numeric: tabular-nums; }
+.bcv-legend__bar { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--bcv-grp, var(--bcv-ink3)) 18%, var(--bcv-fill)); overflow: hidden; }
+.bcv-legend__bar > span { display: block; height: 100%; border-radius: 3px; background: var(--bcv-grp, var(--bcv-ink3)); }
+.bcv-grv .bcv-legend__row--ungraded .bcv-legend__bar { background: var(--bcv-fill); }
+.bcv-grv .bcv-legend__row--ungraded .bcv-legend__value { color: var(--bcv-ink2); font-weight: 600; }
+/* each group's work: its head, then its card on a ground of its colour (light enough that the words keep their contrast) */
+.bcv-grv .bcv-gr__workhead:not(:has(*)) { display: none; }
+.bcv-grv .bcv-gr__ghead { align-items: baseline; margin: 0 0 8px; padding: 2px 4px; }
+.bcv-grv .bcv-gr__gname { font: 700 20px/1.25 var(--bcv-display); letter-spacing: -.015em; }
+.bcv-grv .bcv-gr__gscore { font: 500 13.5px/1.25 var(--bcv-font); color: var(--bcv-ink2); }
+.bcv-grv .bcv-gr__gsec { margin-bottom: 20px; }
+.bcv-grv .bcv-gr__gcard { background: color-mix(in srgb, var(--bcv-grp) 12%, var(--bcv-card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcv-grp) 22%, transparent); }
+html[data-bcv-theme="dark"] .bcv-grv .bcv-gr__gcard { background: color-mix(in srgb, var(--bcv-grp) 17%, var(--bcv-card)); }
+.bcv-grv .bcv-gr__gcard .bcv-row { background: transparent; }
+.bcv-grv .bcv-gr__gcard .bcv-row:hover { background: color-mix(in srgb, var(--bcv-grp) 10%, transparent); }
+.bcv-grv .bcv-gr__gcard .bcv-row + .bcv-row { border-top-color: color-mix(in srgb, var(--bcv-grp) 20%, var(--bcv-sep)); }
+/* on the Grades page, under the course bar: the page's own width, no gap above */
+.bcv-grv--embedded { padding: 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; } /* (in the panel's column: as wide as it, not shrunk round its content) */
+.bcv-grv--embedded .bcv-grades__main { max-width: none; margin: 0; }
+.bcv-gpa__pscale { padding: 16px 22px; border-radius: 20px; background: var(--bcv-card); box-shadow: var(--bcv-shadow); }
+.bcv-gpa__pscale > .bcv-scale { padding-top: 0; border-top: 0; }
 
 /* ---- (2.99.147) A course's campus tools folded a press away (ui.js moreFold): in the sidebar a More row under the
  * course's own sections, with how many and a chevron; in the course's own menu its Campus tools heading the same. A

@@ -112,7 +112,7 @@ try {
     await new Promise((r) => setTimeout(r, 400));
     const hits = [...await sweep()];
     // and whatever this screen opens over itself
-    for (const sel of ['.bcv-stat', '.bcv-row--link', '.bcv-gpa__details', '.bcv-ccard']) {
+    for (const sel of ['.bcv-stat', '.bcv-row--link', '.bcv-gpa__tile', '.bcv-ccard']) {
       const el = await page.$(sel);
       if (!el) continue;
       await el.click({ timeout: 1500 }).catch(() => {});

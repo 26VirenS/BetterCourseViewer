@@ -357,8 +357,7 @@
     };
     /** The course's score under its own weights (null without them, or with nothing graded). */
     const ownPct = (c) => { if (!ownFor(c)) return null; const t = gmFor(c).total; return t === null || t === undefined ? null : Number(t); };
-    const whatIfAllowed = whatIfPref !== false; // Settings → Grades → Show what-if scores
-    const whatIfBy = new Map(); // courseId → { on, values, added, seq, addGroup }: a Details sheet's what-if, kept while the page lives
+    void whatIfPref; // (Settings → Grades → Show what-if scores: the course's view under the bar reads it itself)
 
     // ---- the model: every number from a Canvas field or from user input ----------------
     function model() {
@@ -395,12 +394,6 @@
       return { rows, unscored, passFail, n, shownCount: shown.length, hiddenList: courses.filter((c) => hidden.has(String(c.id))), termGpa, prev };
     }
     const courseLabel = (m) => `${U.plural(m.shownCount, 'course')} · ${m.n} with grades so far`;
-    const needText = (r) => (!r.m.known ? 'Target maths needs the course’s assignment list'
-      : r.met ? 'Target already secured'
-        : r.needed === null ? 'Not reachable — nothing left to grade'
-          : r.reachable ? (r.m.retaking ? `Needs ${Math.max(0, Math.round(r.needed))}% of the ${store.fmtPts(r.m.open)} pts still open, retakes included` : `Needs ${Math.max(0, Math.round(r.needed))}% of the remaining ${store.fmtPts(r.m.remaining)} pts`)
-            : `Not reachable — would need ${Math.round(r.needed)}%${r.m.retaking ? ', even with retakes' : ''}`);
-    const needClass = (r) => (r.met ? 'bcv-gpa__need--met' : !r.reachable ? 'bcv-gpa__need--no' : '');
 
     /** One snapshot a day while tracking is on; today's is kept current. */
     async function snapshot(m) {
@@ -503,98 +496,8 @@
       if (expanded) svg.append(...catCircles(cats, pick));
       return svg;
     }
-    const catRow = (ct) => U.el('bcv-gpa__cat', [h('span', { class: 'bcv-gpa__catdot', style: { background: ct.color } }), U.text('bcv-gpa__catname bcv-ellip', ct.label, 'span'), U.text('bcv-gpa__catpct', ct.value, 'span')]);
 
-    /** One card per course. Hovering the ring alone (not the card) opens the group
-     *  breakdown in place; the ring column is a fixed box so nothing shifts. The
-     *  ring is built once and only its group circles come and go, so the node under
-     *  the pointer is never removed and mouseleave always fires. */
-    function courseCard(r, i = 0) {
-      const c = r.c;
-      const ungraded = !!r.ungraded;
-      const pf = !!r.passFail;
-      const pct = ungraded ? null : r.pct;
-      const cats = gmFor(c).legend; // groups with graded work, in Canvas's order (weighted first)
-      let hover = false;
-      const card = U.el('bcv-gpa__card', null, { dataset: { course: c.id } });
-      const svg = ringSvg(c, pct, [], false, entered ? null : Math.min(i * 70, 380)); // rings sweep in 70ms apart down the grid
-      const catsG = svgEl('g', { class: 'bcv-gpa__cats' });
-      svg.append(catsG);
-      const letter = h('span', { class: 'bcv-gpa__ringletter', style: { color: ungraded ? 'var(--bcv-ink3)' : c.palette.text }, text: ungraded ? 'N/A' : pf ? 'P/F' : r.letter });
-      const ringWrap = h('div', { class: 'bcv-gpa__ringwrap' }, [svg, letter]);
-      const ringBox = h('div', { class: 'bcv-gpa__ringbox', title: cats.length ? 'Hover for the group breakdown' : null }, ringWrap);
-      const info = h('div', { class: 'bcv-gpa__cinfo' });
-      const hideSlot = h('div', { class: 'bcv-gpa__hideslot' }, h('button', { type: 'button', class: 'bcv-gpa__hide', title: 'Hide this course', 'aria-label': `Hide ${c.shortName || c.name} from the GPA`, onclick: () => hideCourse(c) }, U.svg(EYE_OFF, { size: 14, stroke: 'currentColor', width: 1.9 })));
-      const targetChip = ungraded
-        ? h('span', { class: 'bcv-gpa__cchip bcv-gpa__cchip--na', text: 'No grade yet' })
-        : pf ? h('span', { class: 'bcv-gpa__cchip bcv-gpa__cchip--na', text: 'Pass/Fail' })
-          : h('span', { class: 'bcv-gpa__cchip', style: { background: c.palette.tint, color: c.palette.text }, text: `Target ${r.target[0]}` });
-      ringBox.addEventListener('mouseenter', () => { if (!hover && cats.length) { hover = true; paint(); } });
-      ringBox.addEventListener('mouseleave', () => { if (hover) { hover = false; paint(); } });
-      card.append(
-        U.el('bcv-gpa__ctop', [ringBox, info, hideSlot]),
-        h('div', {}, [
-          U.el('bcv-gpa__cbar', [
-            h('div', { class: 'bcv-gpa__cfill', style: { width: `${ungraded ? 0 : clamp(pct, 0, 100)}%`, background: c.color } }),
-            ungraded || pf ? null : h('span', { class: 'bcv-gpa__bartick', title: `Target ${r.target[0]}`, style: { left: `${Math.min(100, r.target[1])}%` } }), // (its own name: the trend's axis ticks are .bcv-gpa__tick)
-          ]),
-          // (no score from Canvas: the teacher hides the total, or nothing is marked yet — said which)
-          U.text(`bcv-gpa__need bcv-pretty ${ungraded || pf ? '' : needClass(r)}`, ungraded ? (c.hideFinal ? 'The teacher hides the total — no score to project from' : 'Nothing graded yet — no score to project from') : pf ? 'Pass/Fail — no letter to aim at' : needText(r)),
-          U.text('bcv-gpa__cnote', ungraded ? (c.hideFinal ? `${BCV.lms.name} sends no score while the total is hidden, so it counts for nothing here` : `${BCV.lms.name} has not computed a score, so it counts for nothing here`) : pf ? 'Counts for nothing in the GPA' : ownFor(c) ? `By your own weights${r.m.known ? ` · ${store.fmtPts(r.m.earned)} pts earned so far` : ''}` : r.m.known ? `${store.fmtPts(r.m.earned)} pts earned so far` : `Score as ${BCV.lms.name} reports it`),
-        ]),
-        U.el('bcv-gpa__cfoot', [
-          targetChip,
-          h('button', { type: 'button', class: 'bcv-gpa__details', onclick: (e) => openDetail(c, e.currentTarget) }, ['Details', U.svg(IC.chevron, { size: 13, stroke: 'var(--bcv-blue)', width: 2.1 })]),
-        ]),
-      );
-      let leaving = null; // the timer that clears the group rings once they have swept back out
-      function paint() {
-        card.classList.toggle('is-hover', hover);
-        clearTimeout(leaving);
-        leaving = null;
-        if (hover) {
-          // the ring keeps its size: the group rings nest inside it and sweep in (a sweep-out
-          // still under way is simply replaced by a fresh sweep-in)
-          letter.hidden = true;
-          letter.classList.remove('is-back');
-          catsG.replaceChildren(...catCircles(cats));
-        } else if (catsG.childElementCount) {
-          // the pointer left: the rings sweep back out from wherever they have got to, last in
-          // first out, their tracks fading with them; the letter returns once they have gone
-          const fills = [...catsG.querySelectorAll('.bcv-ring--fill-cat')];
-          const n = fills.length;
-          fills.forEach((el, k) => {
-            el.style.strokeDasharray = getComputedStyle(el).strokeDasharray;
-            el.style.setProperty('--bcv-delay', `${(n - 1 - k) * 60}ms`);
-            el.classList.add('bcv-ring--unfill');
-          });
-          for (const t of catsG.querySelectorAll('circle:not(.bcv-ring--fill-cat)')) t.classList.add('bcv-ring--track-out');
-          const total = U.reducedMotion() ? 0 : (n ? (n - 1) * 60 : 0) + 270; // (each sweep back is .25s)
-          leaving = setTimeout(() => {
-            leaving = null;
-            catsG.replaceChildren();
-            letter.hidden = false;
-            letter.classList.add('is-back');
-          }, total);
-        } else {
-          letter.hidden = false;
-        }
-        info.replaceChildren(hover
-          ? U.el('bcv-gpa__bygroup', [
-            U.el('bcv-gpa__bygroup-head', [U.text('bcv-gpa__kicker2', 'By group', 'span'), U.text('bcv-gpa__bygroup-pct', `${store.fmtPts(pct)}%`, 'span')]),
-            ...cats.slice(0, 4).map(catRow),
-          ])
-          : U.el('bcv-gpa__cbody', [
-            U.text('bcv-gpa__ccode bcv-ellip', c.shortName || c.name),
-            U.text('bcv-gpa__cname bcv-ellip', c.nickname ? c.originalName : (c.code || c.name)),
-            U.el('bcv-gpa__cscore', [U.text('bcv-gpa__cpct', ungraded ? 'N/A' : `${store.fmtPts(pct)}%`, 'span'), U.text('bcv-gpa__cpts', ungraded || pf ? 'no GPA' : `${r.pts.toFixed(1)} GPA`, 'span')]), // (grade points, not assignment points: said so)
-          ]));
-        hideSlot.hidden = hover;
-        targetChip.hidden = hover && !ungraded;
-      }
-      paint();
-      return card;
-    }
+
     // ---- (2.99.157) the course bar and the picked course's panel ----------------------------------------------------
     /** Every course shown, in the cards' old order: those with a score, then pass/fail, then those with none. */
     const tilesOf = (m) => [...m.rows, ...m.passFail.map((c) => (c.score === null || c.score === undefined ? { c, ungraded: true, passFail: true } : { c, passFail: true, pct: Number(c.score) })), ...m.unscored.map((c) => ({ c, ungraded: true }))];
@@ -635,51 +538,21 @@
           : null,
       ]);
     }
-    /** The course picked: its card (the ring, its score and target, Details for every grade and what-if scores), and
-     *  under it its assignment groups and what is not graded yet. No list of the latest grades: every grade is in
-     *  Details. */
+    /** (2.99.158) The course picked, under the bar: its grades as the Mac's view lays them out (grades.js view) — the rings,
+     *  its figure, letter and target, What-If, its assignment groups and each group's work — and its grading scale at the
+     *  foot. No Details sheet: all of it is here. */
     function coursePanel(list, m) {
       const r = pickedOf(list);
       if (!r) return U.emptyCard(m.hiddenList.length ? 'Every course is hidden.' : 'No current courses.');
       const c = r.c;
-      const gm = gmFor(c);
-      const card = courseCard(r, 0);
-      card.classList.add('bcv-gpa__card--panel');
-      const colorOf = (id) => gm.legend.find((x) => x.id === id)?.color || gm.weightBar?.find((w) => w.id === id)?.color || 'var(--bcv-ink3)';
-      const groups = U.el('bcv-gpa__pcol', [
-        U.el('bcv-gpa__phrow', [U.text('bcv-gpa__kicker2', 'Assignment groups', 'span'), gm.weighted ? U.text('bcv-gpa__phsub', 'Weighted', 'span') : null]),
-        ...gm.legend.map((ct) => U.el('bcv-gpa__prow', [
-          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9', style: { background: ct.color } }),
-          U.text('bcv-gpa__pname bcv-pretty', ct.label, 'span'),
-          h('span', { class: 'bcv-gpa__pbar' }, h('span', { style: { width: `${clamp(ct.pct ?? 0, 0, 100)}%`, background: ct.color } })),
-          U.text('bcv-gpa__pweight', ct.weightText, 'span'),
-          U.text('bcv-gpa__ppct', ct.value, 'span'),
-        ])),
-        ...gm.ungraded.map((u) => U.el('bcv-gpa__prow bcv-gpa__prow--ungraded', [
-          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9 bcv-gpa__catdot--empty' }),
-          U.text('bcv-gpa__pname bcv-pretty', u.name, 'span'),
-          h('span', { class: 'bcv-gpa__pbar' }),
-          U.text('bcv-gpa__pweight', u.weightText ? `${u.weightText} of grade · nothing graded` : 'nothing graded', 'span'),
-          U.text('bcv-gpa__ppct', '—', 'span'),
-        ])),
-        gm.legend.length || gm.ungraded.length ? null : U.text('bcv-gpa__pnote', 'No assignment groups in this course.'),
-      ]);
-      const SHOWN = 8;
-      const due = (g) => U.parse(g.due)?.getTime() ?? Infinity;
-      const waiting = gm.rows.filter((g) => !g.graded && !g.added && g.counted !== false && g.possible > 0).sort((a, b) => due(a) - due(b));
-      const waits = U.el('bcv-gpa__pcol', [
-        U.el('bcv-gpa__phrow', [U.text('bcv-gpa__kicker2', 'Not graded yet', 'span'), waiting.length > SHOWN ? U.text('bcv-gpa__phsub', `${SHOWN} of ${waiting.length}`, 'span') : null]),
-        ...waiting.slice(0, SHOWN).map((g) => h(g.url ? 'a' : 'div', { class: `bcv-gpa__wrow ${g.url ? 'is-link' : ''}`, href: g.url || null }, [
-          h('span', { class: 'bcv-gpa__catdot', style: { background: colorOf(g.groupId) } }),
-          h('span', { class: 'bcv-gpa__wbody' }, [
-            h('span', { class: 'bcv-gpa__wname bcv-ellip', text: g.name }),
-            h('span', { class: 'bcv-gpa__wsub bcv-ellip', text: [g.group, g.due ? `Due ${U.fmtShort(g.due)}` : '', g.badge].filter(Boolean).join(' · ') }),
-          ]),
-          h('span', { class: 'bcv-gpa__wpts', text: `— / ${store.fmtPts(g.possible)}` }),
-        ])),
-        waiting.length ? null : U.text('bcv-gpa__pnote', 'Everything with points has a grade.'),
-      ]);
-      return U.el('bcv-gpa__panel', [card, U.el('bcv-gpa__pcols', [groups, waits])], { dataset: { course: c.id } });
+      const scale = U.el('bcv-gpa__pscale', scaleSection(c, () => { gmCache.delete(c.id); current = model(); draw(); }));
+      const view = BCV.screens.grades.view(ctx, c, {
+        dark: ctx.dark, groups: groupsBy.get(c.id) || [], embedded: true, extra: scale,
+        onHide: (course) => hideCourse(course),
+        // a target chosen (or Pass/Fail): the page's own copy follows it, and the GPA with it
+        onTarget: (id, v) => { targets[id] = v; current = model(); draw(); },
+      });
+      return U.el('bcv-gpa__panel', [view], { dataset: { course: c.id } });
     }
     function hiddenTray(m) {
       if (!m.hiddenList.length) return null;
@@ -702,273 +575,6 @@
       hidden.delete(String(c.id));
       await saveHidden();
       await refresh();
-    }
-
-    // ---- details sheet: the course's own grade page, without leaving the overview ----------
-    function openDetail(c, from = null) {
-      document.querySelector('.bcv-sheet-ov')?.remove();
-      const ov = U.el('bcv-sheet-ov', null, { role: 'dialog', 'aria-label': `${c.shortName || c.name} grade details` });
-      const close = () => BCV.ui.dismiss(ov);
-      ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
-      ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-      const sheet = U.el('bcv-sheet bcv-gpa-detail');
-      ov.append(sheet);
-      // what-if scores, the course page's own (grades.js): the real scores loaded into fields, any of
-      // them changed — or an assignment made up and put in a group — to test an outcome; nothing saved,
-      // nothing sent. Kept per course while the page lives.
-      const wf = whatIfBy.get(c.id) || { on: false, values: {}, added: [], seq: 0, addGroup: null };
-      whatIfBy.set(c.id, wf);
-      const wfCats = (groupsBy.get(c.id) || []).map((g) => ({ id: String(g.id), name: g.name, weight: Number(g.group_weight) || 0 })); // (the groups a made-up assignment can go into)
-      if (!whatIfAllowed) wf.on = false;
-      let focusId = null; // the field to put the caret back in after a repaint (a double-click on a score starts there)
-      // a group picked out (U.groupPicker): pressing a group, its weight or its ring keeps it and its
-      // assignments in view and steps the rest back; kept across repaints, Escape lets it go first
-      const pickSt = { pick: null };
-      const bandSt = { band: 'all' }; // the By letter slider's stop, kept across repaints
-      let gmNow = null;
-      const colorOf = (id) => gmNow?.legend.find((r) => r.id === id)?.color || gmNow?.weightBar.find((w) => w.id === id)?.color || null;
-      const picker = U.groupPicker(sheet, pickSt, {
-        onChange: (pick) => {
-          const note = sheet.querySelector('.bcv-gpa-detail__picknote');
-          if (!note) return;
-          // in what-if mode the group pressed is the one a made-up assignment goes into
-          const addSel = sheet.querySelector('.bcv-wfadd__group');
-          if (pick && addSel && addSel.value !== pick && [...addSel.options].some((o) => o.value === pick)) { addSel.value = pick; addSel.dispatchEvent(new Event('change')); }
-          const name = pick && gmNow ? (gmNow.legend.find((r) => r.id === pick)?.label ?? gmNow.ungraded.find((u) => u.id === pick)?.name) : null;
-          if (!name) { note.replaceChildren(wf.on ? 'Change any score to test it' : 'Blue dot means graded'); return; }
-          const n = gmNow.rows.filter((r) => r.groupId === pick).length;
-          note.replaceChildren(h('button', { type: 'button', class: 'bcv-gr__pickchip', 'data-pick': '', style: { '--bcv-grp': colorOf(pick) || 'var(--bcv-ink3)' }, 'aria-label': `Showing ${name}; show every assignment` }, [
-            h('span', { class: 'bcv-gr__pickdot' }),
-            U.text('bcv-gr__pickname', `${name} · ${U.plural(n, 'assignment')}`, 'span'),
-            U.text('bcv-gr__pickall', 'Show all', 'span'),
-          ]));
-        },
-      });
-      function bump(r, delta) {
-        targets[c.id] = SCALE[stepIdx(r.S, r.idx, delta)][0].replace(/−/g, '-'); // saved as the letter (2.99.140: the next one kept)
-        save();
-        current = model();
-        draw();
-        paint();
-        ov.focus(); // the stepper that had focus was just redrawn; keep Escape working
-      }
-      /** (2.99.152) A group's Can be retaken, switched: its graded work counted as still open in the target (or not). */
-      function toggleRetake(g) {
-        const set = retakeFor(c);
-        const id = String(g.id);
-        if (set.has(id)) set.delete(id); else set.add(id);
-        if (set.size) retakes[c.id] = [...set]; else delete retakes[c.id];
-        store.setPref('gradeRetakes', retakes).catch(() => {});
-        current = model();
-        draw();
-        paint();
-        sheet.querySelector(`.bcv-gpa-detail__rchip[data-group="${CSS.escape(id)}"]`)?.focus();
-      }
-      // a score typed, then a press elsewhere in the sheet (its X, a letter, another field): the field's
-      // change comes with the press, and a repaint then would swap the thing pressed out from under the
-      // pointer — its click lost. The repaint waits for the press to end (after its click).
-      let pressing = false;
-      let owed = false;
-      const release = () => {
-        if (!pressing) return;
-        pressing = false;
-        if (owed) setTimeout(() => { if (!owed) return; owed = false; if (ov.isConnected) paint(); }, 0);
-      };
-      ov.addEventListener('pointerdown', () => {
-        pressing = true;
-        document.addEventListener('pointerup', release, { capture: true, once: true });
-        document.addEventListener('pointercancel', release, { capture: true, once: true });
-      }, true);
-      const repaint = () => { if (pressing) owed = true; else paint(); };
-      function paint() {
-        owed = false;
-        const m = current || model();
-        const r = m.rows.find((x) => x.c.id === c.id) || null; // null: no Canvas score yet, or a pass/fail course
-        const pf = isPassFail(targets[c.id]);
-        const pfPct = pf && c.score !== null && c.score !== undefined ? Number(c.score) : null;
-        // with a what-if on, the sheet is drawn from the hypothetical model: greyed rings, the what-if total up top
-        const gm = wf.on ? store.gradeModel(groupsBy.get(c.id) || [], c, wf.values, true, ctx.dark, wf.added, { ownWeights: ownFor(c) }) : gmFor(c);
-        gmNow = gm;
-        const cats = gm.legend;
-        const hyp = wf.on && gm.total !== null && gm.total !== undefined ? gm.total : null;
-        const shownPct = hyp !== null ? hyp : r ? r.pct : pfPct;
-        // the way through to the course's own Grades page: a proper button, up by the X
-        const go = U.btn('Open the course’s Grades page', { kind: 'primary', icon: IC.external, iconColor: '#fff', cls: 'bcv-gpa-detail__go', onClick: () => { close(); ctx.app.go(`${c.url}/grades`); } });
-        const head = U.el('bcv-sheet__head bcv-gpa-detail__head', [
-          h('div', { class: 'bcv-gpa-detail__ring' }, ringSvg(c, shownPct, cats, true, null, true)),
-          U.el('bcv-sheet__titles', [
-            U.text('bcv-gpa-detail__title bcv-ellip', c.shortName || c.name),
-            U.text('bcv-gpa-detail__name', c.nickname ? c.originalName : (c.code || c.name)),
-            U.el('bcv-gpa-detail__line', [
-              U.text(`bcv-gpa-detail__pct ${hyp !== null ? 'is-hyp' : ''}`, shownPct !== null && shownPct !== undefined ? `${store.fmtPts(shownPct)}%` : 'N/A', 'span'),
-              hyp !== null
-                ? h('span', { class: 'bcv-gpa-detail__letter is-hyp', text: `${letterFor(hyp, scaleOf(c.id))[0]} · what-if` })
-                : h('span', { class: 'bcv-gpa-detail__letter', style: r || pfPct !== null ? { background: c.palette.tint, color: c.palette.text } : null, text: r ? r.letter : pf ? 'Pass/Fail' : 'No grade yet' }),
-              r ? U.el('bcv-gpa-detail__target', [
-                U.text('bcv-gpa-detail__tlabel', 'Target', 'span'),
-                h('button', { type: 'button', class: 'bcv-gpa-detail__step', text: '−', 'aria-label': 'Lower the target', disabled: stepIdx(r.S, r.idx, 1) === r.idx || null, onclick: () => bump(r, 1) }),
-                h('span', { class: 'bcv-gpa-detail__tval', style: { background: c.palette.tint, color: c.palette.text }, text: `${r.target[0]} · ${r.target[1]}%` }),
-                h('button', { type: 'button', class: 'bcv-gpa-detail__step', text: '+', 'aria-label': 'Raise the target', disabled: stepIdx(r.S, r.idx, -1) === r.idx || null, onclick: () => bump(r, -1) }),
-              ]) : null,
-            ]),
-          ]),
-          go,
-          h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 13, stroke: 'var(--bcv-ink2)', width: 2.3 })),
-        ]);
-        const groupRows = cats.map((ct) => U.el('bcv-gpa-detail__grow', [
-          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9', style: { background: ct.color } }),
-          U.text('bcv-gpa-detail__gname bcv-pretty', ct.label, 'span'),
-          h('span', { class: 'bcv-gpa-detail__gbar' }, h('span', { style: { width: `${clamp(ct.pct ?? 0, 0, 100)}%`, background: ct.color } })),
-          U.text('bcv-gpa-detail__gweight', ct.weightText, 'span'),
-          U.text('bcv-gpa-detail__gpct', ct.value, 'span'),
-        ], U.groupAttrs(ct.id, ct.color, { pick: true, name: ct.label })));
-        const ungradedRows = gm.ungraded.map((u) => U.el('bcv-gpa-detail__grow bcv-gpa-detail__grow--ungraded', [
-          h('span', { class: 'bcv-gpa__catdot bcv-gpa__catdot--9 bcv-gpa__catdot--empty' }),
-          U.text('bcv-gpa-detail__gname bcv-pretty', u.name, 'span'),
-          h('span', { class: 'bcv-gpa-detail__gbar' }),
-          U.text('bcv-gpa-detail__gweight', u.weightText ? `${u.weightText} of grade · nothing graded` : 'nothing graded', 'span'),
-          U.text('bcv-gpa-detail__gpct', '—', 'span'),
-        ], U.groupAttrs(u.id, null, { pick: true, name: u.name })));
-        // (2.99.152) the groups with graded work, each a switch: its graded work can still be raised (a standard retaken on a
-        // later exam), and the target counts what is left to gain on it. A group of standards ("Standard 4") not switched on
-        // is pointed out under them (SR-MWJX45N1-X2TW)
-        const rset = retakeFor(c);
-        // (only a group a retake could change: one that counts — not "not weighted" in a weighted course — with graded work
-        // short of full marks; one switched on stays offered, so it can be switched off)
-        const countsFor = (g) => (ownFor(c) ? Number(ownFor(c)[String(g.id)]) > 0 : !c.weighted || Number(g.group_weight) > 0);
-        const lostIn = (g) => (g.assignments || []).some((a) => Number(a.points_possible) > 0 && !a.omit_from_final_grade && a.submission?.workflow_state === 'graded' && a.submission.score !== null && a.submission.score !== undefined && Number(a.submission.score) < Number(a.points_possible));
-        const rgroups = r ? (groupsBy.get(c.id) || []).filter((g) => rset.has(String(g.id)) || (countsFor(g) && lostIn(g))) : [];
-        const standardsLike = (g) => (g.assignments || []).filter((a) => /^\s*(learning\s+)?standard\s*#?\s*\d/i.test(a.name || '')).length >= 2;
-        const hintG = rgroups.find((g) => standardsLike(g) && !rset.has(String(g.id)));
-        const retakeRow = rgroups.length ? U.el('bcv-gpa-detail__retakes', [
-          U.text('bcv-gpa-detail__rlabel', 'Can be retaken', 'span'),
-          ...rgroups.map((g) => {
-            const on = rset.has(String(g.id));
-            return h('button', { type: 'button', class: `bcv-gpa-detail__rchip ${on ? 'is-on' : ''}`, 'data-group': String(g.id), 'aria-pressed': String(on), title: on ? `${g.name}: graded work counted as still open` : `Count ${g.name}'s graded work as still open (it can be retaken)`, text: g.name, onclick: () => toggleRetake(g) });
-          }),
-        ]) : null;
-        const retakeNote = hintG ? U.text('bcv-gpa-detail__note', `${hintG.name} looks like standards. If they can be retaken on a later exam, switch on ${hintG.name} above: the target then counts what you can still gain on them.`) : null;
-        const byGroup = U.el('bcv-gpa-detail__sec', [
-          U.text('bcv-gpa__kicker2', 'By group', 'span'),
-          ...groupRows, ...ungradedRows,
-          groupRows.length || ungradedRows.length ? null : U.text('bcv-gpa-detail__note', 'No assignment groups in this course.'),
-          U.text(`bcv-gpa-detail__need bcv-pretty ${r ? needClass(r) : ''}`, r ? needText(r) : 'Nothing graded yet — no score to project from'),
-          retakeRow, retakeNote,
-        ]);
-        const weights = gm.weighted
-          ? U.el('bcv-gpa-detail__sec bcv-gpa-detail__sec--line', [
-            U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'How the grade is weighted', 'span'), U.text('bcv-gpa-detail__hsub', `${gm.weightSum}% of final grade`, 'span')]),
-            gm.weightBar.length ? U.el('bcv-wbar', gm.weightBar.map((w) => { const ga = U.groupAttrs(w.id, w.color, { pick: true, name: w.name }); return h('div', { ...ga, class: `bcv-wbar__seg ${w.graded ? '' : 'bcv-wbar__seg--ungraded'}`, style: { ...ga.style, flex: `${w.weight} 1 0`, background: w.color || '' }, title: `${w.name} · ${w.weight}%` }); })) : U.text('bcv-gpa-detail__note', 'No assignment group carries weight yet.'),
-            U.el('bcv-gpa-detail__legend', gm.weightBar.map((w) => U.el('bcv-gpa-detail__lg', [h('span', { class: `bcv-wbar__dot ${w.graded ? '' : 'bcv-wbar__dot--ungraded'}`, style: { background: w.color || '' } }), U.text('bcv-gpa-detail__lgtext', `${w.name} ${w.weight}% · ${w.graded ? 'graded' : 'nothing graded'}`, 'span')], U.groupAttrs(w.id, w.color, { pick: true, name: w.name })))),
-            gm.weightNote ? U.text('bcv-gpa-detail__note bcv-pretty', gm.weightNote) : null,
-          ])
-          : U.el('bcv-gpa-detail__sec bcv-gpa-detail__sec--line', [
-            U.text('bcv-gpa__kicker2', 'How the grade is weighted', 'span'),
-            U.text('bcv-gpa-detail__note bcv-pretty', 'This course does not weight its groups — the total is points earned over points possible.'),
-          ]);
-        const whatIfBtn = whatIfAllowed ? h('button', { type: 'button', class: `bcv-whatif-btn ${wf.on ? 'is-on' : ''}`, text: wf.on ? 'Exit what-if mode' : 'Try what-if scores', onclick: () => { wf.on = !wf.on; focusId = null; paint(); } }) : null;
-        const banner = wf.on ? U.el('bcv-banner bcv-banner--sm', [
-          U.svg(IC.warn, { size: 20, stroke: 'var(--bcv-red)', width: 2, style: { flex: 'none' } }),
-          h('div', { style: { flex: '1', minWidth: '160px' } }, [U.text('bcv-banner__title', 'This is not your actual score.'), U.text('bcv-banner__sub', 'Your real scores are loaded in; change any of them, or add an assignment to a category, to test an outcome. Nothing is saved or sent.')]),
-          U.btn('Clear all', { kind: 'danger', onClick: () => { wf.values = {}; wf.added = []; focusId = null; paint(); } }),
-        ]) : null;
-        // a row's score: the number, or — with the what-if on — a field with the number in it
-        const scoreOf = (g) => {
-          if (!wf.on) {
-            const el = U.text('bcv-gpa-detail__ascore', `${g.earned === null ? '—' : store.fmtPts(g.earned)} / ${store.fmtPts(g.possible)}`, 'span');
-            if (whatIfAllowed) {
-              el.title = 'Double-click to test a what-if score';
-              el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }); // the first half of the double-click must not open the row
-              el.addEventListener('dblclick', () => { wf.on = true; focusId = g.id; paint(); });
-            }
-            return el;
-          }
-          const input = h('input', { type: 'text', inputmode: 'decimal', placeholder: '—', class: `bcv-whatif__input ${g.hypothetical ? 'is-hyp' : ''}`, dataset: { wf: g.id }, 'aria-label': `What-if score for ${g.name}`, value: wf.values[g.id] === undefined ? (g.earned === null ? '' : String(g.earned)) : wf.values[g.id] });
-          // (2.99.142: the caret back in the field it went to after the repaint; Tab from score to score — ui.whatIfField)
-          U.whatIfField(input, { take: (v) => { wf.values[g.id] = v; }, redraw: (next) => { if (!ov.isConnected) return; focusId = next; repaint(); }, scope: () => sheet });
-          const wrap = U.el('bcv-whatif', [input, U.text('bcv-whatif__possible', `/ ${store.fmtPts(g.possible)}`, 'span')]);
-          wrap.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }); // typing a what-if is not opening the row
-          return wrap;
-        };
-        // every row opens the assignment it is a line about, the same as on the course's own Grades
-        // page: a grade is the start of a question, and the answer is on that page. Each graded one
-        // wears its letter (U.gradeBand), and the By letter slider lists one letter's work alone.
-        const arows = gm.rows.map((g) => {
-          const band = U.gradeBand(g.effective, g.possible, g.gradingType);
-          return h(g.url ? 'a' : 'div', {
-            class: `bcv-gpa-detail__arow ${g.url ? 'is-link' : ''}`,
-            href: g.url || null,
-            'data-group': g.groupId, // (the group it counts toward: picked out with it)
-            'data-band': band || '',
-            style: { ...(g.url ? { color: 'inherit' } : {}), '--bcv-grp': colorOf(g.groupId) || 'var(--bcv-ink3)' },
-            onclick: g.url ? () => close() : null, // the sheet belongs to the page being left
-          }, [
-            h('span', { class: 'bcv-gpa__catdot', style: { background: g.earned !== null ? '#0a84ff' : 'transparent' } }),
-            U.el('bcv-gpa-detail__abody', [
-              h('div', { class: 'bcv-gpa-detail__aname bcv-pretty' }, [g.name, g.added ? U.badge('What-if', 'red', 'bcv-badge--xs') : null]),
-              U.text('bcv-gpa-detail__agroup', g.added ? `${g.group} · made up to test` : `${g.group}${g.badge ? ` · ${g.badge}` : ''}`),
-            ]),
-            U.bandChip(band, band ? `${store.fmtPts(Math.round((g.effective / g.possible) * 1000) / 10)}% · ${band}` : null),
-            scoreOf(g),
-            g.added ? U.whatIfRemove(g.name, () => { wf.added = wf.added.filter((x) => x.id !== g.id); delete wf.values[g.id]; paint(); }) : null,
-            g.url ? U.chev() : null,
-          ]);
-        });
-        const counts = {};
-        for (const r of arows) if (r.dataset.band) counts[r.dataset.band] = (counts[r.dataset.band] || 0) + 1;
-        const listEl = U.el('bcv-gpa-detail__list');
-        const fillList = () => {
-          const band = bandSt.band;
-          const shown = band === 'all' ? arows : arows.filter((r) => r.dataset.band === band);
-          listEl.replaceChildren(...(shown.length ? shown : [U.text('bcv-gpa-detail__note', `No ${band} grades in this course${wf.on ? ' with these what-if scores' : ''}.`)]));
-        };
-        fillList();
-        // what-if: an assignment made up and put in a group of the student's choosing, counted there like the rest
-        const adder = wf.on && wfCats.length ? U.whatIfAdder(wfCats, {
-          group: wf.addGroup ?? pickSt.pick, weighted: gm.weighted, n: wf.seq + 1,
-          onGroup: (id) => { wf.addGroup = id; },
-          onAdd: ({ groupId, name, score, possible }) => {
-            wf.seq += 1;
-            const id = `wf-${wf.seq}`;
-            wf.added.push({ id, groupId, name, possible });
-            wf.values[id] = String(score);
-            wf.addGroup = groupId;
-            bandSt.band = 'all'; // (the new row in view, whatever letter it lands on)
-            paint();
-            sheet.querySelector('.bcv-wfadd__name')?.focus(); // (ready for the next)
-          },
-        }) : null;
-        const list = U.el('bcv-gpa-detail__sec bcv-gpa-detail__sec--line', [
-          U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Assignments', 'span'), U.text('bcv-gpa-detail__hsub bcv-gpa-detail__picknote', wf.on ? 'Change any score to test it' : 'Blue dot means graded', 'span'), whatIfBtn]),
-          Object.keys(counts).length ? U.el('bcv-gr__bandrow', [
-            U.text('bcv-gr__bandlbl', 'By letter', 'span'),
-            U.bandSlider(counts, bandSt.band, (b) => { bandSt.band = b; fillList(); picker.apply(); }),
-          ]) : null,
-          banner,
-          adder,
-          gm.rows.length ? listEl : U.text('bcv-gpa-detail__note', 'No assignments in this course.'),
-        ]);
-        // one steady size, the scrolling inside it: the breakdown and the weights on the left with the
-        // way to the course's page under them, the assignments on the right (one column when narrow).
-        // A repaint (a what-if typed, a target stepped) keeps each side where it was scrolled to.
-        const scrolled = ['.bcv-gpa-detail__cols', '.bcv-gpa-detail__col--left', '.bcv-gpa-detail__col--right'].map((sel) => [sel, sheet.querySelector(sel)?.scrollTop || 0]);
-        sheet.replaceChildren(head, U.el('bcv-sheet__list bcv-gpa-detail__body', U.el('bcv-gpa-detail__cols', [
-          U.el('bcv-gpa-detail__col bcv-gpa-detail__col--left', [byGroup, weights, scaleSection(c, () => { current = model(); draw(); paint(); })]),
-          U.el('bcv-gpa-detail__col bcv-gpa-detail__col--right', [list]),
-        ])));
-        for (const [sel, top] of scrolled) if (top) { const el = sheet.querySelector(sel); if (el) el.scrollTop = top; }
-        picker.apply();
-        if (focusId !== null) {
-          sheet.querySelector(`.bcv-whatif__input[data-wf="${focusId}"]`)?.focus();
-          focusId = null;
-        }
-        if (ov.isConnected && !ov.contains(document.activeElement)) ov.focus(); // whatever had focus was just redrawn; keep Escape working
-      }
-      paint();
-      document.body.append(ov);
-      U.morphFrom(sheet, from); // the sheet grows out of the Details button
-      ov.tabIndex = -1;
-      ov.focus();
     }
 
     // ---- settings sheet ----------------------------------------------------------------------
@@ -1216,7 +822,8 @@
     if (!all) return;
     const currentCourses = all.filter((c) => c.state === 'current');
     const starredCourses = currentCourses.filter((c) => c.favorite);
-    await Promise.all((starredCourses.length ? starredCourses : currentCourses).map((c) => store.assignmentGroups(c.id).catch(() => {})));
+    // (2.99.158: and each course's standards, which the course's view under the bar shows with its groups)
+    await Promise.all((starredCourses.length ? starredCourses : currentCourses).map((c) => Promise.all([store.assignmentGroups(c.id).catch(() => {}), store.standards?.(c.id)?.catch?.(() => {})])));
   }
 
   // ---- the first opening: the guided tour's Grades steps ---------------------------------------
@@ -1499,5 +1106,5 @@
     return { el: root, map, reset(S2) { for (const l of letters) { const s = S2.find((x) => x[0] === l); cut[l] = s && Number.isFinite(s[1]) ? s[1] : s ? null : std[l]; } sel = null; render(); changed(); } };
   }
 
-  BCV.screens.gpa = { render, skeleton, courseMath, SCALE, letterFor, pointsFor, targetIndex, prefetch, trendChart, gradedItems, MIN_Y, MAX_Y, scaleOf, hasScale, ownScaleOf, loadScales, setScale, scaleError, snapIdx, stepIdx, scaleBar, ALL };
+  BCV.screens.gpa = { render, skeleton, courseMath, SCALE, letterFor, pointsFor, targetIndex, prefetch, trendChart, gradedItems, MIN_Y, MAX_Y, scaleOf, hasScale, ownScaleOf, loadScales, setScale, scaleError, snapIdx, stepIdx, scaleBar, scaleSection, ALL };
 })();

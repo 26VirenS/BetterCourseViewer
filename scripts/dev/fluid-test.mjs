@@ -55,7 +55,7 @@ const ms = (x) => (x === null || x === undefined ? '—' : `${Math.round(x)} ms`
 const SCREENS = {
   dashboard: { path: '/', nav: 'dashboard', sel: '.bcv-stats .bcv-stat' },
   todo: { path: '/#todo', nav: 'calendar', sel: '.bcv-cal__todo .bcv-tdrag' }, // (2.99.112: To Do beside the calendar in To Do & Calendar — its row, or To Do's old address)
-  grades: { path: '/grades', nav: 'gpa', sel: '.bcv-gpa__card' },
+  grades: { path: '/grades', nav: 'gpa', sel: '.bcv-gpa__panel .bcv-gr__total' },
   course: { path: '/courses/101', fav: '101', sel: '.bcv-cmain .bcv-col:first-child > :not(.bcv-skel)' }, // (its home's own column: the front page)
 };
 // (in the page's own world, from its first line: the first frame each screen's content is on show,

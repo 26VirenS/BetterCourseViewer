@@ -89,12 +89,26 @@
     return `${U.plural(got.length, 'standard')}, ${met} met`;
   }
 
+  /** The course's Grades tab. */
   async function render(ctx, shell) {
-    const c = shell.course;
-    const dark = shell.dark;
-    const b = U.el('bcv-body bcv-body--course-cols');
+    const b = view(ctx, shell.course, { dark: shell.dark });
+    await b.ready; // (the tab is drawn whole before it shows, as before)
+    return b;
+  }
+  /** (2.99.158) A course's grades, laid out as the Mac's: the rings with the total, its letter and the target beside them
+   *  and What-If under them, the assignment groups in a card beside that, then each group's work under its own head, the
+   *  group's colour the ground of its card. The course's Grades tab, and the Grades page under its course bar (`embedded`:
+   *  the course's own way to be hidden from the GPA, and its grading scale, with it). Returned at once, filled as the
+   *  course's groups land (`opts.groups`: already read). */
+  function view(ctx, c, opts = {}) {
+    const b = U.el(`bcv-body bcv-body--course-cols bcv-grv ${opts.embedded ? 'bcv-grv--embedded' : ''}`, null, { dataset: { course: String(c.id) } });
     b.append(U.loading());
-    const groups = await store.assignmentGroups(c.id, { maxAge: store.freshness.grades }).catch(() => null); // never a score older than the freshness: a tool may have posted one since
+    b.ready = fill(ctx, c, opts, b).catch(() => { if (b.isConnected || ctx.alive()) b.replaceChildren(U.errorBox('Grades could not be loaded.')); });
+    return b;
+  }
+  async function fill(ctx, c, opts, b) {
+    const dark = opts.dark;
+    const groups = opts.groups || await store.assignmentGroups(c.id, { maxAge: store.freshness.grades }).catch(() => null); // never a score older than the freshness: a tool may have posted one since
     if (!ctx.alive()) return b;
     if (!groups) return b.replaceChildren(U.errorBox('Grades could not be loaded.')) || b;
     const st = whatIfState.get(c.id) || { on: false, values: {}, added: [], seq: 0, addGroup: null };
@@ -112,6 +126,9 @@
     const G = BCV.screens.gpa;
     try { await G?.loadScales?.(); } catch { /* (the usual scale, then) */ }
     if (!whatIfAllowed) st.on = false;
+    // (2.99.158) the target, as the Mac's: a letter on the course's scale (the Grades page's own, kept by course), or Pass/Fail
+    const targetsPref = await store.pref('gradeTargets', {});
+    const targets = targetsPref && typeof targetsPref === 'object' ? { ...targetsPref } : {};
     // (2.98.59) the student's own weights for this course — a percent per group, from the syllabus,
     // for a course Canvas leaves unweighted or weighs another way — kept in the site's preferences
     // by course id and never sent to Canvas; the rings, the total and the GPA page follow them
@@ -129,7 +146,7 @@
       const addSel = b.querySelector('.bcv-wfadd__group');
       if (pick && addSel && addSel.value !== pick && [...addSel.options].some((o) => o.value === pick)) { addSel.value = pick; addSel.dispatchEvent(new Event('change')); }
       const name = pick && gm ? (gm.legend.find((r) => r.id === pick)?.label ?? gm.ungraded.find((u) => u.id === pick)?.name) : null;
-      if (!name) { pickNote.replaceChildren('By group, each by due date'); return; }
+      if (!name) { pickNote.replaceChildren(); return; }
       const n = gm.rows.filter((r) => r.groupId === pick).length;
       pickNote.replaceChildren(h('button', { type: 'button', class: 'bcv-gr__pickchip', 'data-pick': '', style: { '--bcv-grp': colorOf(pick) }, 'aria-label': `Showing ${name}; show every assignment` }, [
         h('span', { class: 'bcv-gr__pickdot' }),
@@ -141,6 +158,32 @@
     const picker = U.groupPicker(b, pickSt, { onChange: notePick });
 
     let shownTotal = null; // (the figure last drawn: a new one settles in, an unchanged one stays still)
+    const norm = (x) => String(x || '').replace(/−/g, '-').trim().toUpperCase();
+    let letterNow = null; // (the letter the figure shows: the target starts there until one is chosen)
+    /** (2.99.158) Target, as the Mac's: a letter on the course's scale — kept by course, the Grades page's GPA maths aims at
+     *  it — or Pass/Fail (the course left out of the GPA). */
+    function targetRow() {
+      if (!G?.scaleOf || !G.targetIndex || !G.snapIdx || !G.SCALE) return null;
+      const S = G.scaleOf(c.id);
+      if (!S.some((x) => Number.isFinite(x[1]))) return null;
+      const saved = targets[c.id];
+      const pf = typeof saved === 'string' && /^p\s*\/\s*f$/i.test(saved.trim());
+      const found = S.findIndex((x) => Number.isFinite(x[1]) && norm(x[0]) === norm(letterNow));
+      const savedIdx = G.targetIndex(saved);
+      const idx = G.snapIdx(S, Math.max(0, Math.min(S.length - 1, savedIdx >= 0 ? savedIdx : found >= 0 ? found : 0)));
+      const sel = h('select', { class: 'bcv-gr__target', 'aria-label': 'Target grade', title: 'The grade you are aiming for' }, [
+        ...S.map((x, i) => (Number.isFinite(x[1]) ? h('option', { value: String(i), text: x[0] }) : null)).filter(Boolean),
+        h('option', { value: 'pf', text: 'Pass/Fail' }),
+      ]);
+      sel.value = pf ? 'pf' : String(idx);
+      sel.addEventListener('change', async () => {
+        const v = sel.value === 'pf' ? 'P/F' : String(G.SCALE[Number(sel.value)][0]).replace(/−/g, '-');
+        targets[c.id] = v;
+        await store.mergePref('gradeTargets', { [c.id]: v }).catch(() => {});
+        opts.onTarget?.(c.id, v);
+      });
+      return U.el('bcv-gr__targetrow', [U.text('bcv-gr__tlabel', 'Target', 'span'), h('span', { class: 'bcv-gr__tsel' }, [sel, U.svg('M8 9.5l4-4 4 4M8 14.5l4 4 4-4', { size: 13, stroke: 'currentColor', width: 2, cls: 'bcv-gr__tchev' })])]);
+    }
     function draw() {
       gm = store.gradeModel(groups, c, st.values, st.on, dark, st.added, { ownWeights: own });
       // (2.99.145, as the Mac's and the iPhone's since 2.99.33) What-If starts from Canvas's own total, not from Simpl's
@@ -171,6 +214,7 @@
       let letter = total === null ? null : canvasLetter || (S && G?.letterFor ? G.letterFor(total, S)[0] : null);
       if (letter && /^[A-F][+\-−]?$/i.test(letter)) letter = letter.toUpperCase().replace('-', '−');
       const letterBand = letter && /^[A-F]/.test(letter) ? letter[0] : null;
+      letterNow = fromCanvas || !st.on ? letter : letterNow;
       const parts = [];
       if (st.on) {
         parts.push(U.el('bcv-banner', [
@@ -225,49 +269,45 @@
       // (2.99.145) the total's card, as a summary: the rings, then the figure — the one thing to read first, its letter
       // beside it rather than in the small print — and what the figure is; What-If by it, the control by the figure it
       // changes (at the card's foot when narrow, at its end when wide — app.css)
+      // (2.99.158) the figure, its letter under it, the target under that — what the figure is goes unsaid (the Mac's)
+      void estimate;
       const center = U.el('bcv-gr__center', [
-        U.text('bcv-gr__label', gm.center.label),
-        h('div', { class: 'bcv-gr__fig' }, [
-          h('span', { class: 'bcv-gr__total', text: totalText }),
-          letter ? h('span', { class: `bcv-gr__letter ${letterBand ? `bcv-band--${letterBand}` : ''} ${st.on && !fromCanvas ? 'is-hyp' : ''}`, text: letter, title: st.on && !fromCanvas ? `${letter} with what-if` : letter }) : null,
-        ]),
-        U.text('bcv-gr__note bcv-pretty', note),
-        estimate ? U.text('bcv-gr__estimate bcv-pretty', estimate) : null,
+        h('div', { class: 'bcv-gr__fig' }, [h('span', { class: 'bcv-gr__total', text: totalText, title: gm.center.label })]),
+        letter ? h('span', { class: `bcv-gr__letter ${letterBand ? `bcv-band--${letterBand}` : ''} ${st.on && !fromCanvas ? 'is-hyp' : ''}`, text: letter, title: st.on && !fromCanvas ? `${letter} with what-if` : letter }) : null,
+        targetRow(),
+        gm.own ? U.text('bcv-gr__note bcv-pretty', note) : null, // (your own weights: said, with Canvas's own figure — the one thing worth words here)
       ]);
-      const totalFoot = whatIfAllowed ? U.el('bcv-gr__foot', [
-        h('button', { type: 'button', class: `bcv-whatif-btn ${st.on ? 'is-on' : ''}`, 'aria-pressed': String(st.on), text: st.on ? 'Exit what-if mode' : 'Try what-if scores', onclick: () => { st.on = !st.on; draw(); } }),
-        U.text('bcv-gr__foothint', st.on ? 'Nothing is saved or sent.' : 'Nothing you try is saved.', 'span'),
+      const totalFoot = whatIfAllowed ? U.el('bcv-gr__wi', [
+        h('span', { class: 'bcv-gr__wi-ic', 'aria-hidden': 'true' }, U.svg(IC.sparkle, { size: 18, stroke: 'none', fill: '#f5a623', width: 0 })),
+        U.text('bcv-gr__wi-t', 'What-If Scores', 'span'),
+        Object.assign(U.switchEl(st.on, (on) => { st.on = on; draw(); }, 'What-If Scores'), { className: `bcv-switch bcv-whatif-btn ${st.on ? 'is-on' : ''}` }),
       ]) : null;
 
       // ---- the groups ----------------------------------------------------------------
       // (2.99.143: a group's dot is its colour whether or not it has a ring — five rings at most — as in the weight bar)
+      // (2.99.158) a group as the Mac's Assignment Groups card lists it: its name, what it weighs and its score at the
+      // right, and a bar of its colour filled to the score under them — the colour says which group, no dot beside it
       const legendRow = (r) => U.el('bcv-legend__row', [
-        h('span', { class: 'bcv-legend__dot', style: r.zero
-          ? { background: `radial-gradient(${r.color} 34%, transparent 36%) 0 0 / 2.4px 2.4px` }
-          : { background: r.color } }),
-        U.el('bcv-legend__body', [U.text('bcv-legend__label', r.label, 'span'), U.text('bcv-legend__detail', r.detail, 'span')]),
-        // (2.99.145) one column of figures: the group's score, and under it what it weighs — two right-hand columns read
-        // as a table with no head
-        U.el('bcv-legend__num', [
-          U.text(`bcv-legend__value ${r.zero ? 'bcv-legend__value--muted' : ''}`, r.value, 'span'),
+        U.el('bcv-legend__line', [
+          U.text('bcv-legend__label bcv-ellip', r.label, 'span'),
           gm.weighted ? U.text('bcv-legend__weight', r.weightText, 'span') : null,
+          U.text(`bcv-legend__value ${r.zero ? 'bcv-legend__value--muted' : ''}`, r.value, 'span'),
         ]),
-      ], U.groupAttrs(r.id, r.color, { pick: true, name: r.label }));
+        h('span', { class: 'bcv-legend__bar', 'aria-hidden': 'true' }, h('span', { style: { width: `${Math.max(0, Math.min(100, Number(r.pct) || 0))}%` } })),
+      ], U.groupAttrs(r.id, r.color, { pick: true, name: r.label, detail: r.detail }));
       const ungradedRow = (u) => U.el('bcv-legend__row bcv-legend__row--ungraded', [
-        h('span', { class: 'bcv-legend__dot' }),
-        U.el('bcv-legend__body', [U.text('bcv-legend__label bcv-ungraded__name', u.name, 'span'), U.text('bcv-legend__detail', 'Nothing graded yet', 'span')]),
-        U.el('bcv-legend__num', [
-          U.text('bcv-legend__value', '—', 'span'),
+        U.el('bcv-legend__line', [
+          U.text('bcv-legend__label bcv-ungraded__name bcv-ellip', u.name, 'span'),
           u.weightText ? U.text('bcv-legend__weight', u.weightText === '0%' ? 'not weighted' : `${u.weightText} of grade`, 'span') : null,
+          U.text('bcv-legend__value', 'ungraded', 'span'),
         ]),
+        h('span', { class: 'bcv-legend__bar', 'aria-hidden': 'true' }),
       ], U.groupAttrs(u.id, null, { pick: true, name: u.name }));
       const groupRows = U.el('bcv-gr__list', [
         ...gm.legend.map(legendRow),
         ...gm.ungraded.map(ungradedRow),
         gm.legend.length || gm.ungraded.length ? null : U.text('bcv-gr__wnote', 'No assignment groups in this course.'),
       ]);
-      // (2.99.145: a wide card lists the groups in two columns, down the first and then the second, in their order)
-      groupRows.style.setProperty('--bcv-gr-rows', String(Math.max(1, Math.ceil((gm.legend.length + gm.ungraded.length) / 2))));
 
       // ---- how the grade is weighted ------------------------------------------------
       // (2.98.59) and a button to weight the groups yourself, from the syllabus; the editor takes the section's place
@@ -284,13 +324,11 @@
       if (wEdit.on) weightsSec = weightEditor();
       else {
         weightsSec = U.el('bcv-gr__sec bcv-gr__sec--w', [
-          U.el('bcv-gr__hrow', [U.text('bcv-gr__h', 'Assignment groups', 'span'), U.text('bcv-gr__hsub', !gm.weighted ? 'by points' : gm.own ? `${gm.weightSum}% · your own weights` : `${gm.weightSum}% of final grade`, 'span')]),
+          U.el('bcv-gr__hrow', [U.text('bcv-gr__h', 'Assignment groups', 'span'), U.text('bcv-gr__hsub', !gm.weighted ? 'By points' : gm.own ? 'Your own weights' : 'Weighted', 'span')]),
           gm.weighted && gm.weightBar.length ? U.el('bcv-wbar', gm.weightBar.map((w) => { const ga = U.groupAttrs(w.id, w.color, { pick: true, name: w.name }); return h('div', { ...ga, class: `bcv-wbar__seg ${w.graded ? '' : 'bcv-wbar__seg--ungraded'}`, style: { ...ga.style, flex: `${w.weight} 1 0`, background: w.color || '' }, title: `${w.name} · ${w.weight}%` }); })) : null,
           groupRows,
           gm.weighted && !gm.weightBar.length ? U.text('bcv-gr__wnote bcv-pretty', 'No assignment group carries weight yet.') : null,
-          gm.weighted ? null : h('p', { class: 'bcv-gr__wnote bcv-pretty', text: 'This course does not weight assignment groups: the total is points earned over points possible.' }),
           gm.weightNote ? h('p', { class: 'bcv-gr__wnote bcv-pretty', text: gm.weightNote }) : null,
-          gm.own ? h('p', { class: 'bcv-gr__wnote bcv-gr__wnote--own bcv-pretty', text: `Your own weights, from the syllabus — not your instructor’s. They live on this device and never reach ${BCV.lms.name}.` }) : null,
           ownBtn,
         ]);
       }
@@ -348,8 +386,10 @@
       // (2.99.143) two cards: the rings and the total in one, the assignment groups in the other. (2.99.145) One over the
       // other at every width — the total a banner across the page when wide, the groups under it in two columns — so
       // neither card is left short beside the other or stretched to its height
+      // (2.99.158) on the Grades page, the course's own way out of the GPA, at the card's corner
+      const hideBtn = opts.onHide ? h('button', { type: 'button', class: 'bcv-gr__hide', title: 'Hide this course', 'aria-label': `Hide ${c.shortName || c.name} from the GPA`, onclick: () => opts.onHide(c) }, U.svg('M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.4 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7a12.6 12.6 0 01-3 4.2M6.2 6.6C4 8 2.6 10 2 12c1 2.5 5 7 10 7a9.6 9.6 0 004.5-1.1', { size: 15, stroke: 'currentColor', width: 1.9 })) : null;
       const ringsCard = U.el('bcv-gr__cards', [
-        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), totalFoot]), 'bcv-card--22 bcv-gr__card'),
+        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card'),
         U.card(U.el('bcv-gr bcv-gr--groups', [weightsSec]), 'bcv-card--22 bcv-gr__card'),
         std ? U.card(U.el('bcv-gr bcv-gr--groups bcv-gr--std', [standardsSec(std, stdOpen)]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std') : null,
       ]);
@@ -418,13 +458,13 @@
           // (its weight as the grade counts it — the student's own weights where set: the legend's, else the weight bar's)
           const wb = gm.weightBar.find((w) => w.id === id);
           const weight = !gm.weighted ? '' : lg?.weightText || (wb ? `${wb.weight}% of grade` : g ? 'not weighted' : '');
-          const head = h('div', { ...U.groupAttrs(id, colorOf(id), { pick: !!g, name }), class: 'bcv-gr__ghead' }, [
-            h('span', { class: 'bcv-gr__gdot', 'aria-hidden': 'true' }),
+          // (2.99.158, the Mac's) the group's name, and what it weighs and its score at the right; its colour is the ground
+          // of its card (no dot), its work listed on it
+          const head = h('div', { ...U.groupAttrs(id, colorOf(id), { pick: !!g, name }), class: 'bcv-gr__ghead', title: `${n} ${n === 1 ? 'item' : 'items'}` }, [
             U.text('bcv-gr__gname bcv-pretty', name, 'span'),
-            U.text('bcv-gr__gmeta', [weight, `${n} ${n === 1 ? 'item' : 'items'}`].filter(Boolean).join(' · '), 'span'),
-            U.text('bcv-gr__gscore', lg ? `${lg.detail.split(' · ')[0]} · ${lg.value}` : 'not graded yet', 'span'),
+            U.text('bcv-gr__gscore', [weight, lg ? lg.value : 'not graded yet'].filter(Boolean).join(' · '), 'span'),
           ]);
-          return h('section', { class: 'bcv-gr__gsec', 'aria-label': name }, [head, U.card(byId.get(id), 'bcv-card--list')]);
+          return h('section', { class: 'bcv-gr__gsec', 'aria-label': name, style: { '--bcv-grp': colorOf(id) || 'var(--bcv-ink3)' } }, [head, U.card(byId.get(id), 'bcv-card--list bcv-gr__gcard')]);
         });
       };
       const paintList = () => {
@@ -452,8 +492,8 @@
           b.querySelector('.bcv-wfadd__name')?.focus(); // (ready for the next)
         },
       }) : null;
-      const tableCard = h('div', {}, [
-        U.el('bcv-group__head bcv-group__head--10', [U.h2('Assignments'), pickNote]),
+      const tableCard = h('div', { class: 'bcv-gr__work' }, [
+        U.el('bcv-group__head bcv-group__head--10 bcv-gr__workhead', [pickNote]),
         adder,
         Object.keys(counts).length ? U.el('bcv-gr__bandrow', [
           U.text('bcv-gr__bandlbl', 'By letter', 'span'),
@@ -465,7 +505,7 @@
       // (2.99.145) each ring as it stands on screen now — mid-glide if it is still moving — to glide on from
       const was = new Map([...b.querySelectorAll('.bcv-rings__svg > circle[data-arc]')].map((el) => [el.dataset.group, getComputedStyle(el).strokeDasharray]));
       // The weights live in the grade card's "How the grade is weighted" section; no separate card.
-      b.replaceChildren(...parts, U.el('bcv-grades__main', [ringsCard, tableCard]));
+      b.replaceChildren(...parts, U.el('bcv-grades__main', [ringsCard, tableCard, opts.extra || null]));
       settle(svg, was, center.querySelector('.bcv-gr__fig'), shownTotal !== null && shownTotal !== totalText);
       shownTotal = totalText;
       if (pickSt.pick && !gm.rows.some((r) => r.groupId === pickSt.pick) && !gm.legend.some((r) => r.id === pickSt.pick) && !gm.ungraded.some((u) => u.id === pickSt.pick)) pickSt.pick = null;
@@ -559,5 +599,5 @@
     return b;
   }
 
-  BCV.screens.grades = { render, stdRow, stdLevel, stdScore };
+  BCV.screens.grades = { render, view, stdRow, stdLevel, stdScore };
 })();
