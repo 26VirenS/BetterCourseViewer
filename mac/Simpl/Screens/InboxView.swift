@@ -50,13 +50,6 @@ struct InboxView: View {
             .liveChecks("inbox", since: { model.marks.at }) { engine, age in try await liveCheck(engine, age) }
             .onChange(of: scope) { _, _ in switchMailbox() }
             .onChange(of: selection) { _, id in chose(id) }
-            .onAppear {
-                // (1.3.229, the screenshot suite: -SimplOpen mailbox:drafts shows Drafts, its newest chosen)
-                if let m = LaunchOpen.take("mailbox:"), InboxMailbox.all.contains(where: { $0.id == m }) {
-                    scope = m
-                    if m == "drafts" { draftChosen = drafts.drafts(engine.host).first?.id }
-                }
-            }
             .onChange(of: compact) { _, narrow in
                 // (the conversation beside the list put away: on a narrow window one opens on a screen of its own)
                 if narrow { selection = nil }
@@ -613,6 +606,13 @@ struct InboxView: View {
             // (the screenshot suite: -SimplOpen conversation:<id>, or conversation:first, opens one beside the list)
             if let pick = LaunchOpen.take("conversation:") {
                 selection = pick == "first" ? d.rows.first?.id : pick
+            }
+            // (1.3.229, the screenshot suite: -SimplOpen mailbox:drafts shows Drafts, its newest chosen — taken here, once
+            //  the Inbox has read its list, as conversation: is: the Inbox is drawn twice as the app opens, and the first,
+            //  put away, took it on appearing)
+            if let m = LaunchOpen.take("mailbox:"), InboxMailbox.all.contains(where: { $0.id == m }) {
+                scope = m
+                if m == "drafts" { draftChosen = drafts.drafts(engine.host).first?.id }
             }
         } catch {
             if model.data == nil { model.error = error.localizedDescription }
