@@ -445,7 +445,7 @@ try {
   await page.click('#bcv-account');
   await page.waitForSelector('.bcv-menu--account', { timeout: 5000 });
   const acctItems = await texts('.bcv-menu--account .bcv-menu__item');
-  check(acctItems.join(' | ') === 'Settings… | Appearance… | Silent Mode | What’s New | Canvas Profile | Report a Bug… | Sign Out…', `the account's ⋯ menu is the Mac's, item for item: ${acctItems.join(' | ')}`);
+  check(acctItems.join(' | ') === 'Settings… | Appearance… | Silent Mode | Canvas Profile | Canvas Settings | Notification Settings | Report a Bug… | Sign Out…', `the account's ⋯ menu is the Mac's, item for item (2.99.157: no What's New; Canvas's profile and settings): ${acctItems.join(' | ')}`);
   await shot(page, '01e-report-button');
   await page.keyboard.press('Escape');
   await page.mouse.click(700, 500);
@@ -6607,6 +6607,24 @@ try {
   } // background loading
   if (on('motion')) {
 
+  // (2.99.157) Safari's popups keep their blur, or go solid (ui.js glassGuard) — on here, in Chrome, by its test switch: a
+  // popup's held entrance is let go and its blur kept; one whose blur is not drawn is made solid in its own colour
+  await page.evaluate(() => localStorage.setItem('bcv:glassguard', 'on'));
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector('.bcv-stat', { timeout: 10000 });
+  const glassState = async () => { let v = null; for (let i = 0; i < 25; i++) { v = await page.evaluate(() => { const m = document.querySelector('.bcv-menu'); return m ? { state: m.dataset.bcvGlass || '', held: (m.getAnimations?.() || []).filter((a) => a.playState === 'finished').length, solid: m.classList.contains('bcv-glass-solid'), why: m.dataset.bcvSolid || '', blur: getComputedStyle(m).backdropFilter, bg: getComputedStyle(m).backgroundColor, cls: m.className, guard: localStorage.getItem('bcv:glassguard') } : { none: true, guard: localStorage.getItem('bcv:glassguard') }; }); if (v.state === 'ok' || v.state === 'solid') return v; await page.waitForTimeout(200); } return v; };
+  await page.evaluate(() => document.documentElement.classList.remove('bcv-noblur')); // (this browser draws in software: blur on for the look, as glassCuts has it)
+  await page.click('#bcv-account');
+  const glassOk = await glassState();
+  check(glassOk && glassOk.state === 'ok' && glassOk.held === 0 && !glassOk.solid && glassOk.blur !== 'none', `a popup's held entrance is let go, its blur redrawn and kept: ${JSON.stringify(glassOk)}`);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.bcv-menu'), null, { timeout: 5000 }).catch(() => {});
+  // the failsafe: a popup under something that cuts the page out of its blur (half see-through, here) goes solid
+  await page.evaluate(() => { const w = document.createElement('div'); w.id = 'bcv-glasstest'; w.style.cssText = 'opacity:.5;position:fixed;left:40px;top:40px;z-index:99999'; const g = document.createElement('div'); g.className = 'bcv-menu'; g.style.position = 'static'; g.textContent = 'glass'; w.append(g); document.body.append(w); });
+  const glassSolid = await glassState();
+  check(glassSolid && glassSolid.state === 'solid' && glassSolid.solid && glassSolid.why === 'opacity 0.5' && /^rgb\(/.test(glassSolid.bg), `a popup whose blur cannot see the page goes solid, in its own colour made opaque: ${JSON.stringify(glassSolid)}`);
+  await page.evaluate(() => document.getElementById('bcv-glasstest')?.remove());
+  await page.evaluate(() => localStorage.removeItem('bcv:glassguard'));
   // ---- motion (mockup 8): entrances by keyframes, a loading bar + skeletons, reduced motion ----
   console.log('motion');
   await page.goto(`${BASE}/`);
@@ -7882,10 +7900,9 @@ try {
   await page.click('#bcv-account');
   await page.waitForSelector('.bcv-menu--account', { timeout: 5000 });
   const acctItems = await texts('.bcv-menu--account .bcv-menu__item');
-  check(acctItems.map((t) => t.split('\n')[0].trim()).join(' | ') === 'Settings… | Appearance… | Silent Mode | What’s New | Canvas Profile | Report a Bug… | Sign Out…' /* (2.99.53: the Mac's account menu; 2.99.127: Silent Mode) */ && (await page.$eval('.bcv-menu--account', (m) => m.getBoundingClientRect().bottom <= window.innerHeight)), `the profile row opens a panel above itself: ${acctItems.join(' | ')}`);
-  check((await texts('.bcv-menu--account .bcv-menu__name'))[0] === 'Sam Student (they/them)' && (await texts('.bcv-menu--account .bcv-menu__sub'))[0] === 'sstudent@ucmerced.edu' && (await texts('.bcv-acctbar .bcv-account__sub'))[0] === 'sstudent@ucmerced.edu', `the bar says the address they sign in with, as the Mac's, and its panel carries the pronouns and the e-mail Canvas holds (the profile's): ${(await texts('.bcv-menu--account .bcv-menu__name'))[0]} · ${(await texts('.bcv-acctbar .bcv-account__sub'))[0]}`);
-  const photo = await page.$eval('.bcv-menu--account .bcv-menu__photo', (b) => { const r = b.getBoundingClientRect(); const head = b.closest('.bcv-menu__head').getBoundingClientRect(); return { w: b.offsetWidth, h: b.offsetHeight, round: getComputedStyle(b).borderRadius === '50%', centred: Math.abs((r.left + r.width / 2) - (head.left + head.width / 2)) < 2, what: b.querySelector('img') ? 'img' : b.textContent }; });
-  check(photo.w === 72 && photo.h === 72 && photo.round && photo.centred && (photo.what === 'img' || photo.what === 'SS'), `the panel opens on the profile's photo, large and round at its head (the initials when Canvas has none; its own size, the panel's grow aside): ${JSON.stringify(photo)}`);
+  check(acctItems.map((t) => t.split('\n')[0].trim()).join(' | ') === 'Settings… | Appearance… | Silent Mode | Canvas Profile | Canvas Settings | Notification Settings | Report a Bug… | Sign Out…' /* (2.99.53: the Mac's account menu; 2.99.127: Silent Mode; 2.99.157: Canvas's settings, no What's New) */ && (await page.$eval('.bcv-menu--account', (m) => { const r = m.getBoundingClientRect(), sd = document.querySelector('.bcv-side').getBoundingClientRect(), bar = document.querySelector('.bcv-acctbar').getBoundingClientRect(); return r.bottom <= bar.top && r.left >= sd.left && r.right <= sd.right; })), `the profile row opens a panel above itself: ${acctItems.join(' | ')}`);
+  // (2.99.157) no head on the panel (the bar under it has the name and the photo): the bar says the address they sign in with
+  check(!(await page.$('.bcv-menu--account .bcv-menu__head, .bcv-menu--account .bcv-menu__photo')) && (await texts('.bcv-acctbar .bcv-account__sub'))[0] === 'sstudent@ucmerced.edu', 'the panel has no name or photo at its head; the bar under it says who is signed in');
   const foot = await page.$eval('.bcv-side__bottom', (e) => { const r = e.getBoundingClientRect(); const side = e.closest('.bcv-side').getBoundingClientRect(); return { inView: r.bottom <= window.innerHeight + 1 && r.bottom >= side.bottom - 1, sticky: getComputedStyle(e).position }; });
   check(foot.inView && foot.sticky === 'sticky', `Profile & settings stays in sight at the sidebar's foot: ${JSON.stringify(foot)}`);
   await shot(page, '34-account-panel');

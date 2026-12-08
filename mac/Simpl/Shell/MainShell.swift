@@ -731,8 +731,13 @@ struct AccountBar: View {
                 Button(SilentMode.shared.on ? "Exit Silent Mode" : "Silent Mode") {
                     withAnimation(Motion.gentle) { SilentMode.shared.on.toggle() }
                 }
-                Button("What’s New") { engine.whatsNew = WhatsNewSheetItem(data: MacWhatsNew.recent) }
+                // (1.3.231) no What's New here (Settings has it); the school's own profile and settings a press away
+                Divider()
                 Button("\(engine.lmsName) Profile") { engine.openWebScreen("/profile", title: "Profile") }
+                if !engine.onBrightspace {
+                    Button("\(engine.lmsName) Settings") { engine.openWebScreen("/profile/settings", title: "\(engine.lmsName) Settings") }
+                    Button("Notification Settings") { engine.openWebScreen("/profile/communication", title: "Notification Settings") }
+                }
                 Divider()
                 Button("Report a Bug…") { ReportBug.open() } // (1.2.1: the web's purple button)
                 Divider()

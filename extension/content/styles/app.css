@@ -87,6 +87,9 @@ html.bcv-noblur { --bcv-chrome-ground: linear-gradient(var(--bcv-chrome), var(--
  * in software still works it out for every frame (the sidebar, the bars and the header each did). */
 html.bcv-noblur *, html.bcv-noblur *::before, html.bcv-noblur *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.bcv-noblur :is(.bcv-away__btn, .bcv-toast) { background: rgba(28,28,30,.94); }
+/* (2.99.157) the failsafe for one popup whose blur Safari would not draw (ui.js glassGuard): solid, in its own colour made
+   opaque — or the card's, where its ground has none — so the page never shows sharp through it */
+.bcv-glass-solid { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--bcv-glass-solid, var(--bcv-card)) !important; background-image: none !important; }
 /* data arrives rather than appears: an arc sweeps from empty to its value (the `to` is the ring's own dasharray), a line strokes itself on */
 @keyframes bcv-ring-fill { from { stroke-dasharray: 0 999; } }
 @keyframes bcv-ring-unfill { to { stroke-dasharray: 0 999; } }
@@ -584,7 +587,9 @@ html.bcv-themed .bcv-nav__item:hover, html.bcv-themed .bcv-fav:hover { backgroun
  * it, its own ground fading in over them (a photo sidebar keeps its photo showing through instead) */
 html.bcv-on:not(.bcv-phone) .bcv-side__bottom { position: sticky; bottom: -14px; z-index: 1; margin: auto -12px -14px; padding: 14px 12px; }
 html.bcv-on:not(.bcv-phone) .bcv-side__bottom::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--bcv-chrome), var(--bcv-chrome)), var(--bcv-bg); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px); mask-image: linear-gradient(to bottom, transparent, #000 14px); }
-html.bcv-on:not(.bcv-phone) .bcv-side--pic .bcv-side__bottom::before { display: none; }
+/* (2.99.157) a photo sidebar's account bar: frosted over the photo, the rows scrolling under it blurred out of the way
+   (with no ground of its own, "More from Canvas" and History showed through the name) */
+html.bcv-on:not(.bcv-phone) .bcv-side--pic .bcv-side__bottom::before { background: var(--bcv-photo-frost); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); -webkit-mask-image: none; mask-image: none; }
 .bcv-theme-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; cursor: pointer; text-align: left; font: 600 13px/1.2 var(--bcv-font); color: var(--bcv-ink); background: var(--bcv-fill2); }
 .bcv-theme-btn:hover { background: var(--bcv-fill); }
 .bcv-theme-btn__ic { width: 24px; height: 24px; border-radius: 7px; background: var(--bcv-fill); display: flex; align-items: center; justify-content: center; flex: none; }
@@ -4331,7 +4336,7 @@ html.bcv-phone .bcv-nf__act { margin-left: auto; }
 }
 
 /* ---- the account panel (over the profile row) ---- */
-.bcv-menu--account { width: 272px; max-height: none; padding: 8px; }
+.bcv-menu--account { width: 272px; max-height: none; padding: 8px; box-sizing: border-box; } /* (2.99.157: as wide as the sidebar's rows, its padding inside) */
 .bcv-menu__head { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; border-bottom: 1px solid var(--bcv-sep); margin-bottom: 6px; }
 .bcv-menu__name { font: 600 13.5px/1.25 var(--bcv-font); color: var(--bcv-ink); }
 /* Profile & settings (2.98.41): the photo large at the head, the name and the e-mail under it, centred */

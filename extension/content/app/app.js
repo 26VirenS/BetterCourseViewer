@@ -935,13 +935,6 @@
 
   /** The panel over the account row: quick settings, the guided setup and the welcome, Canvas's own
    *  profile and settings pages, and Log out. */
-  /** The profile's photo as Canvas holds it, or the name's initials on the accent when there is none. */
-  function profilePhoto(me) {
-    const url = me?.avatar;
-    if (url && !/avatar-50|no_pic|dotted_pic|messages\/avatar-/.test(url)) return h('img', { src: url, alt: '', referrerpolicy: 'no-referrer' });
-    const initials = String(me?.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-    return h('span', { class: 'bcv-menu__initials', text: initials || '?' });
-  }
   function accountMenu(anchor) {
     if (document.querySelector('.bcv-menu--account:not(.is-closing)')) { U.closeMenus(); return; }
     U.closeMenus();
@@ -950,27 +943,35 @@
       h('span', { class: 'bcv-menu__ic' }, U.svg(icon, { size: 14, width: 1.9 })),
       h('span', { style: { flex: '1', minWidth: '0' } }, [h('span', { class: 'bcv-ellip', style: { display: 'block' }, text: label }), sub ? h('span', { class: 'bcv-menu__sub', text: sub }) : null]),
     ]);
-    // (2.99.53) the Mac's account menu, item for item
+    // (2.99.53) the Mac's account menu, item for item. (2.99.157) No name and photo at its head (the bar it rises from
+    // has them), no What's New (the settings have it), and Canvas's own profile and settings a press away
+    const lmsLinks = BCV.lms?.d2l
+      ? [item(IC.people, `${BCV.lms.name} Profile`, null, () => go('/profile'))]
+      : [
+        item(IC.people, `${BCV.lms.name} Profile`, null, () => go('/profile')),
+        item(IC.settings, `${BCV.lms.name} Settings`, null, () => go('/profile/settings'), 'bcv-menu__item--lms-settings'),
+        item(IC.bell, 'Notification Settings', null, () => go('/profile/communication'), 'bcv-menu__item--lms-notify'),
+      ];
     const m = U.el('bcv-menu bcv-menu--account', [
-      // the photo, large, at the head (the initials in the accent's colour when Canvas has none); a press on it opens the Canvas profile
-      h('div', { class: 'bcv-menu__head bcv-menu__head--profile' }, [
-        h('button', { type: 'button', class: 'bcv-menu__photo', title: `${BCV.lms.name} profile`, 'aria-label': `${BCV.lms.name} profile`, onclick: () => { U.closeMenus(); go('/profile'); } }, [profilePhoto(me)]),
-        U.text('bcv-menu__name bcv-ellip', `${me?.name || 'Account'}${me?.pronouns ? ` (${me.pronouns})` : ''}`),
-        U.text('bcv-menu__sub bcv-ellip', me?.email || me?.loginId || siteName()),
-      ]),
       item(IC.settings, 'Settings…', null, openSettings),
       item(IC.image, 'Appearance…', null, () => BCV.appearance.open(BCV.app), 'bcv-menu__item--appearance'), // (2.99.60: Appearance itself, as the Mac's ⋯ menu opens it)
       // (2.99.127) Silent from any screen, and the way out of it off the Dashboard
       silentHere() ? item(IC.moon, state.silent ? 'Exit Silent Mode' : 'Silent Mode', null, () => setSilent(!state.silent), 'bcv-menu__item--silent') : null,
-      item(IC.sparkle || IC.star, 'What’s New', null, () => BCV.whatsnew?.open(BCV.app, { manual: true })),
-      item(IC.people, `${BCV.lms.name} Profile`, null, () => go('/profile')),
+      U.el('bcv-menu__sep'),
+      ...lmsLinks,
       U.el('bcv-menu__sep'),
       item('M8 7a4 4 0 018 0M6 11h12v3a6 6 0 01-12 0zM12 11v9M3 13h3M18 13h3M4 8l2.5 2M20 8l-2.5 2M4.5 19l2.5-2M19.5 19l-2.5-2', 'Report a Bug…', null, async () => { const url = await reportUrl(); anchor.dataset.opened = url; window.open(url, '_blank', 'noopener'); }, 'bcv-menu__item--report'),
       U.el('bcv-menu__sep'),
       item(IC.external, 'Sign Out…', null, () => { if (confirm(`Sign out of ${BCV.lms.name}?`)) logout(); }, 'bcv-menu__item--danger'),
-    ]);
+    ].filter(Boolean));
+    // (2.99.157) it rises out of the account's bar inside the sidebar, as wide as the sidebar's rows (the phone's own
+    // rules place it there)
     const r = anchor.getBoundingClientRect();
-    Object.assign(m.style, { position: 'fixed', left: `${Math.max(8, r.left)}px`, bottom: `${Math.max(8, window.innerHeight - r.top + 6)}px`, top: 'auto', transformOrigin: 'left bottom' }); // (it grows up out of the row it hangs from)
+    const side = anchor.closest('.bcv-side')?.getBoundingClientRect();
+    const bar = (anchor.closest('.bcv-acctbar') || anchor).getBoundingClientRect();
+    Object.assign(m.style, side && side.width > 200
+      ? { position: 'fixed', left: `${side.left + 10}px`, width: `${side.width - 20}px`, bottom: `${Math.max(8, window.innerHeight - bar.top + 6)}px`, top: 'auto', transformOrigin: 'center bottom' }
+      : { position: 'fixed', left: `${Math.max(8, r.left)}px`, bottom: `${Math.max(8, window.innerHeight - r.top + 6)}px`, top: 'auto', transformOrigin: 'left bottom' }); // (it grows up out of the row it hangs from)
     document.body.append(m);
     setTimeout(() => document.addEventListener('click', U.closeMenus, { once: true }), 0);
   }
@@ -2457,6 +2458,7 @@
     // Until the guided setup has been finished (a flag in the extension's storage, shared by every
     // site), every Canvas page with the interface on opens it over the Dashboard.
     state.lookOn = BCV.early?.isOn?.() ?? BCV.settings.lookOn(state.settings); // the page's own look: the saved one, or this page's one-page note
+    if (state.lookOn) BCV.ui.glassGuard?.start(); // (2.99.157: Safari's popups keep their blur, or go solid — ui.js)
     // (the iPhone app with its own chrome draws its own setup: the courses and the goals, natively)
     if (state.lookOn && !self.BCVBridge?.native?.shell && await needsSetup()) {
       go('/?bcv=setup', { replace: true });

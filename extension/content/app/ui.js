@@ -1944,6 +1944,113 @@
     return { start, open, relayout, fold, reopen, layout };
   }
 
+  /* (2.99.157) Safari's blur behind a popup, kept drawn — and the popup made solid where it cannot be. Safari often draws
+   * a popup's backdrop-filter as nothing at all — the page sharp through a faint tint — while the popup's entrance
+   * animation is held at its last frame (fill both: the menus' bcv-pop, the sheets' bcv-morph, a scrim's fade) or its
+   * blur was first drawn mid-animation, and keeps it so until something repaints it. So once a popup has come in: every
+   * held entrance on it and above it is handed to its plain style (commitStyles) and let go, and its blur is taken off
+   * for a frame and put back, which has Safari draw it afresh. Then the failsafe: a popup whose blur still reads as off,
+   * or that sits under something that cuts what it blurs (an ancestor's opacity, filter, mask, clip or blend), is drawn
+   * solid (.bcv-glass-solid: its own colour, opaque). A browser drawing no backdrop-filter at all has the whole look
+   * solid (html.bcv-noblur). Safari only (Chrome's own no-blur case is content/early.js's); a test can turn it on
+   * anywhere with localStorage bcv:glassguard = on. */
+  const glassGuard = (() => {
+    const POPS = '.bcv-sheet, .bcv-menu, .bcv-picker__list, .bcv-toast, .bcv-omni__panel, .bcv-pv--card, .bcv-pv--sheet, .bcv-ap-ed, .bcv-ap-ed-tip, .bcv-sheet-ov--pop, .bcv-evpop';
+    const CUT_PROPS = /^(opacity|filter|clipPath|clip-path|maskImage|mask|webkitMask|mixBlendMode)$/;
+    const html = document.documentElement;
+    let started = false;
+    const isSafari = () => { const ua = navigator.userAgent || ''; return /AppleWebKit/.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox)\//.test(ua); };
+    const wanted = () => { try { if (localStorage.getItem('bcv:glassguard') === 'on') return true; } catch { /* storage shut */ } return isSafari(); };
+    const blurOf = (cs) => cs.backdropFilter || cs.webkitBackdropFilter || cs.getPropertyValue('-webkit-backdrop-filter') || 'none';
+    const glassy = (el) => el instanceof Element && blurOf(getComputedStyle(el)) !== 'none';
+    const up = (el) => el.parentElement || (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
+    /** Entrances held at their last frame, let go: an entrance ends where the element's own style is, so letting it go
+     *  changes nothing seen — and where it would (a last frame that is not its own style), what it held is kept inline. */
+    function letGo(el) {
+      for (const a of el.getAnimations?.() || []) {
+        if (a.playState !== 'finished') continue;
+        const fill = a.effect?.getComputedTiming?.().fill || '';
+        if (!/forwards|both/.test(fill)) continue;
+        const props = [...new Set((a.effect?.getKeyframes?.() || []).flatMap((k) => Object.keys(k)).filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)))]
+          .map((k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
+        const held = getComputedStyle(el);
+        const was = props.map((k) => [k, held.getPropertyValue(k)]);
+        try { a.cancel(); } catch { continue; }
+        const now = getComputedStyle(el);
+        for (const [k, v] of was) if (now.getPropertyValue(k) !== v) el.style.setProperty(k, v);
+      }
+    }
+    /** What above the popup cuts the page out of its blur (the first such ancestor's reason), or null. */
+    function cut(el) {
+      for (let a = up(el); a && a !== document.body && a !== html; a = up(a)) {
+        const t = getComputedStyle(a);
+        if (parseFloat(t.opacity) < 1) return `opacity ${t.opacity}`;
+        if (t.filter !== 'none') return 'filter';
+        if (t.clipPath !== 'none') return 'clip-path';
+        if ((t.maskImage || t.webkitMaskImage || 'none') !== 'none') return 'mask';
+        if (t.mixBlendMode !== 'normal') return 'blend';
+        if ((a.getAnimations?.() || []).some((x) => x.playState === 'running' && (x.effect?.getKeyframes?.() || []).some((k) => Object.keys(k).some((p) => CUT_PROPS.test(p))))) return null; // (still coming in: asked again once it has)
+      }
+      return null;
+    }
+    /** The failsafe: drawn solid, in its own colour made opaque (the card's where it has none of its own). */
+    function solid(el, why) {
+      if (el.classList.contains('bcv-glass-solid')) return;
+      const bg = getComputedStyle(el).backgroundColor;
+      const m = /rgba?\(([^)]+)\)/.exec(bg || '');
+      const parts = m ? m[1].split(/[\s,/]+/).filter(Boolean).map(Number) : null;
+      if (parts && parts.length >= 3 && (parts.length < 4 || parts[3] > 0.05)) el.style.setProperty('--bcv-glass-solid', `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})`);
+      el.classList.add('bcv-glass-solid');
+      el.dataset.bcvSolid = why;
+    }
+    /** One popup, once it has come in: its held entrances (and those above it) let go, its blur redrawn, and the
+     *  failsafe asked. */
+    async function check(el) {
+      if (!el?.isConnected || html.classList.contains('bcv-noblur') || el.dataset.bcvGlass) return;
+      el.dataset.bcvGlass = '1';
+      const running = [el, ...(() => { const out = []; for (let a = up(el); a && a !== document.body; a = up(a)) out.push(a); return out; })()]
+        .flatMap((x) => x.getAnimations?.() || []).filter((a) => a.playState === 'running');
+      if (running.length) await Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]);
+      if (!el.isConnected) return;
+      for (let a = el; a && a !== document.body; a = up(a)) letGo(a);
+      // Safari draws no blur behind a scroller (overflow auto or scroll): one with nothing to scroll is let show all of
+      // itself, and one that does scroll goes solid below
+      let scrolls = null;
+      if (isSafari()) {
+        const o = getComputedStyle(el);
+        if (/auto|scroll/.test(`${o.overflowX} ${o.overflowY}`)) {
+          if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) el.style.overflow = 'visible';
+          else scrolls = 'scrolls (Safari draws no blur behind a scroller)';
+        }
+      }
+      // the blur off for a frame and on again: Safari draws it afresh
+      el.style.setProperty('-webkit-backdrop-filter', 'none');
+      void el.offsetHeight;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      el.style.removeProperty('-webkit-backdrop-filter');
+      if (!el.isConnected) return;
+      const cs = getComputedStyle(el);
+      const why = blurOf(cs) === 'none' ? 'no blur drawn' : scrolls || cut(el);
+      if (why) solid(el, why);
+      el.dataset.bcvGlass = why ? 'solid' : 'ok'; // (seen through: what the test waits on)
+    }
+    function scan(node) {
+      if (!(node instanceof Element)) return;
+      const found = node.matches(POPS) ? [node] : [];
+      found.push(...node.querySelectorAll(POPS));
+      for (const el of found) if (glassy(el)) check(el); // (a popup solid by design — none of its own blur — is left as it is)
+    }
+    function start() {
+      if (started || !wanted()) return;
+      started = true;
+      // a browser that draws no backdrop-filter at all: the whole look solid
+      try { if (!CSS.supports('backdrop-filter', 'blur(1px)') && !CSS.supports('-webkit-backdrop-filter', 'blur(1px)')) { html.classList.add('bcv-noblur'); return; } } catch { /* asked no further */ }
+      new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) scan(n); }).observe(document.body, { childList: true, subtree: true });
+      scan(document.body);
+    }
+    return { start, check, cut, isSafari };
+  })();
+
   BCV.ui = {
     groupPicker, groupAttrs, BANDS, gradeBand, bandChip, moreFold, bandSlider, whatIfAdder, whatIfRemove, whatIfField,
     svg, star, chev, el, text, tile, dot, card, row, label, h2, groupHead, badge, statusBadge, seg, segSlide, search, switchEl, btn, iconbtn, pill, placeDot, haptic,
@@ -1953,5 +2060,6 @@
     fmtTime, fmtHour, fmtShort, fmtLong, fmtDateComma, fmtAt, fmtAtUpper, fmtBy, dayTitle, dayNamed, fmtDow, fmtRecent, whenShort, plural,
     hexToRgb, rgba, palette, quiet, FALLBACK_COLORS, initials, enter, still, isStill, roll, morphFrom, reducedMotion, flipList, drawCheck, collapsible, dpr, onDprChange, dismiss, recall,
     afterMotion, onGone, watchLayout, anchor, keepOnScreen, boundsOf, hoverOpens, hoverCool, hoverHold, cardBox, commentBody,
+    glassGuard,
   };
 })();
