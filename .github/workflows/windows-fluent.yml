@@ -576,6 +576,9 @@ jobs:
           Shot 'hand-in' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'course:104', '--push', '/courses/104/assignments/4002', '--open', 'handin'))
           # (0.3.109) More details under the facts: the group, peer reviews, file types and Turnitin of the mock's 4002
           Shot 'assignment-more' '1366x778' 45 ($mock + @('--appearance', 'light', '--place', 'course:104', '--push', '/courses/104/assignments/4002'))
+          # (0.3.111) a tool's assignment: Open tool, and beside it the square globe that opens the tool in the browser
+          Shot 'assignment-tool' '1366x778' 45 ($mock + @('--appearance', 'light', '--place', 'course:106', '--push', '/courses/106/assignments/6001'))
+          Shot 'assignment-tool-dark' '1366x778' 45 ($mock + @('--appearance', 'dark', '--place', 'course:106', '--push', '/courses/106/assignments/6001'))
           # Send from Phone: its panel and code, light and dark, and as the first time (Windows will ask)
           Shot 'hand-in-phone' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'course:101', '--push', '/courses/101/assignments/1012', '--open', 'handin', '--phone'))
           Shot 'hand-in-phone-dark' '1024x681' 45 ($mock + @('--appearance', 'dark', '--place', 'course:101', '--push', '/courses/101/assignments/1012', '--open', 'handin', '--phone'))
