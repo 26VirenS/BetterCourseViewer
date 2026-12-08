@@ -22,9 +22,9 @@
     <Product>Simpl</Product>
     <Company>Simpl Courses</Company>
     <Description>Simpl for Windows</Description>
-    <Version>0.3.111</Version>
-    <FileVersion>0.3.111.1</FileVersion>
-    <InformationalVersion>0.3.111</InformationalVersion>
+    <Version>0.3.112</Version>
+    <FileVersion>0.3.112.1</FileVersion>
+    <InformationalVersion>0.3.112</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);CA1416;WPF0001</NoWarn>
@@ -68,9 +68,11 @@
   </ItemGroup>
 
   <!-- The extension the engine runs (the same files the Mac and iPhone apps carry), and the bridge and sign-in reader
-       the apps share — beside the app, as loose files. -->
+       the apps share — beside the app, as loose files. (0.3.112) Not the web's Image to text reader (lib/vendor/paddleocr:
+       45 MB of models and WebAssembly, a sixth of what Setup put in, and the slowest of it to unpack): Windows' Image to
+       text reads with Windows.Media.Ocr (Tools/Files/ImageToText.cs), and nothing here opens the web's. -->
   <ItemGroup>
-    <None Include="..\..\extension\**\*" Exclude="..\..\extension\**\.DS_Store" Link="extension\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\extension\**\*" Exclude="..\..\extension\**\.DS_Store;..\..\extension\lib\vendor\paddleocr\**" Link="extension\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="..\..\ios\SimplCourses\Web\bridge.js" Link="Web\bridge.js" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="..\..\ios\SimplCourses\Web\login.js" Link="Web\login.js" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="Assets\Simpl-256.png" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />

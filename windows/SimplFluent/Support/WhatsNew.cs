@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.112", "2026-12-08",
+            ("fixed", "Faster install", "Setup has 45 MB less to put in.")),
         R("0.3.111", "2026-12-08",
             ("new", "Open in browser", "A globe beside Open tool opens the tool in your browser.")),
         R("0.3.110", "2026-11-23",
