@@ -17,6 +17,7 @@ enum MacWhatsNew {
         Release(version: "1.3.233", date: "2026-12-09", notes: [
             ReleaseNote(kind: "fixed", title: "Stays Signed In", body: "Canvas keeps you signed in when Simpl updates."),
             ReleaseNote(kind: "new", title: "End Repeat", body: "A repeating plan can stop on a day you pick."),
+            ReleaseNote(kind: "fixed", title: "Letters Match Canvas", body: "A course’s letter follows Canvas’s own scale."),
         ]),
         Release(version: "1.3.232", date: "2026-12-09", notes: [
             ReleaseNote(kind: "new", title: "Sidebar Rail", body: "Collapse the sidebar to icons; point at it to open it."),

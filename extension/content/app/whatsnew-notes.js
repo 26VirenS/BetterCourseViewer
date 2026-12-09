@@ -34,6 +34,8 @@
       { kind: 'improved', title: 'Inbox, Like the App', body: 'Mailboxes up top; the conversation fills the right side.', icon: P.layers },
       { kind: 'new', title: 'End Repeat', body: 'A repeating plan can stop on a day you pick.', icon: P.clock },
       { kind: 'new', title: 'Toolbar Menu', body: 'Quick settings and updates from the Simpl button.', icon: P.toggle },
+      { kind: 'fixed', title: 'Letters Match Canvas', body: 'A course’s letter follows Canvas’s own scale.', icon: P.check },
+      { kind: 'improved', title: 'No Page Headers', body: 'The top bar names each page; more room for what’s on it.', icon: P.layers },
     ] },
     { version: '2.99.158', date: '2026-12-09', notes: [
       { kind: 'new', title: 'Sidebar Rail', body: 'Collapse the sidebar to icons; point at it to open it.', icon: P.expand },
