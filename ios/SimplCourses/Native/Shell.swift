@@ -569,7 +569,7 @@ struct RouteScreen: View {
     }
 }
 
-/// The Calendar, the bell (Notifications) and the account menu, at the top right of a root screen.
+/// The Calendar, the Inbox and the bell (Notifications), and the account menu, at the top right of a root screen.
 struct ShellToolbar: ViewModifier {
     var bell = false
     var calendar = false
@@ -585,12 +585,20 @@ struct ShellToolbar: ViewModifier {
     @Environment(\.sideRail) private var rail
 
     /// Buttons of the screen's own or the shell's in the capsule, the picture aside.
-    private var buttons: Bool { menu != nil || showCalendar || add != nil || showBell }
+    private var buttons: Bool { menu != nil || showCalendar || add != nil || showInbox || showBell }
     /// (Build 53) Two columns showing, with the screen on the left: the bell is not shown while Notifications is what the
     /// right column shows (Today's companion), nor the Calendar's button while the Calendar is (To Do's) — they would
     /// open what is already open beside them. Something else opened there, they are back, to return to it.
     @Environment(\.splitList) private var splitList
     private var showBell: Bool { bell && !(splitList && besideIs(.notifications, in: .today)) }
+    /// (build 80) The Inbox beside the bell (it was in the account menu), wherever the bell is — not on Brightspace, which
+    /// has no Inbox here, nor while the Inbox is what the right column shows.
+    private var showInbox: Bool { bell && !engine.onBrightspace && !(splitList && engine.paths[.today].first == .inbox) }
+    private var inboxSymbol: String { (engine.snapshot?.inboxUnread ?? 0) > 0 ? "envelope.badge" : "envelope" }
+    private var inboxLabel: String {
+        let n = engine.snapshot?.inboxUnread ?? 0
+        return n > 0 ? "Inbox, \(n) unread" : "Inbox"
+    }
     private var showCalendar: Bool { calendar && !(splitList && besideIs(.calendar, in: .todo)) }
     private func besideIs(_ route: Route, in tab: AppTab) -> Bool {
         let path = engine.paths[tab]
@@ -653,6 +661,17 @@ struct ShellToolbar: ViewModifier {
                 Button(action: add) { icon(Image(systemName: "plus")) }
                     .accessibilityLabel("Add a task")
             }
+            if showInbox {
+                Button {
+                    Haptics.tap()
+                    engine.push(.inbox)
+                } label: {
+                    icon(Image(systemName: inboxSymbol)
+                        .symbolRenderingMode(.multicolor)
+                        .contentTransition(.symbolEffect(.replace)))
+                }
+                .accessibilityLabel(inboxLabel)
+            }
             if showBell {
                 Button {
                     Haptics.tap()
@@ -694,6 +713,16 @@ struct ShellToolbar: ViewModifier {
             Button(action: add) { Image(systemName: "plus") }
                 .accessibilityLabel("Add a task")
         }
+        if showInbox {
+            Button {
+                Haptics.tap()
+                engine.push(.inbox)
+            } label: {
+                Image(systemName: inboxSymbol)
+                    .symbolRenderingMode(.multicolor)
+            }
+            .accessibilityLabel(inboxLabel)
+        }
         if showBell {
             Button {
                 Haptics.tap()
@@ -712,8 +741,9 @@ extension View {
     func shellToolbar(bell: Bool = false, calendar: Bool = false, add: (() -> Void)? = nil, menu: AnyView? = nil) -> some View { modifier(ShellToolbar(bell: bell, calendar: calendar, add: add, menu: menu)) }
 }
 
-/// What the web interface kept under the avatar on a phone (Inbox, Groups, Settings, What's New, the
-/// Canvas profile, Sign out), as Apple's own menu. (No light/dark switch: the phone's own setting rules, 1.4.)
+/// What the web interface kept under the avatar on a phone (Groups, Settings, What's New, the Canvas profile, Sign out),
+/// as Apple's own menu. (No light/dark switch: the phone's own setting rules, 1.4.) (build 80: the Inbox is a button of
+/// its own beside the bell.)
 struct AccountMenu: View {
     var size: CGFloat = 30
     /// (Build 48) A bar button of the system's own, its picture an image (on the Duo's rail, AccountPicture): iOS moves
@@ -746,12 +776,8 @@ struct AccountMenu: View {
     @ViewBuilder
     private var items: some View {
         let me = engine.snapshot?.me
-        let inbox = engine.snapshot?.inboxUnread ?? 0
         Section(me.map { "\($0.name)\($0.email.map { "\n\($0)" } ?? "")" } ?? "Account") {
-            if !engine.onBrightspace { // (Brightspace has no Inbox or groups here, 2.99.22)
-                Button { engine.push(.inbox) } label: {
-                    Label(inbox > 0 ? "Inbox (\(inbox) unread)" : "Inbox", systemImage: "tray")
-                }
+            if !engine.onBrightspace { // (Brightspace has no groups here, 2.99.22)
                 Button { engine.push(.groups) } label: { Label("Groups", systemImage: "person.3") }
             }
             // (no Tools on the iPhone yet, 1.2)

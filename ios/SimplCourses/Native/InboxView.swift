@@ -166,6 +166,8 @@ struct ConversationView: View {
     @State private var draft = ""
     @State private var sending = false
     @State private var error: String?
+    /// (build 80) The messages whose quoted text is unfolded.
+    @State private var unfolded: Set<String> = []
     @FocusState private var typing: Bool
 
     var body: some View {
@@ -224,13 +226,17 @@ struct ConversationView: View {
             if m.mine { Spacer(minLength: 40) } else { PersonAvatar(name: m.author, avatar: m.avatar, size: 28) }
             VStack(alignment: m.mine ? .trailing : .leading, spacing: 3) {
                 if !m.mine { Text(m.author).font(.caption.weight(.semibold)).foregroundStyle(.secondary) }
-                if !m.body.isEmpty {
-                    Text(m.body)
-                        .textSelection(.enabled)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .foregroundStyle(m.mine ? Color.white : Color.primary)
-                        .background(m.mine ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.secondarySystemBackground)), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                if !m.body.isEmpty || m.quoted?.isEmpty == false {
+                    // (build 80) the message’s own words; what it quotes (a reply from a mail app carries the whole message
+                    // it answers) folded under them, as Mail folds it, until the dots are pressed
+                    VStack(alignment: .leading, spacing: 6) {
+                        if !m.body.isEmpty { Text(m.body).textSelection(.enabled) }
+                        if let q = m.quoted, !q.isEmpty { quote(q, id: m.id, mine: m.mine) }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .foregroundStyle(m.mine ? Color.white : Color.primary)
+                    .background(m.mine ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.secondarySystemBackground)), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 ForEach(m.attachments ?? []) { f in
                     Button { engine.openFile(f.url, name: f.name) } label: {
@@ -245,6 +251,30 @@ struct ConversationView: View {
             if !m.mine { Spacer(minLength: 40) }
         }
         .frame(maxWidth: .infinity, alignment: m.mine ? .trailing : .leading)
+    }
+
+    @ViewBuilder
+    private func quote(_ q: String, id: String, mine: Bool) -> some View {
+        let open = unfolded.contains(id)
+        if open {
+            Text(q)
+                .font(.footnote)
+                .opacity(0.72)
+                .textSelection(.enabled)
+                .transition(.opacity)
+        }
+        Button {
+            Haptics.select()
+            withAnimation(.snappy) { if open { unfolded.remove(id) } else { unfolded.insert(id) } }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.footnote.weight(.bold))
+                .frame(width: 34, height: 18)
+                .background((mine ? Color.white : Color.primary).opacity(0.14), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(open ? "Hide quoted text" : "Show quoted text")
     }
 
     private var replyBar: some View {

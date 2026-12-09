@@ -3229,10 +3229,33 @@
       scope: sc,
       rows: (list || []).map((cv) => {
         const others = (cv.participants || []).filter((p) => String(p.id) !== mine).map((p) => p.name).filter(Boolean);
-        return { id: String(cv.id), subject: cv.subject || '(No subject)', who: others.slice(0, 3).join(', ') + (others.length > 3 ? ` +${others.length - 3}` : '') || 'Me', preview: String(cv.last_message || '').slice(0, 200), when: sentText(cv.last_message_at || cv.last_authored_message_at), unread: cv.workflow_state === 'unread', starred: !!cv.starred, count: cv.message_count || 1, context: cv.context_name || '', attachment: (cv.properties || []).includes('attachments') };
+        return { id: String(cv.id), subject: cv.subject || '(No subject)', who: others.slice(0, 3).join(', ') + (others.length > 3 ? ` +${others.length - 3}` : '') || 'Me', preview: splitQuote(cv.last_message).body.slice(0, 200), when: sentText(cv.last_message_at || cv.last_authored_message_at), unread: cv.workflow_state === 'unread', starred: !!cv.starred, count: cv.message_count || 1, context: cv.context_name || '', attachment: (cv.properties || []).includes('attachments') };
       }),
       empty: sc === 'unread' ? 'No unread messages.' : sc === 'sent' ? 'Nothing sent yet.' : 'No messages.',
     };
+  }
+  /** (2.99.164) A message's own words and, apart, what it quotes under them: a reply written in a mail app carries the
+   *  whole message it answers ("On Mon, Dec 8 … wrote:" and its "> " lines, Outlook's "From: … Sent: …" block, a
+   *  "Original Message" rule), which made every reply as long as the thread. A message that is all quote keeps it. */
+  function splitQuote(text) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    const at = (i) => lines[i] || '';
+    const starts = (i) => {
+      const l = at(i);
+      if (/^\s*On\b.{0,240}\bwrote:\s*$/i.test(l)) return true; // On Mon, Dec 8, 2026 at 3:12 PM Sam <…> wrote:
+      if (/^\s*On\b/i.test(l) && /\bwrote:\s*$/i.test(at(i + 1)) && (l + at(i + 1)).length < 300) return true; // (wrapped over two lines)
+      if (/^\s*-{2,}\s*(Original|Forwarded) Message\s*-{2,}\s*$/i.test(l)) return true;
+      if (/^\s*_{8,}\s*$/.test(l) && /^\s*From:\s/i.test(at(i + 1))) return true; // Outlook's rule over its block
+      if (/^\s*From:\s.+/i.test(l) && lines.slice(i + 1, i + 5).some((x) => /^\s*(Sent|Date):\s/i.test(x))) return true;
+      return /^\s*>/.test(l) && lines.slice(i).every((x) => !x.trim() || /^\s*>/.test(x)); // "> " lines to the end
+    };
+    for (let i = 1; i < lines.length; i++) {
+      if (!starts(i)) continue;
+      const own = lines.slice(0, i).join('\n').trim();
+      if (!own || own.split('\n').every((x) => !x.trim() || /^\s*>/.test(x))) break; // (all quote: kept whole)
+      return { body: own, quoted: lines.slice(i).join('\n').trim() || null };
+    }
+    return { body: lines.join('\n').trim(), quoted: null };
   }
   /** One conversation, its messages oldest first; read once opened. (2.99.35) An app's live check of it (an age) reads it
    *  without Canvas marking it read (a plain read does) and marks it read only while the student is at the window
@@ -3246,7 +3269,7 @@
     const people = new Map((cv.participants || []).map((p) => [String(p.id), p]));
     const msgs = [...(cv.messages || [])].reverse().map((mm) => {
       const p = people.get(String(mm.author_id)) || {};
-      return { id: String(mm.id), author: p.name || 'Someone', avatar: p.avatar_url && !/avatar-50|no_pic|dotted_pic/.test(p.avatar_url) ? p.avatar_url : null, mine: String(mm.author_id) === mine, when: whenText(mm.created_at), body: String(mm.body || '').trim() || (mm.media_comment ? 'Media message' : ''), attachments: (mm.attachments || []).map((x) => ({ name: x.display_name || x.filename || 'Attachment', url: absUrl(x.url) })).filter((x) => x.url) };
+      return { id: String(mm.id), author: p.name || 'Someone', avatar: p.avatar_url && !/avatar-50|no_pic|dotted_pic/.test(p.avatar_url) ? p.avatar_url : null, mine: String(mm.author_id) === mine, when: whenText(mm.created_at), ...((q) => ({ body: q.body || (mm.media_comment ? 'Media message' : ''), quoted: q.quoted }))(splitQuote(mm.body)), attachments: (mm.attachments || []).map((x) => ({ name: x.display_name || x.filename || 'Attachment', url: absUrl(x.url) })).filter((x) => x.url) };
     });
     return { id: String(id), subject: cv.subject || '(No subject)', context: cv.context_name || '', people: (cv.participants || []).filter((p) => String(p.id) !== mine).map((p) => p.name).join(', '), starred: !!cv.starred, messages: msgs };
   }

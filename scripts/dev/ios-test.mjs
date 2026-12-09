@@ -1142,6 +1142,26 @@ try {
     return log.join(' ');
   });
   check(convLog === 'kept unread | kept unread marked | plain', `a conversation's check leaves it unread while nobody is at the window, and marks it read once the student is: ${convLog}`);
+  // (2.99.164) a reply written in a mail app carries the message it answers: its own words are the message, the quote apart
+  const quotedConv = await sp.evaluate(async () => {
+    const C = self.BCV.canvas, get = C.get;
+    const bodies = [
+      'Yes, Thursday works.\n\nOn Mon, Dec 8, 2026 at 3:12 PM Sam Student <notifications@instructure.com> wrote:\n> Would Thursday work?\n> Thanks',
+      'Sure thing.\r\n\r\n________________________________\r\nFrom: Sam Student\r\nSent: Monday, December 8, 2026 3:12 PM\r\nTo: Yue Lei\r\nSubject: Re: Office hours\r\n\r\nWould Thursday work?',
+      '> all of it a quote\n> kept whole',
+    ];
+    C.get = async (p, o) => {
+      const r = await get(p, o);
+      if (!/\/conversations\/c1$/.test(p) || !r?.messages?.[0]) return r;
+      return { ...r, messages: bodies.map((body, k) => ({ ...r.messages[0], id: `q${k}`, body, attachments: [] })) };
+    };
+    try { return await self.BCVNative.call('conversation', { id: 'c1' }); } finally { C.get = get; }
+  });
+  const qm = quotedConv?.messages || [];
+  check(qm.length === 3 && qm.some((m) => m.body === 'Yes, Thursday works.' && /^On Mon, Dec 8/.test(m.quoted || '') && /> Thanks$/.test(m.quoted || ''))
+    && qm.some((m) => m.body === 'Sure thing.' && /^_+\nFrom: Sam Student/.test(m.quoted || ''))
+    && qm.some((m) => m.body === '> all of it a quote\n> kept whole' && !m.quoted),
+  `a message's quoted reply history is apart from its own words (a message all quote kept whole): ${JSON.stringify(qm.map((m) => [m.body, m.quoted]))}`);
   check((await nc('liveDevChange', { what: 'nothing' })).error === 'No such change: nothing', 'a dev change of no known kind is refused');
   // (1.2) no Tools on the iPhone yet: no row, no route, no command, no Convert on a file
   await sp.evaluate(() => self.BCV.lazy?.load?.('hub'));

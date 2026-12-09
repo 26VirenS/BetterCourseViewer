@@ -529,6 +529,9 @@ struct Message: Codable, Identifiable, Hashable {
     var mine: Bool
     var when: String?
     var body: String
+    /// (2.99.164) What the message quotes under its own words (a reply from a mail app carries the message it answers):
+    /// folded away under the bubble until asked for.
+    var quoted: String?
     var attachments: [Attachment]?
 }
 
