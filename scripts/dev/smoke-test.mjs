@@ -495,6 +495,30 @@ try {
   await page.waitForSelector('#bcv-app .bcv-nav__item', { timeout: 15000 });
   await page.mouse.move(700, 500);
   const kept = await eventually(async () => { const r = await railAt(); return r.rail && r.w === 68; }, 5000);
+  // (2.99.160) the rail with one sidebar, on a course: each course a disc of its colour, the one on show ringed, the
+  // course's sections put away until the sidebar opens (they were indented past the rail's edge)
+  const sideWas = await sw.evaluate(async () => (await self.BCV.settings.get()).appearance.sidebar);
+  await sw.evaluate(async () => { await self.BCV.settings.update({ appearance: { sidebar: 'one' } }); });
+  const oneP = await context.newPage();
+  await oneP.setViewportSize({ width: 1280, height: 860 });
+  await oneP.goto(`${BASE}/courses/101`);
+  await oneP.waitForSelector('#bcv-app .bcv-nav__item', { timeout: 15000 });
+  await oneP.mouse.move(900, 500);
+  const oneRail = await eventually(async () => {
+    const v = await oneP.evaluate(() => {
+      const side = document.querySelector('.bcv-side');
+      const favs = [...document.querySelectorAll('.bcv-nav > .bcv-fav')];
+      const dots = favs.map((f) => f.querySelector('.bcv-fav__dot')).filter((d) => d && getComputedStyle(d).display !== 'none' && d.getBoundingClientRect().right <= side.getBoundingClientRect().right);
+      const tabs = [...document.querySelectorAll('.bcv-nav > .bcv-ctabs')].filter((t) => getComputedStyle(t).display !== 'none').length;
+      return { onebar: document.documentElement.classList.contains('bcv-onebar'), w: Math.round(side.getBoundingClientRect().width), favs: favs.length, dots: dots.length, tabs };
+    });
+    return v.onebar && v.w === 68 && v.favs > 0 && v.dots === v.favs && v.tabs === 0 ? v : null;
+  }, 6000);
+  check(!!oneRail, `one sidebar's rail: every course a disc of its colour inside the rail, the open course's sections put away: ${JSON.stringify(oneRail)}`);
+  await zoomShot(oneP, 'z8b-side-rail-onebar', { x: 0, y: 0, width: 520, height: 860 });
+  await oneP.close();
+  await sw.evaluate(async (v) => { await self.BCV.settings.update({ appearance: { sidebar: v || '' } }); }, sideWas);
+  await page.bringToFront();
   await page.click('#bcv-sidetoggle');
   await page.mouse.move(700, 500);
   await eventually(async () => { const r = await railAt(); return !r.rail && r.w === 264 && r.main === 264 && r.lbl === '1'; }, 4000);
