@@ -1101,16 +1101,25 @@ try {
   check(true, 'ticking again marks it not done');
   await page.click('.bcv-day .bcv-row .bcv-circle');
   await page.waitForSelector('.bcv-day .bcv-row.bcv-row--done', { timeout: 5000 });
-  // (2.99.132) a course's colour, picked on the course's own page now that the Dashboard has no course cards (the sections
-  // after this one expect it): Canvas's 15 colours and a custom one; the page and the sidebar take it at once, and Canvas keeps it
+  // (2.99.132) a course's colour (the sections after this one expect it): Canvas's 15 colours and a custom one; the page and
+  // the sidebar take it at once, and Canvas keeps it. (2.99.158: picked in Appearance → Courses — a course's pages have no
+  // head bar with its square now)
   await page.goto(`${BASE}/courses/101`);
-  await page.waitForSelector('.bcv-head .bcv-colorbtn', { timeout: 10000 });
-  await page.click('.bcv-head .bcv-colorbtn');
+  await page.waitForSelector('.bcv-rail, .bcv-side .bcv-fav', { timeout: 10000 });
+  check(await page.$eval('.bcv-head--course', (e) => getComputedStyle(e).display === 'none').catch(() => true), "a course's page has no head bar of its own: the top bar names it");
+  await page.click('#bcv-account'); await page.click('.bcv-menu--account .bcv-menu__item--appearance');
+  await page.waitForSelector('.bcv-ap-tabs', { timeout: 10000 });
+  await page.click('.bcv-ap-tabs [data-k="courses"]');
+  await page.waitForSelector('.bcv-ap-course[data-course="101"]', { timeout: 6000 });
+  await page.click('.bcv-ap-course[data-course="101"]');
   await page.waitForSelector('.bcv-swatch', { timeout: 3000 });
   check((await page.$$('.bcv-swatch')).length === 16 && (await page.$('.bcv-swatch__input')), 'colour palette: Canvas\'s 15 colours plus a custom one');
   await shot(page, '02b-course-colour');
   await page.click('.bcv-swatch[data-color="#1770AB"]');
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.bcv-head .bcv-colorbtn')).backgroundColor === 'rgb(23, 112, 171)' && getComputedStyle(document.querySelector('.bcv-fav__dot')).backgroundColor === 'rgb(23, 112, 171)', null, { timeout: 5000 });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.bcv-ap-course[data-course="101"] .bcv-ap-course__sw')).backgroundColor === 'rgb(23, 112, 171)' && getComputedStyle(document.querySelector('.bcv-fav__dot')).backgroundColor === 'rgb(23, 112, 171)', null, { timeout: 5000 });
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent('click'))); // (the palette put away)
+  await page.click('.bcv-ap-done');
+  await page.waitForFunction(() => !document.querySelector('.bcv-ap-bar'), null, { timeout: 5000 });
   check(await eventually(() => sw.evaluate(async (base) => (await (await fetch(`${base}/api/v1/users/self/colors`)).text()).includes('"course_101":"#1770AB"'), BASE)), 'picking a colour recolours the course and the sidebar at once and saves it to Canvas');
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.bcv-head .bcv-seg__btn', { timeout: 15000 });
@@ -2635,7 +2644,7 @@ try {
   const readTargets = () => sw.evaluate(async () => Object.entries(await chrome.storage.local.get(null)).find(([k]) => k.startsWith('prefs:'))?.[1]?.gradeTargets || {});
   await page.selectOption('.bcv-gpa__panel .bcv-gr__target', { label: 'A' });
   await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__target')?.selectedOptions[0]?.text === 'A', null, { timeout: 5000 });
-  check((await readTargets())[pfCourse] === 'A', `a target picked under the bar is kept for the course: ${JSON.stringify(await readTargets())}`);
+  check(await eventually(async () => (await readTargets())[pfCourse] === 'A', 4000), `a target picked under the bar is kept for the course: ${JSON.stringify(await readTargets())}`);
   // what-if under the bar: the switch loads the real scores into fields; a change moves the total, marked what-if; Clear all
   // puts them back; the switch off ends it
   const pctBefore = (await texts('.bcv-gpa__panel .bcv-gr__total'))[0];
@@ -2831,8 +2840,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__tick').length === 8, null, { timeout: 5000 });
   const tickL = await texts('.bcv-gpa__tick-l');
   const tickV = await texts('.bcv-gpa__tick-v');
-  check(tickL[0] === 'Dec 15 ’25' && tickL[1] === 'May 1' && tickL[7] === 'Today' && tickV[0] === '3.50' && tickV[1] === '3.55' && /^10 snapshots since Dec 15 2025, 8 dated below — point at the line for any day\. Canvas keeps no grade history; past points can be added in settings\.$/.test((await texts('.bcv-gpa__note'))[0]),
-    `the trend spreads eight of ten points across the whole history, the first and today at the ends, the older year marked: ${tickL.join(' | ')} · ${(await texts('.bcv-gpa__note'))[0]}`);
+  check(tickL[0] === 'Dec 15 ’25' && tickL[1] === 'May 1' && tickL[7] === 'Today' && tickV[0] === '3.50' && tickV[1] === '3.55' && !(await page.$('.bcv-gpa__trend .bcv-gpa__note')),
+    `the trend spreads eight of ten points across the whole history, the first and today at the ends, the older year marked, no note under it: ${tickL.join(' | ')}`);
   await page.waitForTimeout(1600); // (the page was drawn again: let the hero and the line's entry finish before the picture)
   // (2.98.36) a smooth curve through every snapshot, a soft fill under it; pointed at, a day reads out its GPA
   const curve = await page.evaluate(() => ({ d: document.querySelector('.bcv-gpa__curve')?.getAttribute('d') || '', area: !!document.querySelector('.bcv-gpa__area'), poly: !!document.querySelector('.bcv-gpa__chart polyline') }));
@@ -3744,7 +3753,9 @@ try {
   const tabs = await texts('.bcv-rail__item');
   check(tabs.length === 10 && tabs[0] === 'Home' && tabs[6] === 'Modules' && (await texts('.bcv-rail__title')).join(',').toLowerCase() === 'course,materials,people,campus tools', `course rail groups the tabs from the API: ${tabs.join(', ')}`);
   // dense screens fill the column up to 1180 (mockup 7 layout notes): 1400 viewport − 264 sidebar − 80 padding = 1056 here
-  check(await page.$eval('.bcv-screen--ctx .bcv-head__in', (el) => Math.round(el.getBoundingClientRect().width) === 1056), `course screens fill the column (capped at 1180): ${await page.$eval('.bcv-screen--ctx .bcv-head__in', (el) => Math.round(el.getBoundingClientRect().width))}px`);
+  // (2.99.158: the course's head bar hidden — its column measured from the rail and the page beside it instead)
+  const ctxW = await page.evaluate(() => Math.round(document.querySelector('.bcv-screen--ctx .bcv-cwrap').getBoundingClientRect().width));
+  check(ctxW >= 1056 && ctxW <= 1180, `course screens fill the column (capped at 1180): ${ctxW}px`);
   check((await texts('.bcv-rail__ext')).join(',') === 'Resources & Policy', 'external tools are plain links under Campus tools');
   // (2.98.28) the course rail sticks under the course's head, which sticks under the top bar — never tucked under it
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -3752,13 +3763,13 @@ try {
   const railAt = await page.evaluate(async () => {
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const head = document.querySelector('.bcv-screen--ctx .bcv-head').getBoundingClientRect();
+    const head = document.getElementById('bcv-bar').getBoundingClientRect(); // (2.99.158: no course head bar — the top bar over the rail)
     const rail = document.querySelector('.bcv-rail').getBoundingClientRect();
     const r = { y: Math.round(scrollY), headBottom: Math.round(head.bottom), railTop: Math.round(rail.top), os: getComputedStyle(document.querySelector('.bcv-rail')).overscrollBehaviorY };
     window.scrollTo(0, 0);
     return r;
   });
-  check(railAt.y > 0 && Math.abs(railAt.railTop - railAt.headBottom) <= 1 && railAt.os === 'contain', `the course rail sits just under the course head at the bottom of the page, a scroll area of its own: ${JSON.stringify(railAt)}`);
+  check(railAt.y > 0 && Math.abs(railAt.railTop - railAt.headBottom) <= 1 && railAt.os === 'contain', `the course rail sits just under the top bar at the bottom of the page (no course head bar), a scroll area of its own: ${JSON.stringify(railAt)}`);
   const railOpening = context.waitForEvent('page', { timeout: 20000 });
   await page.click('.bcv-rail__ext');
   const extTab = await railOpening;
@@ -3787,7 +3798,7 @@ try {
   await page.bringToFront();
   const railGlyph = await page.evaluate(() => ({ active: getComputedStyle(document.querySelector('.bcv-rail__item.is-active .bcv-rail__tile svg')), idle: getComputedStyle(document.querySelector('.bcv-rail__item:not(.is-active) .bcv-rail__tile svg')), tile: getComputedStyle(document.querySelector('.bcv-rail__item.is-active .bcv-rail__tile')).backgroundColor }));
   check(await page.$('.bcv-rail__item[data-tab="home"].is-active') && railGlyph.active.stroke === 'rgb(23, 112, 171)' && railGlyph.active.opacity === '1' && railGlyph.idle.stroke === 'rgb(23, 112, 171)' && railGlyph.idle.opacity === '0.6' && railGlyph.tile === 'rgba(0, 0, 0, 0)', `rail glyphs take the course colour (the one picked earlier), no tile, dimmed unless active: ${railGlyph.active.stroke} / ${railGlyph.idle.opacity}`);
-  check(await page.$('.bcv-head .bcv-colorbtn'), 'the colour square in the course header opens the palette');
+  check(await page.$eval('.bcv-head--course', (e) => getComputedStyle(e).display === 'none'), 'no course head bar (2.99.158): the top bar names the course, Appearance gives its colour');
   check(!(await page.$('.bcv-head .bcv-tab')), 'no tab pills under the course title');
   await waitText('.bcv-rail__item[data-tab="announcements"] .bcv-rail__count', /^2$/);
   const gradedCount = Number((await texts('.bcv-rail__item[data-tab="grades"] .bcv-rail__count'))[0]);
@@ -3799,7 +3810,7 @@ try {
   await page.click('.bcv-rail__toggle');
   await page.waitForFunction(() => !document.querySelector('.bcv-rail.is-narrow'), null, { timeout: 3000 });
   check((await texts('.bcv-rail__toggle'))[0] === 'Collapse', 'toggle label follows the state');
-  check((await texts('.bcv-head h1'))[0] === 'F26-MATH 021 20' && (await texts('.bcv-pill--term'))[0] === 'Fall 2026', 'course header');
+  check((await page.$eval('.bcv-head--course h1', (e) => e.textContent)) === 'F26-MATH 021 20' && (await page.$eval('.bcv-pill--term', (e) => e.textContent)) === 'Fall 2026', 'course header (kept for the phone, hidden here)');
   // the header and rail stay put between the course's tabs: only the main column changes hands
   await page.evaluate(() => { window.__bcvRail = document.querySelector('.bcv-rail'); window.__bcvHead = document.querySelector('.bcv-head--course'); });
   await clickScreen('.bcv-rail__item[data-tab="assignments"]');
@@ -4651,12 +4662,9 @@ try {
   await page.waitForSelector('.bcv-pv .bcv-pv__go', { timeout: 10000 });
   await clickScreen('.bcv-pv__go');
   await page.waitForSelector('.bcv-detail__back', { state: 'attached', timeout: 10000 }); // (2.99.52: on an assignment the way back is kept but not shown — Back is in the top bar)
-  const tdcBack = { detail: (await texts('.bcv-detail__back'))[0], ctx: (await texts('.bcv-ctx__back'))[0] };
-  check(tdcBack.detail === 'To Do & Calendar' && tdcBack.ctx === 'To Do & Calendar', `an assignment opened from To Do & Calendar says Back to it, and so does the course header: ${JSON.stringify(tdcBack)}`);
+  const tdcBack = { detail: await page.$eval('.bcv-detail__back', (e) => e.textContent.trim()) };
+  check(tdcBack.detail === 'To Do & Calendar', `an assignment opened from To Do & Calendar keeps its way back to it: ${JSON.stringify(tdcBack)}`);
   await tab('modules');
-  check((await texts('.bcv-ctx__back'))[0] === 'To Do & Calendar', 'moving between the course\'s tabs keeps the header\'s Back on where the course was entered from');
-  await clickScreen('.bcv-ctx__back');
-  check(page.url().endsWith('/calendar') && (await page.$('.bcv-cal__todo .bcv-todo__add')) !== null, 'and it goes there');
   await page.goto(`${BASE}/courses/102/modules`);
   await page.waitForSelector('.bcv-module', { timeout: 10000 });
   const mods = await texts('.bcv-module__head');

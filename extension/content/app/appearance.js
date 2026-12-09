@@ -794,7 +794,8 @@
         const was = c.color;
         c.color = hex.toLowerCase();
         paintBar();
-        try { await store.setColor(c.id, hex); st?.app?.renderSide?.(); } catch (err) { c.color = was; paintBar(); U.toast(`Could not change the colour: ${err?.message || err}`, { error: true }); }
+        // (2.99.158: the courses read afresh before the sidebar is drawn again — it drew the old colour until a reload)
+        try { await store.setColor(c.id, hex); await st?.app?.loadShellData?.({ force: true }); st?.app?.renderSide?.(); } catch (err) { c.color = was; paintBar(); U.toast(`Could not change the colour: ${err?.message || err}`, { error: true }); }
       });
     } }, [h('i', { class: 'bcv-ap-course__sw', style: { background: c.color } }), h('span', { class: 'bcv-ellip', text: c.name })])));
   }

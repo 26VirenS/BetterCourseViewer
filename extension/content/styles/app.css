@@ -14,7 +14,7 @@
 
 html[data-bcv-theme] {
   --bcv-line: max(1px, var(--bcv-dpx, 1px)); /* a hairline drawn as a shadow: one CSS pixel, or one screen pixel where that is more (below 100% zoom; content/early.js keeps --bcv-dpx) */
-  --bcv-version: "2.99.157"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
+  --bcv-version: "2.99.158"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
   --bcv-bg: #f2f2f6; --bcv-card: #fff; --bcv-ink: #1c1c1e; --bcv-ink2: #3c3c43; --bcv-ink3: #8e8e93;
   --bcv-sep: rgba(60,60,67,.09); --bcv-edge: rgba(60,60,67,.1); --bcv-fill: rgba(118,118,128,.12); --bcv-fill2: rgba(118,118,128,.06);
   /* three materials (mockup 7): chrome for sticky bars and the sidebar, glass for floating panels, scrim behind a sheet */
@@ -6725,6 +6725,9 @@ html.bcv-appear .bcv-menu { z-index: var(--bcv-z-tray); } /* (2.99.108) a photo 
 /* (2.99.87) as the assignment page: no course header over it, the quiz's name said once — the page's own title — and the
    Canvas page and the timer level with that title at the page's right edge, the page's edges the intro's own */
 html.bcv-on:not(.bcv-phone) .bcv-screen--ctx:has(.bcv-qz.is-page) > .bcv-head--course { display: none; }
+/* (2.99.158) no course head bar on any of a course's (or a group's) pages: the bar at the top already names the place and
+   its course and has Back; the course's colour is chosen in Appearance → Courses. (A phone keeps its own head.) */
+html.bcv-on:not(.bcv-phone) .bcv-screen--ctx > .bcv-head--course { display: none; }
 .bcv-qz.is-page .bcv-qz__head { display: none; }
 .bcv-qz.is-page .bcv-qzi { padding-top: 24px; }
 .bcv-qzi__titlerow { display: flex; align-items: flex-start; gap: 16px; }

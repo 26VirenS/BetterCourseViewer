@@ -30,6 +30,11 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.158', date: '2026-12-09', notes: [
+      { kind: 'new', title: 'Sidebar Rail', body: 'Collapse the sidebar to icons; point at it to open it.', icon: P.expand },
+      { kind: 'improved', title: 'Grades, All in View', body: 'Each course’s grades show right under the course bar.', icon: P.layers },
+      { kind: 'improved', title: 'On/Off Switch', body: 'Power to turn on; a timer ring for how long it is off.', icon: P.toggle },
+    ] },
     { version: '2.99.157', date: '2026-12-08', notes: [
       { kind: 'improved', title: 'Grades, Simpler', body: 'Your courses sit in one bar; pick one to see it all.', icon: P.layers },
     ] },

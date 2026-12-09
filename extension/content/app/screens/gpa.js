@@ -438,13 +438,9 @@
       let chart = null;
       if (enough) {
         // (2.98.36) a smooth curve through every snapshot; the point under the pointer reads out
-        const thisYear = String(new Date().getFullYear());
-        const drawn = trendChart(snaps, { goal: hasGoal() ? goal : null, animate: !entered });
-        const dated = drawn[1].childElementCount;
-        chart = [
-          ...drawn,
-          h('p', { class: 'bcv-gpa__note bcv-pretty', text: `${U.plural(snaps.length, 'snapshot')} since ${U.fmtShort(`${snaps[0].date}T12:00:00`)}${snaps[0].date.slice(0, 4) === thisYear ? '' : ` ${snaps[0].date.slice(0, 4)}`}${snaps.length > dated ? `, ${dated} dated below` : ''} — point at the line for any day. ${BCV.lms.name} keeps no grade history; past points can be added in settings.` }),
-        ];
+        // (2.99.158) the chart alone: no note under it (the snapshots, pointing at the line, past points in settings) —
+        // both cards shorter for it
+        chart = trendChart(snaps, { goal: hasGoal() ? goal : null, animate: !entered });
       } else {
         chart = [U.el('bcv-gpa__empty', [
           U.svg(TREND, { size: 22, stroke: 'var(--bcv-ink3)', width: 1.8 }),
