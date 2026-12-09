@@ -160,9 +160,10 @@
     let shownTotal = null; // (the figure last drawn: a new one settles in, an unchanged one stays still)
     // (2.99.158) the course's grading scale — where it comes from, and its cutoffs to slide — in the total's card, made once
     // (kept open across redraws) and made again when it is saved
+    // (the scale as it stands under the rings, Edit under it; the bar to slide in a card across the page under the cards)
     let scaleEl = null;
     const makeScale = () => {
-      scaleEl = G?.scaleSection ? G.scaleSection(c, () => { makeScale(); if (opts.onScale) opts.onScale(); else draw(); }) : null;
+      scaleEl = G?.scaleSection ? G.scaleSection(c, () => { makeScale(); if (opts.onScale) opts.onScale(); else draw(); }, { split: true }) : null;
     };
     makeScale();
     const norm = (x) => String(x || '').replace(/−/g, '-').trim().toUpperCase();
@@ -396,9 +397,9 @@
       const hideBtn = opts.onHide ? h('button', { type: 'button', class: 'bcv-gr__hide', title: 'Hide this course', 'aria-label': `Hide ${c.shortName || c.name} from the GPA`, onclick: () => opts.onHide(c) }, U.svg('M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.4 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7a12.6 12.6 0 01-3 4.2M6.2 6.6C4 8 2.6 10 2 12c1 2.5 5 7 10 7a9.6 9.6 0 004.5-1.1', { size: 15, stroke: 'currentColor', width: 1.9 })) : null;
       const ringsCard = U.el('bcv-gr__cards', [
         // (2.99.158) the total a small card on the left, the weights beside it; the grading scale a card across under both
-        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), targetRow(), totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card bcv-gr__card--total'),
+        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), targetRow(), scaleEl?.show, totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card bcv-gr__card--total'),
         U.card(U.el('bcv-gr bcv-gr--groups', [weightsSec]), 'bcv-card--22 bcv-gr__card'),
-        scaleEl ? U.card(U.el('bcv-gr bcv-gr--scale', [scaleEl]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std bcv-gr__card--scale') : null,
+        scaleEl ? U.el('bcv-gr__scalefold', [scaleEl.editor]) : null,
         std ? U.card(U.el('bcv-gr bcv-gr--groups bcv-gr--std', [standardsSec(std, stdOpen)]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std') : null,
       ]);
 

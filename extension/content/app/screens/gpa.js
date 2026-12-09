@@ -906,7 +906,7 @@
   /** (2.99.27) The course's grading scale, as its instructor set it: a cutoff per letter, entered from the syllabus;
    *  Save keeps it (letters, targets and Grade needed follow it), Standard scale lets it go. (2.99.140) Set on the bar
    *  (scaleBar), where a letter the course does not give can be taken off and put back. */
-  function scaleSection(c, changed) {
+  function scaleSection(c, changed, o = {}) {
     const S = scaleOf(c.id);
     const own = ownScaleOf(c.id);
     const usual = !!ownOf(ALL); // (the student's scale for every course: what the course falls back to)
@@ -931,8 +931,21 @@
       U.text('bcv-gpa-detail__note', 'Slide each letter to the lowest percentage it takes, as your syllabus or instructor sets it.'),
       bar.el, err, U.el('bcv-scale__actions', [own ? reset : null, save]),
     ]);
+    if (o.split) editor.classList.add('bcv-card', 'bcv-scale__editor--card'); // (a card of its own, across the page)
     const fold = U.collapsible(editor, open.on, 'bcv-scale__fold'); // (Edit slides it open, Hide shut)
     const toggle = h('button', { type: 'button', class: 'bcv-scale__toggle', 'aria-expanded': String(open.on), text: open.on ? 'Hide' : 'Edit', onclick: () => { open.on = !open.on; fold.setOpen(open.on); toggle.textContent = open.on ? 'Hide' : 'Edit'; toggle.setAttribute('aria-expanded', String(open.on)); } });
+    // (2.99.158) split: the scale as it stands — each letter and where it starts — with Edit under it, for under the
+    // rings; and the bar to slide, apart, for a card across the page under the cards
+    if (o.split) {
+      const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10));
+      const cells = S.filter(([l, min]) => norm(l) !== 'F' && Number.isFinite(min)).map(([l, min]) => h('span', { class: 'bcv-scale__cell' }, [U.text('bcv-scale__l', l, 'b'), U.text('bcv-scale__v', `${fmt(min)}%`, 'span')]));
+      const show = U.el('bcv-scale bcv-scale--show', [
+        U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Grading scale', 'span'), status]),
+        U.el('bcv-scale__grid', cells),
+        toggle,
+      ]);
+      return { show, editor: U.el('bcv-scale bcv-scale--editor', [fold]) };
+    }
     return U.el('bcv-gpa-detail__sec bcv-gpa-detail__sec--line bcv-scale', [
       U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Grading scale', 'span'), status, toggle]),
       fold,
