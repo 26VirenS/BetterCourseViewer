@@ -1045,14 +1045,14 @@ enum AppPlacement {
     static func relaunch(_ url: URL, quietly: Bool = false) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // (1.3.235) -n: a new copy whatever is running — and the new copy asks any other to quit (AppDelegate.onlyCopy),
+        // so an old one slow to go is never left running beside it; the wait for it is up to thirty seconds now
         let flags = quietly && !NSApp.isActive ? "-n -g -j" : "-n"
-        let script = "i=0; while kill -0 \"$1\" 2>/dev/null && [ $i -lt 50 ]; do sleep 0.2; i=$((i+1)); done; /usr/bin/open \(flags) \"$0\""
+        let script = "i=0; while kill -0 \"$1\" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; /usr/bin/open \(flags) \"$0\""
         p.arguments = ["-c", script, url.path, String(ProcessInfo.processInfo.processIdentifier)]
         try? p.run()
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 200_000_000)
-            NSApp.terminate(nil)
-        }
+        // the session written down first (a second and a half at most), then quit
+        CookieJar.shared.saveBeforeQuit { NSApp.terminate(nil) }
     }
 }
 

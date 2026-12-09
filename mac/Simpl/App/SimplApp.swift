@@ -80,6 +80,7 @@ final class AppModel: ObservableObject {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Self.onlyCopy()
         UNUserNotificationCenter.current().delegate = Reminders.shared // (a reminder pressed opens its work)
         // (the screenshot suite: -SimplAppearance dark draws the app dark whatever the Mac is set to)
         if let look = UserDefaults.standard.string(forKey: "SimplAppearance") {
@@ -91,11 +92,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Updater.shared.start() // (1.2: the update feed at launch and every hour (1.2.19); nothing in a development run)
     }
 
-    /// (1.3.232) Quitting — an update's restart too — waits for the Canvas session to be written down (CookieJar), so
-    /// the app comes back signed in.
-    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        CookieJar.shared.saveBeforeQuit { sender.reply(toApplicationShouldTerminate: true) }
-        return .terminateLater
+    /// (1.3.235) Quit is never held up: 1.3.232 to 1.3.234 had it wait for the session to be written down, and a wait
+    /// that never ended left the old copy running behind an update's new one — two Simpls, the second signed out. The
+    /// session is written as it changes (CookieJar), and an update writes it before it quits (Updater.relaunch).
+
+    /// (1.3.235) One Simpl at a time: another copy still running (one an update left behind) is asked to quit, and
+    /// made to after three seconds — the one just opened is the one meant.
+    private static func onlyCopy() {
+        // (the screenshot suite runs several copies at once, each in a home of its own: never there)
+        let d = UserDefaults.standard
+        if d.string(forKey: "SimplShotFile") != nil || d.bool(forKey: "SimplDemo") || d.string(forKey: "SimplBaseURL") != nil { return }
+        let me = ProcessInfo.processInfo.processIdentifier
+        guard let id = Bundle.main.bundleIdentifier else { return }
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: id).filter { $0.processIdentifier != me && !$0.isTerminated }
+        guard !others.isEmpty else { return }
+        NSLog("Simpl: %d other copies running at launch: asked to quit", others.count)
+        for o in others { o.terminate() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            for o in others where !o.isTerminated { o.forceTerminate() }
+        }
     }
 
     /// (1.3.146) Quit as asked (Quit, an update's restart, logging out): no crash to keep (CrashLog).
