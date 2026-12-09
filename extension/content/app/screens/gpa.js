@@ -66,7 +66,10 @@
     return Object.keys(got).some((k) => k !== 'F') ? got : null;
   };
   /** Each course's own scheme read from Canvas (those with one), for scaleOf. Quietly nothing where it cannot be. */
+  // (Windows 0.3.116) a course Canvas letters with no scheme named: Canvas's default scheme (A from 94%)
+  const CANVAS_DEFAULT = { A: 94, 'A-': 90, 'B+': 87, B: 84, 'B-': 80, 'C+': 77, C: 74, 'C-': 70, 'D+': 67, D: 64, 'D-': 61, F: 0 };
   const loadSchemes = async (courses) => {
+    for (const c of courses || []) if (c && !c.gradingStandardId && typeof c.grade === 'string' && /^[A-F][+\-−]?$/i.test(c.grade.trim())) schemes[String(c.id)] = { ...CANVAS_DEFAULT };
     await Promise.all((courses || []).filter((c) => c && c.gradingStandardId).map(async (c) => {
       const map = schemeMap(await store.gradingScheme?.(c.id, c.gradingStandardId).catch(() => null));
       if (map) schemes[String(c.id)] = map; else delete schemes[String(c.id)];

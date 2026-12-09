@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.116", "2026-12-09",
+            ("fixed", "Letters match Canvas", "A course's letter follows Canvas's own scale.")),
         R("0.3.115", "2026-12-09",
             ("new", "Grading scales", "Your course's own scale is used; set the cutoffs yourself."),
             ("improved", "Grades at a glance", "A small total card sits beside the group weights."),
