@@ -94,8 +94,8 @@ const CSRF = 'mock+csrf/token=';
 // ---- courses ----------------------------------------------------------------------
 const term = { id: '1', name: 'Fall 2026', start_at: ago(20 * D), end_at: at(100) };
 const courses = [
-  { id: '101', name: 'F26-MATH 021 20', code: 'MATH-021-20', color: '#34c759', score: 92.4, grade: 'A-', teacher: 'Yue Lei', section: 'Lecture-20', weighted: true, default_view: 'wiki' },
-  { id: '102', name: 'F26-PHYS 008 01', code: 'PHYS-008-01', color: '#30b0c7', score: 81, grade: 'B-', teacher: 'Dana Okafor', section: 'Lecture-01', weighted: false, default_view: 'modules' },
+  { id: '101', name: 'F26-MATH 021 20', code: 'MATH-021-20', color: '#34c759', score: 92.4, grade: 'A-', lettered: false, teacher: 'Yue Lei', section: 'Lecture-20', weighted: true, default_view: 'wiki' },
+  { id: '102', name: 'F26-PHYS 008 01', code: 'PHYS-008-01', color: '#30b0c7', score: 81, grade: 'B-', lettered: false, teacher: 'Dana Okafor', section: 'Lecture-01', weighted: false, default_view: 'modules' },
   { id: '103', name: 'F26-PHYS 008HL 01/PHYS 008L 01', code: 'PHYS-008HL', color: '#ff2d55', score: null, grade: null, teacher: 'Dana Okafor', section: 'Section 01', weighted: false, default_view: 'wiki' },
   { id: '104', name: 'F26-SPRK 010 103', code: 'SPRK-010-103', color: '#ff9500', score: 88, grade: 'B+', teacher: 'Ana Ruiz', section: 'Section 103', weighted: false, default_view: 'syllabus' },
   { id: '105', name: 'F26-WRI 010 20', code: 'WRI-010-20', color: '#c8901c', score: 95, grade: 'A', teacher: 'Marcus Bell', section: 'Section 20', weighted: false, default_view: 'assignments' },
@@ -116,7 +116,7 @@ const fullCourse = (c) => ({
   id: c.id, name: nicknames.get(c.id) || c.name, course_code: c.code, original_name: nicknames.has(c.id) ? c.name : undefined, term: c.term || term, is_favorite: favorites.has(c.id), default_view: c.default_view || 'wiki',
   workflow_state: c.past ? 'completed' : 'available', start_at: null, end_at: null, apply_assignment_group_weights: !!c.weighted, hide_final_grades: c.id === '103',
   grading_standard_id: c.id === '105' ? 7 : null, // (2.99.158: WRI 010 grades on a scheme of its teacher's — Canvas's familiar one, A from 94) // (PHYS 008HL: the teacher hides the total, so Canvas sends no score for it)
-  enrollments: [{ type: 'student', role: 'StudentEnrollment', enrollment_state: c.past ? 'completed' : 'active', computed_current_score: c.score, computed_current_grade: c.grade, computed_final_score: c.score }],
+  enrollments: [{ type: 'student', role: 'StudentEnrollment', enrollment_state: c.past ? 'completed' : 'active', computed_current_score: c.score, computed_current_grade: c.lettered === false ? null : c.grade, computed_final_score: c.score }], // (2.99.159: a course with no letters turned on has none from Canvas — MATH and PHYS here, so they letter on the standard scale; SPRK, its letters on, Canvas's default)
   teachers: [{ id: `t${c.id}`, display_name: c.teacher }], sections: [{ id: `s${c.id}`, name: c.section }], image_download_url: null,
 });
 
@@ -976,7 +976,7 @@ on('GET', /^\/api\/v1\/users\/self\/enrollments$/, (url) => {
   const done = states.includes('completed');
   return courses.filter((c) => (done ? c.past : !c.past && (!states.length || states.includes('active')))).map((c) => ({
     id: `e${c.id}`, course_id: Number(c.id), type: 'StudentEnrollment', role: 'StudentEnrollment', enrollment_state: c.past ? (c.concluded ? 'completed' : 'active') : 'active',
-    grades: { current_score: c.score, current_grade: c.grade, final_score: c.score, final_grade: c.grade, html_url: `/courses/${c.id}/grades/7` },
+    grades: { current_score: c.score, current_grade: c.lettered === false ? null : c.grade, final_score: c.score, final_grade: c.lettered === false ? null : c.grade, html_url: `/courses/${c.id}/grades/7` },
   }));
 });
 on('PUT', /^\/api\/v1\/users\/self\/course_nicknames\/(\w+)$/, (url, m, body) => { const c = courseById(m[1]); if (!c) return null; const nick = String(url.searchParams.get('nickname') ?? body.nickname ?? '').trim(); if (nick) nicknames.set(m[1], nick); else nicknames.delete(m[1]); return { course_id: m[1], name: c.name, nickname: nick || null }; });

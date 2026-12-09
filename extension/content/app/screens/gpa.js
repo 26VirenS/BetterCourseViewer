@@ -80,7 +80,15 @@
     return scaleError(map) ? null : map;
   };
   /** (2.99.158) Each course's own scheme read from Canvas (those with one), for scaleOf. Quietly nothing where it cannot be. */
+  /** (2.99.159) Canvas's own default grading scheme: what a course letters by when its teacher turned letter grades on
+   *  without a scheme of their own (A from 94%) — Canvas names no scheme for it, only the letters it gives. */
+  const CANVAS_DEFAULT = { 'A+': null, A: 94, 'A-': 90, 'B+': 87, B: 84, 'B-': 80, 'C+': 77, C: 74, 'C-': 70, 'D+': 67, D: 64, 'D-': 61 };
+  const isLetter = (g) => typeof g === 'string' && /^[A-F][+\-−]?$/i.test(g.trim());
   const loadSchemes = async (courses) => {
+    // a course Canvas letters (its grade a letter) with no scheme named: Canvas's default one
+    for (const c of courses || []) {
+      if (c && !c.gradingStandardId && isLetter(c.grade) && BCV.lms?.kind !== 'd2l') schemes[String(c.id)] = { ...CANVAS_DEFAULT };
+    }
     await Promise.all((courses || []).filter((c) => c && c.gradingStandardId).map(async (c) => {
       const rows = await store.gradingScheme?.(c.id, c.gradingStandardId).catch(() => null);
       const map = schemeMap(rows);
