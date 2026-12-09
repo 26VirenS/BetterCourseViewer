@@ -14,7 +14,7 @@
 
 html[data-bcv-theme] {
   --bcv-line: max(1px, var(--bcv-dpx, 1px)); /* a hairline drawn as a shadow: one CSS pixel, or one screen pixel where that is more (below 100% zoom; content/early.js keeps --bcv-dpx) */
-  --bcv-version: "2.99.162"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
+  --bcv-version: "2.99.163"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
   --bcv-bg: #f2f2f6; --bcv-card: #fff; --bcv-ink: #1c1c1e; --bcv-ink2: #3c3c43; --bcv-ink3: #8e8e93;
   --bcv-sep: rgba(60,60,67,.09); --bcv-edge: rgba(60,60,67,.1); --bcv-fill: rgba(118,118,128,.12); --bcv-fill2: rgba(118,118,128,.06);
   /* three materials (mockup 7): chrome for sticky bars and the sidebar, glass for floating panels, scrim behind a sheet */
@@ -7302,6 +7302,14 @@ html[data-bcv-theme="dark"] .bcv-grv .bcv-gr__gcard { background: color-mix(in s
 @supports (font: -apple-system-body) {
   html.bcv-on .bcv-sheet-ov { -webkit-backdrop-filter: none; backdrop-filter: none; }
   html.bcv-on .bcv-sheet:not(.bcv-sheet--stat), html.bcv-on .bcv-menu { background: color-mix(in srgb, var(--bcv-card) 95%, transparent); }
+  /* (2.99.163) every other pane that floats over the page with words on it, the same: a preview card showed the page sharp
+     through a band down its left and across its top. Their blur is off here — on a ground this solid it showed only as
+     those patches */
+  html.bcv-on .bcv-pv.bcv-pv--card { background: linear-gradient(180deg, rgb(46,45,51), rgb(31,30,35)) padding-box, var(--bcv-glass-rim) border-box; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.bcv-on .bcv-spot .bcv-omni__panel { background: linear-gradient(180deg, rgb(44,42,48), rgb(29,27,31)) padding-box, var(--bcv-glass-rim) border-box; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.bcv-on .bcv-sheet-ov--float > .bcv-sheet--stat { background: linear-gradient(color-mix(in srgb, var(--bcv-stat-tint, transparent) 12%, rgb(36,36,40)), color-mix(in srgb, var(--bcv-stat-tint, transparent) 12%, rgb(36,36,40))) padding-box, var(--bcv-glass-rim) border-box; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.bcv-on[data-bcv-theme="light"] .bcv-sheet-ov--float > .bcv-sheet--stat { background: linear-gradient(color-mix(in srgb, var(--bcv-stat-tint, transparent) 10%, rgb(250,250,252)), color-mix(in srgb, var(--bcv-stat-tint, transparent) 10%, rgb(250,250,252))) padding-box, linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.08)) border-box; }
+  html.bcv-on :is(.bcv-picker__list, .bcv-ap-ed, .bcv-tour__card) { background: color-mix(in srgb, var(--bcv-card) 97%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* (2.99.160) a popup over the page has the corner to itself: the pinned tools, the switch and Report step aside under it */
 html:has(.bcv-sheet-ov:not(.bcv-sheet-ov--float)) :is(#bcv-tray, #bcv-look, #bcv-report) { opacity: 0; pointer-events: none; transition: opacity .15s ease; }
