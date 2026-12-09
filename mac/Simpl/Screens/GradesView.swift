@@ -435,8 +435,8 @@ private struct GradePanelActions: View {
     let row: GradeRow
     let scale: [ScaleStep]
     @EnvironmentObject private var engine: Engine
-    @State private var editingScale = false
 
+    // (1.3.232) the grading scale is under the course's rings now, with its own Edit
     var body: some View {
         GlassGroup(spacing: 10) {
             HStack(spacing: 10) {
@@ -446,20 +446,8 @@ private struct GradePanelActions: View {
                     Label("Open Course", systemImage: "arrow.up.right")
                 }
                 .glassButton()
-                // (1.2.17) the course's grading scale, as its instructor set it
-                Button {
-                    editingScale = true
-                } label: {
-                    Label("Grading Scale…", systemImage: "slider.horizontal.3")
-                }
-                .glassButton()
-                .help(row.ownScale == true ? "Your instructor’s cutoffs for each letter" : "Set each letter’s cutoff as your instructor did")
             }
             .controlSize(.large)
-        }
-        // (1.3.79: a popup over the window that never blocks it)
-        .floatingPopup("grading-scale:\(row.id)", title: "Grading Scale", isPresented: $editingScale) {
-            GradingScaleSheet(courseID: row.id, course: row.code, scale: row.scale ?? scale, own: row.ownScale == true, words: row.scaleWords, back: row.scaleBack)
         }
     }
 }
@@ -1067,14 +1055,6 @@ struct CourseGradesView: View {
             .help("Sort the assignments")
         }
         ToolbarItem(placement: .primaryAction) {
-            // (1.3.232) the course's grading scale — its scheme in Canvas, found by itself, or the student's own cutoffs
-            Button { editingScale = true } label: {
-                Label("Grading Scale", systemImage: "slider.horizontal.3")
-            }
-            .disabled(data == nil)
-            .help(data?.scaleWords ?? "The grading scale")
-        }
-        ToolbarItem(placement: .primaryAction) {
             CanvasMenu(url: "/courses/\(courseId)/grades", title: data.map { "\($0.code) · \(sectionTitle)" } ?? sectionTitle)
         }
     }
@@ -1151,6 +1131,8 @@ struct CourseGradesView: View {
             }
             notes(d)
             Divider()
+            scaleBlock(d)
+            Divider()
             whatIfControl(d)
         }
         .padding(18)
@@ -1171,6 +1153,32 @@ struct CourseGradesView: View {
         .pickerStyle(.menu)
         .fixedSize()
         .help("The grade you are aiming for in this course")
+    }
+
+    /// (1.3.232) The grading scale under the rings: each letter and where it starts, where the scale comes from, and Edit
+    /// under it (the scale's popup).
+    private func scaleBlock(_ d: CourseGradesData) -> some View {
+        let steps = d.scale.filter { $0.letter != "F" && $0.min <= 100 }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("Grading Scale")
+                    .font(.sCaption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                Spacer(minLength: 6)
+                if let w = d.scaleWords, !w.isEmpty {
+                    Text(w)
+                        .font(.sCaption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            }
+            ScaleLine(steps: steps)
+            Button("Edit") { editingScale = true }
+                .controlSize(.small)
+                .help("Set where each letter starts")
+        }
     }
 
     /// (1.3.232) No words about what the figure is ("Canvas's total…", "Final so far…"): the one note kept is the student's
@@ -2045,6 +2053,77 @@ private struct GradeBar: View {
     }
 }
 
+
+/// (1.3.232) A grading scale as a line in the letters' colours, F at the left to A+ at the right: each letter on its
+/// stretch, as wide as the points it covers, and where it starts under it.
+private struct ScaleLine: View {
+    let steps: [ScaleStep]
+
+    private struct Part: Identifiable {
+        let letter: String
+        let from: Double
+        let to: Double
+        var id: String { letter }
+    }
+
+    private var parts: [Part] {
+        let up = steps.sorted { $0.min < $1.min }
+        let low = up.first?.min ?? 60
+        let lo = max(0, ((low - 5) / 5).rounded(.down) * 5)
+        var out = [Part(letter: "F", from: lo, to: low)]
+        for (i, s) in up.enumerated() { out.append(Part(letter: s.letter, from: s.min, to: i + 1 < up.count ? up[i + 1].min : 100)) }
+        return out
+    }
+
+    private func shade(_ l: String) -> Double {
+        if l == "F" { return 0.3 }
+        if l.hasSuffix("+") { return 0.85 }
+        if l.hasSuffix("−") || l.hasSuffix("-") { return 0.4 }
+        return 0.62
+    }
+
+    var body: some View {
+        let ps = parts
+        let lo = ps.first?.from ?? 50
+        let span = max(1, 100 - lo)
+        GeometryReader { geo in
+            let w = geo.size.width
+            let x = { (v: Double) in CGFloat((v - lo) / span) * w }
+            ZStack(alignment: .topLeading) {
+                HStack(spacing: 1.5) {
+                    ForEach(ps) { p in
+                        let color = LetterChip.color(String(p.letter.prefix(1)))
+                        Rectangle()
+                            .fill(color.opacity(shade(p.letter)))
+                            .overlay {
+                                Text(p.letter)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .tracking(-0.2)
+                                    .foregroundStyle(Color.primary.opacity(0.8))
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                            .frame(width: max(1, x(p.to) - x(p.from) - 1.5))
+                            .clipped()
+                    }
+                }
+                .frame(width: w, height: 20, alignment: .leading)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                ForEach(ps.filter { $0.letter != "F" }) { p in
+                    Text(CourseGradesView.num(p.from))
+                        .font(.system(size: 10))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .position(x: x(p.from), y: 31)
+                }
+            }
+        }
+        .frame(height: 38)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(steps.sorted { $0.min > $1.min }.map { "\($0.letter) from \(CourseGradesView.num($0.min))%" }.joined(separator: ", "))
+    }
+}
 
 /// (1.2.17) A course's grading scale, as its instructor set it (the syllabus's cutoffs): the lowest percentage for each
 /// letter from A+ down to D (F is anything under). Saved, the course's letter, its target and Grade needed follow it;
