@@ -10079,7 +10079,12 @@ try {
   await popupPage.waitForTimeout(500);
   check((await popupPage.$eval('#setup-card', (el) => el.hidden)) && !(await hiddenIn('.section')), 'after setup the popup shows the switches again');
   // the look switch alone, saved for every page — the lock on the switch at the top right of a page; no Persistent row any more
-  check((await popupPage.$eval('#skin', (el) => el.checked)) === true && (await popupPage.$('#persist')) === null && /on every page/.test(await popupPage.$eval('#skin', (el) => el.closest('label').textContent)), 'the popup has the look switch alone, on, saved for every page');
+  check((await popupPage.$eval('#skin', (el) => el.checked)) === true && (await popupPage.$('#persist')) === null && /stock Canvas/.test(await popupPage.$eval('#skin', (el) => el.closest('label').textContent)), 'the popup has the look switch, on, saved for every page');
+  // (2.99.158) a small Settings — the look, Appearance, where a course's sections are, Refresh when back — and Updates:
+  // this version, and here (no Mac app to ask) the word that updates install by themselves, What's New, no Check
+  const popMenu = await popupPage.evaluate(() => ({ kickers: [...document.querySelectorAll('.kicker')].map((k) => k.textContent).join('|'), rows: document.querySelectorAll('#quick .row').length, title: document.querySelector('#upd-title').textContent, sub: document.querySelector('#upd-sub').textContent, check: document.querySelector('#check-upd').hidden, news: document.querySelector('#whats-new').textContent }));
+  check(popMenu.kickers === 'Settings|Updates' && popMenu.rows === 4 && popMenu.title === `Version ${manifest.version}` && popMenu.sub === 'Updates install by themselves.' && popMenu.check && popMenu.news === 'What’s New', `the popup is a small Settings with Updates under it: ${JSON.stringify(popMenu)}`);
+  await popupPage.screenshot({ path: join(out, '30b-popup-menu.png') });
   await popupPage.click('label:has(#skin) .switch__track');
   check(await eventually(async () => (await sw.evaluate(async () => (await self.BCV.settings.get()).appearance.skin)) === false), 'off is saved: the lock');
   await popupPage.click('label:has(#skin) .switch__track');

@@ -51,6 +51,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             if snap.revision != known, let settings = snap.settings { reply["settings"] = settings }
             reply["hasSettings"] = snap.settings != nil
             reply["commands"] = snap.commands
+            if let u = snap.appUpdate { reply["appUpdate"] = u } // (2.99.158: the toolbar popup's Updates)
         case "setSettings":
             if let settings = message["settings"] as? [String: Any] {
                 let snap = store.update { $0.settings = settings }
@@ -76,6 +77,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             }
         case "openApp":
             if let url = URL(string: "simplcourses://settings") { NSWorkspace.shared.open(url) }
+        case "checkUpdates":
+            // (2.99.158) the toolbar popup's Check for Updates: the app reads its feed, its window up to show it
+            if let url = URL(string: "simplcourses://check-updates") { NSWorkspace.shared.open(url) }
         default:
             os_log(.default, "Simpl Courses: a message the handler does not know: %@", String(describing: message))
             reply = ["ok": false, "echo": message]

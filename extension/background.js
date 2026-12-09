@@ -547,6 +547,12 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       case 'openOptions':
         reply(openOptions());
         return true;
+      case 'appUpdates': // (2.99.158) the toolbar popup's Updates: what the Mac app last said of them (none elsewhere)
+        reply((async () => { if (!app.on) return { ok: true, app: false }; await syncApp(); const u = (await api.storage.local.get('app:update').catch(() => ({})))?.['app:update'] || null; return { ok: true, app: true, update: u }; })());
+        return true;
+      case 'checkAppUpdates': // (2.99.158) its Check for Updates: the app reads its feed, its window up
+        reply((async () => { if (!app.on) return { ok: false }; try { await app.native({ type: 'checkUpdates' }); return { ok: true }; } catch { return { ok: false }; } })());
+        return true;
       case 'registerDomain':
         reply(registerDomain(msg.origin));
         return true;
@@ -1268,6 +1274,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
         }
         return { again: true };
       }
+      if (r.appUpdate && typeof r.appUpdate === 'object') api.storage.local.set({ 'app:update': r.appUpdate }).catch(() => {}); // (2.99.158: the popup's Updates)
       if (r.revision !== app.revision) {
         if (r.settings && typeof r.settings === 'object') {
           const merged = await S.replace(r.settings);

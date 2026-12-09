@@ -32,6 +32,8 @@ final class SharedStore {
         var prefs: [String: Any]? = nil
         var prefsHost: String? = nil
         var devReplies: [[String: Any]] = []
+        /// (2.99.158) The app's updates as its Updater last said them (Updater.report): the toolbar popup shows them.
+        var appUpdate: [String: Any]? = nil
 
         init() {}
 
@@ -45,6 +47,7 @@ final class SharedStore {
             prefs = d["prefs"] as? [String: Any]
             prefsHost = d["prefsHost"] as? String
             devReplies = d["devReplies"] as? [[String: Any]] ?? []
+            appUpdate = d["appUpdate"] as? [String: Any]
         }
 
         var dictionary: [String: Any] {
@@ -54,6 +57,7 @@ final class SharedStore {
             if let prefs = prefs { d["prefs"] = prefs }
             if let prefsHost = prefsHost { d["prefsHost"] = prefsHost }
             if !devReplies.isEmpty { d["devReplies"] = devReplies }
+            if let u = appUpdate { d["appUpdate"] = u }
             return d
         }
     }

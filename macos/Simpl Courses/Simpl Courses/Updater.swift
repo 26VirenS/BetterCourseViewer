@@ -65,6 +65,7 @@ final class Updater {
         set {
             guard newValue != beta else { return }
             UserDefaults.standard.set(newValue, forKey: Self.betaKey)
+            publish()
             if case .available = state { state = .idle } // (what the other feed found is not this one's to offer)
             check()
         }
@@ -73,7 +74,13 @@ final class Updater {
     private let lastKey = "lastUpdateCheck" // when the feed was last read, kept across launches: a relaunch inside the two hours does not read it again
     let currentVersion: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
 
-    private(set) var state: State = .idle { didSet { onChange?(state) } }
+    private(set) var state: State = .idle { didSet { onChange?(state); publish() } }
+    /// (2.99.158) The updates as they stand, left in the store both targets share, for the toolbar popup.
+    private let sharedStore = SharedStore()
+    func publish() {
+        let r = report.filter { !($0.value is NSNull) }
+        sharedStore.update(bump: false) { $0.appUpdate = r }
+    }
     /// (2.99.38) Whether the version the feed last named is a beta (the beta feed says so).
     private(set) var foundBeta = false
     private(set) var lastCheck: Date?
@@ -108,6 +115,7 @@ final class Updater {
     }
 
     func start() {
+        publish() // (2.99.158: the popup knows this version and its channel from the first launch)
         let last = UserDefaults.standard.double(forKey: lastKey)
         let since = Date().timeIntervalSince1970 - last
         if last > 0, since >= 0, since < interval {

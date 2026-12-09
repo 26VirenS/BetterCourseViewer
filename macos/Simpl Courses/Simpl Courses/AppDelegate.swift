@@ -60,6 +60,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// simplcourses://settings — the extension's way of asking for the window (Settings in its popup,
     /// the account panel on a Canvas page).
     func application(_ application: NSApplication, open urls: [URL]) {
+        if urls.contains(where: { $0.host == "check-updates" }) { Updater.shared.check() } // (2.99.158: the toolbar popup's Check for Updates)
         showWindow()
     }
 
