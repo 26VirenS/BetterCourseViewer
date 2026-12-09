@@ -91,6 +91,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Updater.shared.start() // (1.2: the update feed at launch and every hour (1.2.19); nothing in a development run)
     }
 
+    /// (1.3.232) Quitting — an update's restart too — waits for the Canvas session to be written down (CookieJar), so
+    /// the app comes back signed in.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        CookieJar.shared.saveBeforeQuit { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
+    }
+
     /// (1.3.146) Quit as asked (Quit, an update's restart, logging out): no crash to keep (CrashLog).
     func applicationWillTerminate(_ notification: Notification) {
         CrashLog.quitting()

@@ -124,7 +124,7 @@
     store.standards(c.id, { maxAge: store.freshness.grades }).then((got) => { if (!got || !ctx.alive()) return; std = got; if (drawn) draw(); }).catch(() => {});
     // (2.99.145) the course's grading scale — its own, the student's, or the usual — for the letter beside the total
     const G = BCV.screens.gpa;
-    try { await G?.loadScales?.(); } catch { /* (the usual scale, then) */ }
+    try { await G?.loadScales?.(); await G?.loadSchemes?.([c]); } catch { /* (the usual scale, then) */ } // (2.99.158: and the course's own scheme in Canvas)
     if (!whatIfAllowed) st.on = false;
     // (2.99.158) the target, as the Mac's: a letter on the course's scale (the Grades page's own, kept by course), or Pass/Fail
     const targetsPref = await store.pref('gradeTargets', {});
@@ -158,6 +158,13 @@
     const picker = U.groupPicker(b, pickSt, { onChange: notePick });
 
     let shownTotal = null; // (the figure last drawn: a new one settles in, an unchanged one stays still)
+    // (2.99.158) the course's grading scale — where it comes from, and its cutoffs to slide — in the total's card, made once
+    // (kept open across redraws) and made again when it is saved
+    let scaleEl = null;
+    const makeScale = () => {
+      scaleEl = G?.scaleSection ? G.scaleSection(c, () => { makeScale(); if (opts.onScale) opts.onScale(); else draw(); }) : null;
+    };
+    makeScale();
     const norm = (x) => String(x || '').replace(/−/g, '-').trim().toUpperCase();
     let letterNow = null; // (the letter the figure shows: the target starts there until one is chosen)
     /** (2.99.158) Target, as the Mac's: a letter on the course's scale — kept by course, the Grades page's GPA maths aims at
@@ -172,7 +179,7 @@
       const savedIdx = G.targetIndex(saved);
       const idx = G.snapIdx(S, Math.max(0, Math.min(S.length - 1, savedIdx >= 0 ? savedIdx : found >= 0 ? found : 0)));
       const sel = h('select', { class: 'bcv-gr__target', 'aria-label': 'Target grade', title: 'The grade you are aiming for' }, [
-        ...S.map((x, i) => (Number.isFinite(x[1]) ? h('option', { value: String(i), text: x[0] }) : null)).filter(Boolean),
+        ...S.map((x, i) => (Number.isFinite(x[1]) && norm(x[0]) !== 'F' ? h('option', { value: String(i), text: x[0] }) : null)).filter(Boolean), // (no one aims at an F)
         h('option', { value: 'pf', text: 'Pass/Fail' }),
       ]);
       sel.value = pf ? 'pf' : String(idx);
@@ -274,7 +281,6 @@
       const center = U.el('bcv-gr__center', [
         h('div', { class: 'bcv-gr__fig' }, [h('span', { class: 'bcv-gr__total', text: totalText, title: gm.center.label })]),
         letter ? h('span', { class: `bcv-gr__letter ${letterBand ? `bcv-band--${letterBand}` : ''} ${st.on && !fromCanvas ? 'is-hyp' : ''}`, text: letter, title: st.on && !fromCanvas ? `${letter} with what-if` : letter }) : null,
-        targetRow(),
         gm.own ? U.text('bcv-gr__note bcv-pretty', note) : null, // (your own weights: said, with Canvas's own figure — the one thing worth words here)
       ]);
       const totalFoot = whatIfAllowed ? U.el('bcv-gr__wi', [
@@ -389,8 +395,10 @@
       // (2.99.158) on the Grades page, the course's own way out of the GPA, at the card's corner
       const hideBtn = opts.onHide ? h('button', { type: 'button', class: 'bcv-gr__hide', title: 'Hide this course', 'aria-label': `Hide ${c.shortName || c.name} from the GPA`, onclick: () => opts.onHide(c) }, U.svg('M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.4 5.2A9.8 9.8 0 0112 5c5 0 9 4.5 10 7a12.6 12.6 0 01-3 4.2M6.2 6.6C4 8 2.6 10 2 12c1 2.5 5 7 10 7a9.6 9.6 0 004.5-1.1', { size: 15, stroke: 'currentColor', width: 1.9 })) : null;
       const ringsCard = U.el('bcv-gr__cards', [
-        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card'),
+        // (2.99.158) the total a small card on the left, the weights beside it; the grading scale a card across under both
+        U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), targetRow(), totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card bcv-gr__card--total'),
         U.card(U.el('bcv-gr bcv-gr--groups', [weightsSec]), 'bcv-card--22 bcv-gr__card'),
+        scaleEl ? U.card(U.el('bcv-gr bcv-gr--scale', [scaleEl]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std bcv-gr__card--scale') : null,
         std ? U.card(U.el('bcv-gr bcv-gr--groups bcv-gr--std', [standardsSec(std, stdOpen)]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std') : null,
       ]);
 

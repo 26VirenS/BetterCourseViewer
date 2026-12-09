@@ -459,7 +459,7 @@ private struct GradePanelActions: View {
         }
         // (1.3.79: a popup over the window that never blocks it)
         .floatingPopup("grading-scale:\(row.id)", title: "Grading Scale", isPresented: $editingScale) {
-            GradingScaleSheet(courseID: row.id, course: row.code, scale: row.scale ?? scale, own: row.ownScale == true)
+            GradingScaleSheet(courseID: row.id, course: row.code, scale: row.scale ?? scale, own: row.ownScale == true, words: row.scaleWords, back: row.scaleBack)
         }
     }
 }
@@ -944,6 +944,8 @@ struct CourseGradesView: View {
     /// (M11) How tall What-If's bar stands over the foot of the page, its gap under it included: the page leaves that
     /// much room under its last row, so the row scrolls clear of it.
     @State private var whatIfBarHeight: CGFloat = 0
+    /// (1.3.232) The grading scale's popup, open.
+    @State private var editingScale = false
     /// (M11) The screenshot suite's -SimplWhatIfFoot YES: the page scrolled to its foot under What-If's bar, and how far
     /// the last row ends above the bar said on the console (WhatIfFootProbe).
     private static let footShot = UserDefaults.standard.bool(forKey: "SimplWhatIfFoot")
@@ -1012,6 +1014,11 @@ struct CourseGradesView: View {
             }
         }
         .modifier(ScreenChrome(on: !embedded, title: sectionTitle, subtitle: data?.code ?? "", ready: data != nil, source: source, toolbar: { toolbarItems }))
+        .floatingPopup("grading-scale:\(courseId)", title: "Grading Scale", isPresented: $editingScale) {
+            if let d = data {
+                GradingScaleSheet(courseID: courseId, course: d.code, scale: d.scale, own: d.scaleFrom == "own", words: d.scaleWords, back: d.scaleBack)
+            }
+        }
         .onAppear(perform: seed)
         .task(id: engine.dataVersion) {
             await load(fresh: true, animated: false)
@@ -1060,6 +1067,14 @@ struct CourseGradesView: View {
             .help("Sort the assignments")
         }
         ToolbarItem(placement: .primaryAction) {
+            // (1.3.232) the course's grading scale — its scheme in Canvas, found by itself, or the student's own cutoffs
+            Button { editingScale = true } label: {
+                Label("Grading Scale", systemImage: "slider.horizontal.3")
+            }
+            .disabled(data == nil)
+            .help(data?.scaleWords ?? "The grading scale")
+        }
+        ToolbarItem(placement: .primaryAction) {
             CanvasMenu(url: "/courses/\(courseId)/grades", title: data.map { "\($0.code) · \(sectionTitle)" } ?? sectionTitle)
         }
     }
@@ -1098,18 +1113,18 @@ struct CourseGradesView: View {
 
     // MARK: - The total and the groups
 
-    /// The total (with What-If's switch under it) and the groups: side by side on a wide window, one over the other on a
-    /// narrow one.
+    /// (1.3.232) The total, a small card on the left (with What-If's switch under it), and the weights beside it; one
+    /// over the other only on a very narrow window.
     private func overview(_ d: CourseGradesData) -> some View {
         let colors = groupColors(d)
         let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 18))
         return layout {
             totalCard(d)
-                .frame(width: wide ? 460 : nil)
+                .frame(width: wide ? 300 : nil)
             groupsCard(d, colors: colors)
         }
         .fixedSize(horizontal: false, vertical: true) // (the two cards as tall as the taller)
-        .widthGate(800, wide: $wide)
+        .widthGate(620, wide: $wide)
         .widthGate(900, wide: $twoColumns)
     }
 
@@ -1117,12 +1132,12 @@ struct CourseGradesView: View {
         let color = Color(hex: d.color)
         let rings = NestedRings.bands(total: d.total, color: whatIf ? .orange : color, groups: d.groups.map { (pct: $0.pct, color: $0.color) }, limit: 4)
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 22) {
-                NestedRings(bands: rings, outerWidth: 12, innerWidth: 7.5, gap: 2.5, key: "course-grades:\(courseId)")
-                    .frame(width: 140, height: 140)
+            HStack(alignment: .center, spacing: 16) {
+                NestedRings(bands: rings, outerWidth: 10, innerWidth: 6.5, gap: 2.5, key: "course-grades:\(courseId)")
+                    .frame(width: 104, height: 104)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(d.totalText)
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: d.total ?? 0))
                     if let l = d.letter {
@@ -1217,31 +1232,37 @@ struct CourseGradesView: View {
                     .tourSpot(.whatIfSwitch)
             }
             if whatIf && (d.gpaIf != nil || !drafts.isEmpty || !added.isEmpty) {
-                HStack(spacing: 8) {
-                    // (planning-1) the term GPAs as the engine writes them, half up: the one beside "now" is the Grades
-                    // screen's own figure
-                    if let g = d.gpaIf {
-                        Text("Term GPA would be")
-                        Text(PreviewFormat.text(d.gpaIfText) ?? HalfUp.text(g, 2))
-                            .bold()
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: g))
-                        if let now = PreviewFormat.text(d.gpaText) ?? d.gpa.map({ HalfUp.text($0, 2) }) {
-                            Text("(now \(now))")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                    if !drafts.isEmpty || !added.isEmpty {
-                        Button(role: .destructive) { reset() } label: {
-                            Label("Clear", systemImage: "arrow.uturn.backward")
-                        }
-                        .help("Clear the what-if scores")
+                // (1.3.232: the card is small now — the GPA over Clear when they do not fit side by side)
+                ViewThatFits(in: .horizontal) { whatIfFoot(d, AnyLayout(HStackLayout(spacing: 8))); whatIfFoot(d, AnyLayout(VStackLayout(alignment: .leading, spacing: 6))) }
+                .font(.sCallout)
+                .transition(slide(.top))
+            }
+        }
+    }
+
+    private func whatIfFoot(_ d: CourseGradesData, _ layout: AnyLayout) -> some View {
+        layout {
+            if let g = d.gpaIf {
+                // (planning-1) the term GPAs as the engine writes them, half up: the one beside "now" is the Grades
+                // screen's own figure
+                HStack(spacing: 6) {
+                    Text("Term GPA would be")
+                    Text(PreviewFormat.text(d.gpaIfText) ?? HalfUp.text(g, 2))
+                        .bold()
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: g))
+                    if let now = PreviewFormat.text(d.gpaText) ?? d.gpa.map({ HalfUp.text($0, 2) }) {
+                        Text("(now \(now))")
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .font(.sCallout)
-                .padding(.leading, 38)
-                .transition(slide(.top))
+            }
+            if !drafts.isEmpty || !added.isEmpty {
+                Button(role: .destructive) { reset() } label: {
+                    Label("Clear", systemImage: "arrow.uturn.backward")
+                }
+                .fixedSize()
+                .help("Clear the what-if scores")
             }
         }
     }
@@ -2033,6 +2054,10 @@ private struct GradingScaleSheet: View {
     let course: String
     let scale: [ScaleStep]
     let own: Bool
+    /// (1.3.232) Where the scale comes from, in words ("The course’s scale, from its teacher"), and what the student's
+    /// own cutoffs give way to ("course", "usual", "standard").
+    var words: String? = nil
+    var back: String? = nil
     @EnvironmentObject private var engine: Engine
     /// (1.3.79) Its popup over the window, which Cancel and Save close.
     @Environment(\.popup) private var dismiss
@@ -2048,6 +2073,12 @@ private struct GradingScaleSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Grading Scale").font(.sTitle3.weight(.semibold))
                 Text(course).font(.sCallout).foregroundStyle(.secondary)
+                if let words, !words.isEmpty {
+                    Label(words, systemImage: back == nil || own ? "slider.horizontal.3" : "checkmark.seal")
+                        .font(.sCallout)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
@@ -2078,7 +2109,9 @@ private struct GradingScaleSheet: View {
             Divider()
             HStack {
                 if own {
-                    Button("Standard Scale") { Task { await save(nil) } }
+                    // (1.3.232) back to what the course falls back to: its own scheme in Canvas, the student's usual scale,
+                    // or the standard one
+                    Button(back == "course" ? "Use Course’s Scale" : back == "usual" ? "Use Your Usual Scale" : "Standard Scale") { Task { await save(nil) } }
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }

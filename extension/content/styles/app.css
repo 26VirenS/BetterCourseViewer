@@ -6725,9 +6725,9 @@ html.bcv-appear .bcv-menu { z-index: var(--bcv-z-tray); } /* (2.99.108) a photo 
 /* (2.99.87) as the assignment page: no course header over it, the quiz's name said once — the page's own title — and the
    Canvas page and the timer level with that title at the page's right edge, the page's edges the intro's own */
 html.bcv-on:not(.bcv-phone) .bcv-screen--ctx:has(.bcv-qz.is-page) > .bcv-head--course { display: none; }
-/* (2.99.158) no course head bar on any of a course's (or a group's) pages: the bar at the top already names the place and
+/* (2.99.158) no course head bar on any of a course's pages: the bar at the top already names the place and
    its course and has Back; the course's colour is chosen in Appearance → Courses. (A phone keeps its own head.) */
-html.bcv-on:not(.bcv-phone) .bcv-screen--ctx > .bcv-head--course { display: none; }
+html.bcv-on:not(.bcv-phone) .bcv-screen--ctx.bcv-screen--crs > .bcv-head--course { display: none; } /* (a group's keeps its head: its course's link and its members) */
 .bcv-qz.is-page .bcv-qz__head { display: none; }
 .bcv-qz.is-page .bcv-qzi { padding-top: 24px; }
 .bcv-qzi__titlerow { display: flex; align-items: flex-start; gap: 16px; }
@@ -7148,13 +7148,14 @@ button.bcv-std__head:focus-visible { outline: 2px solid var(--bcv-blue); outline
  * beside it (each its name, weight and score over a bar of its colour), then each group's work under its own head, the
  * group's colour the ground of its card in place of a dot by every row. No words about what the figure is. */
 .bcv-grv .bcv-gr__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
-@container bcv-grades (min-width: 760px) { .bcv-grv .bcv-gr__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bcv-grv .bcv-gr__card--std { grid-column: 1 / -1; } }
+@container bcv-grades (min-width: 560px) { .bcv-grv .bcv-gr__cards { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); } .bcv-grv .bcv-gr__card--std { grid-column: 1 / -1; } }
 .bcv-grv .bcv-gr__card { position: relative; height: 100%; box-sizing: border-box; }
-.bcv-grv .bcv-gr--total { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding: 22px 24px; }
-.bcv-grv .bcv-gr--total > .bcv-gr__top { display: flex; flex-direction: row; align-items: center; gap: 26px; }
-.bcv-grv .bcv-gr--total .bcv-rings__svg { width: 140px; height: 140px; }
+.bcv-grv .bcv-gr--total { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+.bcv-grv .bcv-gr--scale { padding: 16px 22px; }
+.bcv-grv .bcv-gr--total > .bcv-gr__top { display: flex; flex-direction: row; align-items: center; gap: 16px; }
+.bcv-grv .bcv-gr--total .bcv-rings__svg { width: 104px; height: 104px; flex: none; }
 .bcv-grv .bcv-gr--total .bcv-gr__center { gap: 8px; align-items: flex-start; }
-.bcv-grv .bcv-gr--total .bcv-gr__total { font: 700 46px/1 var(--bcv-display); letter-spacing: -.035em; }
+.bcv-grv .bcv-gr--total .bcv-gr__total { font: 700 36px/1 var(--bcv-display); letter-spacing: -.035em; }
 .bcv-grv .bcv-gr__letter { height: auto; padding: 0; border-radius: 0; background: none; font: 700 22px/1 var(--bcv-display); color: color-mix(in srgb, var(--bcv-band, var(--bcv-ink3)) 85%, var(--bcv-ink)); }
 .bcv-grv .bcv-gr__letter.is-hyp { box-shadow: none; text-decoration: underline dotted; text-underline-offset: 4px; }
 .bcv-gr__targetrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
@@ -7196,8 +7197,8 @@ html[data-bcv-theme="dark"] .bcv-grv .bcv-gr__gcard { background: color-mix(in s
 /* on the Grades page, under the course bar: the page's own width, no gap above */
 .bcv-grv--embedded { padding: 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; } /* (in the panel's column: as wide as it, not shrunk round its content) */
 .bcv-grv--embedded .bcv-grades__main { max-width: none; margin: 0; }
-.bcv-gpa__pscale { padding: 16px 22px; border-radius: 20px; background: var(--bcv-card); box-shadow: var(--bcv-shadow); }
-.bcv-gpa__pscale > .bcv-scale { padding-top: 0; border-top: 0; }
+/* (2.99.158) the grading scale in the total's card, under What-If: a line over it, its cutoffs folded until Edit */
+.bcv-grv .bcv-gr--total > .bcv-scale { gap: 10px; }
 
 /* ---- (2.99.147) A course's campus tools folded a press away (ui.js moreFold): in the sidebar a More row under the
  * course's own sections, with how many and a chevron; in the course's own menu its Campus tools heading the same. A

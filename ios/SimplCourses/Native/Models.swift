@@ -333,6 +333,11 @@ struct GradeRow: Codable, Identifiable, Hashable {
     /// (Mac 1.2.17) The course's grading scale (its instructor's, where the student entered it), and whether it is theirs.
     var scale: [ScaleStep]?
     var ownScale: Bool?
+    /// (2.99.158) Where the scale comes from ("own", "course" — its scheme in Canvas, "usual", "standard"), that in words,
+    /// and what the student's own cutoffs give way to ("course", "usual", "standard").
+    var scaleFrom: String?
+    var scaleWords: String?
+    var scaleBack: String?
     /// (2.99.33) The course's other name only when it says something new (""), and "7 of 18 graded · 1 not posted yet".
     var altName: String?
     var gradedText: String?

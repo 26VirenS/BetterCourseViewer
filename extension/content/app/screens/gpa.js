@@ -13,7 +13,9 @@
   const IC = BCV.IC;
   const store = BCV.store;
 
-  const SCALE = [['A+', 97, 4], ['A', 93, 4], ['A−', 90, 3.7], ['B+', 87, 3.3], ['B', 83, 3], ['B−', 80, 2.7], ['C+', 77, 2.3], ['C', 73, 2], ['C−', 70, 1.7], ['D', 60, 1], ['F', 0, 0]];
+  // (2.99.158) the standard scale, as nearly every school prints it: A+ from 97 down to D− from 60, F under — D+ and D−
+  // with it (it went from C− at 70 to D at 60)
+  const SCALE = [['A+', 97, 4], ['A', 93, 4], ['A−', 90, 3.7], ['B+', 87, 3.3], ['B', 83, 3], ['B−', 80, 2.7], ['C+', 77, 2.3], ['C', 73, 2], ['C−', 70, 1.7], ['D+', 67, 1.3], ['D', 63, 1], ['D−', 60, 0.7], ['F', 0, 0]];
   const OLD_SCALE = ['A', 'A−', 'B+', 'B', 'B−', 'C+', 'C', 'C−', 'D', 'F']; // targets saved before A+ existed were indices into this
   const POINTS = { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, 'D-': 0.7, F: 0 };
   const DEFAULT_GOAL = 4; // where the goal's stepper starts while none is set (the setup's own starting point)
@@ -33,17 +35,59 @@
   let scales = {};
   const ALL = '*';
   const live = (s) => Number.isFinite(s[1]);
-  const scaleFrom = (own) => SCALE.map(([l, min, pts]) => {
-    const k = norm(l);
-    const v = own[k];
-    return [l, k === 'F' ? 0 : v === null ? Infinity : typeof v === 'number' && Number.isFinite(v) ? v : min, pts];
-  });
+  // (2.99.158) a scale saved before D+ and D− were on it (no word of either): they stay off it, as they were then — its D
+  // runs on from the cutoff the student gave it
+  const scaleFrom = (own) => {
+    const before = !('D+' in own) && !('D-' in own) && 'D' in own;
+    return SCALE.map(([l, min, pts]) => {
+      const k = norm(l);
+      const v = before && (k === 'D+' || k === 'D-') ? null : own[k];
+      return [l, k === 'F' ? 0 : v === null ? Infinity : typeof v === 'number' && Number.isFinite(v) ? v : min, pts];
+    });
+  };
   const ownOf = (cid) => { const o = cid != null ? scales[String(cid)] : null; return o && typeof o === 'object' ? o : null; };
-  /** The scale that letters a course's score: its own, else the student's scale for every course, else the standard. */
-  const scaleOf = (cid) => { const own = ownOf(cid) || ownOf(ALL); return own ? scaleFrom(own) : SCALE; };
-  /** A scale of the student's letters the course (its own, or theirs for every course): Simpl's letter, never Canvas's. */
-  const hasScale = (cid) => !!(ownOf(cid) || ownOf(ALL));
+  // (2.99.158) the course's own grading scheme, as its teacher set it in Canvas (store.gradingScheme): read for each course
+  // that has one, and the course's scale without the student entering it
+  const schemes = {};
+  const schemeOf = (cid) => (cid != null && schemes[String(cid)] && typeof schemes[String(cid)] === 'object' ? schemes[String(cid)] : null);
+  /** The scale that letters a course's score: the student's own cutoffs for it, else the course's own scheme from
+   *  Canvas, else the student's scale for every course, else the standard. */
+  const scaleOf = (cid) => { const own = ownOf(cid) || schemeOf(cid) || ownOf(ALL); return own ? scaleFrom(own) : SCALE; };
+  /** A scale other than the standard letters the course: Simpl's letter from it, never Canvas's. */
+  const hasScale = (cid) => !!(ownOf(cid) || schemeOf(cid) || ownOf(ALL));
   const ownScaleOf = (cid) => !!ownOf(cid); // (the course's very own, not the one for every course)
+  /** (2.99.158) Where a course's scale comes from: 'own' (the student's cutoffs), 'course' (its scheme in Canvas),
+   *  'usual' (the student's for every course) or 'standard'. */
+  const scaleSource = (cid) => (ownOf(cid) ? 'own' : schemeOf(cid) ? 'course' : ownOf(ALL) ? 'usual' : 'standard');
+  /** What a course's own cutoffs give way to: its scheme in Canvas, the student's scale for every course, or the standard. */
+  const scaleBackOf = (cid) => (schemeOf(cid) ? 'course' : ownOf(ALL) ? 'usual' : 'standard');
+  const SOURCE_WORDS = { own: 'Your own cutoffs', course: 'The course’s scale, from its teacher', usual: 'Your scale for every course', standard: 'The standard scale' };
+  /** A Canvas grading scheme ([{ name, value }], the value the share of 1 a letter starts at) as a scale map, or null when
+   *  its names are not letters on the scale (a scheme of words, or of points). */
+  const schemeMap = (rows) => {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const keys = new Set(SCALE.map(([l]) => norm(l)));
+    const got = {};
+    for (const r of rows) {
+      const k = norm(r?.name);
+      let v = Number(r?.value);
+      if (!keys.has(k) || !Number.isFinite(v)) return null;
+      if (v <= 1) v *= 100;
+      got[k] = Math.round(v * 100) / 100;
+    }
+    const map = {};
+    for (const [l] of SCALE) { const k = norm(l); if (k !== 'F') map[k] = k in got ? got[k] : null; }
+    return scaleError(map) ? null : map;
+  };
+  /** (2.99.158) Each course's own scheme read from Canvas (those with one), for scaleOf. Quietly nothing where it cannot be. */
+  const loadSchemes = async (courses) => {
+    await Promise.all((courses || []).filter((c) => c && c.gradingStandardId).map(async (c) => {
+      const rows = await store.gradingScheme?.(c.id, c.gradingStandardId).catch(() => null);
+      const map = schemeMap(rows);
+      if (map) schemes[String(c.id)] = map; else delete schemes[String(c.id)];
+    }));
+    return schemes;
+  };
   const loadScales = async () => {
     const v = await store.pref('gradeScales', {}).catch(() => ({}));
     scales = v && typeof v === 'object' ? v : {};
@@ -332,7 +376,8 @@
     const starredCourses = currentCourses.filter((c) => c.favorite);
     const courses = starredCourses.length ? starredCourses : currentCourses;
     const groupsBy = new Map();
-    await Promise.all(courses.map(async (c) => groupsBy.set(c.id, await store.assignmentGroups(c.id).catch(() => null))));
+    // (2.99.158: and each course's own grading scheme in Canvas, where it has one — its letters follow it)
+    await Promise.all([...courses.map(async (c) => groupsBy.set(c.id, await store.assignmentGroups(c.id).catch(() => null))), loadSchemes(courses)]);
     if (!ctx.alive()) return screen;
 
     // tracking is on with or without a record from before this term (the setup asks for none:
@@ -541,9 +586,10 @@
       const r = pickedOf(list);
       if (!r) return U.emptyCard(m.hiddenList.length ? 'Every course is hidden.' : 'No current courses.');
       const c = r.c;
-      const scale = U.el('bcv-gpa__pscale', scaleSection(c, () => { gmCache.delete(c.id); current = model(); draw(); }));
       const view = BCV.screens.grades.view(ctx, c, {
-        dark: ctx.dark, groups: groupsBy.get(c.id) || [], embedded: true, extra: scale,
+        dark: ctx.dark, groups: groupsBy.get(c.id) || [], embedded: true,
+        // (2.99.158) its grading scale is in its card now: saved, the page's letters and GPA follow it
+        onScale: () => { gmCache.delete(c.id); current = model(); draw(); },
         onHide: (course) => hideCourse(course),
         // a target chosen (or Pass/Fail): the page's own copy follows it, and the GPA with it
         onTarget: (id, v) => { targets[id] = v; current = model(); draw(); },
@@ -819,7 +865,8 @@
     const currentCourses = all.filter((c) => c.state === 'current');
     const starredCourses = currentCourses.filter((c) => c.favorite);
     // (2.99.158: and each course's standards, which the course's view under the bar shows with its groups)
-    await Promise.all((starredCourses.length ? starredCourses : currentCourses).map((c) => Promise.all([store.assignmentGroups(c.id).catch(() => {}), store.standards?.(c.id)?.catch?.(() => {})])));
+    const list = starredCourses.length ? starredCourses : currentCourses;
+    await Promise.all([...list.map((c) => Promise.all([store.assignmentGroups(c.id).catch(() => {}), store.standards?.(c.id)?.catch?.(() => {})])), loadSchemes(list)]);
   }
 
   // ---- the first opening: the guided tour's Grades steps ---------------------------------------
@@ -863,8 +910,9 @@
     const S = scaleOf(c.id);
     const own = ownScaleOf(c.id);
     const usual = !!ownOf(ALL); // (the student's scale for every course: what the course falls back to)
+    const fromCourse = !!schemeOf(c.id); // (2.99.158: the course's own scheme in Canvas, which the student's cutoffs stand over)
     const open = { on: own };
-    const status = U.text('bcv-gpa-detail__hsub', own ? 'Your instructor’s scale' : usual ? 'Your scale for every course' : 'The standard scale', 'span');
+    const status = U.text('bcv-gpa-detail__hsub', SOURCE_WORDS[scaleSource(c.id)], 'span');
     const err = U.text('bcv-scale__err', '', 'div');
     const bar = scaleBar(S, { onChange: () => { err.textContent = ''; } });
     const save = U.btn('Save scale', { kind: 'primary', onClick: async () => {
@@ -876,7 +924,9 @@
       U.toast(`Saved ${c.shortName || c.name}’s grading scale.`);
       changed();
     } });
-    const reset = U.btn(usual ? 'Use your usual scale' : 'Standard scale', { onClick: async () => { await setScale(c.id, null); U.toast(usual ? 'Back to your scale for every course.' : 'Back to the standard scale.'); changed(); } });
+    // (back from the student's own cutoffs to what the course falls back to: its own scheme, their usual scale, the standard)
+    const backTo = fromCourse ? ['Use the course’s scale', 'Back to the course’s own scale.'] : usual ? ['Use your usual scale', 'Back to your scale for every course.'] : ['Standard scale', 'Back to the standard scale.'];
+    const reset = U.btn(backTo[0], { onClick: async () => { await setScale(c.id, null); U.toast(backTo[1]); changed(); } });
     const editor = U.el('bcv-scale__editor', [
       U.text('bcv-gpa-detail__note', 'Slide each letter to the lowest percentage it takes, as your syllabus or instructor sets it.'),
       bar.el, err, U.el('bcv-scale__actions', [own ? reset : null, save]),
@@ -1102,5 +1152,5 @@
     return { el: root, map, reset(S2) { for (const l of letters) { const s = S2.find((x) => x[0] === l); cut[l] = s && Number.isFinite(s[1]) ? s[1] : s ? null : std[l]; } sel = null; render(); changed(); } };
   }
 
-  BCV.screens.gpa = { render, skeleton, courseMath, SCALE, letterFor, pointsFor, targetIndex, prefetch, trendChart, gradedItems, MIN_Y, MAX_Y, scaleOf, hasScale, ownScaleOf, loadScales, setScale, scaleError, snapIdx, stepIdx, scaleBar, scaleSection, ALL };
+  BCV.screens.gpa = { render, skeleton, courseMath, SCALE, letterFor, pointsFor, targetIndex, prefetch, trendChart, gradedItems, MIN_Y, MAX_Y, scaleOf, hasScale, ownScaleOf, loadScales, setScale, scaleError, snapIdx, stepIdx, scaleBar, scaleSection, loadSchemes, scaleSource, scaleBackOf, schemeMap, SOURCE_WORDS, ALL };
 })();

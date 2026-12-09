@@ -58,8 +58,9 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         if let store = watched { save(from: store) }
     }
 
-    func save(from store: WKHTTPCookieStore) {
+    func save(from store: WKHTTPCookieStore, then done: (() -> Void)? = nil) {
         store.getAllCookies { [weak self] cookies in
+            defer { done?() }
             guard let self = self else { return }
             let now = Date()
             let list = cookies
@@ -68,6 +69,18 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
             guard let data = try? JSONEncoder().encode(list) else { return }
             self.write(data)
         }
+    }
+
+    /// (Mac 1.3.232) The session written down before the app quits — an update's restart included — and only then
+    /// done: the willTerminate save asked WebKit for its cookies and the app was gone before WebKit answered, so the
+    /// newest session never reached the Keychain and an update came back at the sign-in page. Done at once with no
+    /// web view watched; never later than a second and a half.
+    func saveBeforeQuit(then done: @escaping () -> Void) {
+        pending?.cancel()
+        guard let store = watched else { done(); return }
+        let once = Once(done)
+        save(from: store) { DispatchQueue.main.async { once.run() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { once.run() }
     }
 
     /// Puts the saved cookies into the store, then calls back (on the main queue).
@@ -124,8 +137,12 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         #if os(macOS)
         _ = CookieJar.movedBack
         #endif
+        // (Mac 1.3.232) updated in place first: an item another build of the app made may refuse a delete and then
+        // the add after it (a duplicate), which kept the old session and lost every newer one
+        let found = SecItemUpdate(query() as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if found == errSecSuccess { return }
         var q = query()
-        SecItemDelete(q as CFDictionary)
+        if found != errSecItemNotFound { SecItemDelete(q as CFDictionary) }
         q[kSecValueData as String] = data
         #if os(iOS)
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -161,4 +178,15 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         }
     }()
     #endif
+}
+
+/// A callback run the first time it is asked, and never again (on the main queue).
+private final class Once {
+    private var work: (() -> Void)?
+    init(_ work: @escaping () -> Void) { self.work = work }
+    func run() {
+        let w = work
+        work = nil
+        w?()
+    }
 }

@@ -33,6 +33,7 @@
     { version: '2.99.158', date: '2026-12-09', notes: [
       { kind: 'new', title: 'Sidebar Rail', body: 'Collapse the sidebar to icons; point at it to open it.', icon: P.expand },
       { kind: 'improved', title: 'Grades, All in View', body: 'Each course’s grades show right under the course bar.', icon: P.layers },
+      { kind: 'new', title: 'Grading Scales', body: 'Your course’s own scale is used; set the cutoffs yourself.', icon: P.slider },
       { kind: 'improved', title: 'On/Off Switch', body: 'Power to turn on; a timer ring for how long it is off.', icon: P.toggle },
     ] },
     { version: '2.99.157', date: '2026-12-08', notes: [

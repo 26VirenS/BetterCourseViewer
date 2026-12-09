@@ -17,6 +17,8 @@ enum MacWhatsNew {
         Release(version: "1.3.232", date: "2026-12-09", notes: [
             ReleaseNote(kind: "new", title: "Sidebar Rail", body: "Collapse the sidebar to icons; point at it to open it."),
             ReleaseNote(kind: "improved", title: "Grades, All in View", body: "Each course’s grades show right under the course bar."),
+            ReleaseNote(kind: "new", title: "Grading Scales", body: "Your course’s own scale is used; set the cutoffs yourself."),
+            ReleaseNote(kind: "fixed", title: "Stays Signed In", body: "Updating Simpl no longer signs you out of Canvas."),
             ReleaseNote(kind: "improved", title: "Canvas Settings", body: "Your Canvas settings are in the ⋯ menu by your name."),
         ]),
         Release(version: "1.3.231", date: "2026-12-08", notes: [

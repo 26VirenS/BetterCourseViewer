@@ -284,6 +284,7 @@
         image: c.image_download_url || null,
         defaultView: c.default_view || 'wiki',
         weighted: !!c.apply_assignment_group_weights,
+        gradingStandardId: c.grading_standard_id !== null && c.grading_standard_id !== undefined ? String(c.grading_standard_id) : null, // (2.99.158: the course's own grading scheme, where its teacher set one)
         color,
         palette: U.palette(color, dark),
         url: `/courses/${id}`,
@@ -1185,6 +1186,21 @@
       const assessed = list.filter((x) => x.score !== null);
       return { list, assessed: assessed.length, met: assessed.filter((x) => x.met).length };
     }, { force, refresh, maxAge });
+  }
+  /** (2.99.158) A course's own grading scheme, as its teacher set it in Canvas: [{ name, value }] — each letter and the share
+   *  of 1 it starts at, highest first — or null (none to be read: Brightspace, or a scheme the student cannot see). */
+  function gradingScheme(courseId, standardId, { force = false, maxAge = 0 } = {}) {
+    if (!standardId) return Promise.resolve(null);
+    return C.cached(`gradingScheme:${courseId}:${standardId}`, 60 * MIN, async () => {
+      if (BCV.lms?.kind === 'd2l') return null;
+      let std = await C.get(`/api/v1/courses/${courseId}/grading_standards/${standardId}`).catch(() => null);
+      if (!Array.isArray(std?.grading_scheme)) { // (the one asked for by its id, else found among the course's)
+        const all = await C.get(`/api/v1/courses/${courseId}/grading_standards`, { params: { per_page: 100 } }).catch(() => null);
+        std = Array.isArray(all) ? all.find((x) => String(x?.id) === String(standardId)) : null;
+      }
+      const rows = Array.isArray(std?.grading_scheme) ? std.grading_scheme.filter((r) => r && r.name !== undefined && r.value !== undefined).map((r) => ({ name: String(r.name), value: Number(r.value) })) : null;
+      return rows && rows.length ? rows : null;
+    }, { force, maxAge });
   }
   /** The standards one piece of work was marked against (an exam's, on its own page): each with the level it gave. */
   async function standardsOf(courseId, assignmentId, opts = {}) {
@@ -2115,7 +2131,7 @@
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,
     conversations, conversation, markRead, setStarred, replyTo, compose, searchRecipients, invalidateInbox,
-    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, standards, standardsOf, progress,
+    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, standards, standardsOf, gradingScheme, progress,
     announcements, discussions, discussion, discussionView, postEntry, markTopicRead, people, sections, courseGroups, pages, page,
     rootFolder, folderContents, folderByPath, file, courseFiles, COURSE_FILES_MAX, quizzes, quiz, quizSubmissions, quizApi, modules, moduleItemFor, markItemDone, assignmentNeighbours, itemNeighbours, gradeModel, fmtPts, roundHalfUp,
     notifications, notifState, setNotifState, notifUnread,

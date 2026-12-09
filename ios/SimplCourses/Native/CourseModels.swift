@@ -464,6 +464,10 @@ struct CourseGradesData: Codable {
     var weighted: Bool?
     var target: String?
     var scale: [ScaleStep]
+    /// (2.99.158) As GradeRow's: where the scale comes from, in words, and what the student's own cutoffs give way to.
+    var scaleFrom: String?
+    var scaleWords: String?
+    var scaleBack: String?
     var groups: [CGGroup]
     var rows: [CGRow]
     var gpa: Double?

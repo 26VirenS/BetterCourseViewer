@@ -2593,6 +2593,14 @@ try {
   await page.waitForSelector(`.bcv-gpa__panel[data-course="${hiddenId}"] .bcv-gr__total`, { timeout: 5000 });
   const pnHidden = await panelAt();
   check(pnHidden.course === hiddenId && (await page.$$('.bcv-gpa__tile.is-on')).length === 1 && /Hidden$/.test((await texts('.bcv-gpa__tile.is-on'))[0]), `a tile pressed shows its course under the bar: ${JSON.stringify(pnHidden)}`);
+  // (2.99.158) a course with its own grading scheme in Canvas (WRI 010: A from 94, D− from 61, no A+) is lettered on it
+  // without the student entering anything — the scale says where it came from, the target offers its letters
+  await page.click('.bcv-gpa__tile[data-course="105"]');
+  await page.waitForSelector('.bcv-gpa__panel[data-course="105"] .bcv-gr__total', { timeout: 5000 });
+  await page.click('.bcv-gpa__panel .bcv-scale__toggle');
+  await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__panel .bcv-sbar__knob').length > 0, null, { timeout: 5000 });
+  const wri = await page.evaluate(() => { const p = document.querySelector('.bcv-gpa__panel'); return { src: p.querySelector('.bcv-scale .bcv-gpa-detail__hsub')?.textContent, opts: [...p.querySelector('.bcv-gr__target').options].map((o) => o.text).join(' '), letter: p.querySelector('.bcv-gr__letter')?.textContent, cuts: [...p.querySelectorAll('.bcv-sbar__knob')].map((k) => `${k.querySelector('.bcv-sbar__flag').textContent}${k.getAttribute('aria-valuenow')}`).join(' ') }; });
+  check(wri.src === 'The course’s scale, from its teacher' && wri.opts === 'A A− B+ B B− C+ C C− D+ D D− Pass/Fail' && wri.letter === 'A' && wri.cuts === 'A94 A−90 B+87 B84 B−80 C+77 C74 C−70 D+67 D64 D−61', `a course with its own scheme in Canvas is lettered on it, unasked: ${JSON.stringify(wri)}`);
   await page.click('.bcv-gpa__tile');
   await page.waitForSelector(`.bcv-gpa__panel[data-course="${gpaBar.first}"] .bcv-gr__total`, { timeout: 5000 });
   // a course saved as pass/fail (the setup's switch, P/F in place of a letter): its target says so, its score still shows, and the GPA leaves it out
@@ -2683,7 +2691,7 @@ try {
   await page.waitForTimeout(150);
   const sb0 = await sbarAt();
   const ppt = sb0.lane.width / 50; // (the bar runs 50% to 100%)
-  check(sb0.knobs.map((k) => k.l).join(' ') === 'A+ A A− B+ B B− C+ C C− D' && sb0.knobs.map((k) => k.v).join(' ') === '97 93 90 87 83 80 77 73 70 60' && sb0.knobs.every((k, i) => k.up === (i % 2 === 0) && (i === 0 || k.x < sb0.knobs[i - 1].x)) && sb0.knobs.every((k) => Math.abs(k.y - sb0.knobs[0].y) <= 1) && Math.abs(sb0.knobs[0].x - (sb0.lane.left + ppt * 47)) <= 2 && sb0.segs === 11 && sb0.ticks === '50% 60% 70% 80% 90% 100%' && sb0.tray === null && sb0.idle,
+  check(sb0.knobs.map((k) => k.l).join(' ') === 'A+ A A− B+ B B− C+ C C− D+ D D−' && sb0.knobs.map((k) => k.v).join(' ') === '97 93 90 87 83 80 77 73 70 67 63 60' && sb0.knobs.every((k, i) => k.up === (i % 2 === 0) && (i === 0 || k.x < sb0.knobs[i - 1].x)) && sb0.knobs.every((k) => Math.abs(k.y - sb0.knobs[0].y) <= 1) && Math.abs(sb0.knobs[0].x - (sb0.lane.left + ppt * 47)) <= 2 && sb0.segs === 13 && sb0.ticks === '50% 60% 70% 80% 90% 100%' && sb0.tray === null && sb0.idle,
     `the scale on a bar: a handle on each cutoff, A+ furthest right, the letters' flags above and below in turn, 50% to 100% along it: ${JSON.stringify({ knobs: sb0.knobs.map((k) => `${k.l}${k.v}${k.up ? '^' : 'v'}@${k.x}`), segs: sb0.segs, ticks: sb0.ticks, tray: sb0.tray })}`);
   await shot(page, '16y-grading-scale-bar');
   // A slid a point left: it starts at 92, the field says so; held between A+ and A− however far it is pulled
@@ -2709,9 +2717,9 @@ try {
   await page.mouse.move(kAp.x, kAp.y + 55, { steps: 3 });
   const offing = await page.evaluate(() => ({ off: !!document.querySelector('.bcv-gpa__panel .bcv-sbar__knob.is-off'), hint: document.querySelector('.bcv-gpa__panel .bcv-sbar__hint').textContent }));
   await page.mouse.up();
-  await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__panel .bcv-sbar__knob').length === 9, null, { timeout: 3000 });
+  await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__panel .bcv-sbar__knob').length === 11, null, { timeout: 3000 });
   const sb2 = await sbarAt();
-  check(offing.off && offing.hint === 'Let go to take A+ off the scale.' && sb2.knobs.map((k) => k.l).join(' ') === 'A A− B+ B B− C+ C C− D' && sb2.tray === 'A+' && sb2.segs === 10, `A+ dragged off the bar leaves the scale (the bar said it would) and waits in the tray: ${JSON.stringify({ offing, knobs: sb2.knobs.map((k) => k.l).join(' '), tray: sb2.tray })}`);
+  check(offing.off && offing.hint === 'Let go to take A+ off the scale.' && sb2.knobs.map((k) => k.l).join(' ') === 'A A− B+ B B− C+ C C− D+ D D−' && sb2.tray === 'A+' && sb2.segs === 12, `A+ dragged off the bar leaves the scale (the bar said it would) and waits in the tray: ${JSON.stringify({ offing, knobs: sb2.knobs.map((k) => k.l).join(' '), tray: sb2.tray })}`);
   // the keys: B+ two half points up, then Delete takes it off; the tray's B+ puts it back at its usual 87
   await page.focus('.bcv-gpa__panel .bcv-sbar__knob[data-letter="B+"]');
   await page.keyboard.press('ArrowRight');
@@ -2722,7 +2730,7 @@ try {
   await page.click('.bcv-gpa__panel .bcv-sbar__add[data-letter="B+"]');
   const sb4 = await sbarAt();
   const backFocus = await page.evaluate(() => document.activeElement?.dataset?.letter);
-  check(bUp.v === 88 && /^B\+ from 88% to under 90%$/.test(bUp.text) && sb3.knobs.length === 8 && sb3.tray === 'A+ B+' && sb4.knobs.find((k) => k.l === 'B+')?.v === 87 && sb4.tray === 'A+' && backFocus === 'B+', `arrow keys move a handle by half points, Delete takes its letter off, and the tray puts it back where it usually starts: ${JSON.stringify({ bUp: bUp.text, after: sb3.tray, back: sb4.knobs.map((k) => `${k.l}${k.v}`).join(' '), backFocus })}`);
+  check(bUp.v === 88 && /^B\+ from 88% to under 90%$/.test(bUp.text) && sb3.knobs.length === 10 && sb3.tray === 'A+ B+' && sb4.knobs.find((k) => k.l === 'B+')?.v === 87 && sb4.tray === 'A+' && backFocus === 'B+', `arrow keys move a handle by half points, Delete takes its letter off, and the tray puts it back where it usually starts: ${JSON.stringify({ bUp: bUp.text, after: sb3.tray, back: sb4.knobs.map((k) => `${k.l}${k.v}`).join(' '), backFocus })}`);
   // the field: A− typed to 91; a figure past A is refused and the field goes back
   await page.focus('.bcv-gpa__panel .bcv-sbar__knob[data-letter="A-"]');
   await page.fill('.bcv-gpa__panel .bcv-sbar__in', '91');
@@ -2733,10 +2741,10 @@ try {
   check(typed.knobs.find((k) => k.l === 'A−').v === 91 && typed.field === '91' && /A− needs a cutoff over 87% and under 92%/.test((await texts('.bcv-toast')).join(' ')), `a cutoff typed in the field moves its handle, and one past its neighbours is refused: ${JSON.stringify({ field: typed.field, toasts: await texts('.bcv-toast') })}`);
   // saved: 92.4% is an A on it now, the target (A) at 92, nothing above it to raise it to; Standard scale lets it all go
   await page.click('.bcv-gpa__panel .bcv-scale__actions .bcv-btn--primary');
-  await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A' && /Your instructor/.test(document.querySelector('.bcv-gpa__panel .bcv-scale .bcv-gpa-detail__hsub')?.textContent || ''), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A' && /^Your own cutoffs$/.test(document.querySelector('.bcv-gpa__panel .bcv-scale .bcv-gpa-detail__hsub')?.textContent || ''), null, { timeout: 5000 });
   const savedScale = Object.values(await scalePrefs())[0];
   const tgt = await page.$eval('.bcv-gpa__panel .bcv-gr__target', (e) => ({ val: e.selectedOptions[0]?.text, opts: [...e.options].map((o) => o.text).join(' ') }));
-  check(Object.entries({ 'A+': null, A: 92, 'A-': 91, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, D: 60 }).every(([k, v]) => savedScale?.[k] === v) && Object.keys(savedScale).length === 10 && tgt.val === 'A' && !/A\+/.test(tgt.opts) && /^F26-MATH 021 20 MATH-021-20 92\.4% A$/.test((await texts('.bcv-gpa__tile'))[0]), `the scale saved, A+ off it: the course is an A, its target A from 92% with nothing above it, the card behind the same: ${JSON.stringify({ savedScale, tgt, tile: (await texts('.bcv-gpa__tile'))[0] })}`);
+  check(Object.entries({ 'A+': null, A: 92, 'A-': 91, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, 'D+': 67, D: 63, 'D-': 60 }).every(([k, v]) => savedScale?.[k] === v) && Object.keys(savedScale).length === 12 && tgt.val === 'A' && !/A\+/.test(tgt.opts) && /^F26-MATH 021 20 MATH-021-20 92\.4% A$/.test((await texts('.bcv-gpa__tile'))[0]), `the scale saved, A+ off it: the course is an A, its target A from 92% with nothing above it, the card behind the same: ${JSON.stringify({ savedScale, tgt, tile: (await texts('.bcv-gpa__tile'))[0] })}`);
   await page.locator('.bcv-gpa__panel .bcv-scale__actions .bcv-btn', { hasText: 'Standard scale' }).click();
   await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A−', null, { timeout: 5000 });
   check(!Object.keys(await scalePrefs()).length && /^F26-MATH 021 20 MATH-021-20 92\.4% A−$/.test((await texts('.bcv-gpa__tile'))[0]), `Standard scale lets the course's own go: A− again: ${(await texts('.bcv-gpa__tile'))[0]}`);
@@ -2796,7 +2804,7 @@ try {
   await page.click('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"]');
   await page.click('.bcv-gpa-set__foot .bcv-btn');
   await page.waitForFunction(() => !document.querySelector('.bcv-gpa-set') && document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A−', null, { timeout: 5000 });
-  check(usualBack === 'A+ A B+ B B- C+ C C- D' && !(await readPrefs())?.gradeScales?.['*'], `the sheet opens on the scale saved (A− still off), and switched off it lets it go: the card's A− again: ${usualBack}`);
+  check(usualBack === 'A+ A B+ B B- C+ C C- D+ D D-' && !(await readPrefs())?.gradeScales?.['*'], `the sheet opens on the scale saved (A− still off), and switched off it lets it go: the card's A− again: ${usualBack}`);
   // ---- past points on the trend: a day (or a term) and a GPA by hand, or a CSV of them, on the sheet ----
   // tracking keeps one snapshot a day from today; what came before goes on the chart from the sheet's
   // own History section, and the chart then spreads eight points across the whole, the first and the last always
@@ -8809,7 +8817,7 @@ try {
     await ntPicks[0].$eval('.bcv-picker', (e) => e.click());
     await page.click('.bcv-picker__list .bcv-picker__opt[data-value="101"]');
     check(await eventually(() => raw('.bcv-need__pick .bcv-picker__label').then((t) => t[1] === 'Midterm 2 · 28.5%' && t[2] === 'A · 93%'), 8000) && (await ntField('now')) === '92.4' && (await ntField('worth')) === '28.5' && (await ntField('goal')) === '93', `MATH picked: the current score from Canvas, the heaviest ungraded piece with its share worked out from the group weight and points, the next letter up as the goal (${(await raw('.bcv-need__pick .bcv-picker__label')).join(' | ')})`);
-    check((await texts('.bcv-need__big'))[0] === '95%' && (await texts('.bcv-need__line'))[0] === 'on Midterm 2 to finish with an A (93%).' && (await texts('.bcv-need__grid .bcv-tool__hint'))[1] === "Midterms is 57% of the grade; this is 100 points of the group's 200." && (await texts('.bcv-need__row')).join(' | ') === 'A+ out of reach | A 95% | A− 84% | B+ 74% | B 60% | B− 49% | C+ 39% | C 25% | C− 14% | D already there', `the answer: 95% on Midterm 2 for an A, the piece's share explained, and every letter's price under it (${(await texts('.bcv-need__row')).join(' | ')})`);
+    check((await texts('.bcv-need__big'))[0] === '95%' && (await texts('.bcv-need__line'))[0] === 'on Midterm 2 to finish with an A (93%).' && (await texts('.bcv-need__grid .bcv-tool__hint'))[1] === "Midterms is 57% of the grade; this is 100 points of the group's 200." && (await texts('.bcv-need__row')).join(' | ') === 'A+ out of reach | A 95% | A− 84% | B+ 74% | B 60% | B− 49% | C+ 39% | C 25% | C− 14% | D+ 4% | D already there', `the answer: 95% on Midterm 2 for an A, the piece's share explained, and every letter's price under it (${(await texts('.bcv-need__row')).join(' | ')})`);
     await shot(page, '41-grade-needed');
     await ntPicks[1].$eval('.bcv-picker', (e) => e.click());
     // (the open list's alone: the course list picked from a moment ago is still on its way out — its exit plays, under

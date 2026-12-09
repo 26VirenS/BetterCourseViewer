@@ -340,7 +340,8 @@ try {
 
   await page.goto(`${BASE}/d2l/home/31001`);
   await drawn();
-  const course = await mainText();
+  // (2.99.158: the course's name is in the top bar now — a course's pages have no head bar of their own)
+  const course = `${await mainText()} ${await page.evaluate(() => document.getElementById('bcv-toptitle')?.textContent || '')}`;
   check(/BIO 110: Cells and Systems/.test(course) && /Classlist/.test(course) && /Content/.test(course) && (await state()).path === '/d2l/home/31001', 'a course’s homepage is the course, with Brightspace’s section names');
   await shot('course');
 
