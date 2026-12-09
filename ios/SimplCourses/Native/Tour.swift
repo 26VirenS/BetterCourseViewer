@@ -773,7 +773,7 @@ enum TourFinder {
 
     /// The tab bar's n-th tab (0 Today, 1 Courses, …), Search apart: its buttons wherever they are (an iPad's tab bar is
     /// at the top, and not UIKit's UITabBar), else the one named `label`.
-    static func tab(_ n: Int, named label: String = "Courses", in window: UIWindow, log: Bool) -> CGRect? {
+    static func tab(_ n: Int, named label: String = "Courses & Groups", in window: UIWindow, log: Bool) -> CGRect? {
         let root: UIView = window // (all of it: on the iPhone Duo the tabs are in its rail, outside the app's own view)
         if log { writeTabs(root, in: window) }
         var frames: [CGRect] = []
@@ -869,7 +869,7 @@ enum TourFinder {
             guard lines.count < 80 else { return }
             for s in v.subviews where !s.isHidden && s.alpha > 0.01 {
                 let kind = name(s)
-                if kind.contains("Tab") || s.accessibilityLabel == "Courses" {
+                if kind.contains("Tab") || s.accessibilityLabel == "Courses & Groups" {
                     let f = s.convert(s.bounds, to: window)
                     lines.append("\(kind) [\(s.accessibilityLabel ?? "")] \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))")
                 }

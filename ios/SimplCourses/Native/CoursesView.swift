@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// Courses: the selected courses, each with its colour, its score, its unread announcements and how much
-/// is handed in; a swipe (or a long press) to give one a nickname.
+/// Courses & Groups: the selected courses, each with its colour, its score, its unread announcements and how much
+/// is handed in; a swipe (or a long press) to give one a nickname. (Build 80) The student's groups under them (they were
+/// in the account menu), the past ones a row away.
 struct CoursesView: View {
     @EnvironmentObject private var engine: Engine
     @State private var data: CoursesData?
+    @State private var groups: GroupsData?
     @State private var progress: [String: CourseProgress] = [:]
     @State private var error: String?
     @State private var naming: CourseRow?
@@ -45,6 +47,12 @@ struct CoursesView: View {
                     Section {
                         Button { choose() } label: { Label("Choose Courses…", systemImage: "checklist") }
                     }
+                    if let g = groups, !g.current.isEmpty || !g.past.isEmpty {
+                        Section("Groups") {
+                            ForEach(g.current) { r in groupRow(r) }
+                            if !g.past.isEmpty { pastGroupsRow(g.past.count) }
+                        }
+                    }
                 }
                 .listStyle(.insetGrouped)
                 .refreshable { await load(force: true) }
@@ -52,7 +60,7 @@ struct CoursesView: View {
                 LoadState(error: error) { Task { await load() } }
             }
         }
-        .navigationTitle("Courses")
+        .navigationTitle("Courses & Groups")
         // (1.9) Choose Courses, first in the bar's capsule
         .shellToolbar(menu: AnyView(
             Button { choose() } label: { Image(systemName: "checklist") }
@@ -125,6 +133,13 @@ struct CoursesView: View {
                 Button { choose() } label: { Label("Choose Courses…", systemImage: "checklist") } // (1.9)
                     .padding(.horizontal, 8)
                     .padding(.top, 4)
+                if let g = groups, !g.current.isEmpty || !g.past.isEmpty {
+                    Text("Groups").font(.title3.weight(.semibold)).padding(.horizontal, 8).padding(.top, 18)
+                    LazyVGrid(columns: wideColumns(minimum: 260), spacing: 14) {
+                        ForEach(g.current) { r in groupCard { groupRow(r) } }
+                        if !g.past.isEmpty { groupCard { pastGroupsRow(g.past.count) } }
+                    }
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -146,6 +161,44 @@ struct CoursesView: View {
         }
         .buttonStyle(.plain)
         .contextMenu { menu(c) }
+    }
+
+    /// (Build 80) A group: opens its own home.
+    private func groupRow(_ g: GroupRow) -> some View {
+        Button {
+            Haptics.tap()
+            engine.push(.group(id: g.id))
+        } label: {
+            InfoRow(title: g.name, sub: g.sub, symbol: "person.3.fill", tint: Color(hex: g.color)) {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The groups of terms gone by, a row away (the Groups list, current and past).
+    private func pastGroupsRow(_ n: Int) -> some View {
+        Button {
+            Haptics.tap()
+            engine.push(.groups)
+        } label: {
+            InfoRow(title: "Past Groups", sub: n == 1 ? "1 group" : "\(n) groups", symbol: "clock.arrow.circlepath", tint: .gray) {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func groupCard<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        content()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func row(_ c: CourseRow) -> some View {
@@ -210,11 +263,15 @@ struct CoursesView: View {
         // (1.9) what it showed last time, at once
         if data == nil { data = engine.saved("courses", as: CoursesData.self) }
         if progress.isEmpty, let p = engine.saved("coursesProgress", as: [String: CourseProgress].self) { progress = p }
+        if groups == nil, !engine.onBrightspace { groups = engine.saved("groups", as: GroupsData.self) } // (Brightspace has no groups here)
         do {
             data = try await engine.fetch("courses", as: CoursesData.self)
             error = nil
             if let p = try? await engine.fetch("coursesProgress", as: [String: CourseProgress].self) {
                 withAnimation { progress = p }
+            }
+            if !engine.onBrightspace, let g = try? await engine.fetch("groups", as: GroupsData.self) {
+                withAnimation { groups = g }
             }
         } catch {
             if data == nil { self.error = error.localizedDescription }

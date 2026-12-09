@@ -173,7 +173,7 @@ struct NativeShell: View {
             Tab("Today", systemImage: "sun.max.fill", value: AppTab.today) {
                 stack(.today) { TodayView() }
             }
-            Tab("Courses", systemImage: "books.vertical.fill", value: AppTab.courses) {
+            Tab("Courses & Groups", systemImage: "books.vertical.fill", value: AppTab.courses) { // (build 80: the groups under the courses)
                 stack(.courses) { CoursesView() }
             }
             Tab("To Do", systemImage: "checklist", value: AppTab.todo) {
@@ -741,9 +741,9 @@ extension View {
     func shellToolbar(bell: Bool = false, calendar: Bool = false, add: (() -> Void)? = nil, menu: AnyView? = nil) -> some View { modifier(ShellToolbar(bell: bell, calendar: calendar, add: add, menu: menu)) }
 }
 
-/// What the web interface kept under the avatar on a phone (Groups, Settings, What's New, the Canvas profile, Sign out),
-/// as Apple's own menu. (No light/dark switch: the phone's own setting rules, 1.4.) (build 80: the Inbox is a button of
-/// its own beside the bell.)
+/// What the web interface kept under the avatar on a phone (Settings, What's New, the Canvas profile, Sign out), as Apple's
+/// own menu. (No light/dark switch: the phone's own setting rules, 1.4.) (build 80: the Inbox is a button of its own
+/// beside the bell, and the groups are under the courses.)
 struct AccountMenu: View {
     var size: CGFloat = 30
     /// (Build 48) A bar button of the system's own, its picture an image (on the Duo's rail, AccountPicture): iOS moves
@@ -776,13 +776,8 @@ struct AccountMenu: View {
     @ViewBuilder
     private var items: some View {
         let me = engine.snapshot?.me
+        // (build 80: the Inbox beside the bell, the groups under the courses — neither here now; no Tools on the iPhone yet, 1.2)
         Section(me.map { "\($0.name)\($0.email.map { "\n\($0)" } ?? "")" } ?? "Account") {
-            if !engine.onBrightspace { // (Brightspace has no groups here, 2.99.22)
-                Button { engine.push(.groups) } label: { Label("Groups", systemImage: "person.3") }
-            }
-            // (no Tools on the iPhone yet, 1.2)
-        }
-        Section {
             // (1.9) everything read afresh from the school, whatever screen is showing
             Button { Task { await engine.forceRefresh() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
             Button { session.showSettings = true } label: { Label("Settings", systemImage: "gearshape") }
