@@ -11,6 +11,8 @@ struct CardSection<Content: View, Accessory: View>: View {
     /// (courses-35) How many it holds, right after the heading (PageSection.count).
     var count: Int? = nil
     var padding: CGFloat = 10
+    /// (1.3.232) A colour for the card's ground (a grade group's, in place of a dot on each of its rows).
+    var tint: Color? = nil
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var content: () -> Content
 
@@ -21,7 +23,7 @@ struct CardSection<Content: View, Accessory: View>: View {
             VStack(alignment: .leading, spacing: 0) { content() }
                 .padding(padding)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
+                .card(tint: tint)
                 .background {
                     // (1.3) where its card starts, for a column beside the list to line up with the first one
                     if let topSpace {
@@ -55,8 +57,8 @@ extension EnvironmentValues {
 }
 
 extension CardSection where Accessory == EmptyView {
-    init(title: String, trailing: String? = nil, count: Int? = nil, padding: CGFloat = 10, @ViewBuilder content: @escaping () -> Content) {
-        self.init(title: title, trailing: trailing, count: count, padding: padding, accessory: { EmptyView() }, content: content)
+    init(title: String, trailing: String? = nil, count: Int? = nil, padding: CGFloat = 10, tint: Color? = nil, @ViewBuilder content: @escaping () -> Content) {
+        self.init(title: title, trailing: trailing, count: count, padding: padding, tint: tint, accessory: { EmptyView() }, content: content)
     }
 }
 

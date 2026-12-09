@@ -243,7 +243,12 @@ struct GradesView: View {
                     }
                     .padding(8)
                     .card()
-                    GradeCourseDetail(row: shown, scale: d.scale, wide: split)
+                    // (1.3.232) the course picked, under the bar, as its own Grades shows it — the rings with its figure,
+                    // letter and target, What-If, its groups, and each group's work on a card of its colour — not a
+                    // summary with a way through to it
+                    CourseGradesView(courseId: shown.id, embedded: true)
+                        .id(shown.id)
+                    GradePanelActions(row: shown, scale: d.scale)
                 }
             }
         }
@@ -424,100 +429,17 @@ struct GradesView: View {
     }
 }
 
-/// (1.2) The course picked beside the list on a wide window, in one card: its rings, score and letter and its target;
-/// each of its groups with its weight and score; then its latest grades and what is still to be graded, each opening
-/// its assignment. Its own Grades — every assignment, What-If — and its home are a click away.
-private struct GradeCourseDetail: View {
+/// (1.3.232) Under the course shown on the Grades page (its grades are the course's own view over it): the way to the
+/// course itself, and its grading scale.
+private struct GradePanelActions: View {
     let row: GradeRow
     let scale: [ScaleStep]
-    /// (1.3.231) The page wide enough for the groups and what is not graded yet side by side.
-    var wide = true
     @EnvironmentObject private var engine: Engine
-    @State private var detail: CourseGradesData?
-    @State private var detailFor: String?
-    @State private var failed = false
     @State private var editingScale = false
 
-    private static let firstShown = 8
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            header
-            actions
-            Divider()
-            if wide {
-                HStack(alignment: .top, spacing: 32) {
-                    groups
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    work
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
-            } else {
-                groups
-                Divider()
-                work
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .card()
-        .task(id: "\(row.id)|\(engine.dataVersion)") { await load() }
-    }
-
-    private var color: Color { Color(hex: row.color) }
-
-    private var header: some View {
-        let bands = NestedRings.bands(total: row.pct, color: color, groups: row.cats.map { (pct: $0.pct, color: $0.color) }, limit: 4)
-        return HStack(alignment: .center, spacing: 22) {
-            NestedRings(bands: bands, outerWidth: 11, innerWidth: 7, gap: 2.5, key: "grades-detail:\(row.id)")
-                .frame(width: 124, height: 124)
-                .tourSpot(.gradeRing)
-                .onHover { on in if on { MacTour.shared.did(.ringHover) } }
-            VStack(alignment: .leading, spacing: 5) {
-                Text(row.code)
-                    .font(.sTitle2)
-                    .lineLimit(2)
-                    .textSelection(.enabled)
-                if let name = GradesView.secondName(row) {
-                    Text(name)
-                        .font(.sBody)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(row.pctText)
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(row.pct == nil ? .secondary : .primary)
-                        .contentTransition(.numericText(value: row.pct ?? 0))
-                    if let l = row.letter { LetterChip(letter: l) }
-                    if let why = GradesView.why(row) { WhyNote(text: why, hidden: row.hidden == true) }
-                    if let t = row.target {
-                        Text("Target \(t)")
-                            .font(.sCallout)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Text(GradesView.gradedLine(row))
-                    .font(.sCallout)
-                    .foregroundStyle(.tertiary)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var actions: some View {
         GlassGroup(spacing: 10) {
             HStack(spacing: 10) {
-                Button {
-                    engine.go(.section("courses/\(row.id)", "grades"))
-                } label: {
-                    Label("Every Grade & What-If", systemImage: "wand.and.stars")
-                }
-                .glassButton(prominent: true)
-                .tourSpot(.gradeDetails)
-                .help("Every assignment’s grade, and scores to try")
                 Button {
                     engine.go(.home("courses/\(row.id)"))
                 } label: {
@@ -540,129 +462,27 @@ private struct GradeCourseDetail: View {
             GradingScaleSheet(courseID: row.id, course: row.code, scale: row.scale ?? scale, own: row.ownScale == true)
         }
     }
+}
 
-    /// Every group, with its weight and score (the four the rings show until the course's own are read).
-    @ViewBuilder
-    private var groups: some View {
-        VStack(alignment: .leading, spacing: 11) {
-            CardHeading(text: "Assignment Groups", trailing: detail?.weighted == true ? "Weighted" : nil)
-            if let d = detail, !d.groups.isEmpty {
-                let colors = gradeGroupColors(d.groups)
-                if d.weighted == true {
-                    GradeWeightBar(groups: d.groups, colors: colors).padding(.bottom, 2)
-                }
-                ForEach(d.groups) { g in
-                    CategoryLine(name: g.name, weight: g.weightText, value: g.value, pct: g.pct, color: colors[g.id] ?? Color.secondary, key: "grades-detail:\(row.id)#\(g.id)")
-                }
-            } else if row.cats.isEmpty {
-                Text("No graded groups yet.")
-                    .font(.sCallout)
-                    .foregroundStyle(.tertiary)
-            } else {
-                let colors = gradeCategoryColors(row.cats)
-                ForEach(Array(row.cats.enumerated()), id: \.offset) { i, cat in
-                    CategoryLine(name: cat.label, weight: cat.weight, value: cat.value, pct: cat.pct, color: colors[i], key: "grades:\(row.id)#cat\(i)")
-                }
-            }
-        }
-    }
+/// (1.3.232) A screen's title, subtitle, toolbar and open clock — on its own screen only (the course's grades shown under
+/// the Grades page's bar has none of its own).
+private struct ScreenChrome<T: ToolbarContent>: ViewModifier {
+    let on: Bool
+    let title: String
+    let subtitle: String
+    let ready: Bool
+    let source: String
+    @ToolbarContentBuilder let toolbar: () -> T
 
-    /// What is still to be graded, soonest first. (1.3.231: no list of the latest grades — every grade is in Every Grade &
-    /// What-If.)
-    @ViewBuilder
-    private var work: some View {
-        if let d = detail {
-            let waiting = d.rows.filter { $0.added != true && $0.earned == nil && $0.counted != false }.sorted { ($0.due ?? "9999") < ($1.due ?? "9999") }
-            VStack(alignment: .leading, spacing: 6) {
-                CardHeading(text: "Not Graded Yet", trailing: waiting.count > GradeCourseDetail.firstShown ? "\(GradeCourseDetail.firstShown) of \(waiting.count)" : nil)
-                if waiting.isEmpty {
-                    Text("Everything with points has a grade.")
-                        .font(.sCallout)
-                        .foregroundStyle(.tertiary)
-                } else {
-                    lines(Array(waiting.prefix(GradeCourseDetail.firstShown)), d, colors: gradeGroupColors(d.groups))
-                }
-            }
-        } else if failed {
-            EmptyNote(text: "This course’s assignments could not be read.", symbol: "exclamationmark.triangle")
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .navigationTitle(title)
+                .navigationSubtitle(subtitle)
+                .openTimed("Course grades", ready: ready, source: source)
+                .toolbar(content: toolbar)
         } else {
-            ProgressView()
-                .controlSize(.small)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
-        }
-    }
-
-    private func lines(_ rows: [CGRow], _ d: CourseGradesData, colors: [String: Color]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-                if i > 0 { RowDivider(inset: 29) }
-                line(r, d, color: colors[r.groupId] ?? color)
-            }
-        }
-        .padding(.horizontal, -8) // (the rows' words line up with the card's, their wash reaching into its margin)
-    }
-
-    private func line(_ r: CGRow, _ d: CourseGradesData, color: Color) -> some View {
-        let group = d.groups.first(where: { $0.id == r.groupId })?.name
-        let facts = [group, r.dueText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        let badge = (r.badge ?? "").isEmpty ? nil : r.badge
-        return RowLink {
-            if let u = r.url { engine.go(u, title: r.name) }
-        } label: {
-            HStack(spacing: 12) {
-                Circle()
-                    .fill(color)
-                    .frame(width: 9, height: 9)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(r.name)
-                        .font(.sBody)
-                        .lineLimit(1)
-                        .foregroundStyle(r.dropped == true ? .secondary : .primary)
-                    if !facts.isEmpty {
-                        Text(facts)
-                            .font(.sFootnote)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 8)
-                if let badge { StatusChip(text: badge, tone: CourseGradesView.tone(badge)) }
-                if let l = gradeLetter(r, scale: d.scale.isEmpty ? scale : d.scale) { LetterChip(letter: l) }
-                Text(r.scoreText)
-                    .font(.sBody.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(r.effective == nil ? Color.secondary : Color.primary)
-                    .frame(minWidth: 76, alignment: .trailing)
-            }
-        }
-        .contextMenu {
-            if let u = r.url {
-                Button("Open Assignment") { engine.go(u, title: r.name) }
-                Divider()
-                Button("Open in \(engine.lmsName)") { engine.openWebScreen(u, title: r.name) }
-                Button("Copy Link") { if let x = engine.absolute(u) { copyToPasteboard(x.absoluteString) } }
-            }
-        }
-    }
-
-    private func load() async {
-        let id = row.id
-        if detailFor != id {
-            detail = nil
-            failed = false
-        }
-        do {
-            let d = try await engine.call("courseGrades", ["id": id], as: CourseGradesData.self)
-            guard !Task.isCancelled else { return }
-            withAnimation(Motion.gentle) {
-                detail = d
-                detailFor = id
-                failed = false
-            }
-        } catch {
-            guard !Task.isCancelled else { return }
-            if detail == nil { failed = true }
+            content
         }
     }
 }
@@ -911,11 +731,6 @@ struct GradeWeightBar: View {
                     .lineLimit(1)
             }
             .transition(.opacity)
-        } else if parts.contains(where: { $0.graded != true }) {
-            Text("A dashed part is a group with nothing graded yet.")
-                .font(.sFootnote)
-                .foregroundStyle(.tertiary)
-                .transition(.opacity)
         }
     }
 
@@ -936,8 +751,7 @@ private struct CategoryLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
-                Circle().fill(color).frame(width: 9, height: 9)
-                Text(name)
+                Text(name) // (1.3.232: no dot — the bar under it is the group's colour)
                     .font(.sBody)
                     .lineLimit(1)
                 Spacer(minLength: 6)
@@ -1134,15 +948,35 @@ struct CourseGradesView: View {
     /// the last row ends above the bar said on the console (WhatIfFootProbe).
     private static let footShot = UserDefaults.standard.bool(forKey: "SimplWhatIfFoot")
     @FocusState private var focused: String?
+    /// (1.3.232) Shown under the Grades page's course bar: the cards and the groups' work alone — no page of its own,
+    /// no heading, no toolbar or title, no What-If bar at the window's foot (the total's card says it).
+    let embedded: Bool
 
     // (written out: the state above is of this file's own types, which would keep a synthesized one in this file)
-    init(courseId: String) {
+    init(courseId: String, embedded: Bool = false) {
         self.courseId = courseId
+        self.embedded = embedded
     }
 
     var body: some View {
         Group {
-            if let d = data {
+            if embedded {
+                if let d = data {
+                    VStack(alignment: .leading, spacing: 22) {
+                        overview(d)
+                        assignments(d)
+                    }
+                    .font(.sBody)
+                } else if error != nil {
+                    LoadState(error: error) { Task { await load(fresh: true) } }
+                        .frame(minHeight: 160)
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 40)
+                }
+            } else if let d = data {
                 Page {
                     ScreenHeading(title: sectionTitle, sub: headline(d), color: Color(hex: d.color))
                     overview(d)
@@ -1165,7 +999,7 @@ struct CourseGradesView: View {
         // (M11) floating over the page's foot, the page leaving room under its last row for it (it was a safe-area
         // inset, which the page's scroll view never made room for)
         .overlay(alignment: .bottom) {
-            if whatIf, let d = data {
+            if whatIf, !embedded, let d = data {
                 WhatIfBar(total: d.totalText, value: d.total, letter: d.letter, gpaIf: d.gpaIf, gpaIfText: d.gpaIfText)
                     .background {
                         GeometryReader { g in
@@ -1177,11 +1011,8 @@ struct CourseGradesView: View {
                     .transition(slide(.bottom))
             }
         }
-        .navigationTitle(sectionTitle)
-        .navigationSubtitle(data?.code ?? "")
-        .openTimed("Course grades", ready: data != nil, source: source)
+        .modifier(ScreenChrome(on: !embedded, title: sectionTitle, subtitle: data?.code ?? "", ready: data != nil, source: source, toolbar: { toolbarItems }))
         .onAppear(perform: seed)
-        .toolbar { toolbarItems }
         .task(id: engine.dataVersion) {
             await load(fresh: true, animated: false)
             // (the screenshot suite: -SimplWhatIf YES turns What-If on once the grades are in, nothing typed. Each copy of the
@@ -1327,27 +1158,14 @@ struct CourseGradesView: View {
         .help("The grade you are aiming for in this course")
     }
 
+    /// (1.3.232) No words about what the figure is ("Canvas's total…", "Final so far…"): the one note kept is the student's
+    /// own weights, which make the figure differ from the school's.
     @ViewBuilder
     private func notes(_ d: CourseGradesData) -> some View {
-        if let note = d.note, !note.isEmpty {
+        if let note = d.note, note.localizedCaseInsensitiveContains("own weights") {
             Text(note)
                 .font(.sCallout)
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        // (planning-2) What-If starts from the LMS's total; where Simpl's own reading of the scores is apart from it,
-        // by how much — so a total that moves once a score is typed is never a surprise
-        if whatIf, let e = PreviewFormat.text(d.estimateNote) {
-            Label(e, systemImage: "info.circle")
-                .font(.sFootnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .transition(slide(.top))
-        }
-        if let f = d.final, !f.isEmpty {
-            Text(f)
-                .font(.sFootnote)
-                .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1388,14 +1206,9 @@ struct CourseGradesView: View {
                     .foregroundStyle(.orange)
                     .frame(width: 26)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("What-If Scores")
-                        .font(.sBody.weight(.semibold))
-                    Text(whatIf ? "Type a score into any assignment, or add one. Nothing is saved." : "Try scores and see where your grade would land.")
-                        .font(.sCallout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("What-If Scores") // (1.3.232: its name alone)
+                    .font(.sBody.weight(.semibold))
+                    .help(whatIf ? "Type a score into any assignment, or add one. Nothing is saved." : "Try scores and see where your grade would land.")
                 Spacer(minLength: 8)
                 Toggle("What-If Scores", isOn: Binding(get: { whatIf }, set: { setWhatIf($0) }))
                     .toggleStyle(.switch)
@@ -1475,7 +1288,8 @@ struct CourseGradesView: View {
 
     private func groupSection(_ g: CGGroup, rows: [CGRow], _ d: CourseGradesData, colors: [String: Color]) -> some View {
         let meta = [g.weightText, g.value].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        return CardSection(title: g.name, trailing: meta) {
+        // (1.3.232) the group's colour the ground of its card, in place of a dot by every row
+        return CardSection(title: g.name, trailing: meta, tint: colors[g.id]) {
             rowList(rows, d, colors: colors, showGroup: false)
             if whatIf {
                 Button { addingTo = g } label: {
@@ -1516,7 +1330,7 @@ struct CourseGradesView: View {
     @ViewBuilder
     private func rowList(_ rows: [CGRow], _ d: CourseGradesData, colors: [String: Color], showGroup: Bool) -> some View {
         ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
-            if i > 0 { RowDivider(inset: 38) }
+            if i > 0 { RowDivider(inset: 8) }
             row(r, d, color: colors[r.groupId] ?? Color(hex: d.color), showGroup: showGroup)
         }
     }
@@ -1542,20 +1356,14 @@ struct CourseGradesView: View {
         let tried = r.hypothetical == true || r.added == true
         let group = showGroup ? d.groups.first(where: { $0.id == r.groupId })?.name : nil
         return HStack(spacing: 12) {
-            // (1.2) the group's colour as a dot, not a tile round the same icon on every row; a what-if one's wand
-            Group {
-                if r.added == true {
-                    Image(systemName: "wand.and.stars")
-                        .font(.sCallout.weight(.semibold))
-                        .foregroundStyle(.orange)
-                } else {
-                    Circle()
-                        .fill(color)
-                        .frame(width: 10, height: 10)
-                }
+            // (1.3.232) no dot: the group's colour is its card's ground. A what-if one keeps its wand
+            if r.added == true {
+                Image(systemName: "wand.and.stars")
+                    .font(.sCallout.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .frame(width: 18)
+                    .accessibilityHidden(true)
             }
-            .frame(width: 18)
-            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(r.name)
                     .font(.sBody)
