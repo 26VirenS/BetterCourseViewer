@@ -732,8 +732,8 @@ try {
   if (wideDash) check(!!dashCols && dashCols.side && dashCols.railW >= 338 && dashCols.railW <= 442 && dashCols.top, `the wide Dashboard: the view, and beside it the side column of grades and workload (340–440px): ${JSON.stringify(dashCols)}`);
   // (2.99.41) the Mac's head: a greeting with the first name over today's date, the views and New Task under it; and "Coming up"
   await page.waitForFunction(() => /, Sam$/.test(document.querySelector('.bcv-dash__hello')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
-  const hello = await page.evaluate(() => ({ h1: document.querySelector('.bcv-dash__hello')?.textContent, date: document.querySelector('.bcv-dash__date')?.textContent, bar: [...document.querySelectorAll('.bcv-dash__bar .bcv-seg__btn, .bcv-dash__bar .bcv-dash__new')].map((e) => e.textContent.trim()).join('|'), coming: document.querySelector('.bcv-dash__coming')?.textContent }));
-  check(/^Good (morning|afternoon|evening), Sam$/.test(hello.h1 || '') && /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}$/.test(hello.date || '') && /^List\|Recent activity\|New Task$/.test(hello.bar) && /^Coming up\d+ to do/.test(hello.coming || ''), `the Mac's Dashboard head — a greeting, the date, the views and New Task — and "Coming up" over the list: ${JSON.stringify(hello)}`);
+  const hello = await page.evaluate(() => ({ shown: (() => { const t = document.querySelector('.bcv-dash__title'); return !!t && t.getBoundingClientRect().height > 20; })(), h1: document.querySelector('.bcv-dash__hello')?.textContent, date: document.querySelector('.bcv-dash__date')?.textContent, bar: [...document.querySelectorAll('.bcv-dash__bar .bcv-seg__btn, .bcv-dash__bar .bcv-dash__new')].map((e) => e.textContent.trim()).join('|'), coming: document.querySelector('.bcv-dash__coming')?.textContent }));
+  check(hello.shown && /^Good (morning|afternoon|evening), Sam$/.test(hello.h1 || '') && /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}$/.test(hello.date || '') && /^List\|Recent activity\|New Task$/.test(hello.bar) && /^Coming up\d+ to do/.test(hello.coming || ''), `the Mac's Dashboard head — a greeting, the date, the views and New Task — and "Coming up" over the list: ${JSON.stringify(hello)}`);
   await waitText('.bcv-stats > :nth-child(3) .bcv-stat__value', /^3$/);
   // Overdue: past due with nothing handed in (Canvas's missing flag); work handed in late, scored or still waiting on a grade, is not overdue; the number matches its sheet
   check(/^Overdue\s*1\s*1 not submitted$/i.test(stats[3]), `Overdue counts work past its due date with nothing handed in (late work, scored or awaiting a grade, is not overdue): ${stats[3]}`);
@@ -5655,7 +5655,7 @@ try {
   await page.waitForSelector('#bcv-omni-panel:not([hidden]) .bcv-omni__item', { timeout: 10000 });
   await eventually(async () => (await page.$('.bcv-omni__more')) === null && (await page.$$('.bcv-omni__group')).length >= 2, 12000); // (every source answered)
   const sRes = await page.$$eval('.bcv-omni__group', (gs) => gs.map((g) => `${g.dataset.group}: ${[...g.querySelectorAll('.bcv-omni__t')].map((t) => t.textContent).join(' | ')}`));
-  check(sRes.some((g) => /^Assignments: /.test(g) && /Dis01/.test(g)) && sRes.some((g) => g === 'Wikipedia: dis01 (article) | Theory of dis01') && sRes.every((g) => g.split(': ')[1].split(' | ').every((t) => /dis01/i.test(t))) && sRes[sRes.length - 1].startsWith('Wikipedia:'), `typing lists what Canvas has that matches, in groups, Wikipedia's articles last: ${sRes.join(' · ')}`);
+  check(sRes.some((g) => /^Assignments: /.test(g) && /Dis01/.test(g)) && !sRes.some((g) => g.startsWith('Wikipedia')) && sRes.every((g) => g.split(': ')[1].split(' | ').every((t) => /dis01/i.test(t))), `typing lists what Canvas has that matches, in groups — no Wikipedia (2.99.161): ${sRes.join(' · ')}`);
   check((await curAt()) === 0 && (await page.$eval('.bcv-omni__item.is-cur', (e) => e.getAttribute('aria-selected'))) === 'true', 'the first result is chosen as you type: Enter is optional, a click is one press');
   await page.keyboard.press('ArrowDown');
   check((await curAt()) === 1, 'the arrows walk the results');
@@ -5673,52 +5673,28 @@ try {
       selOn: sel ? rows.findIndex((r) => Math.abs(r.getBoundingClientRect().top - sel.top) < 2) : -1,
     };
   });
-  const r2 = (await page.$$('#bcv-omni-panel .bcv-omni__item'))[2];
+  const r2 = (await page.$$('#bcv-omni-panel .bcv-omni__item'))[1]; // (2.99.161: two rows now — no Wikipedia under them)
   const b2 = await r2.boundingBox();
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2, { steps: 4 });
-  const hoverOn = await eventually(async () => { const o = await oneLit(); return o.cur === 2 && o.selOn === 2; }, 3000);
+  const hoverOn = await eventually(async () => { const o = await oneLit(); return o.cur === 1 && o.selOn === 1; }, 3000);
   const o1 = await oneLit();
   await shot(page, '15h-one-highlight');
-  check(!!hoverOn && o1.shaded.length === 0 && o1.acts.every((i) => i === 2), `the mouse moving onto a row makes it the chosen one: one highlight, gliding to it: ${JSON.stringify(o1)}`);
+  check(!!hoverOn && o1.shaded.length === 0 && o1.acts.every((i) => i === 1), `the mouse moving onto a row makes it the chosen one: one highlight, gliding to it: ${JSON.stringify(o1)}`);
   await page.keyboard.press('ArrowUp');
-  const hoverOff = await eventually(async () => { const o = await oneLit(); return o.cur === 1 && o.selOn === 1; }, 3000);
+  const hoverOff = await eventually(async () => { const o = await oneLit(); return o.cur === 0 && o.selOn === 0; }, 3000);
   const o2 = await oneLit();
-  check(!!hoverOff && o2.shaded.length === 0 && !o2.acts.includes(2), `the arrows take it on from there; the row the mouse rests on keeps no second highlight: ${JSON.stringify(o2)}`);
-  await page.keyboard.press('ArrowUp');
+  check(!!hoverOff && o2.shaded.length === 0 && !o2.acts.includes(1), `the arrows take it on from there; the row the mouse rests on keeps no second highlight: ${JSON.stringify(o2)}`);
   await page.keyboard.press('Enter');
   await page.waitForSelector('.bcv-detail__title', { timeout: 10000 });
   check(/\/courses\/\d+\/assignments\/\d+$/.test(page.url()) && /Dis01/.test((await texts('.bcv-detail__title'))[0]) && !(await page.$('#bcv-omni-panel:not([hidden])')), `Enter opens the one chosen, the assignment, in place: ${page.url()}`);
-  // a Wikipedia article opens in a new tab; Escape closes the panel; a press elsewhere closes it too
+  // (2.99.161) no Wikipedia: a search lists Canvas alone, and the box has no switch for it; Escape closes the panel; a press elsewhere closes it too
   await page.goto(`${BASE}/`);
   await page.waitForSelector('#bcv-omni', { timeout: 10000 });
   await page.click('#bcv-omni');
   await page.keyboard.type('kinematics');
-  await page.waitForSelector('.bcv-omni__group[data-group="Wikipedia"] .bcv-omni__item', { timeout: 10000 });
-  await context.route('https://en.wikipedia.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>Wikipedia</title><p>stands in</p>' })); // (no network here: the article's page stands in)
-  const [wikiTab] = await Promise.all([context.waitForEvent('page', { timeout: 8000 }), page.click('.bcv-omni__group[data-group="Wikipedia"] .bcv-omni__item')]);
-  await wikiTab.waitForLoadState('load').catch(() => {});
-  check(/^https:\/\/en\.wikipedia\.org\/wiki\/kinematics/.test(wikiTab.url()) && page.url() === `${BASE}/`, `a Wikipedia result opens the article in a new tab, the page staying put: ${wikiTab.url()}`);
-  await wikiTab.close().catch(() => {});
-  await context.unroute('https://en.wikipedia.org/**').catch(() => {});
-  // the Wikipedia switch sits inside the box at its right and is there only while the box has the cursor; it turns Wikipedia off, and on again: kept in the settings, the search on show asked again
-  const wikiRead = () => page.evaluate(() => { const el = document.querySelector('.bcv-omni__wiki'); const shown = !!el && getComputedStyle(el).display !== 'none'; const w = el?.getBoundingClientRect(); const b = document.getElementById('bcv-omni-box').getBoundingClientRect(); const s = document.getElementById('bcv-omni-wiki'); return { shown, inside: shown && w.left > b.left + 40 && w.right <= b.right - 4 && w.top >= b.top && w.bottom <= b.bottom, role: s?.getAttribute('role'), checked: s?.getAttribute('aria-checked'), label: el?.textContent.trim(), key: getComputedStyle(document.querySelector('.bcv-omni__key')).display, active: document.activeElement?.id }; });
-  await page.click('#bcv-toptitle'); // (the cursor out of the box: a press on the top bar's title, above the pill afloat)
-  await page.waitForFunction(() => !document.querySelector('.bcv-spot'), null, { timeout: 5000 }).catch(() => {});
-  const wikiHidden = await wikiRead();
-  check(!wikiHidden.shown && (wikiHidden.key !== 'none' || (await page.$eval('#bcv-omni', (e) => e.placeholder)) === 'Search or type /'), `with the cursor out of the box there is no switch, only the "/" hint (in the bar, the placeholder's words — E33: the Dashboard's box is the bar's): ${JSON.stringify(wikiHidden)}`);
-  await page.click('#bcv-omni');
-  const wikiShown = await wikiRead();
-  check(wikiShown.shown && wikiShown.inside && wikiShown.role === 'switch' && wikiShown.checked === 'true' && wikiShown.label === 'Wikipedia' && wikiShown.key === 'none', `pressing the box brings a real switch, labelled Wikipedia, inside the box at its right in the hint's place, on: ${JSON.stringify(wikiShown)}`);
-  await page.click('#bcv-omni-wiki');
-  check(await eventually(async () => (await sw.evaluate(async () => (await self.BCV.settings.get()).search?.wikipedia)) === false) && (await page.$eval('#bcv-omni-wiki', (e) => e.getAttribute('aria-checked'))) === 'false' && (await wikiRead()).active === 'bcv-omni', 'pressed, Wikipedia is off, the setting says so, and the cursor is still in the box');
-  await page.fill('#bcv-omni', 'kinema');
   await page.waitForSelector('#bcv-omni-panel:not([hidden])', { timeout: 10000 });
   await eventually(async () => (await page.$('.bcv-omni__more')) === null, 12000);
-  check((await page.$('.bcv-omni__group[data-group="Wikipedia"]')) === null, 'and a search lists no Wikipedia');
-  await page.click('#bcv-omni-wiki');
-  await eventually(async () => (await sw.evaluate(async () => (await self.BCV.settings.get()).search?.wikipedia)) === true);
-  await page.waitForSelector('.bcv-omni__group[data-group="Wikipedia"] .bcv-omni__item', { timeout: 10000 });
-  check((await page.$eval('#bcv-omni-wiki', (e) => e.getAttribute('aria-checked'))) === 'true', 'pressed again, Wikipedia is back: the same search asked again');
+  check((await page.$('.bcv-omni__group[data-group="Wikipedia"]')) === null && !(await page.$('#bcv-omni-wiki, .bcv-omni__wiki')), 'a search lists no Wikipedia, and the box has no Wikipedia switch');
   await page.fill('#bcv-omni', 'xy');
   await page.waitForSelector('#bcv-omni-panel:not([hidden])', { timeout: 10000 });
   await page.keyboard.press('Escape');
@@ -5756,9 +5732,9 @@ try {
   const one = await omniState();
   check(one.groups.join(',') === 'Courses' && one.cur === 0 && !one.more && one.rows.every((r) => /p/i.test(r)), `one letter lists the courses it is in, at once and with nothing asked of Canvas, the first chosen: ${JSON.stringify(one.rows)}`);
   await page.keyboard.type('hys');
-  await eventually(async () => (await page.$('.bcv-omni__more')) === null && (await page.$$('.bcv-omni__group')).length >= 2, 12000);
+  await eventually(async () => (await page.$('.bcv-omni__more')) === null && (await page.$$('.bcv-omni__group')).length >= 1, 12000);
   const two = await omniState();
-  check(two.groups[0] === 'Courses' && two.groups.length >= 2 && two.groups[two.groups.length - 1] === 'Wikipedia', `from the second letter, after a pause, Canvas and Wikipedia answer under them: ${two.groups.join(' · ')}`);
+  check(two.groups[0] === 'Courses' && two.groups.length >= 1 && !two.groups.includes('Wikipedia'), `from the second letter, after a pause, Canvas answers under them: ${two.groups.join(' · ')}`);
   // (2.98.65) what the starred courses hold is kept from the box's first focus: a word is answered from memory at once, Canvas
   // asked nothing course by course; the results move like Spotlight's — rows glide, new ones rise in, gone ones fade where they
   // stood (likenesses nothing finds or presses) — and the highlight is one shape that glides from row to row

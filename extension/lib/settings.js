@@ -91,13 +91,11 @@
   // The scripts' own version, stamped: content/app/app.js compares it with the stylesheet's
   // (--bcv-version) and the manifest's, because Safari can run one version's script with
   // another's stylesheet after the Mac app has updated under it. Bumped with every release.
-  self.BCV_VERSION = '2.99.160';
+  self.BCV_VERSION = '2.99.161';
 
   const DEFAULTS = {
     version: 3, // (3: Away Refresh off unless turned on — settings written before carry it on, and the one-time step in getSettings turns it off for everyone)
-    search: {
-      wikipedia: true,           // Search everything: Wikipedia's articles among the results (the switch in the box)
-    },
+    search: {},                   // (2.99.161: Wikipedia is no longer searched — its switch went with it)
     appearance: {
       skin: true,                 // the redesigned interface; off = stock Canvas
       offUntil: 0,                // turned off for a while (the switch's red list, 2.98.18): the time (ms) it comes back on by itself; 0 = until turned on again. Read through lookOn(), written through lookPatch()

@@ -2,7 +2,7 @@
  * nothing to press. From the first character what the page already holds answers at once — your
  * courses, a command whose name it starts, a sum worked out — and from the second, after a short
  * pause, all of Canvas: for each starred course its assignments, announcements, pages, discussions
- * and files, then people, then Wikipedia, each group under the box as its source answers. The first
+ * and files, then people, each group under the box as its source answers. The first
  * result is chosen as you type, so Enter is optional and a click is one press; the arrows walk them.
  * A row carries what can be done with it (an assignment: Submit, right here; a file: Download,
  * Convert; a course: Grades, Files). "/" starts a command (content/app/hub.js: /submit, /download,
@@ -12,8 +12,7 @@
  * in the shell — the Dashboard comes up with the box focused and whatever was typed meanwhile kept). On a phone the
  * same box sits under Today's title: the results take
  * the screen while there are any, every row's actions stay in view (nothing to hover), and the keyboard
- * goes once a row is chosen. The Wikipedia lookup goes through the background (background.js
- * 'wiki'), so the page's own rules never block it. The first time, a black screen points at the box
+ * goes once a row is chosen. The first time, a black screen points at the box
  * (welcome.js: "Search Everything."). On the desktop the box floats (2.98.54): the moment it has the
  * cursor it lifts out of the header to the middle of the window as a large pill over the page, a little
  * dimmed (the page stays sharp since 2.98.69) — Spotlight's way — and under it, before anything is typed, the four kinds to search in:
@@ -33,7 +32,7 @@
   const IC = BCV.IC;
   const store = BCV.store;
   const C = BCV.canvas;
-  const NET_MIN = 2; // characters before Canvas and Wikipedia are asked (what the page holds answers from the first)
+  const NET_MIN = 2; // characters before Canvas is asked (what the page holds answers from the first)
   const PAUSE = 280; // ms of quiet after the last keystroke before the network is asked
   const PER = 5; // results a group shows at most
   const CMDS = 3; // commands a plain search lists at most (the name typed starts theirs)
@@ -306,20 +305,13 @@
         .map((r) => { const cid = Object.keys(r.common_courses || {})[0]; return { icon: IC.people, title: r.name, sub: 'Person', href: cid ? `/courses/${cid}/users/${r.id}` : `/users/${r.id}`, person: r }; });
     } catch { return []; }
   }
-  async function wikiHits(q) {
-    if (!ui?.wiki) return []; // (the Wikipedia switch in the box, off)
-    try {
-      const r = await Promise.resolve(BCV.api.runtime.sendMessage({ type: 'wiki', q }));
-      return r?.ok ? (r.hits || []).slice(0, PER).map((w) => ({ icon: IC.globe, title: w.title, sub: w.text || 'Wikipedia', url: w.url })) : [];
-    } catch { return []; }
-  }
-  // the groups in the order they are shown: what the page holds first, then a phrase read as one, then Canvas, then Wikipedia
-  const ORDER = ['Answer', 'Best match', 'Commands', 'Courses', 'Assignments', 'Announcements', 'Pages', 'Discussions', 'Files', 'People', 'Wikipedia'];
+  // the groups in the order they are shown: what the page holds first, then a phrase read as one, then Canvas
+  // (2.99.161: Wikipedia is no longer searched)
+  const ORDER = ['Answer', 'Best match', 'Commands', 'Courses', 'Assignments', 'Announcements', 'Pages', 'Discussions', 'Files', 'People'];
   const IX_KINDS = ['Assignments', 'Announcements', 'Pages', 'Discussions', 'Files'];
   const NET = [
     ...IX_KINDS.map((k) => [k, perCourse(k)]),
     ['People', (q) => peopleHits(q)],
-    ['Wikipedia', (q) => wikiHits(q)],
   ];
 
   // ---- the index (2.98.65) --------------------------------------------------------------------------
@@ -329,7 +321,7 @@
   // answered from memory at once instead of asking Canvas again, course by course and kind by kind, after
   // a pause. A kind not in yet is asked for the old way meanwhile, and painted from the index the moment it
   // lands; a course whose list could not be read (or whose files run past what is kept) is asked for that
-  // way too, alongside. People and Wikipedia are Canvas's and Wikipedia's to answer, after a short pause.
+  // way too, alongside. People are Canvas's to answer, after a short pause.
   const IX_TTL = 5 * 60 * 1000; // (taken again on the next focus after this)
   const PAUSE_IX = 140; // ms of quiet before the sources that are not kept here are asked, once the index answers the rest
   const LISTS = {
@@ -813,7 +805,7 @@
     try { ui.input.setSelectionRange(text.length, text.length); } catch { /* a search input in some browsers refuses: the caret is at the end anyway */ }
     run(text);
   }
-  /** What a row does: a command's argument runs the command; a command row runs or completes it; a Canvas item opens in place; a Wikipedia article in a new tab; an answer copies itself. */
+  /** What a row does: a command's argument runs the command; a command row runs or completes it; a Canvas item opens in place; a link elsewhere in a new tab; an answer copies itself. */
   function openItem(it, from = null) {
     if (!it || !ui) return;
     const { app } = ui;
@@ -894,37 +886,22 @@
     if (spot) settle(); // (a box built afresh while the last was afloat: the old box and its palette go)
     if (docked) { docked.remove(); docked = null; } // (one box at a time: the phone's Today builds its own, and the bar's is built again on the way back)
     const phone = !!BCV.phone?.active?.();
-    const input = h('input', { type: 'search', class: 'bcv-omni__in', id: 'bcv-omni', placeholder: phone ? 'Search, or type / for a command' : 'Search or type /', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'go', spellcheck: 'false', 'aria-label': 'Search everything: courses, assignments, pages, files, people and Wikipedia — or type / for a command', 'aria-controls': 'bcv-omni-panel', 'aria-autocomplete': 'list' });
+    const input = h('input', { type: 'search', class: 'bcv-omni__in', id: 'bcv-omni', placeholder: phone ? 'Search, or type / for a command' : 'Search or type /', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'go', spellcheck: 'false', 'aria-label': 'Search everything: courses, assignments, pages, files and people — or type / for a command', 'aria-controls': 'bcv-omni-panel', 'aria-autocomplete': 'list' });
     const panel = h('div', { class: 'bcv-omni__panel', id: 'bcv-omni-panel', role: 'listbox', 'aria-label': 'Results' });
     panel.hidden = true;
-    // the Wikipedia switch, inside the box at its right where the "/" hint sits: shown while the box has
-    // the cursor (the hint goes as it comes), Wikipedia's articles among the results or not, kept in the settings
-    const wikiOn = app?.state?.settings?.search?.wikipedia !== false;
-    const wikiSw = U.switchEl(wikiOn, (next) => {
-      if (!ui) return;
-      ui.wiki = next;
-      BCV.settings?.update?.({ search: { wikipedia: next } }).catch(() => {});
-      if (app?.state?.settings) app.state.settings.search = { ...(app.state.settings.search || {}), wikipedia: next };
-      if (!ui.panel.hidden && ui.mode === 'plain' && ui.q.length >= NET_MIN) run(ui.input.value); // (the search on show, asked again with or without it)
-      else { ui.items = []; ui.groups = new Map(); ui.q = ''; } // (results kept from before: dropped, so a focus does not bring them back as they were)
-    }, 'Wikipedia results');
-    wikiSw.id = 'bcv-omni-wiki';
-    const wiki = h('span', { class: 'bcv-omni__wiki' }, [h('span', { class: 'bcv-omni__wikit', text: 'Wikipedia', onclick: () => wikiSw.click() }), wikiSw]);
-    wiki.addEventListener('pointerdown', (e) => e.preventDefault()); // (the press leaves the cursor in the box: Safari gives a pressed button no focus, and the switch is only there while the box has it)
     const chip = h('span', { class: 'bcv-omni__chip', id: 'bcv-omni-chip' }); // (the kind chosen, afloat)
     chip.hidden = true;
     const box = h('div', { class: 'bcv-omni__box', id: 'bcv-omni-box' }, [
       h('span', { class: 'bcv-omni__ic', 'aria-hidden': 'true' }, U.svg(IC.search, { size: 15, width: 2 })),
       chip,
       input,
-      wiki,
       h('kbd', { class: 'bcv-omni__key', text: '/', 'aria-hidden': 'true' }),
     ]);
     const root = h('div', { class: 'bcv-omni', id: 'bcv-omni-root' }, [box, panel]);
     // (2.99.84) on a computer the pill is Spotlight's — its ends halves of a superellipse — and the panel's corners Apple's
     // continuous ones; afloat, each with its rim drawn again along the clip (app.css .bcv-sqring)
     if (!phone) { U.squircle?.(box, { pill: true, ring: true }); U.squircle?.(panel, { ring: true }); }
-    ui = { app, root, input, panel, chip, scope: null, fkind: null, walk: false, placeholder: input.placeholder, ariaLabel: input.getAttribute('aria-label'), wiki: wikiOn, seq: 0, q: '', raw: '', groups: new Map(), pending: 0, cursor: -1, items: [], timer: 0, mode: 'plain', cmd: null, arg: '', cs: null, reading: '' };
+    ui = { app, root, input, panel, chip, scope: null, fkind: null, walk: false, placeholder: input.placeholder, ariaLabel: input.getAttribute('aria-label'), seq: 0, q: '', raw: '', groups: new Map(), pending: 0, cursor: -1, items: [], timer: 0, mode: 'plain', cmd: null, arg: '', cs: null, reading: '' };
     // the highlight is measured from the chosen row; afloat, the rows are first drawn while the palette still eases from the
     // header's width to its own, so a change of the panel's width puts the highlight back on its row (its height is left
     // alone: it eases as the rows change, and the highlight glides on its own then)

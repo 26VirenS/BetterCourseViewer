@@ -492,17 +492,6 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
   }
 
   // ---- one-shot messages --------------------------------------------------
-  /** Wikipedia's opensearch, for the Search everything box (content/app/search.js): the titles, a
-   *  line each, the links. From here rather than the page, so the page's own rules never block it.
-   *  (dev:wikiBase: the suites point it at the mock.) */
-  async function wiki(q) {
-    const base = (await api.storage.local.get('dev:wikiBase'))['dev:wikiBase'] || 'https://en.wikipedia.org';
-    const res = await fetch(`${base}/w/api.php?action=opensearch&format=json&origin=*&namespace=0&limit=6&search=${encodeURIComponent(String(q || ''))}`);
-    if (!res.ok) throw new Error(`Wikipedia ${res.status}`);
-    const data = JSON.parse((await res.text()).replace(/^while\(1\);/, ''));
-    const [, titles = [], descs = [], urls = []] = Array.isArray(data) ? data : [];
-    return { ok: true, hits: titles.map((t, i) => ({ title: t, text: descs[i] || '', url: urls[i] || `https://en.wikipedia.org/wiki/${encodeURIComponent(t)}` })) };
-  }
   /** A text file from an http(s) address, small enough for a widget (content/app/tools/widgets.js). */
   const FETCH_MAX = 300 * 1024;
   async function fetchText(url) {
@@ -624,9 +613,6 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
         return true;
       case 'toolWidgets': // the pinned tools, into the tool's own tab
         reply(toolWidgets(sender));
-        return true;
-      case 'wiki': // Search everything: a Wikipedia lookup
-        reply(wiki(msg.q));
         return true;
       case 'fetchBytes': // the file viewer: a file's bytes the page could not read itself
         reply(fetchBytes(msg.url, sender));
