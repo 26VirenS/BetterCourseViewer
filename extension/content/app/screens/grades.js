@@ -402,7 +402,7 @@
         // (2.99.158) the total a small card on the left, the weights beside it; the grading scale a card across under both
         U.card(U.el('bcv-gr bcv-gr--total', [U.el('bcv-gr__top', [svg, center]), targetRow(), scaleEl?.show, totalFoot, hideBtn]), 'bcv-card--22 bcv-gr__card bcv-gr__card--total'),
         U.card(U.el('bcv-gr bcv-gr--groups', [weightsSec]), 'bcv-card--22 bcv-gr__card'),
-        scaleEl ? U.el('bcv-gr__scalefold', [scaleEl.editor]) : null,
+        // (2.99.159: the scale's bar opens in a popup of its own — scaleSheet — not a card here)
         std ? U.card(U.el('bcv-gr bcv-gr--groups bcv-gr--std', [standardsSec(std, stdOpen)]), 'bcv-card--22 bcv-gr__card bcv-gr__card--std') : null,
       ]);
 

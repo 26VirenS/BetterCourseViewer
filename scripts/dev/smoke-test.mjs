@@ -2602,9 +2602,11 @@ try {
   await page.click('.bcv-gpa__tile[data-course="105"]');
   await page.waitForSelector('.bcv-gpa__panel[data-course="105"] .bcv-gr__total', { timeout: 5000 });
   await page.click('.bcv-gpa__panel .bcv-scale__toggle');
-  await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__panel .bcv-sbar__knob').length > 0, null, { timeout: 5000 });
-  const wri = await page.evaluate(() => { const p = document.querySelector('.bcv-gpa__panel'); return { src: p.querySelector('.bcv-scale .bcv-gpa-detail__hsub')?.textContent, opts: [...p.querySelector('.bcv-gr__target').options].map((o) => o.text).join(' '), letter: p.querySelector('.bcv-gr__letter')?.textContent, cuts: [...p.querySelectorAll('.bcv-sbar__knob')].map((k) => `${k.querySelector('.bcv-sbar__flag').textContent}${k.getAttribute('aria-valuenow')}`).join(' ') }; });
+  await page.waitForFunction(() => document.querySelectorAll('.bcv-scale-sheet .bcv-sbar__knob').length > 0, null, { timeout: 5000 });
+  const wri = await page.evaluate(() => { const p = document.querySelector('.bcv-gpa__panel'); return { src: p.querySelector('.bcv-scale .bcv-gpa-detail__hsub')?.textContent, opts: [...p.querySelector('.bcv-gr__target').options].map((o) => o.text).join(' '), letter: p.querySelector('.bcv-gr__letter')?.textContent, cuts: [...document.querySelectorAll('.bcv-scale-sheet .bcv-sbar__knob')].map((k) => `${k.querySelector('.bcv-sbar__flag').textContent}${k.getAttribute('aria-valuenow')}`).join(' ') }; });
   check(wri.src === 'The course’s scale, from its teacher' && wri.opts === 'A A− B+ B B− C+ C C− D+ D D− Pass/Fail' && wri.letter === 'A' && wri.cuts === 'A94 A−90 B+87 B84 B−80 C+77 C74 C−70 D+67 D64 D−61', `a course with its own scheme in Canvas is lettered on it, unasked: ${JSON.stringify(wri)}`);
+  await page.click('.bcv-scale-sheet .bcv-sheet__close'); // (2.99.159: the scale's popup put away)
+  await page.waitForFunction(() => !document.querySelector('.bcv-scale-sheet'), null, { timeout: 3000 });
   await page.click('.bcv-gpa__tile');
   await page.waitForSelector(`.bcv-gpa__panel[data-course="${gpaBar.first}"] .bcv-gr__total`, { timeout: 5000 });
   // a course saved as pass/fail (the setup's switch, P/F in place of a letter): its target says so, its score still shows, and the GPA leaves it out
@@ -2684,19 +2686,19 @@ try {
   // bar to take the letter off (the tray keeps it to put back), the arrow keys and Delete the same, the field any figure
   const scalePrefs = () => sw.evaluate(async () => Object.entries(await chrome.storage.local.get(null)).find(([k]) => k.startsWith('prefs:'))?.[1]?.gradeScales || {});
   await page.click('.bcv-gpa__panel .bcv-scale__toggle');
-  await page.waitForFunction(() => { const l = document.querySelector('.bcv-gpa__panel .bcv-sbar__lane'); return l && l.getBoundingClientRect().height > 90 && getComputedStyle(l.closest('.bcv-collapsible__in')).opacity === '1'; }, null, { timeout: 5000 });
+  await page.waitForFunction(() => { const l = document.querySelector('.bcv-scale-sheet .bcv-sbar__lane'); return l && l.getBoundingClientRect().height > 90 && !!l.closest('.bcv-sheet-ov') && !l.closest('.bcv-sheet').getAnimations({ subtree: true }).some((a) => a.playState === 'running') && !(getComputedStyle(l.closest('.bcv-sheet')).transform || 'none').match(/matrix\((?!1, 0, 0, 1, 0, 0\))/); }, null, { timeout: 5000 });
   const sbarAt = () => page.evaluate(() => {
-    const bar = document.querySelector('.bcv-gpa__panel .bcv-sbar');
+    const bar = document.querySelector('.bcv-scale-sheet .bcv-sbar');
     const lane = bar.querySelector('.bcv-sbar__lane').getBoundingClientRect();
     const knobs = [...bar.querySelectorAll('.bcv-sbar__knob')].map((k) => { const d = k.querySelector('.bcv-sbar__dot').getBoundingClientRect(); return { l: k.querySelector('.bcv-sbar__flag').textContent, v: Number(k.getAttribute('aria-valuenow')), x: Math.round(d.left + d.width / 2), y: Math.round(d.top + d.height / 2), up: k.classList.contains('is-up'), sel: k.classList.contains('is-sel'), text: k.getAttribute('aria-valuetext') }; });
     return { knobs, lane: { left: lane.left, width: lane.width }, segs: bar.querySelectorAll('.bcv-sbar__seg').length, ticks: [...bar.querySelectorAll('.bcv-sbar__tick')].map((t) => t.textContent).join(' '), tray: bar.querySelector('.bcv-sbar__tray').hidden ? null : [...bar.querySelectorAll('.bcv-sbar__add')].map((b) => b.textContent).join(' '), idle: !bar.querySelector('.bcv-sbar__idle').hidden, field: bar.querySelector('.bcv-sbar__in').value, range: bar.querySelector('.bcv-sbar__range').textContent, hint: bar.querySelector('.bcv-sbar__hint').textContent };
   });
-  await page.$eval('.bcv-gpa__panel .bcv-sbar', (e) => e.scrollIntoView({ block: 'center' }));
+  await page.$eval('.bcv-scale-sheet .bcv-sbar', (e) => e.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(150);
   const sb0 = await sbarAt();
   const ppt = sb0.lane.width / 50; // (the bar runs 50% to 100%)
   check(sb0.knobs.map((k) => k.l).join(' ') === 'A+ A A− B+ B B− C+ C C− D+ D D−' && sb0.knobs.map((k) => k.v).join(' ') === '97 93 90 87 83 80 77 73 70 67 63 60' && sb0.knobs.every((k, i) => k.up === (i % 2 === 0) && (i === 0 || k.x < sb0.knobs[i - 1].x)) && sb0.knobs.every((k) => Math.abs(k.y - sb0.knobs[0].y) <= 1) && Math.abs(sb0.knobs[0].x - (sb0.lane.left + ppt * 47)) <= 2 && sb0.segs === 13 && sb0.ticks === '50% 60% 70% 80% 90% 100%' && sb0.tray === null && sb0.idle,
-    `the scale on a bar: a handle on each cutoff, A+ furthest right, the letters' flags above and below in turn, 50% to 100% along it: ${JSON.stringify({ knobs: sb0.knobs.map((k) => `${k.l}${k.v}${k.up ? '^' : 'v'}@${k.x}`), segs: sb0.segs, ticks: sb0.ticks, tray: sb0.tray })}`);
+    `the scale on a bar: a handle on each cutoff, A+ furthest right, the letters' flags above and below in turn, 50% to 100% along it: ${JSON.stringify({ knobs: sb0.knobs.map((k) => `${k.l}${k.v}${k.up ? '^' : 'v'}@${k.x}`), segs: sb0.segs, ticks: sb0.ticks, tray: sb0.tray, idle: sb0.idle, ys: sb0.knobs.map((k) => k.y).join(','), lane: sb0.lane })}`);
   await shot(page, '16y-grading-scale-bar');
   // A slid a point left: it starts at 92, the field says so; held between A+ and A− however far it is pulled
   const kA = sb0.knobs[1];
@@ -2719,37 +2721,38 @@ try {
   await page.mouse.down();
   await page.mouse.move(kAp.x, kAp.y + 30, { steps: 3 });
   await page.mouse.move(kAp.x, kAp.y + 55, { steps: 3 });
-  const offing = await page.evaluate(() => ({ off: !!document.querySelector('.bcv-gpa__panel .bcv-sbar__knob.is-off'), hint: document.querySelector('.bcv-gpa__panel .bcv-sbar__hint').textContent }));
+  const offing = await page.evaluate(() => ({ off: !!document.querySelector('.bcv-scale-sheet .bcv-sbar__knob.is-off'), hint: document.querySelector('.bcv-scale-sheet .bcv-sbar__hint').textContent }));
   await page.mouse.up();
-  await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__panel .bcv-sbar__knob').length === 11, null, { timeout: 3000 });
+  await page.waitForFunction(() => document.querySelectorAll('.bcv-scale-sheet .bcv-sbar__knob').length === 11, null, { timeout: 3000 });
   const sb2 = await sbarAt();
   check(offing.off && offing.hint === 'Let go to take A+ off the scale.' && sb2.knobs.map((k) => k.l).join(' ') === 'A A− B+ B B− C+ C C− D+ D D−' && sb2.tray === 'A+' && sb2.segs === 12, `A+ dragged off the bar leaves the scale (the bar said it would) and waits in the tray: ${JSON.stringify({ offing, knobs: sb2.knobs.map((k) => k.l).join(' '), tray: sb2.tray })}`);
   // the keys: B+ two half points up, then Delete takes it off; the tray's B+ puts it back at its usual 87
-  await page.focus('.bcv-gpa__panel .bcv-sbar__knob[data-letter="B+"]');
+  await page.focus('.bcv-scale-sheet .bcv-sbar__knob[data-letter="B+"]');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   const bUp = (await sbarAt()).knobs.find((k) => k.l === 'B+');
   await page.keyboard.press('Delete');
   const sb3 = await sbarAt();
-  await page.click('.bcv-gpa__panel .bcv-sbar__add[data-letter="B+"]');
+  await page.click('.bcv-scale-sheet .bcv-sbar__add[data-letter="B+"]');
   const sb4 = await sbarAt();
   const backFocus = await page.evaluate(() => document.activeElement?.dataset?.letter);
   check(bUp.v === 88 && /^B\+ from 88% to under 90%$/.test(bUp.text) && sb3.knobs.length === 10 && sb3.tray === 'A+ B+' && sb4.knobs.find((k) => k.l === 'B+')?.v === 87 && sb4.tray === 'A+' && backFocus === 'B+', `arrow keys move a handle by half points, Delete takes its letter off, and the tray puts it back where it usually starts: ${JSON.stringify({ bUp: bUp.text, after: sb3.tray, back: sb4.knobs.map((k) => `${k.l}${k.v}`).join(' '), backFocus })}`);
   // the field: A− typed to 91; a figure past A is refused and the field goes back
-  await page.focus('.bcv-gpa__panel .bcv-sbar__knob[data-letter="A-"]');
-  await page.fill('.bcv-gpa__panel .bcv-sbar__in', '91');
+  await page.focus('.bcv-scale-sheet .bcv-sbar__knob[data-letter="A-"]');
+  await page.fill('.bcv-scale-sheet .bcv-sbar__in', '91');
   await page.keyboard.press('Enter');
-  await page.fill('.bcv-gpa__panel .bcv-sbar__in', '95');
+  await page.fill('.bcv-scale-sheet .bcv-sbar__in', '95');
   await page.keyboard.press('Enter');
   const typed = await sbarAt();
   check(typed.knobs.find((k) => k.l === 'A−').v === 91 && typed.field === '91' && /A− needs a cutoff over 87% and under 92%/.test((await texts('.bcv-toast')).join(' ')), `a cutoff typed in the field moves its handle, and one past its neighbours is refused: ${JSON.stringify({ field: typed.field, toasts: await texts('.bcv-toast') })}`);
   // saved: 92.4% is an A on it now, the target (A) at 92, nothing above it to raise it to; Standard scale lets it all go
-  await page.click('.bcv-gpa__panel .bcv-scale__actions .bcv-btn--primary');
+  await page.click('.bcv-scale-sheet .bcv-scale__actions .bcv-btn--primary');
   await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A' && /^Your own cutoffs$/.test(document.querySelector('.bcv-gpa__panel .bcv-scale .bcv-gpa-detail__hsub')?.textContent || ''), null, { timeout: 5000 });
   const savedScale = Object.values(await scalePrefs())[0];
   const tgt = await page.$eval('.bcv-gpa__panel .bcv-gr__target', (e) => ({ val: e.selectedOptions[0]?.text, opts: [...e.options].map((o) => o.text).join(' ') }));
   check(Object.entries({ 'A+': null, A: 92, 'A-': 91, 'B+': 87, B: 83, 'B-': 80, 'C+': 77, C: 73, 'C-': 70, 'D+': 67, D: 63, 'D-': 60 }).every(([k, v]) => savedScale?.[k] === v) && Object.keys(savedScale).length === 12 && tgt.val === 'A' && !/A\+/.test(tgt.opts) && /^F26-MATH 021 20 MATH-021-20 92\.4% A$/.test((await texts('.bcv-gpa__tile'))[0]), `the scale saved, A+ off it: the course is an A, its target A from 92% with nothing above it, the card behind the same: ${JSON.stringify({ savedScale, tgt, tile: (await texts('.bcv-gpa__tile'))[0] })}`);
-  await page.locator('.bcv-gpa__panel .bcv-scale__actions .bcv-btn', { hasText: 'Standard scale' }).click();
+  await page.click('.bcv-gpa__panel .bcv-scale__toggle'); // (2.99.159: the popup again, for Standard scale)
+  await page.locator('.bcv-scale-sheet .bcv-scale__actions .bcv-btn', { hasText: 'Standard scale' }).click();
   await page.waitForFunction(() => document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A−', null, { timeout: 5000 });
   check(!Object.keys(await scalePrefs()).length && /^F26-MATH 021 20 MATH-021-20 92\.4% A−$/.test((await texts('.bcv-gpa__tile'))[0]), `Standard scale lets the course's own go: A− again: ${(await texts('.bcv-gpa__tile'))[0]}`);
   await page.waitForSelector('.bcv-gpa__panel .bcv-gr__hide', { timeout: 15000 });
@@ -3985,7 +3988,7 @@ try {
   check((await texts('.bcv-ungraded__name')).join(',') === 'Midterms,Final,Coursework (Knewton Alta)' && legend.some((t) => t === 'Midterms 57% of grade ungraded'), `ungraded groups listed under the others without a ring, their weight said as the others' is: ${legend.find((t) => /^Midterms/.test(t))}`);
   // (2.99.143) one list of the groups, as the Mac's Assignment Groups card: the weight bar over the groups' own lines, no
   // second list of the same groups under it; the rings and the total in a card of their own
-  const cards = await page.evaluate(() => ({ cards: document.querySelectorAll('.bcv-gr__cards > .bcv-card:not(.bcv-gr__card--scale)').length, scale: document.querySelectorAll('.bcv-gr--total .bcv-scale--show .bcv-sline__seg:not(.bcv-band--F)').length, scaleEdit: !!document.querySelector('.bcv-gr--total .bcv-scale--show .bcv-sline + .bcv-scale__toggle') && !!document.querySelector('.bcv-gr__cards > .bcv-gr__scalefold .bcv-sbar'), side: (() => { const t = document.querySelector('.bcv-gr__card--total')?.getBoundingClientRect(), g = document.querySelector('.bcv-gr--groups')?.closest('.bcv-card')?.getBoundingClientRect(); return !!t && !!g && t.width <= 300.5 && t.right < g.left && Math.abs(t.top - g.top) < 1; })(), head: document.querySelector('.bcv-gr--groups .bcv-gr__h')?.textContent, wrows: document.querySelectorAll('.bcv-wbar__row').length, lines: document.querySelectorAll('.bcv-gr--groups .bcv-legend__row').length, totalIn: !!document.querySelector('.bcv-gr--total .bcv-gr__total'), whatIfIn: !!document.querySelector('.bcv-gr--total .bcv-whatif-btn') }));
+  const cards = await page.evaluate(() => ({ cards: document.querySelectorAll('.bcv-gr__cards > .bcv-card:not(.bcv-gr__card--scale)').length, scale: document.querySelectorAll('.bcv-gr--total .bcv-scale--show .bcv-sline__seg:not(.bcv-band--F)').length, scaleEdit: !!document.querySelector('.bcv-gr--total .bcv-scale--show .bcv-sline + .bcv-scale__toggle') && !document.querySelector('.bcv-gr__cards .bcv-sbar'), side: (() => { const t = document.querySelector('.bcv-gr__card--total')?.getBoundingClientRect(), g = document.querySelector('.bcv-gr--groups')?.closest('.bcv-card')?.getBoundingClientRect(); return !!t && !!g && t.width <= 300.5 && t.right < g.left && Math.abs(t.top - g.top) < 1; })(), head: document.querySelector('.bcv-gr--groups .bcv-gr__h')?.textContent, wrows: document.querySelectorAll('.bcv-wbar__row').length, lines: document.querySelectorAll('.bcv-gr--groups .bcv-legend__row').length, totalIn: !!document.querySelector('.bcv-gr--total .bcv-gr__total'), whatIfIn: !!document.querySelector('.bcv-gr--total .bcv-whatif-btn') }));
   check((await page.$$('.bcv-wbar__seg')).length === 3 && (await page.$$('.bcv-wbar__seg--ungraded')).length === 2 && (await texts('.bcv-gr__hsub'))[0] === 'Weighted' && cards.cards === 2 && cards.scale === 12 && cards.scaleEdit && cards.side && cards.head === 'Assignment groups' && cards.wrows === 0 && cards.lines === 6 && cards.totalIn && cards.whatIfIn, `two cards — the total with its rings and What-If, small on the left with the grading scale a line of the letters' colours under the rings and Edit under it, and the assignment groups beside it: the weight bar over one line per group, none listed twice: ${JSON.stringify(cards)}`);
   check((await texts('.bcv-gr__wnote'))[0] === 'Effort, Collaboration and Coursework (Knewton Alta) carry 0% weight — they show as rings but never move the total.', `0%-weight note: ${(await texts('.bcv-gr__wnote'))[0]}`);
   const gradeRows = await texts('.bcv-grades__main .bcv-row');

@@ -957,17 +957,61 @@
         ...parts.map(([l]) => h('span', { class: `bcv-sline__seg bcv-band--${l[0]} ${tone(l)}` }, [U.text('bcv-sline__l', l, 'span')])),
         ...parts.map(([l, a]) => U.text('bcv-sline__n', l === 'F' ? '' : fmt(a), 'span')),
       ]);
+      // (2.99.159) Edit: the scale's own popup over the page — its bar to slide, Save and Cancel — never a card that
+      // pushes the page down
+      const edit = h('button', { type: 'button', class: 'bcv-scale__toggle', 'aria-haspopup': 'dialog', text: 'Edit', onclick: (e) => scaleSheet(c, changed, e.currentTarget) });
       const show = U.el('bcv-scale bcv-scale--show', [
         U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Grading scale', 'span'), status]),
         line,
-        toggle,
+        edit,
       ]);
-      return { show, editor: U.el('bcv-scale bcv-scale--editor', [fold]) };
+      return { show, editor: null };
     }
     return U.el('bcv-gpa-detail__sec bcv-gpa-detail__sec--line bcv-scale', [
       U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Grading scale', 'span'), status, toggle]),
       fold,
     ]);
+  }
+
+  /** (2.99.159) The grading scale's popup: where it comes from, the bar to slide, and Save — or back to what the course
+   *  falls back to, where the student's own cutoffs stand. */
+  function scaleSheet(c, changed, from = null) {
+    document.querySelector('.bcv-sheet-ov')?.remove();
+    const own = ownScaleOf(c.id);
+    const fromCourse = !!schemeOf(c.id);
+    const usual = !!ownOf(ALL);
+    const ov = U.el('bcv-sheet-ov', null, { role: 'dialog', 'aria-label': 'Grading scale' });
+    const close = () => U.dismiss(ov);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    const err = U.text('bcv-scale__err', '', 'div');
+    const bar = scaleBar(scaleOf(c.id), { onChange: () => { err.textContent = ''; } });
+    const save = U.btn('Save', { kind: 'primary', onClick: async () => {
+      const map = bar.map();
+      const bad = scaleError(map);
+      if (bad) { err.textContent = bad; return; }
+      err.textContent = '';
+      save.disabled = true;
+      try { await setScale(c.id, map); } catch (e2) { save.disabled = false; err.textContent = `Could not save: ${e2?.message || e2}`; return; }
+      close();
+      U.toast(`Saved ${c.shortName || c.name}’s grading scale.`);
+      changed();
+    } });
+    const backTo = fromCourse ? ['Use Course’s Scale', 'Back to the course’s own scale.'] : usual ? ['Use Your Usual Scale', 'Back to your scale for every course.'] : ['Standard scale', 'Back to the standard scale.'];
+    const reset = own ? U.btn(backTo[0], { onClick: async () => { await setScale(c.id, null); close(); U.toast(backTo[1]); changed(); } }) : null;
+    ov.append(U.el('bcv-sheet bcv-scale-sheet', [
+      U.el('bcv-sheet__head', [
+        U.el('bcv-sheet__titles', [U.text('bcv-sheet__title', 'Grading Scale'), U.text('bcv-sheet__note', `${c.shortName || c.name} · ${SOURCE_WORDS[scaleSource(c.id)]}`)]),
+        h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 13, stroke: 'var(--bcv-ink2)', width: 2.3 })),
+      ]),
+      U.el('bcv-scale-sheet__body', [bar.el, err]),
+      U.el('bcv-scale__actions bcv-scale-sheet__foot', [reset, h('span', { style: { flex: '1' } }), U.btn('Cancel', { onClick: close }), save]),
+    ]));
+    BCV.utils.overlayRoot().append(ov);
+    if (from) U.morphFrom(ov.firstElementChild, from);
+    ov.tabIndex = -1;
+    setTimeout(() => ov.focus({ preventScroll: true }), 40); // (the popup holds the keys — Escape puts it away — no letter picked yet)
+    return { close };
   }
 
   /** (2.99.140) A grading scale as a bar the student slides. Left to right it runs from `lo` (50%, or lower when a letter
