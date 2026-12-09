@@ -311,6 +311,8 @@ public sealed class CourseGradesScreen : Screen
         // own weights, which make the figure differ from the school's
         if (!string.IsNullOrEmpty(d.Note) && d.Note!.Contains("own weights", StringComparison.OrdinalIgnoreCase)) v.Children.Add(K.Wrapped(d.Note!, Ty.Body, B.Text2));
         v.Children.Add(K.Divider());
+        v.Children.Add(ScaleBlock(d));
+        v.Children.Add(K.Divider());
         v.Children.Add(WhatIfControl(d));
         // (What-If on: the card takes its colour)
         var inner = new Border { Child = v, Padding = new Thickness(18), CornerRadius = new CornerRadius(7) };
@@ -321,6 +323,53 @@ public sealed class CourseGradesScreen : Screen
             card.BorderBrush = K.Brush(K.WithAlpha(orange, 0.45));
         }
         return card;
+    }
+
+    /// <summary>(0.3.115) The grading scale under the rings: each letter and where it starts, where the scale comes from,
+    /// and Edit under it (the scale's sheet).</summary>
+    private FrameworkElement ScaleBlock(CourseGradesData d)
+    {
+        // (a line in the letters' colours, F at the left to A+ at the right: each letter on its stretch, a column as wide as
+        // the points it covers, and where it starts under it)
+        var up = d.Scale.Where(s => s.Letter != "F" && s.Min <= 100).OrderBy(s => s.Min).ToList();
+        var low = up.Count > 0 ? up[0].Min : 60;
+        var lo = Math.Max(0, Math.Floor((low - 5) / 5) * 5);
+        var parts = new List<(string L, double From, double To)> { ("F", lo, low) };
+        for (var i = 0; i < up.Count; i++) parts.Add((up[i].Letter, up[i].Min, i + 1 < up.Count ? up[i + 1].Min : 100));
+        var grid = new Grid();
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(20) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var (l, fr, to) = parts[i];
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.5, to - fr), GridUnitType.Star) });
+            var shade = l == "F" ? 0.3 : l.EndsWith("+") ? 0.85 : l.EndsWith("−") || l.EndsWith("-") ? 0.4 : 0.62;
+            var seg = new Border
+            {
+                Background = K.Brush(K.WithAlpha(GradesKit.LetterColor(l[..1]), shade)),
+                Margin = new Thickness(0, 0, i + 1 < parts.Count ? 1.5 : 0, 0),
+                CornerRadius = new CornerRadius(i == 0 ? 6 : 0, i + 1 == parts.Count ? 6 : 0, i + 1 == parts.Count ? 6 : 0, i == 0 ? 6 : 0),
+                ClipToBounds = true,
+                Child = new TextBlock { Text = l, FontSize = 10, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.None }.Fg(B.Text),
+            };
+            Grid.SetColumn(seg, i);
+            grid.Children.Add(seg);
+            if (l != "F")
+            {
+                var n = new TextBlock { Text = GradesKit.Num(fr), FontSize = 10, Margin = new Thickness(-12, 4, 0, 0), Width = 24, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left }.Fg(B.Text2);
+                Grid.SetRow(n, 1);
+                Grid.SetColumn(n, i);
+                grid.Children.Add(n);
+            }
+        }
+        AutomationProperties.SetName(grid, string.Join(", ", up.AsEnumerable().Reverse().Select(s => $"{s.Letter} from {GradesKit.Num(s.Min)}%")));
+        var head = K.Columns("auto, *",
+            K.Text("GRADING SCALE", Ty.Caption, B.Text2).Col(0),
+            K.Text(d.ScaleWords ?? "", Ty.Caption, B.Text2).Align(HorizontalAlignment.Right, VerticalAlignment.Center).Col(1));
+        var edit = K.Button("Edit", () => GradesSheets.Scale(engine, courseId, d.Code, d.Scale, d.ScaleFrom == "own", d.ScaleWords, d.ScaleBack));
+        edit.HorizontalAlignment = HorizontalAlignment.Left;
+        edit.ToolTip = "Set where each letter starts";
+        return K.V(8, head, grid, edit);
     }
 
     /// <summary>The grade aimed for in this course: No Target, or a letter of its scale (a target the scale has no letter for, as Pass/Fail, still shown as chosen).</summary>
