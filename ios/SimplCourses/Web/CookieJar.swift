@@ -62,6 +62,9 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         store.getAllCookies { [weak self] cookies in
             defer { done?() }
             guard let self = self else { return }
+            #if os(macOS)
+            self.keepInWebKit(cookies, in: store)
+            #endif
             let now = Date()
             let list = cookies
                 .filter { $0.expiresDate.map { $0 > now } ?? true }
@@ -82,6 +85,23 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         save(from: store) { DispatchQueue.main.async { once.run() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { once.run() }
     }
+
+    #if os(macOS)
+    /// (Mac 1.3.233) The session kept by WebKit too: a cookie that ends with the app (Canvas's session, the school's sign-in
+    /// and Duo's) set again with a date a month off, so WebKit's own store on disk keeps it across a quit and an update's
+    /// restart — whatever became of the Keychain's copy. Canvas still ends a session when it says; Sign Out erases them
+    /// all (AppSession.signOut).
+    private func keepInWebKit(_ cookies: [HTTPCookie], in store: WKHTTPCookieStore) {
+        let until = Date().addingTimeInterval(30 * 24 * 3600)
+        for c in cookies where c.expiresDate == nil {
+            var props = c.properties ?? [:]
+            props[.expires] = until
+            props.removeValue(forKey: .discard)
+            props.removeValue(forKey: .maximumAge)
+            if let kept = HTTPCookie(properties: props) { store.setCookie(kept) }
+        }
+    }
+    #endif
 
     /// Puts the saved cookies into the store, then calls back (on the main queue).
     func restore(into store: WKHTTPCookieStore, completion: @escaping () -> Void) {

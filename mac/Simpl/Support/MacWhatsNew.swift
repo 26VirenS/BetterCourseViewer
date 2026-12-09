@@ -14,6 +14,10 @@ import Foundation
 /// both unless developer mode is on; a version with nothing else is left out whole.
 enum MacWhatsNew {
     static let releases: [Release] = [
+        Release(version: "1.3.233", date: "2026-12-09", notes: [
+            ReleaseNote(kind: "fixed", title: "Stays Signed In", body: "Canvas keeps you signed in when Simpl updates."),
+            ReleaseNote(kind: "new", title: "End Repeat", body: "A repeating plan can stop on a day you pick."),
+        ]),
         Release(version: "1.3.232", date: "2026-12-09", notes: [
             ReleaseNote(kind: "new", title: "Sidebar Rail", body: "Collapse the sidebar to icons; point at it to open it."),
             ReleaseNote(kind: "improved", title: "Grades, All in View", body: "Each course’s grades show right under the course bar."),

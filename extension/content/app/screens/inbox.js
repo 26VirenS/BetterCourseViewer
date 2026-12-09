@@ -8,6 +8,14 @@
   const store = BCV.store;
 
   const SCOPES = [['inbox', 'Inbox'], ['unread', 'Unread'], ['starred', 'Starred'], ['sent', 'Sent'], ['archived', 'Archived']];
+  // (2.99.158) the mailboxes as the Mac's switcher draws them: a symbol each, the one shown with its name beside it
+  const BOX_IC = {
+    inbox: 'M3.5 13.5l2.4-7.2A2 2 0 017.8 5h8.4a2 2 0 011.9 1.3l2.4 7.2M3.5 13.5V17a2 2 0 002 2h13a2 2 0 002-2v-3.5M3.5 13.5h4.6l1.4 2.5h5l1.4-2.5h4.6',
+    unread: 'M3.6 8.6A2.6 2.6 0 016.2 6h8.3M20.4 11v4.4a2.6 2.6 0 01-2.6 2.6H6.2a2.6 2.6 0 01-2.6-2.6V8.6M4.3 8.3l6.9 4.9c.5.4 1.1.4 1.6 0l3.2-2.3M19 3.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z',
+    starred: 'M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.8l6.1-.7z',
+    sent: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+    archived: 'M3.5 5h17v4h-17zM5 9v9.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V9M10 13h4',
+  };
   const CLIP = 'M21.4 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48'; // a paperclip: the conversation carries a file or a recording
   /** A recording left in a message (Canvas's media comment): the player, and the file itself for another one. */
   function mediaBlock(mc) {
@@ -21,7 +29,7 @@
 
   async function render(ctx) {
     const { app } = ctx;
-    const screen = U.el('bcv-screen', null, { style: { '--w': '1180px' } });
+    const screen = U.el('bcv-screen bcv-screen--inbox');
     let scope = 'inbox';
     let courseFilter = null; // context code
     let query = '';
@@ -30,20 +38,24 @@
     const toId = ctx.route.params.get('to');
     const toName = ctx.route.params.get('to_name') || '';
     let mode = toId ? 'compose' : selectedId ? 'read' : 'empty'; // empty | read | compose
-    const coursePill = U.pill('All Courses', (e) => courseMenu(e.currentTarget));
-    const scopePill = U.pill('Inbox', (e) => scopeMenu(e.currentTarget));
+    // (2.99.158) as the Mac's Inbox: no page heading — at the left, the mailboxes as symbols, the filter, the course and
+    // New Message over the conversations; at the right, the one chosen, its reply bar at the foot
+    const boxes = h('div', { class: 'bcv-mbox', role: 'tablist', 'aria-label': 'Mailboxes' });
+    const drawBoxes = () => boxes.replaceChildren(...SCOPES.map(([k, l]) => h('button', {
+      type: 'button', role: 'tab', class: `bcv-mbox__b ${scope === k ? 'is-on' : ''}`, 'aria-selected': String(scope === k), 'aria-label': l, title: l,
+      onclick: () => { if (scope === k) return; scope = k; drawBoxes(); load(); },
+    }, [U.svg(BOX_IC[k], { size: 16, stroke: 'currentColor', width: 1.8, fill: k === 'starred' && scope === k ? 'currentColor' : 'none' }), scope === k ? h('span', { class: 'bcv-mbox__l', text: l }) : null])));
+    drawBoxes();
+    const coursePill = h('button', { type: 'button', class: 'bcv-inbox__iconbtn bcv-inbox__course', title: 'All Courses', 'aria-label': 'Course: All Courses', onclick: (e) => courseMenu(e.currentTarget) }, U.svg(IC.filter, { size: 15, stroke: 'currentColor', width: 1.8 }));
+    const composeBtn = h('button', { type: 'button', class: 'bcv-inbox__iconbtn bcv-inbox__compose', title: 'New Message', 'aria-label': 'New Message', onclick: () => { mode = 'compose'; drawReader(); } }, U.svg(IC.compose, { size: 15, stroke: 'currentColor', width: 1.8 }));
     const listCol = U.el('bcv-inbox__list');
     const reader = U.el('bcv-inbox__reader');
-    const body = U.el('bcv-body bcv-body--cols', [listCol, reader]);
-    screen.append(
-      U.el('bcv-head bcv-head--tight', U.el('bcv-head__in', U.el('bcv-head__row bcv-head__row--inbox', [
-        h('h1', { class: 'bcv-h1', text: 'Inbox' }),
-        coursePill, scopePill,
-        U.search('Search messages', (q) => { query = q.toLowerCase(); drawList(); }, 'bcv-search--180'),
-        U.btn('Compose', { icon: IC.compose, kind: 'primary', iconColor: '#fff', onClick: () => { mode = 'compose'; drawReader(); } }),
-      ]))),
-      body,
-    );
+    const side = U.el('bcv-inbox__side', [
+      U.el('bcv-inbox__top', [boxes, composeBtn]),
+      U.el('bcv-inbox__find', [U.search('Filter conversations', (q) => { query = q.toLowerCase(); drawList(); }, 'bcv-inbox__filter'), coursePill]),
+      listCol,
+    ]);
+    screen.append(U.el('bcv-inbox2', [side, reader]));
     listCol.append(U.loading());
     const courses = await store.courses().catch(() => []);
     const courseMap = new Map(courses.map((c) => [c.id, c]));
@@ -54,8 +66,9 @@
       const course = courseOfCode(c.context_code);
       const name = course?.name || c.context_name;
       if (!name) return null;
-      const pal = U.palette(course?.color || '#8e8e93', dark);
-      return h('span', { class: 'bcv-msg__course bcv-ellip', style: { background: pal.tint, color: pal.text }, text: name });
+      void dark;
+      // (2.99.158) the course as the Mac's rows say it: a dot of its colour and its name
+      return h('div', { class: 'bcv-msg__cline' }, [h('span', { class: 'bcv-msg__cdot', style: { background: course?.color || '#8e8e93' } }), h('span', { class: 'bcv-msg__course bcv-ellip', text: name })]);
     };
     const hasFiles = (c) => (c.properties || []).some((p) => p === 'attachments' || p === 'media_objects');
     let convs = null;
@@ -65,11 +78,10 @@
     }
     function setCourse(code, name) {
       courseFilter = code;
-      coursePill.textContent = name || 'All Courses';
+      coursePill.title = name || 'All Courses';
+      coursePill.setAttribute('aria-label', `Course: ${name || 'All Courses'}`);
+      coursePill.classList.toggle('is-on', !!code);
       load();
-    }
-    function scopeMenu(anchor) {
-      U.menu(anchor, SCOPES.map(([k, l]) => ({ label: l, active: scope === k, onSelect: () => { scope = k; scopePill.textContent = l; load(); } })));
     }
 
     let loadSeq = 0; // (a scope switched twice: the list asked for last is the one painted)
@@ -93,11 +105,11 @@
       }
       const list = convs.filter((c) => !query || `${c.subject || ''} ${names(c)} ${c.last_message || ''}`.toLowerCase().includes(query));
       if (!list.length) {
-        listCol.replaceChildren(U.emptyCard(query ? 'No messages match your search.' : 'No messages here.'));
+        listCol.replaceChildren(U.text('bcv-inbox__none', query ? 'No messages match your filter.' : 'No messages here.'));
         return;
       }
       // (2.99.47) one list, as the Mac's mailbox: each row says its own date, so no day headings between them
-      listCol.replaceChildren(U.card(list.map(convRow), 'bcv-card--list bcv-inbox__mail'));
+      listCol.replaceChildren(U.el('bcv-inbox__mail', list.map(convRow)));
     }
 
     /** (2.99.47) The sender's photo, or, where Canvas has none, their initials on a colour of their own (the same name, the
@@ -114,7 +126,7 @@
     }
     function convRow(c) {
       const unread = c.workflow_state === 'unread';
-      const starBtn = h('button', { type: 'button', class: 'bcv-ccard__star', style: { flex: 'none' }, title: c.starred ? 'Unstar' : 'Star', onclick: async (e) => {
+      const starBtn = h('button', { type: 'button', class: `bcv-ccard__star bcv-msg__star ${c.starred ? 'is-on' : ''}`, style: { flex: 'none' }, title: c.starred ? 'Unstar' : 'Star', 'aria-label': c.starred ? 'Unstar' : 'Star', onclick: async (e) => {
         e.stopPropagation();
         try {
           await store.setStarred(c.id, !c.starred);
@@ -134,13 +146,13 @@
             U.text('bcv-msg__from bcv-ellip', names(c) || 'Conversation', 'span'),
             c.message_count > 1 ? h('span', { class: 'bcv-msg__count', title: U.plural(c.message_count, 'message'), text: String(c.message_count) }) : null,
             hasFiles(c) ? h('span', { class: 'bcv-msg__clip', title: 'Has an attachment' }, U.svg(CLIP, { size: 12, stroke: 'var(--bcv-ink3)', width: 2 })) : null,
+            starBtn, // (2.99.158: by the date, as the Mac's — shown when starred, or under the pointer)
             U.text('bcv-row__when', U.whenShort(c.last_message_at), 'span'),
           ]),
           U.text('bcv-msg__subject bcv-pretty', c.subject || '(no subject)'),
           U.text('bcv-msg__preview bcv-pretty', (c.last_message || '').replace(/\s+/g, ' ').slice(0, 140)),
           courseTag(c),
         ]),
-        starBtn,
       ], { mod: `bcv-row--p15 bcv-row--top ${String(c.id) === String(selectedId) ? 'is-selected' : ''}`, onClick: () => open(c) });
     }
 
@@ -177,7 +189,11 @@
       }
       const pmap = new Map((conv.participants || []).map((p) => [String(p.id), p]));
       const course = conv.context_code?.startsWith('course_') ? courseMap.get(conv.context_code.slice(7)) : null;
-      const replyBox = h('textarea', { class: 'bcv-textarea', placeholder: 'Write a reply…', rows: 3 });
+      // (2.99.158) the reply bar at the pane's foot, as the Mac's: one line that grows as it is written, Send beside it
+      const others = (conv.participants || []).filter((p) => !me || String(p.id) !== me);
+      const replyBox = h('textarea', { class: 'bcv-textarea bcv-replybar__in', placeholder: `Reply to ${others[0]?.name || 'everyone'}${others.length > 1 ? ` and ${U.plural(others.length - 1, 'other')}` : ''}`, rows: 1, 'aria-label': 'Reply',
+        oninput: () => { replyBox.style.height = 'auto'; replyBox.style.height = `${Math.min(160, replyBox.scrollHeight)}px`; },
+        onkeydown: (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); sendBtn.click(); } } });
       const sendBtn = U.btn('Send', { kind: 'primary', icon: IC.send, iconColor: '#fff', onClick: async () => {
         const text = replyBox.value.trim();
         if (!text) return;
@@ -195,20 +211,34 @@
       } });
       reader.classList.add('is-loaded'); // (the conversation fades in over the loading rows, rather than snapping in: app.css)
       reader.replaceChildren(
+        // (2.99.158) as the Mac's: the subject large, its star at the right, who it is with and its course under it
         U.el('bcv-reader__head', [
           h('div', { style: { flex: '1', minWidth: '0' } }, [
             U.text('bcv-reader__subject bcv-pretty', conv.subject || '(no subject)'),
-            U.text('bcv-reader__meta', [conv.context_name || course?.name, (conv.participants || []).map((p) => p.name).join(', ')].filter(Boolean).join(' · ')),
+            U.el('bcv-reader__meta', [
+              h('div', { class: 'bcv-reader__mline' }, [U.svg(IC.people, { size: 14, stroke: 'currentColor', width: 1.7 }), h('span', { class: 'bcv-ellip', text: (others.length ? others : conv.participants || []).map((p) => p.name).join(', ') })]),
+              conv.context_name || course?.name ? h('div', { class: 'bcv-reader__mline' }, [U.svg(IC.book, { size: 14, stroke: 'currentColor', width: 1.7 }), h('span', { class: 'bcv-ellip', text: conv.context_name || course?.name })]) : null,
+            ]),
           ]),
-          U.iconbtn(IC.close, { title: 'Close', onClick: () => { mode = 'empty'; selectedId = null; history.replaceState(BCV.app?.navState?.(false) || { bcv: true }, '', '/conversations'); drawList(); drawReader(); } }),
+          h('button', { type: 'button', class: `bcv-reader__star ${conv.starred ? 'is-on' : ''}`, title: conv.starred ? 'Unstar' : 'Star', 'aria-label': conv.starred ? 'Unstar' : 'Star', onclick: async (e) => {
+            const btn = e.currentTarget;
+            const on = !btn.classList.contains('is-on');
+            try {
+              await store.setStarred(conv.id, on);
+              btn.classList.toggle('is-on', on);
+              btn.title = on ? 'Unstar' : 'Star';
+              const row = (convs || []).find((x) => String(x.id) === String(conv.id));
+              if (row) { row.starred = on; drawList(); }
+            } catch (err) { U.toast(`Could not update: ${err.message}`, { error: true }); }
+          } }, U.svg(IC.star, { size: 17, stroke: 'currentColor', width: 1.7 })),
         ]),
         U.el('bcv-reader__msgs', (conv.messages || []).map((m) => {
           const author = pmap.get(String(m.author_id));
           const nameOf = (id) => pmap.get(String(id))?.name || 'Unknown';
           return U.el('bcv-reader__msg', [
-            U.avatar(author?.avatar_url, author?.name, 38),
+            face(author?.avatar_url, author?.name || 'Unknown'),
             h('div', { style: { flex: '1', minWidth: '0' } }, [
-              U.el('bcv-row__head', [U.text('bcv-reader__author', author?.name || 'Unknown', 'span'), U.text('bcv-reader__date', U.fmtAtUpper(m.created_at), 'span')]),
+              U.el('bcv-row__head', [U.text('bcv-reader__author', author?.name || 'Unknown', 'span'), h('span', { class: 'bcv-ml-auto' }), U.text('bcv-reader__date', U.fmtAtUpper(m.created_at), 'span')]),
               m.body ? U.text('bcv-reader__body', m.body) : null,
               mediaBlock(m.media_comment), // a recording left instead of (or as well as) words
               ...(m.attachments || []).map((att) => h('a', { href: att.url, target: '_blank', rel: 'noopener', class: 'bcv-chip', style: { marginTop: '8px' }, text: att.display_name || att.filename })),
@@ -222,7 +252,7 @@
             ]),
           ]);
         })),
-        U.el('bcv-reader__reply', [U.text('bcv-reply__title', 'Reply'), replyBox, h('div', { style: { display: 'flex', justifyContent: 'flex-end' } }, sendBtn)]),
+        U.el('bcv-reader__reply bcv-replybar', [replyBox, sendBtn]),
       );
     }
 

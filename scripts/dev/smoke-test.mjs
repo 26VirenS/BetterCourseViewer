@@ -2464,8 +2464,8 @@ try {
   check((await texts('.bcv-inbox__reader'))[0].includes('No conversation selected'), 'empty reader state');
   await shot(page, '09-inbox');
   // (2.99.47) one list as the Mac's mailbox: no day headings, each row led by who it is with
-  const mail = await page.evaluate(() => ({ heads: document.querySelectorAll('.bcv-inbox__list .bcv-group__head').length, lists: document.querySelectorAll('.bcv-inbox__list .bcv-inbox__mail').length, avatars: document.querySelectorAll('.bcv-inbox__list .bcv-row > .bcv-tile--38').length, rows: document.querySelectorAll('.bcv-inbox__list .bcv-row').length }));
-  check(mail.heads === 0 && mail.lists === 1 && mail.rows > 0 && mail.avatars === mail.rows, `the inbox is one list, each row with its sender's picture, as the Mac's: ${JSON.stringify(mail)}`);
+  const mail = await page.evaluate(() => ({ heads: document.querySelectorAll('.bcv-inbox__list .bcv-group__head').length, lists: document.querySelectorAll('.bcv-inbox__list .bcv-inbox__mail').length, avatars: document.querySelectorAll('.bcv-inbox__list .bcv-row > .bcv-tile--38').length, rows: document.querySelectorAll('.bcv-inbox__list .bcv-row').length, boxes: document.querySelectorAll('.bcv-mbox__b').length, on: document.querySelector('.bcv-mbox__b.is-on')?.textContent, h1: !!document.querySelector('.bcv-screen--inbox .bcv-h1') }));
+  check(mail.heads === 0 && mail.lists === 1 && mail.rows > 0 && mail.avatars === mail.rows && mail.boxes === 5 && mail.on === 'Inbox' && !mail.h1, `the inbox is one list, each row with its sender's picture, under the mailboxes' switcher (no page heading), as the Mac's: ${JSON.stringify(mail)}`);
   await page.click('.bcv-inbox__list .bcv-row');
   await page.waitForSelector('.bcv-reader__msg', { timeout: 5000 });
   check((await texts('.bcv-reader__subject'))[0].startsWith('No submission') && (await texts('.bcv-reader__body'))[0].includes('Hello Bobcat'), 'reader shows the conversation');
@@ -2480,7 +2480,7 @@ try {
   await page.waitForSelector('.bcv-reader__fwd', { timeout: 5000 });
   const mediaMsg = await page.$eval('.bcv-reader__msgs', (e) => ({ n: e.querySelectorAll('.bcv-reader__msg').length, audio: !!e.querySelector('.bcv-reader__media audio.bcv-reader__player[src="/media_objects/m-c2/audio.mp4"]'), chip: e.querySelector('.bcv-reader__media .bcv-chip')?.textContent, fwd: e.querySelector('.bcv-reader__fwd')?.innerText.replace(/\s+/g, ' ').trim() }));
   check(mediaMsg.n === 2 && mediaMsg.audio && mediaMsg.chip === 'Voice note on office hours' && /^Forwarded · Sam Student .* Would Thursday work for office hours this week\?/.test(mediaMsg.fwd), `a voice note plays in the message and a forwarded message is quoted under it: ${JSON.stringify(mediaMsg)}`);
-  await page.click('.bcv-head .bcv-btn--primary');
+  await page.click('.bcv-inbox__compose');
   await page.waitForSelector('.bcv-compose', { timeout: 5000 });
   await page.fill('.bcv-recips input', 'yue');
   await page.waitForSelector('.bcv-compose .bcv-menu__item', { timeout: 5000 });
