@@ -30,6 +30,11 @@ struct AssignmentView: View {
                 // comments in the other; on an iPhone one list, as before
                 ColumnList(refresh: { await load() }) {
                     Section { header(d) }
+                    // (build 80) the facts as the Mac lays them out: a tile in the course's colour, what the fact is, and it
+                    Section { ForEach(Array(facts(d).enumerated()), id: \.offset) { _, f in factRow(f.symbol, f.label, f.value, Color(hex: d.color)) } }
+                    if let extras = d.extras, !extras.isEmpty {
+                        Section("More Details") { ForEach(Array(extras.enumerated()), id: \.offset) { _, r in moreRow(r, Color(hex: d.color)) } }
+                    }
                     if let g = d.grade { Section("Grade") { gradeBlock(g, d) }.id("grade") }
                     else if d.held == true {
                         Section { Label("Graded, but your teacher has not released the grade yet.", systemImage: "eye.slash").foregroundStyle(.secondary) }
@@ -129,19 +134,96 @@ struct AssignmentView: View {
                 if let s = d.status, !s.word.isEmpty { StatusChip(text: s.word, tone: s.kind) }
             }
             Text(d.title).font(.title3.weight(.bold))
-            VStack(alignment: .leading, spacing: 6) {
-                if let due = d.due, !due.isEmpty { fact("calendar", "Due \(due)") } else { fact("calendar", "No due date") }
-                if let p = d.points, !p.isEmpty { fact("star", p) }
-                if let a = d.available, !a.isEmpty { fact("clock", a) }
-                if let t = d.typesText, !t.isEmpty { fact("tray.and.arrow.up", t) }
-                if let at = d.attemptsText, !at.isEmpty { fact("arrow.counterclockwise", at) }
-            }
         }
         .padding(.vertical, 4)
     }
 
-    private func fact(_ symbol: String, _ text: String) -> some View {
-        Fact(symbol: symbol, text: text)
+    /// (build 80) The facts, one to a row, as the Mac's: when it is due, what it is worth, when it opens and closes, how
+    /// it is handed in, the attempts used.
+    private func facts(_ d: AssignmentData) -> [(symbol: String, label: String, value: String)] {
+        var out: [(symbol: String, label: String, value: String)] = []
+        let due = d.due ?? ""
+        out.append((symbol: "calendar", label: "Due", value: due.isEmpty ? "No due date" : due))
+        if let p = d.points, !p.isEmpty { out.append((symbol: "star", label: "Points", value: p)) }
+        if let a = d.available, !a.isEmpty { out.append((symbol: "clock", label: "Available", value: a)) }
+        if let t = d.typesText, !t.isEmpty { out.append((symbol: "tray.and.arrow.up", label: "Handed In As", value: t)) }
+        if let at = d.attemptsText, !at.isEmpty { out.append((symbol: "arrow.counterclockwise", label: "Attempts", value: at)) }
+        return out
+    }
+
+    private func factRow(_ symbol: String, _ label: String, _ value: String, _ color: Color) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            IconTile(symbol: symbol, color: color, size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label.uppercased())
+                    .font(.caption.weight(.semibold))
+                    .tracking(0.6)
+                    .foregroundStyle(.secondary)
+                Text(value)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// (build 80) A row of More Details (the Mac's, 1.3.215): what Canvas says of the assignment that the page shows
+    /// nowhere else — the group it counts toward, peer reviews, the file types it takes; one with somewhere to go opens it.
+    @ViewBuilder
+    private func moreRow(_ r: ExtraFact, _ color: Color) -> some View {
+        let line = HStack(alignment: .center, spacing: 12) {
+            IconTile(symbol: Self.moreSymbol(r.kind), color: color, size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.label.uppercased())
+                    .font(.caption.weight(.semibold))
+                    .tracking(0.6)
+                    .foregroundStyle(.secondary)
+                Text(r.value).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if let u = r.url, !u.isEmpty {
+                Image(systemName: u.hasPrefix("/") ? "chevron.right" : "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        if let u = r.url, !u.isEmpty {
+            Button {
+                Haptics.tap()
+                engine.openWeb(u, title: r.label)
+            } label: { line }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isLink)
+        } else {
+            line.accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Each kind of More Details row's symbol (the Mac's, AssignmentView.moreSymbol).
+    static func moreSymbol(_ kind: String) -> String {
+        switch kind {
+        case "group": return "chart.pie"
+        case "grading": return "checkmark.seal"
+        case "team": return "person.3"
+        case "peer": return "arrow.left.arrow.right"
+        case "files": return "doc"
+        case "lockdown": return "lock.shield"
+        case "similarity": return "doc.text.magnifyingglass"
+        case "anonymous": return "eye.slash"
+        case "moderated": return "checkmark.shield"
+        case "period": return "clock.badge.checkmark"
+        case "annotate": return "pencil.and.outline"
+        case "tool": return "globe"
+        case "link": return "link"
+        case "embed": return "chevron.left.forwardslash.chevron.right"
+        case "media": return "play.rectangle"
+        default: return "info.circle"
+        }
     }
 
     private func gradeBlock(_ g: GradeInfo, _ d: AssignmentData) -> some View {
