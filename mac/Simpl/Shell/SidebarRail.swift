@@ -51,7 +51,16 @@ struct SidebarRailPanel: View {
         .frame(width: hover.open ? SidebarRail.openWidth : SidebarRail.width, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
         .background {
-            if silent.shown { Color.black } else { SidebarGround() }
+            // (over the screen it must not show the screen through: the window's own ground under the sidebar's, whose
+            // material is thin — made for a column beside the screen, not over it)
+            if silent.shown {
+                Color.black
+            } else {
+                ZStack {
+                    Color(nsColor: .windowBackgroundColor)
+                    SidebarGround()
+                }
+            }
         }
         .clipped()
         .overlay(alignment: .trailing) {

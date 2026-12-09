@@ -494,9 +494,9 @@ ui_review() {
   # (1.3.190) Silent mode: in the light look too the window goes dark, the sidebar in words alone
   MODE=light shoot light-01s-dashboard-silent 16 -SimplDashSilent YES
   # (1.3.232) the sidebar folded to its rail of icons, and opened out over the Dashboard by the pointer on it
-  MODE=light shoot light-01r-sidebar-rail 16 -SimplSidebar hidden
-  MODE=dark shoot dark-01r-sidebar-rail 16 -SimplSidebar hidden
-  MODE=light shoot light-01q-sidebar-rail-open 16 -SimplSidebar hidden -SimplRailOpen yes
+  MODE=light shoot light-01z-sidebar-rail 16 -SimplSidebar hidden
+  MODE=dark shoot dark-01z-sidebar-rail 16 -SimplSidebar hidden
+  MODE=light shoot light-01y-sidebar-rail-open 16 -SimplSidebar hidden -SimplRailOpen yes
   # (1.3.192) Silent mode across the app: an assignment laid out as ever, in black and white, the sidebar quiet
   MODE=light shoot light-10s-assignment-silent 20 -SimplPlace course:104 -SimplPush /courses/104/assignments/4001 -SimplDashSilent YES
   # (1.3.228) a tool's assignment: Open Tool, and beside it the round globe that opens the tool in the browser instead
