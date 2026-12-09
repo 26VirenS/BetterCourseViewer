@@ -194,8 +194,15 @@ internal static class GradesKit
     }
 
     /// <summary>A section's heading over its rows in one card (the Mac's CardSection).</summary>
-    public static FrameworkElement CardSection(string title, string? trailing, UIElement content) =>
-        K.V(0, Heading.Section(title, string.IsNullOrEmpty(trailing) ? null : trailing), K.Card(content, new Thickness(4)));
+    public static FrameworkElement CardSection(string title, string? trailing, UIElement content, Color? tint = null)
+    {
+        // (0.3.114) a grade group's colour the card's ground, in place of a dot by each of its rows (light enough that the
+        // words keep their contrast)
+        var inner = tint is { } t
+            ? new Grid { Children = { new Border { Background = K.Brush(K.WithAlpha(t, Appearance.Dark ? 0.18 : 0.12)), CornerRadius = new CornerRadius(8), Margin = new Thickness(-4), IsHitTestVisible = false }, content } }
+            : content;
+        return K.V(0, Heading.Section(title, string.IsNullOrEmpty(trailing) ? null : trailing), K.Card(inner, new Thickness(4)));
+    }
 
     // ---- rings inside rings ----
 
@@ -266,11 +273,11 @@ internal static class GradesKit
     /// <summary>One assignment group's line: its colour, its name, its weight and its score, and a bar filled to the score.</summary>
     public static FrameworkElement CategoryLine(string name, string? weight, string? value, double? pct, Color color, string? key)
     {
-        var top = K.Columns("auto, *, auto, auto",
-            K.Dot(color, 9).Margin(0, 0, 8, 0).Col(0),
-            K.Text(name, Ty.Body).Col(1),
-            string.IsNullOrEmpty(weight) ? null : K.Text(weight!, Ty.Caption, B.Text2).Margin(6, 0, 8, 0).Align(HorizontalAlignment.Right, VerticalAlignment.Center).Col(2),
-            K.Text(value ?? "–", Ty.BodyStrong).Tabular().Col(3));
+        // (0.3.114: no dot — the bar under it is the group's colour)
+        var top = K.Columns("*, auto, auto",
+            K.Text(name, Ty.Body).Col(0),
+            string.IsNullOrEmpty(weight) ? null : K.Text(weight!, Ty.Caption, B.Text2).Margin(6, 0, 8, 0).Align(HorizontalAlignment.Right, VerticalAlignment.Center).Col(1),
+            K.Text(value ?? "–", Ty.BodyStrong).Tabular().Col(2));
         var v = K.V(5, top, Bar(pct / 100, color, 6, null, key));
         AutomationProperties.SetName(v, string.Join(", ", new[] { name, weight, value ?? "no score" }.Where(s => !string.IsNullOrEmpty(s))));
         return v;
@@ -299,7 +306,7 @@ internal static class GradesKit
                 var what = K.Text($"{Share(g.Weight ?? 0)} of grade · {(g.Graded == true ? g.Value ?? "–" : "nothing graded yet")}", Ty.Caption, B.Text2);
                 return K.H(6, K.Dot(ColorOf(g), 7), name, what);
             }
-            return parts.Any(p => p.Graded != true) ? K.Text("Dashed: nothing graded there yet.", Ty.Caption, B.Text3) : null;
+            return null; // (0.3.114: no words under the bar until a piece is pointed at)
         }
 
         void Update()

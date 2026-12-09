@@ -306,14 +306,9 @@ public sealed class CourseGradesScreen : Screen
 
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 14 };
         v.Children.Add(head);
-        if (!string.IsNullOrEmpty(d.Note)) v.Children.Add(K.Wrapped(d.Note!, Ty.Body, B.Text2));
-        // (What-If starts from the LMS's total; where Simpl's own reading of the scores is apart from it, by how much —
-        // so a total that moves once a score is typed is never a surprise)
-        if (whatIf && !string.IsNullOrEmpty(d.EstimateNote))
-            v.Children.Add(K.Columns("auto, *",
-                K.Icon(SymbolRegular.Info16, 14, B.Text2).Margin(0, 1, 7, 0).Align(HorizontalAlignment.Left, VerticalAlignment.Top).Col(0),
-                K.Wrapped(d.EstimateNote!, Ty.Caption, B.Text2).Col(1)));
-        if (!string.IsNullOrEmpty(d.Final)) v.Children.Add(K.Wrapped(d.Final!, Ty.Caption, B.Text3));
+        // (0.3.114) no words about what the figure is ("Canvas's total…", "Final so far…"): the one note kept is the student's
+        // own weights, which make the figure differ from the school's
+        if (!string.IsNullOrEmpty(d.Note) && d.Note!.Contains("own weights", StringComparison.OrdinalIgnoreCase)) v.Children.Add(K.Wrapped(d.Note!, Ty.Body, B.Text2));
         v.Children.Add(K.Divider());
         v.Children.Add(WhatIfControl(d));
         // (What-If on: the card takes its colour)
@@ -363,8 +358,7 @@ public sealed class CourseGradesScreen : Screen
         var orange = GradesKit.Orange;
         var icon = K.Icon(SymbolRegular.Wand24, 20, orange);
         icon.Width = 26;
-        var words = K.V(2, K.Text("What-if scores", Ty.BodyStrong),
-            K.Wrapped(whatIf ? "Type a score into any assignment, or add one. Nothing is saved." : "Try scores and see where your grade would land.", Ty.Caption, B.Text2));
+        var words = K.V(2, K.Text("What-if scores", Ty.BodyStrong)); // (0.3.114: its name alone)
         words.VerticalAlignment = VerticalAlignment.Center;
         var toggle = new ToggleSwitch { IsChecked = whatIf, VerticalAlignment = VerticalAlignment.Center };
         toggle.Checked += (_, _) => SetWhatIf(true);
@@ -578,7 +572,7 @@ public sealed class CourseGradesScreen : Screen
         var body = RowList(rows, d, colors, false);
         if (whatIf) body.Children.Add(AddLink(() => AskAdd(g)).Margin(6, rows.Count == 0 ? 2 : 6, 0, 2));
         if (!string.IsNullOrEmpty(g.Detail)) body.Children.Add(K.Wrapped(g.Detail!, Ty.Caption, B.Text2).Margin(10, 8, 10, 6));
-        return GradesKit.CardSection(g.Name, meta, body);
+        return GradesKit.CardSection(g.Name, meta, body, colors.TryGetValue(g.Id, out var tint) ? tint : (Color?)null);
     }
 
     /// <summary>Add what-if assignment (a link's look, the accent's colour).</summary>
@@ -608,7 +602,7 @@ public sealed class CourseGradesScreen : Screen
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 0 };
         for (var i = 0; i < rows.Count; i++)
         {
-            if (i > 0) v.Children.Add(K.Divider(40));
+            if (i > 0) v.Children.Add(K.Divider(10));
             v.Children.Add(Row(rows[i], d, colors.TryGetValue(rows[i].GroupId, out var c) ? c : K.Hex(d.Color), showGroup));
         }
         return v;
@@ -636,14 +630,14 @@ public sealed class CourseGradesScreen : Screen
     {
         var tried = r.Hypothetical == true || r.Added == true;
         var group = showGroup ? d.Groups.FirstOrDefault(g => g.Id == r.GroupId)?.Name : null;
-        // the group's colour as a dot; a what-if one's wand
-        UIElement mark = r.Added == true ? K.Icon(SymbolRegular.Wand24, 14, GradesKit.Orange) : K.Dot(color, 10);
-        var markBox = new Grid { Width = 18, VerticalAlignment = VerticalAlignment.Center, Children = { mark } };
+        // (0.3.114) no dot: the group's colour is its card's ground. A what-if one keeps its wand
+        var markBox = new Grid { Width = r.Added == true ? 18 : 0, VerticalAlignment = VerticalAlignment.Center };
+        if (r.Added == true) markBox.Children.Add(K.Icon(SymbolRegular.Wand24, 14, GradesKit.Orange));
         var words = K.V(3, K.Wrapped(r.Name, Ty.Body, r.Dropped == true ? B.Text2 : B.Text, 2));
         if (Facts(r, group) is { } f) words.Children.Add(f);
         words.VerticalAlignment = VerticalAlignment.Center;
         FrameworkElement end = whatIf && r.Counted != false ? ScoreField(r, tried) : Score(r, d);
-        var g = K.Columns("auto, *, auto, auto", markBox.Margin(0, 0, 12, 0).Col(0), words.Col(1), end.Margin(8, 0, 0, 0).Col(2));
+        var g = K.Columns("auto, *, auto, auto", markBox.Margin(0, 0, r.Added == true ? 12 : 0, 0).Col(0), words.Col(1), end.Margin(8, 0, 0, 0).Col(2));
         if (whatIf) g.Children.Add(RowAction(r).Margin(6, 0, 0, 0).Col(3));
         return g;
     }

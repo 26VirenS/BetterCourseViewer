@@ -28,6 +28,10 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.114", "2026-12-09",
+            ("new", "Pane rail", "The pane button folds it to icons; point at them to open it."),
+            ("improved", "Grades by colour", "Each group's work sits on a card of its colour."),
+            ("improved", "School settings", "Your school's settings are in the menu by your name.")),
         R("0.3.113", "2026-12-08",
             ("fixed", "Quiz answers fixed", "Feedback shows equations and number answers as Canvas does.")),
         R("0.3.112", "2026-12-08",
