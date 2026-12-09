@@ -30,6 +30,10 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.160', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Sidebar Rail', body: 'Your courses show as colour dots when the sidebar folds.', icon: P.expand },
+      { kind: 'fixed', title: 'Clearer Popups', body: 'Popups in Safari no longer show the page through them.', icon: P.check },
+    ] },
     { version: '2.99.159', date: '2026-12-09', notes: [
       { kind: 'improved', title: 'Inbox, Like the App', body: 'Mailboxes up top; the conversation fills the right side.', icon: P.layers },
       { kind: 'new', title: 'End Repeat', body: 'A repeating plan can stop on a day you pick.', icon: P.clock },

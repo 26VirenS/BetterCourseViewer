@@ -62,15 +62,16 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         store.getAllCookies { [weak self] cookies in
             defer { done?() }
             guard let self = self else { return }
-            #if os(macOS)
-            self.keepInWebKit(cookies, in: store)
-            #endif
             let now = Date()
             let list = cookies
                 .filter { $0.expiresDate.map { $0 > now } ?? true }
                 .map { Stored(name: $0.name, value: $0.value, domain: $0.domain, path: $0.path, expires: $0.expiresDate?.timeIntervalSince1970, secure: $0.isSecure, httpOnly: $0.isHTTPOnly, sameSite: $0.sameSitePolicy?.rawValue) }
-            guard let data = try? JSONEncoder().encode(list) else { return }
-            self.write(data)
+            // (Mac 1.3.234) an empty store is never written over a session kept: Sign Out empties the jar itself (clear)
+            guard !list.isEmpty, let data = try? JSONEncoder().encode(list) else {
+                NSLog("Session: nothing to keep (%d cookies in the store)", cookies.count)
+                return
+            }
+            self.write(data, count: list.count)
         }
     }
 
@@ -86,29 +87,15 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { once.run() }
     }
 
-    #if os(macOS)
-    /// (Mac 1.3.233) The session kept by WebKit too: a cookie that ends with the app (Canvas's session, the school's sign-in
-    /// and Duo's) set again with a date a month off, so WebKit's own store on disk keeps it across a quit and an update's
-    /// restart — whatever became of the Keychain's copy. Canvas still ends a session when it says; Sign Out erases them
-    /// all (AppSession.signOut).
-    private func keepInWebKit(_ cookies: [HTTPCookie], in store: WKHTTPCookieStore) {
-        let until = Date().addingTimeInterval(30 * 24 * 3600)
-        for c in cookies where c.expiresDate == nil {
-            var props = c.properties ?? [:]
-            props[.expires] = until
-            props.removeValue(forKey: .discard)
-            props.removeValue(forKey: .maximumAge)
-            if let kept = HTTPCookie(properties: props) { store.setCookie(kept) }
-        }
-    }
-    #endif
 
     /// Puts the saved cookies into the store, then calls back (on the main queue).
     func restore(into store: WKHTTPCookieStore, completion: @escaping () -> Void) {
         guard let data = read(), let list = try? JSONDecoder().decode([Stored].self, from: data), !list.isEmpty else {
+            NSLog("Session: none kept to put back")
             completion()
             return
         }
+        NSLog("Session: putting back %d cookies", list.count)
         let now = Date()
         let group = DispatchGroup()
         for s in list {
@@ -143,6 +130,7 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         pending?.cancel()
         #if os(macOS)
         try? FileManager.default.removeItem(at: CookieJar.oldFile) // (one not yet put back: emptied too, never put back)
+        try? FileManager.default.removeItem(at: CookieJar.file) // (1.3.234: the session's file with it)
         #endif
         SecItemDelete(query() as CFDictionary)
     }
@@ -153,32 +141,48 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
     }
 
-    private func write(_ data: Data) {
+    private func write(_ data: Data, count: Int = 0) {
         #if os(macOS)
         _ = CookieJar.movedBack
+        // (Mac 1.3.234) the session kept in a file of Simpl's own too, readable by this user alone — as WebKit keeps a
+        // browser's — so it no longer rests on the Keychain alone
+        do {
+            try data.write(to: CookieJar.file, options: [.atomic])
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: CookieJar.file.path)
+        } catch {
+            NSLog("Session: the file could not be written: %@", error.localizedDescription)
+        }
         #endif
         // (Mac 1.3.232) updated in place first: an item another build of the app made may refuse a delete and then
         // the add after it (a duplicate), which kept the old session and lost every newer one
         let found = SecItemUpdate(query() as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if found == errSecSuccess { return }
+        if found == errSecSuccess { NSLog("Session: kept %d cookies", count); return }
         var q = query()
         if found != errSecItemNotFound { SecItemDelete(q as CFDictionary) }
         q[kSecValueData as String] = data
         #if os(iOS)
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         #endif
-        SecItemAdd(q as CFDictionary, nil)
+        let added = SecItemAdd(q as CFDictionary, nil)
+        if added != errSecSuccess { NSLog("Session: the Keychain refused it (%d, update %d)", Int(added), Int(found)) }
     }
 
     private func read() -> Data? {
         #if os(macOS)
         _ = CookieJar.movedBack
         #endif
+        #if os(macOS)
+        if let d = try? Data(contentsOf: CookieJar.file), !d.isEmpty { return d } // (1.3.234: the file first — written with every save)
+        #endif
         var q = query()
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var item: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess else { return nil }
+        let status = SecItemCopyMatching(q as CFDictionary, &item)
+        guard status == errSecSuccess else {
+            if status != errSecItemNotFound { NSLog("Session: the Keychain would not give it back (%d)", Int(status)) }
+            return nil
+        }
         return item as? Data
     }
 
@@ -186,6 +190,9 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
     /// (Mac) Where an early 1.3.76 build kept the jar instead of the Keychain: a file of Simpl's own, sealed by its
     /// vault.
     private static var oldFile: URL { Vault.folder.appendingPathComponent("cookies.bin") }
+
+    /// (Mac 1.3.234) The session's own file: Application Support ▸ Simpl ▸ session.json, this user's alone.
+    static var file: URL { Vault.folder.appendingPathComponent("session.json") }
 
     /// (Mac) That file's jar put back into the Keychain, once a launch at most, and the file deleted (Vault.moveBack).
     /// One kept in the Keychain already is the one kept.

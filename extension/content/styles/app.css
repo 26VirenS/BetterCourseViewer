@@ -14,7 +14,7 @@
 
 html[data-bcv-theme] {
   --bcv-line: max(1px, var(--bcv-dpx, 1px)); /* a hairline drawn as a shadow: one CSS pixel, or one screen pixel where that is more (below 100% zoom; content/early.js keeps --bcv-dpx) */
-  --bcv-version: "2.99.159"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
+  --bcv-version: "2.99.160"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
   --bcv-bg: #f2f2f6; --bcv-card: #fff; --bcv-ink: #1c1c1e; --bcv-ink2: #3c3c43; --bcv-ink3: #8e8e93;
   --bcv-sep: rgba(60,60,67,.09); --bcv-edge: rgba(60,60,67,.1); --bcv-fill: rgba(118,118,128,.12); --bcv-fill2: rgba(118,118,128,.06);
   /* three materials (mockup 7): chrome for sticky bars and the sidebar, glass for floating panels, scrim behind a sheet */
@@ -7309,3 +7309,21 @@ html[data-bcv-theme="dark"] .bcv-grv .bcv-gr__gcard { background: color-mix(in s
 /* the field under the bar as the app's own, whatever a page's stylesheet says of inputs */
 .bcv-sbar .bcv-sbar__in, .bcv-sbar input.bcv-sbar__in[type] { -webkit-appearance: none !important; appearance: none !important; height: 22px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--bcv-ink) !important; outline: none; }
 .bcv-sbar .bcv-sbar__field:focus-within { box-shadow: 0 0 0 3px var(--bcv-blue-soft); }
+
+/* (2.99.160) Safari draws a popup's blur in patches when the scrim under it blurs too (a blur inside a blur): there the
+   scrim only dims, and a popup's ground is all but solid, so nothing behind it ever shows through sharp. (-apple-system-body
+   is a font only WebKit knows: Chrome keeps the glass as it is.) */
+@supports (font: -apple-system-body) {
+  html.bcv-on .bcv-sheet-ov { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.bcv-on .bcv-sheet:not(.bcv-sheet--stat), html.bcv-on .bcv-menu { background: color-mix(in srgb, var(--bcv-card) 95%, transparent); }
+}
+/* (2.99.160) a popup over the page has the corner to itself: the pinned tools, the switch and Report step aside under it */
+html:has(.bcv-sheet-ov:not(.bcv-sheet-ov--float)) :is(#bcv-tray, #bcv-look, #bcv-report) { opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+
+/* (2.99.160) the rail with one sidebar, as the Mac's: each course a disc of its colour (the one on show ringed), the
+   open course's sections put away until the sidebar opens — they were indented past the rail's edge, out of sight */
+html.bcv-onebar.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-nav > .bcv-ctabs { display: none; }
+html.bcv-onebar.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) #bcv-app .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-nav > .bcv-fav { padding-left: 10px; }
+html.bcv-onebar.bcv-side-rail:not(.bcv-phone):not(.bcv-quiz):not(:has(.bcv-menu--account)) .bcv-side:not(:hover):not(:has(:focus-visible)) .bcv-nav > .bcv-fav > .bcv-fav__dot { display: block; width: 9px; height: 9px; border-radius: 50%; }
+/* a course's section as wide as the sidebar, its count inside it (it stood past the edge) */
+.bcv-ctab { box-sizing: border-box; min-width: 0; }
