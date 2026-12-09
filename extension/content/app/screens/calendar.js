@@ -82,7 +82,7 @@
     const todoBtn = h('button', { type: 'button', class: 'bcv-roundbtn bcv-cal__todobtn', title: 'Show To Do beside the calendar, to drag work onto a day or a time', 'aria-label': 'To Do beside the calendar', 'aria-pressed': String(todoOn), onclick: () => { todoOn = !todoOn; todoBtn.setAttribute('aria-pressed', String(todoOn)); todoBtn.classList.toggle('is-on', todoOn); store.setPref('calTodo', todoOn); draw(); } }, U.svg('M4 5h16v14H4zM9.5 5v14', { size: 15, stroke: 'var(--bcv-blue)', width: 1.9 }));
     todoBtn.classList.toggle('is-on', todoOn);
     screen.append(
-      U.el('bcv-head bcv-head--tight', U.el('bcv-head__in', U.el('bcv-head__row bcv-head__row--center', [
+      U.el('bcv-head bcv-head--tight bcv-head--keep', U.el('bcv-head__in', U.el('bcv-head__row bcv-head__row--center', [ // (the month is the calendar's own: kept)
         h('div', {}, [titleEl, subEl]),
         U.el('bcv-cal__nav', [
           U.iconbtn(IC.back, { size: 30, iconSize: 14, stroke: 'var(--bcv-blue)', width: 2.1, title: 'Previous', onClick: () => shift(-1) }),

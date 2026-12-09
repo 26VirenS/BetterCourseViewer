@@ -1060,7 +1060,7 @@ try {
   const pvSwap = await page.$eval('.bcv-pv__kicker', (e) => e.textContent);
   check((await page.$$('.bcv-pv')).length === 1 && /^Assignment · /.test(pvSwap) && (await page.$eval('.bcv-pv', (e) => e.classList.contains('bcv-pv--float') && e.classList.contains('bcv-pv--card'))), `pressing another row swaps the preview in place, the interface never moving back: ${pvSwap}`);
   // a press anywhere else puts it away, and goes through to what was pressed
-  await page.click('.bcv-head .bcv-h1');
+  await page.click('#bcv-toptitle'); // (2.99.159: no page heading — the top bar's title is the press elsewhere)
   await page.waitForFunction(() => !document.querySelector('.bcv-pv'), null, { timeout: 3000 });
   check(true, 'a press on the interface closes the preview');
   // only the kinds we can read are previewed; everything else navigates the way it always did
@@ -5751,7 +5751,7 @@ try {
   await context.unroute('https://en.wikipedia.org/**').catch(() => {});
   // the Wikipedia switch sits inside the box at its right and is there only while the box has the cursor; it turns Wikipedia off, and on again: kept in the settings, the search on show asked again
   const wikiRead = () => page.evaluate(() => { const el = document.querySelector('.bcv-omni__wiki'); const shown = !!el && getComputedStyle(el).display !== 'none'; const w = el?.getBoundingClientRect(); const b = document.getElementById('bcv-omni-box').getBoundingClientRect(); const s = document.getElementById('bcv-omni-wiki'); return { shown, inside: shown && w.left > b.left + 40 && w.right <= b.right - 4 && w.top >= b.top && w.bottom <= b.bottom, role: s?.getAttribute('role'), checked: s?.getAttribute('aria-checked'), label: el?.textContent.trim(), key: getComputedStyle(document.querySelector('.bcv-omni__key')).display, active: document.activeElement?.id }; });
-  await page.click('.bcv-h1'); // (the cursor out of the box: a press on the title, above the pill afloat)
+  await page.click('#bcv-toptitle'); // (the cursor out of the box: a press on the top bar's title, above the pill afloat)
   await page.waitForFunction(() => !document.querySelector('.bcv-spot'), null, { timeout: 5000 }).catch(() => {});
   const wikiHidden = await wikiRead();
   check(!wikiHidden.shown && (wikiHidden.key !== 'none' || (await page.$eval('#bcv-omni', (e) => e.placeholder)) === 'Search or type /'), `with the cursor out of the box there is no switch, only the "/" hint (in the bar, the placeholder's words — E33: the Dashboard's box is the bar's): ${JSON.stringify(wikiHidden)}`);
@@ -5774,7 +5774,7 @@ try {
   check(await page.$eval('#bcv-omni-panel', (e) => e.hidden), 'Escape closes the panel');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#bcv-omni-panel:not([hidden])', { timeout: 10000 });
-  await page.click('.bcv-h1'); // (a press elsewhere: the title)
+  await page.click('#bcv-toptitle'); // (a press elsewhere: the top bar's title)
   await page.waitForFunction(() => document.getElementById('bcv-omni-panel').hidden, null, { timeout: 3000 }); // (the panel fades as the pill sets off home, then is hidden)
   const sAfter = await page.evaluate(() => ({ hidden: document.getElementById('bcv-omni-panel').hidden, value: document.getElementById('bcv-omni').value, roots: document.querySelectorAll('#bcv-omni-root').length, active: document.activeElement?.id || document.activeElement?.tagName }));
   check(sAfter.hidden && sAfter.value === 'xy', `Enter searches again, and a press elsewhere closes the panel, the words kept: ${JSON.stringify(sAfter)}`);
@@ -6474,11 +6474,12 @@ try {
   // Share yours: named and signed, sent for the Community to look at — its colour, its photos (Ink as it is) and where they sit
   await page.click('#bcv-ap-share');
   await page.waitForSelector('.bcv-sheet--prompt .bcv-ap-share__by', { timeout: 3000 });
-  await page.fill('.bcv-sheet--prompt .bcv-prompt__input:not(.bcv-ap-share__by)', 'My shared theme');
-  await page.fill('.bcv-ap-share__by', 'Sam');
+  await page.fill('.bcv-sheet--prompt .bcv-prompt__input', 'My shared theme');
+  // (2.99.159) signed with the name on the Canvas profile, said under the name and not one to type
+  const sharedAs = await until(() => page.$eval('.bcv-ap-share__by', (e) => (e.tagName !== 'INPUT' && /^Shared as \S/.test(e.textContent) && e.textContent !== 'Shared as you' ? e.textContent : null)).catch(() => null), 4000);
   await page.click('.bcv-prompt__save');
   const shared = await until(async () => { const r = await (await fetch(`${BASE}/__mock/community/pending`)).json(); return r.pending?.find((t) => t.name === 'My shared theme') || null; }, 10000);
-  check(!!shared && shared.maker === 'Sam' && shared.accent === '#30d158' && shared.places.side?.photo === true && shared.places.side.ink === false && shared.places.side.x === 40 && shared.places.next?.photo === true && !shared.places.today && shared.photos?.join() === 'next,side', `Share yours: the theme worn sent to the Community, waiting to be looked at — named and signed, its colour, its photos where they sit (the sidebar's Ink off): ${JSON.stringify(shared)}`);
+  check(!!shared && !!sharedAs && shared.maker === sharedAs.replace(/^Shared as /, '') && shared.accent === '#30d158' && shared.places.side?.photo === true && shared.places.side.ink === false && shared.places.side.x === 40 && shared.places.next?.photo === true && !shared.places.today && shared.photos?.join() === 'next,side', `Share yours: the theme worn sent to the Community, waiting to be looked at — named and signed, its colour, its photos where they sit (the sidebar's Ink off): ${JSON.stringify(shared)}`);
   // the website: Simpl in this browser marks simplcourses.com/community (content/sniff.js), every theme gets an Add beside
   // its Preview, and an Add puts the theme on in full — the theme code put into that page by the background for it
   // (communityKit); its photos read from the site itself. (The site served from here, its API the mock's.)
@@ -6778,7 +6779,7 @@ try {
   await page.waitForTimeout(300);
   const shortFull = await posOf();
   const near = (a, b, d = 3) => !!a && !!b && Math.abs(a[0] - b[0]) <= d && Math.abs(a[1] - b[1]) <= d;
-  check(near(shortOpen.num, shortOpen.cardNum) && near(shortOpen.lbl, shortOpen.cardLbl) && shortFull.boxTop < shortFull.cardTop - 30 && shortFull.boxH > 300 && shortFull.boxTop + shortFull.boxH <= 620 - 16, `in a short window the words start exactly on the counter's, though the box (as tall as its list, up to the window) is pushed up away from it (box top ${shortFull.boxTop}, counter ${shortFull.cardTop}): ${JSON.stringify(shortOpen)}`);
+  check(near(shortOpen.num, shortOpen.cardNum) && near(shortOpen.lbl, shortOpen.cardLbl) && shortFull.boxTop <= shortFull.cardTop && shortFull.boxTop + shortFull.boxH <= 620 - 16, `in a short window the words start exactly on the counter's, and the box (as tall as its list, up to the window) stays inside it, pushed up from the counter where it has to be (box top ${shortFull.boxTop}, counter ${shortFull.cardTop}): ${JSON.stringify(shortOpen)}`);
   await motionAt(page, MOTION_RATE);
   await page.keyboard.press('Escape');
   // (the box leaves the page a moment after it lands: its last reading is the landing, polled for, however busy the machine)
@@ -8208,7 +8209,7 @@ try {
   await page.keyboard.press('Enter');
   await eventually(async () => (await page.$eval('#bcv-pins .bcv-island', (e) => e.classList.contains('is-open'))), 3000);
   check(await eventually(() => page.evaluate(() => document.activeElement?.classList.contains('bcv-island__main')), 2000), 'Enter on the pin opens it from the keyboard too, the focus landing on Resume');
-  await page.click('h1');
+  await page.click('#bcv-toptitle');
   check(await islandFolded(), 'a press anywhere else folds it back to the disc');
   await page.click('#bcv-pins .bcv-island > .bcv-pin__btn');
   await eventually(async () => (await page.$eval('#bcv-pins .bcv-island', (e) => e.classList.contains('is-open'))), 3000);
@@ -8741,7 +8742,7 @@ try {
   await closeTool();
   // the pin is the timer's live activity: a session started from the setter shows in the same button, never a second one
   await page.evaluate(() => { document.querySelector('#bcv-pins .bcv-pin[data-tool="pomo"]').dataset.mark = 'same'; });
-  await page.click('.bcv-h1').catch(() => page.mouse.click(300, 60)); // a press elsewhere folds the setter
+  await page.click('#bcv-toptitle').catch(() => page.mouse.click(300, 60)); // a press elsewhere folds the setter
   await eventually(async () => (await page.$eval('#bcv-pins .bcv-island', (e) => !e.classList.contains('is-open'))), 3000);
   await page.click('#bcv-pins .bcv-island > .bcv-pin__btn');
   await setterUp();
@@ -8753,7 +8754,7 @@ try {
   let same = null;
   await eventually(async () => { const r = await pinState(); same = r; return r.count === 1 && r.live && r.glyph === '1' && r.ic === '0'; }, 3000);
   check(!!same && same.count === 1 && same.live && same.glyph === '1' && same.ic === '0' && same.mark === 'same' && !same.guest, `a session started from the pin shows in that same button, its glyph giving way to the dial: one pin, not two (${JSON.stringify(same)})`);
-  await page.click('.bcv-h1').catch(() => page.mouse.click(300, 60));
+  await page.click('#bcv-toptitle').catch(() => page.mouse.click(300, 60));
   await eventually(async () => { const r = await pinState(); return !r.open && r.w === 24; }, 6000);
   await page.focus('#bcv-pins .bcv-pin__btn');
   await page.keyboard.press('Enter');

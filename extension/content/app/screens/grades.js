@@ -12,6 +12,8 @@
   const { h } = BCV.utils;
   const U = BCV.ui;
   const IC = BCV.IC;
+  /** (2.99.159) What-If's mark: a wand, its tip sparking (the Mac's wand.and.stars). */
+  const WAND = 'M4.5 19.5l10-10M13 7.5l3.5 3.5M15.5 3v3M14 4.5h3M19.5 7.5v2.5M18.25 8.75h2.5M9.5 3.5v2M8.5 4.5h2';
   const store = BCV.store;
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -285,7 +287,8 @@
         gm.own ? U.text('bcv-gr__note bcv-pretty', note) : null, // (your own weights: said, with Canvas's own figure — the one thing worth words here)
       ]);
       const totalFoot = whatIfAllowed ? U.el('bcv-gr__wi', [
-        h('span', { class: 'bcv-gr__wi-ic', 'aria-hidden': 'true' }, U.svg(IC.sparkle, { size: 18, stroke: 'none', fill: '#f5a623', width: 0 })),
+        // (2.99.159) What-If's own mark: a wand with its sparks, white on an orange tile — as the Mac's wand.and.stars
+        h('span', { class: 'bcv-gr__wi-ic', 'aria-hidden': 'true' }, U.svg(WAND, { size: 16, stroke: '#fff', width: 1.9 })),
         U.text('bcv-gr__wi-t', 'What-If Scores', 'span'),
         Object.assign(U.switchEl(st.on, (on) => { st.on = on; draw(); }, 'What-If Scores'), { className: `bcv-switch bcv-whatif-btn ${st.on ? 'is-on' : ''}` }),
       ]) : null;

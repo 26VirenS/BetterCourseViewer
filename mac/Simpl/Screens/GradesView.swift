@@ -1224,10 +1224,12 @@ struct CourseGradesView: View {
     private func whatIfControl(_ d: CourseGradesData) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
+                // (1.3.233) What-If's mark: its wand, white on an orange tile, as the web draws it
                 Image(systemName: "wand.and.stars")
-                    .font(.sTitle3)
-                    .foregroundStyle(.orange)
-                    .frame(width: 26)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(LinearGradient(colors: [Color(red: 1, green: 0.70, blue: 0.25), .orange], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityHidden(true)
                 Text("What-If Scores") // (1.3.232: its name alone)
                     .font(.sBody.weight(.semibold))

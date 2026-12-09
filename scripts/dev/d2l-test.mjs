@@ -325,7 +325,7 @@ try {
   const homeDrawn = await drawn();
   const home = await state();
   const nav = await page.$$eval('.bcv-nav__item, [data-nav]', (els) => els.map((e) => (e.innerText || '').trim().split('\n')[0]).filter(Boolean)).catch(() => []);
-  const dash = await mainText();
+  const dash = `${await mainText()} ${await page.textContent('#bcv-toptitle').catch(() => '')}`; // (2.99.159: the screen's name is the top bar's)
   check(homeDrawn && home.on && home.d2l && home.app && /Good (morning|afternoon|evening)|Dashboard/.test(dash) && /BIO 110/.test(dash), `signed in, Brightspace’s homepage is the Dashboard: ${JSON.stringify(home)}`);
   const navText = await page.evaluate(() => (document.querySelector('#bcv-side, .bcv-side, nav')?.innerText || '').replace(/\s+/g, ' '));
   check(!/\bInbox\b/.test(navText) && !/\bGroups\b/.test(navText) && /To Do/.test(navText) && /Calendar/.test(navText), `the sidebar has no Inbox and no Groups (Brightspace has neither here): ${navText.slice(0, 160)}${nav.length ? '' : ''}`);

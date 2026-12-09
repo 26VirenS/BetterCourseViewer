@@ -740,24 +740,27 @@
     s.community.busy = null;
     paintBar();
   }
-  /** This theme shared: named, and signed as the student likes; sent for the Community to look at. */
+  /** This theme shared: named, and (2.99.159) signed with the name on the student's Canvas profile — not one typed in;
+   *  sent for the Community to look at. */
   function shareSheet(from) {
-    let by = null;
+    let maker = '';
     const sheet = U.promptSheet({
       title: 'Share this theme', label: 'Share this theme', placeholder: 'Its name', maxLength: 40, saveLabel: 'Share', from,
-      note: 'Its colour, its look and its pictures go to Simpl Community, and show there once they’ve been looked at. Nothing about you or your courses goes with them.',
+      note: 'Its colour, its look and its pictures go to Simpl Community with your name, and show there once they’ve been looked at. Nothing about your courses goes with them.',
       onSave: async (name) => {
         if (!name) throw new Error('give it a name first.');
         const [settings, kept] = await Promise.all([S.get(), T().loadImages()]);
-        const { theme, photos } = T().communityOf(kept, settings, { name, maker: by?.value.trim() || '' });
+        if (!maker) maker = await store.me().then((m) => m?.name || '').catch(() => '');
+        const { theme, photos } = T().communityOf(kept, settings, { name, maker });
         if (!theme.accent && !Object.keys(theme.places).length) throw new Error('pick a colour or a picture first.');
         const r = await ask({ what: 'share', theme, photos }).catch((e) => ({ ok: false, message: e?.message }));
         if (!r?.ok) throw new Error(r?.message || 'it did not go through. Try again later.');
         U.toast('Shared. It shows in Simpl Community once it’s been looked at.', { ms: 4200 });
       },
     });
-    by = h('input', { class: 'bcv-input bcv-prompt__input bcv-ap-share__by', type: 'text', placeholder: 'Signed as (optional)', maxlength: '30', 'aria-label': 'Signed as' });
+    const by = h('div', { class: 'bcv-ap-share__by', text: 'Shared as you' });
     sheet.input.after(by);
+    store.me().then((m) => { maker = m?.name || ''; if (maker) by.textContent = `Shared as ${maker}`; }).catch(() => {});
   }
   function communityRow() {
     const c = st.community || { state: 'loading', themes: [] };
