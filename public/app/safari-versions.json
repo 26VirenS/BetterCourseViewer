@@ -1,6 +1,14 @@
 {
  "versions": [
   {
+   "version": "2.99.163",
+   "url": "https://github.com/26VirenS/BetterCourseViewer/releases/download/v2.99.163/Simpl-Courses-Mac-2.99.163.zip",
+   "sha256": "68c9fbfb5e807e730a7b2499d408538605371f5b6ad51498fe6cb02a35fbfa2a",
+   "size": 33823332,
+   "published": "2026-12-09T06:33:59Z",
+   "beta": true
+  },
+  {
    "version": "2.99.162",
    "url": "https://github.com/26VirenS/BetterCourseViewer/releases/download/v2.99.162/Simpl-Courses-Mac-2.99.162.zip",
    "sha256": "d861cc4ebbba822e946764ceb714f2752c03be87836fc2be6dcfeb7fdb107e99",
