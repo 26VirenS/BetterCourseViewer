@@ -419,7 +419,8 @@ const nicknames = new Map(); // course id → the student's nickname; Canvas the
 const courseById = (id) => courses.find((c) => c.id === String(id));
 const fullCourse = (c) => ({
   id: c.id, name: nicknames.get(c.id) || c.name, course_code: c.code, original_name: nicknames.has(c.id) ? c.name : undefined, term: c.term || term, is_favorite: favorites.has(c.id), default_view: c.default_view || 'wiki',
-  workflow_state: c.past ? 'completed' : 'available', start_at: null, end_at: null, apply_assignment_group_weights: !!c.weighted, hide_final_grades: c.id === '103', // (PHYS 008HL: the teacher hides the total, so Canvas sends no score for it)
+  workflow_state: c.past ? 'completed' : 'available', start_at: null, end_at: null, apply_assignment_group_weights: !!c.weighted, hide_final_grades: c.id === '103',
+  grading_standard_id: c.id === '105' ? 7 : null, // (2.99.158: WRI 010 grades on a scheme of its teacher's — Canvas's familiar one, A from 94) // (PHYS 008HL: the teacher hides the total, so Canvas sends no score for it)
   enrollments: [{ type: 'student', role: 'StudentEnrollment', enrollment_state: c.past ? 'completed' : 'active', computed_current_score: c.score, computed_current_grade: c.grade, computed_final_score: c.score }],
   teachers: [{ id: `t${c.id}`, display_name: c.teacher }], sections: [{ id: `s${c.id}`, name: c.section }], image_download_url: null,
 });
@@ -1595,6 +1596,10 @@ const STANDARDS = {
   ],
 };
 const standardsOf = (courseId) => (mockConfig.standards ? STANDARDS[courseId] || [] : []);
+// (2.99.158) a course's own grading scheme: WRI 010's, Canvas's familiar one (A from 94, D− from 61)
+const SCHEME_7 = { id: 7, title: 'Writing 10 scale', context_type: 'Course', grading_scheme: [['A', 0.94], ['A-', 0.9], ['B+', 0.87], ['B', 0.84], ['B-', 0.8], ['C+', 0.77], ['C', 0.74], ['C-', 0.7], ['D+', 0.67], ['D', 0.64], ['D-', 0.61], ['F', 0]].map(([name, value]) => ({ name, value })) };
+on('GET', /^\/api\/v1\/courses\/(\w+)\/grading_standards\/(\w+)$/, (url, m) => (m[1] === '105' && m[2] === '7' ? SCHEME_7 : { __status: 404, errors: [{ message: 'The specified resource does not exist.' }] }));
+on('GET', /^\/api\/v1\/courses\/(\w+)\/grading_standards$/, (url, m) => (m[1] === '105' ? [SCHEME_7] : []));
 on('GET', /^\/api\/v1\/courses\/(\w+)\/outcome_rollups$/, (url, m) => {
   const list = standardsOf(m[1]);
   return {
