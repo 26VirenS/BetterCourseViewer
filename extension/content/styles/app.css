@@ -7159,10 +7159,15 @@ button.bcv-std__head:focus-visible { outline: 2px solid var(--bcv-blue); outline
 .bcv-scale__editor--card { margin: 16px 3px 6px; padding: 18px 22px; border-radius: 22px; }
 .bcv-scale--show { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--bcv-sep); }
 .bcv-scale--show .bcv-gpa-detail__hrow { margin: 0; }
-.bcv-scale__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.bcv-scale__cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: var(--bcv-fill); }
-.bcv-scale__l { font: 700 13px/1.2 var(--bcv-font); color: var(--bcv-ink); }
-.bcv-scale__v { font: 500 12px/1.2 var(--bcv-font); color: var(--bcv-ink2); font-variant-numeric: tabular-nums; }
+.bcv-sline { display: grid; grid-template-rows: 20px auto; row-gap: 4px; }
+.bcv-sline__seg { grid-row: 1; display: grid; place-items: center; min-width: 0; overflow: hidden; background: color-mix(in srgb, var(--bcv-band) 62%, var(--bcv-card)); box-shadow: inset -1.5px 0 0 var(--bcv-card); }
+.bcv-sline__seg.is-plus { background: color-mix(in srgb, var(--bcv-band) 85%, var(--bcv-card)); }
+.bcv-sline__seg.is-minus { background: color-mix(in srgb, var(--bcv-band) 40%, var(--bcv-card)); }
+.bcv-sline__seg.bcv-band--F { background: color-mix(in srgb, var(--bcv-band) 30%, var(--bcv-card)); }
+.bcv-sline__seg:nth-child(1 of .bcv-sline__seg) { border-radius: 6px 0 0 6px; }
+.bcv-sline__seg:nth-last-child(1 of .bcv-sline__seg) { border-radius: 0 6px 6px 0; box-shadow: none; }
+.bcv-sline__l { font: 700 10px/1 var(--bcv-font); letter-spacing: -.02em; color: color-mix(in srgb, var(--bcv-band) 35%, var(--bcv-ink)); white-space: nowrap; }
+.bcv-sline__n { grid-row: 2; justify-self: start; transform: translateX(-50%); font: 500 10px/1.1 var(--bcv-font); color: var(--bcv-ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bcv-scale--show > .bcv-scale__toggle { justify-self: start; margin-left: 0; padding: 6px 16px; font-size: 12.5px; }
 .bcv-grv .bcv-gr--total > .bcv-gr__top { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 .bcv-grv .bcv-gr--total .bcv-rings__svg { width: 104px; height: 104px; flex: none; }

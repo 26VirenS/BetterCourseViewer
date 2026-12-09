@@ -937,11 +937,21 @@
     // (2.99.158) split: the scale as it stands — each letter and where it starts — with Edit under it, for under the
     // rings; and the bar to slide, apart, for a card across the page under the cards
     if (o.split) {
+      // (a line in the letters' colours, F at the left to A+ at the right: each letter over its stretch, where it starts
+      // under it — columns as wide as the stretches)
       const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10));
-      const cells = S.filter(([l, min]) => norm(l) !== 'F' && Number.isFinite(min)).map(([l, min]) => h('span', { class: 'bcv-scale__cell' }, [U.text('bcv-scale__l', l, 'b'), U.text('bcv-scale__v', `${fmt(min)}%`, 'span')]));
+      const steps = S.filter(([l, min]) => norm(l) !== 'F' && Number.isFinite(min) && min <= 100).sort((a, b) => a[1] - b[1]);
+      const low = steps.length ? steps[0][1] : 60;
+      const lo = Math.max(0, Math.floor((low - 5) / 5) * 5);
+      const parts = [['F', lo, low], ...steps.map(([l, min], i) => [l, min, i + 1 < steps.length ? steps[i + 1][1] : 100])];
+      const tone = (l) => (l.endsWith('+') ? 'is-plus' : l.endsWith('−') || l.endsWith('-') ? 'is-minus' : '');
+      const line = h('div', { class: 'bcv-sline', role: 'img', 'aria-label': steps.slice().reverse().map(([l, min]) => `${l} from ${fmt(min)}%`).join(', '), style: { gridTemplateColumns: parts.map(([, a, b]) => `${Math.max(0.5, b - a)}fr`).join(' ') } }, [
+        ...parts.map(([l]) => h('span', { class: `bcv-sline__seg bcv-band--${l[0]} ${tone(l)}` }, [U.text('bcv-sline__l', l, 'span')])),
+        ...parts.map(([l, a]) => U.text('bcv-sline__n', l === 'F' ? '' : fmt(a), 'span')),
+      ]);
       const show = U.el('bcv-scale bcv-scale--show', [
         U.el('bcv-gpa-detail__hrow', [U.text('bcv-gpa__kicker2', 'Grading scale', 'span'), status]),
-        U.el('bcv-scale__grid', cells),
+        line,
         toggle,
       ]);
       return { show, editor: U.el('bcv-scale bcv-scale--editor', [fold]) };
