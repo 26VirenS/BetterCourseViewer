@@ -407,7 +407,7 @@
       const rows = gm.rows.map((g) => {
         let scoreEl;
         if (!st.on) {
-          scoreEl = h('span', { class: 'bcv-grade__score', title: 'Double-click to test a what-if score', text: `${g.grade ? `${g.grade} · ` : ''}${g.earned === null ? '—' : store.fmtPts(g.earned)} / ${store.fmtPts(g.possible)}` }); // (a letter or pass/fail grade first, as Canvas names it)
+          scoreEl = h('span', { class: 'bcv-grade__score', title: 'Double-click to test a what-if score', text: `${g.earned === null ? '—' : store.fmtPts(g.earned)} / ${store.fmtPts(g.possible)}` }); // (2.99.158: a pass/fail word under it, not before it)
           // the row opens the assignment, so the score has to keep its own presses: otherwise the
           // first half of the double-click that starts a what-if would navigate away instead
           scoreEl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
@@ -423,19 +423,19 @@
         // ("why?"), and the answer is on the assignment's own page
         // its letter (U.gradeBand: what-if scores included), a tag in the letter's colour by the score
         const band = U.gradeBand(g.effective, g.possible, g.gradingType);
+        // (2.99.158) less said: its name and when it is due; its letter and score at the right, and under them a word only
+        // where there is one to say (late, missing, complete…) — no class spread, no hand-in times, no arrow
+        const word = g.added ? 'what-if' : g.badge ? (/^not counted/i.test(g.badge) ? 'not counted' : g.badge.toLowerCase()) : g.grade && !/^[A-F][+\-−]?$/i.test(g.grade) && !/^[\d.]+%?$/.test(g.grade) ? String(g.grade).toLowerCase() : null;
         const row = U.row([
           U.el('bcv-row__body', [
-            h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' } }, [U.text('bcv-grade__name bcv-pretty', g.name, 'span'), g.added ? U.badge('What-if', 'red', 'bcv-badge--xs') : g.badge ? U.badge(g.badge, g.badge === 'Late' ? 'orange' : g.badge === 'Missing' ? 'red' : '', 'bcv-badge--xs') : null]),
-            // the group, the dates, and — on a marked assignment — how the class did (Canvas's own mean, high and low)
-            // (2.99.36: the group is the section's head now, not said again in each row)
-            // (2.99.145: the class's high and low are the mark beside the score; its mean stays in words)
-            U.text('bcv-row__sub', g.added ? `made up to test, not in ${BCV.lms.name}` : [g.due ? `due ${U.fmtBy(g.due)}` : 'no due date', g.submitted ? `submitted ${U.fmtAt(g.submitted)}` : (g.due && U.parse(g.due) > new Date() ? 'not due yet' : 'not submitted'), g.stats && g.earned !== null ? `class mean ${store.fmtPts(g.stats.mean)}` : null, stdLine(std, g.id)].filter(Boolean).join(' · ')),
+            U.text('bcv-grade__name bcv-pretty', g.name, 'span'),
+            U.text('bcv-row__sub', g.added ? `Made up to test, not in ${BCV.lms.name}` : g.due ? `Due ${U.fmtShort(U.parse(g.due))}` : 'No due date'),
           ]),
-          spread(g, band),
-          U.bandChip(band, band ? `${store.fmtPts(Math.round((g.effective / g.possible) * 1000) / 10)}% · ${band}` : null),
-          scoreEl,
+          U.el('bcv-grade__end', [
+            U.el('bcv-grade__top', [U.bandChip(band, band ? `${store.fmtPts(Math.round((g.effective / g.possible) * 1000) / 10)}% · ${band}` : null), scoreEl]),
+            word ? U.text('bcv-grade__word', word, 'span') : null,
+          ]),
           g.added ? U.whatIfRemove(g.name, () => { st.added = st.added.filter((x) => x.id !== g.id); delete st.values[g.id]; draw(); }) : null,
-          g.url ? U.chev() : null,
         ], { href: g.url || null });
         if (g.added) row.classList.add('is-wfadded');
         row.dataset.band = band || '';

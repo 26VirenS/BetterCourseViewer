@@ -2254,6 +2254,10 @@ html[data-bcv-theme="dark"] .bcv-rr-ov { --rr-dim0: .52; --rr-dim1: .78; }
 .bcv-grade__name { font: 600 14.5px/1.35 var(--bcv-font); }
 .bcv-grade__score { flex: none; font: 600 14px/1.2 var(--bcv-font); min-width: 70px; text-align: right; cursor: text; border-radius: 7px; padding: 3px 5px; margin: -3px -5px; }
 .bcv-grade__score:hover { background: var(--bcv-fill2); }
+/* (2.99.158) the right of a work's row: its letter and score, and a word under them where there is one */
+.bcv-grade__end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.bcv-grade__top { display: flex; align-items: center; gap: 10px; }
+.bcv-grade__word { font: 500 12.5px/1.2 var(--bcv-font); color: var(--bcv-ink3); }
 .bcv-whatif { flex: none; display: flex; align-items: center; gap: 5px; }
 /* the what-if field (2.57.0): bigger than the score it replaces and tinted, so it reads as a place to type */
 .bcv-whatif__input { width: 72px; height: 36px; padding: 0 10px; border: 1.5px solid rgba(10,132,255,.4) !important; border-radius: 11px; background: rgba(10,132,255,.09) !important; font: 600 15px/1 var(--bcv-font); text-align: right; color: var(--bcv-ink) !important; outline: none; margin: 0; -webkit-appearance: none; appearance: none; box-shadow: none; box-sizing: border-box; }
