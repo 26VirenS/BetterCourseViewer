@@ -347,6 +347,9 @@ public sealed class GradeRow
     public List<GradeCategory> Cats { get; set; } = new();
     public List<ScaleStep>? Scale { get; set; }
     public bool? OwnScale { get; set; }
+    public string? ScaleFrom { get; set; }
+    public string? ScaleWords { get; set; }
+    public string? ScaleBack { get; set; }
     public string? AltName { get; set; }
     public string? GradedText { get; set; }
 }
@@ -1076,6 +1079,9 @@ public sealed class CourseGradesData
     public bool? Weighted { get; set; }
     public string? Target { get; set; }
     public List<ScaleStep> Scale { get; set; } = new();
+    public string? ScaleFrom { get; set; }
+    public string? ScaleWords { get; set; }
+    public string? ScaleBack { get; set; }
     public List<CGGroup> Groups { get; set; } = new();
     public List<CGRow> Rows { get; set; } = new();
     public double? Gpa { get; set; }

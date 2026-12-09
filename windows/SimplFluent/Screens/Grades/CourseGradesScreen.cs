@@ -282,7 +282,8 @@ public sealed class CourseGradesScreen : Screen
         var colors = GradesKit.GroupColors(d.Groups);
         var total = TotalCard(d);
         var groups = GroupsCard(d, colors);
-        if (w >= 800) return K.Columns("460, 18, *", total.Col(0), groups.Col(2));
+        // (0.3.115) the total a small card on the left, the weights beside it; one over the other only when very narrow
+        if (w >= 620) return K.Columns("300, 18, *", total.Col(0), groups.Col(2));
         return K.V(18, total, groups);
     }
 
@@ -290,8 +291,8 @@ public sealed class CourseGradesScreen : Screen
     {
         var color = K.Hex(d.Color);
         var orange = GradesKit.Orange;
-        var rings = GradesKit.Rings(d.Total, whatIf ? orange : color, GradesKit.Bands(d.Groups), 4, 140, 12, 7.5, 2.5);
-        var words = K.V(6, K.Text(d.TotalText, Ty.TitleLarge).Tabular());
+        var rings = GradesKit.Rings(d.Total, whatIf ? orange : color, GradesKit.Bands(d.Groups), 4, 104, 10, 6.5, 2.5);
+        var words = K.V(6, K.Text(d.TotalText, Ty.Title).Tabular());
         if (d.Letter is { } l)
         {
             var letter = K.Text(whatIf ? $"{l} with what-if" : l, Ty.BodyLarge);
@@ -301,7 +302,7 @@ public sealed class CourseGradesScreen : Screen
         }
         words.Children.Add(TargetPicker(d));
         words.VerticalAlignment = VerticalAlignment.Center;
-        var head = K.Columns("auto, *", rings.Margin(0, 0, 22, 0).Col(0), words.Col(1));
+        var head = K.Columns("auto, *", rings.Margin(0, 0, 16, 0).Col(0), words.Col(1));
         AutomationProperties.SetName(rings, $"{d.TotalText}{(d.Letter is { } sl ? ", " + sl : "")}");
 
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 14 };

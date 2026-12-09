@@ -1052,7 +1052,8 @@
     const goal = Number.isFinite(goalPref) ? goalPref : 4;
     const targets = targetsPref && typeof targetsPref === 'object' ? targetsPref : {};
     const groups = new Map();
-    await Promise.all(list.map(async (c) => groups.set(c.id, await store.assignmentGroups(c.id, age).catch(() => null))));
+    // (Windows 0.3.115: and each course's own grading scheme in Canvas, where it has one)
+    await Promise.all([...list.map(async (c) => groups.set(c.id, await store.assignmentGroups(c.id, age).catch(() => null))), G.loadSchemes?.(list)]);
     const gm = new Map();
     const gmFor = (c) => { if (!gm.has(c.id)) gm.set(c.id, store.gradeModel(groups.get(c.id) || [], c, {}, false, false, [], { ownWeights: ownFor(c) })); return gm.get(c.id); };
     const rows = list.map((c) => {
@@ -1075,7 +1076,8 @@
         // (2.99.33) one graded count, the course's own Grades page's too (courseGrades): `gradedText` says it in words
         graded: counted.graded, total: counted.total, gradedText: counted.text, own: op !== null,
         target: ti >= 0 ? G.SCALE[ti][0] : null,
-        scale: S.map(([letter, min, points]) => ({ letter, min, points })), ownScale,
+        scale: S.filter(([, min]) => min <= 100).map(([letter, min, points]) => ({ letter, min, points })), ownScale,
+        scaleFrom: G.scaleSource?.(c.id) ?? null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(c.id)] : null, scaleBack: G.scaleBackOf?.(c.id) ?? null, // (Windows 0.3.115)
         cats: (gmFor(c).legend || []).slice(0, 4).map((ct) => ({ label: ct.label, weight: ct.weightText || '', value: ct.value, pct: ct.pct ?? null, color: ct.color })),
       };
     });
@@ -2884,6 +2886,7 @@
       note = `${lms}’s total, ${m.weighted ? 'weighted across the groups with graded work' : 'from graded work only'}.`; // (the letter is the big one beside it: not said again)
     }
     await G.loadScales?.();
+    await G.loadSchemes?.([entry.c]); // (Windows 0.3.115: the course's own scheme in Canvas, where it has one)
     const S = G.scaleOf ? G.scaleOf(entry.c.id) : G.SCALE; // (2.99.27) the course's own grading scale, where entered
     const ownScale = !!G.hasScale?.(entry.c.id);
     const canvasLetter = (!on || fromCanvas) && entry.c.grade && !entry.own && !ownScale ? letterFmt(entry.c.grade) : null;
@@ -2916,7 +2919,7 @@
     return {
       id: key, code: entry.short, name: entry.c.name, altName: otherName(entry.short, entry.c.name, entry.c.code), color: entry.c.color || GRAY,
       total, totalText: total === null ? '–' : pctFmt(total), letter, note, estimateNote, final: (m.center?.final || '').replace(/ · ([A-F])-(?= )/, ' · $1−'), whatIf: on, weighted: !!m.weighted,
-      target: entry.target ? letterFmt(entry.target) : null, scale: S.map(([l, min, points]) => ({ letter: l, min, points })), ownScale,
+      target: entry.target ? letterFmt(entry.target) : null, scale: S.filter(([, min]) => min <= 100).map(([l, min, points]) => ({ letter: l, min, points })), ownScale, scaleFrom: G.scaleSource?.(entry.c.id) ?? null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(entry.c.id)] : null, scaleBack: G.scaleBackOf?.(entry.c.id) ?? null,
       groups, rows, gpa, gpaIf, gpaText: gpaFmt(gpa), gpaIfText: gpaFmt(gpaIf),
       // (2.99.33) the Grades overview's own count (grades → gradedOf), so the two screens agree
       graded: counted.graded, totalItems: counted.total, gradedText: counted.text,

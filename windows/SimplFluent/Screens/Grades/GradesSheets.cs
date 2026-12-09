@@ -62,7 +62,7 @@ internal static class GradesSheets
     /// the keyboard going down each column in turn. Saved, the course's letter, its target and Grade needed follow it;
     /// Standard scale goes back to the usual cutoffs.
     /// </summary>
-    public static void Scale(Engine.Engine engine, string courseId, string course, List<ScaleStep> scale, bool own)
+    public static void Scale(Engine.Engine engine, string courseId, string course, List<ScaleStep> scale, bool own, string? words = null, string? back = null)
     {
         var letters = scale.Where(s => s.Letter != "F").ToList();
         var boxes = new List<(ScaleStep Step, TextBox Box)>();
@@ -86,7 +86,7 @@ internal static class GradesSheets
         var lowest = letters.LastOrDefault()?.Letter;
         var problem = new ContentControl { Focusable = false, IsTabStop = false };
         var body = K.V(12,
-            K.Text(course, Ty.Body, B.Text2),
+            K.Text(string.IsNullOrEmpty(words) ? course : $"{course} · {words}", Ty.Body, B.Text2),
             card,
             K.Wrapped("Enter the lowest percentage for each letter, as your syllabus or instructor sets it." + (lowest != null ? $" F is anything below the {lowest} cutoff." : ""), Ty.Caption, B.Text2),
             problem);
@@ -142,7 +142,8 @@ internal static class GradesSheets
         }
 
         buttons.Add(sheet.Add("Save", SheetButtonKind.Primary, () => { if (Collect() is { } m) Save(m); }, closes: false));
-        if (own) buttons.Add(sheet.Add("Standard scale", SheetButtonKind.Secondary, () => Save(null), closes: false));
+        // (0.3.115) back to the course's own scale from Canvas where it has one, else the standard
+        if (own) buttons.Add(sheet.Add(back == "course" ? "Use course’s scale" : "Standard scale", SheetButtonKind.Secondary, () => Save(null), closes: false));
         buttons.Add(sheet.Add("Cancel", SheetButtonKind.Close));
         Dialogs.Show(sheet);
     }

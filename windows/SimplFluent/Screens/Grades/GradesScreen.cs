@@ -99,7 +99,7 @@ public sealed class GradesScreen : Screen
         else if (d.Rows.Count > 0 && Launch.Take("grading-scale") != null)
         {
             var r = Shown(d);
-            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => GradesSheets.Scale(engine, r.Id, r.Code, r.Scale ?? d.Scale, r.OwnScale == true));
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => GradesSheets.Scale(engine, r.Id, r.Code, r.Scale ?? d.Scale, r.OwnScale == true, r.ScaleWords, r.ScaleBack));
         }
     }
 
@@ -497,7 +497,7 @@ public sealed class GradesScreen : Screen
         every.ToolTip = "Every assignment’s grade, and scores to try";
         Shell.Tour.Mark(every, Shell.TourSpot.GradeDetails);
         var open = K.Button("Open course", () => engine.Go(Place.Home($"courses/{row.Id}")), icon: SymbolRegular.ArrowUpRight24);
-        var scaleButton = K.Button("Grading scale…", () => GradesSheets.Scale(engine, row.Id, row.Code, row.Scale ?? scale, row.OwnScale == true), icon: SymbolRegular.Options24);
+        var scaleButton = K.Button("Grading scale…", () => GradesSheets.Scale(engine, row.Id, row.Code, row.Scale ?? scale, row.OwnScale == true, row.ScaleWords, row.ScaleBack), icon: SymbolRegular.Options24);
         scaleButton.ToolTip = row.OwnScale == true ? "Your instructor’s cutoffs for each letter" : "Set each letter’s cutoff as your instructor did";
         var actions = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, -10) };
         foreach (var b in new[] { every, open, scaleButton }) actions.Children.Add(b.Margin(0, 0, 10, 10));

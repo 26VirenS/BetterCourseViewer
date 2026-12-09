@@ -281,6 +281,7 @@
         image: c.image_download_url || null,
         defaultView: c.default_view || 'wiki',
         weighted: !!c.apply_assignment_group_weights,
+        gradingStandardId: c.grading_standard_id !== null && c.grading_standard_id !== undefined ? String(c.grading_standard_id) : null, // (Windows 0.3.115: the course's own grading scheme, where its teacher set one)
         color,
         palette: U.palette(color, dark),
         url: `/courses/${id}`,
@@ -984,7 +985,7 @@
     return {
       id: String(c.id), raw: c, name: c.name, originalName: c.original_name || c.name, nickname: c.original_name ? c.name : null, code: c.course_code, term: c.term?.name || '', favorite: !!c.is_favorite,
       state: courseState(c), role: roleLabel(enr.type), score: enr.computed_current_score ?? null, grade: enr.computed_current_grade ?? null, teachers: (c.teachers || []).map((t) => t.display_name),
-      sections: (c.sections || []).map((s) => s.name), image: c.image_download_url || null, defaultView: c.default_view || 'wiki', weighted: !!c.apply_assignment_group_weights,
+      sections: (c.sections || []).map((s) => s.name), image: c.image_download_url || null, defaultView: c.default_view || 'wiki', weighted: !!c.apply_assignment_group_weights, gradingStandardId: c.grading_standard_id !== null && c.grading_standard_id !== undefined ? String(c.grading_standard_id) : null,
       color, palette: U.palette(color, BCV.early?.isDark?.() ?? false), url: `/courses/${id}`,
     };
   }
@@ -1050,6 +1051,21 @@
     return C.cached(`submission:${id}:${aid}`, 5 * MIN, () =>
       // submission_history carries per-question points for quiz attempts (the feedback screen reads it)
       C.get(`/api/v1/courses/${id}/assignments/${aid}/submissions/self`, { params: { include: ['submission_comments', 'rubric_assessment', 'submission_history'] } }).catch(() => null), { force, refresh, maxAge });
+  }
+  /** (Windows 0.3.115) A course's own grading scheme, as its teacher set it in Canvas: [{ name, value }] — each letter and
+   *  the share of 1 it starts at, highest first — or null (none to be read). */
+  function gradingScheme(courseId, standardId, { force = false, maxAge = 0 } = {}) {
+    if (!standardId) return Promise.resolve(null);
+    return C.cached(`gradingScheme:${courseId}:${standardId}`, 60 * MIN, async () => {
+      if (BCV.lms?.kind === 'd2l') return null;
+      let std = await C.get(`/api/v1/courses/${courseId}/grading_standards/${standardId}`).catch(() => null);
+      if (!Array.isArray(std?.grading_scheme)) {
+        const all = await C.get(`/api/v1/courses/${courseId}/grading_standards`, { params: { per_page: 100 } }).catch(() => null);
+        std = Array.isArray(all) ? all.find((x) => String(x?.id) === String(standardId)) : null;
+      }
+      const rows = Array.isArray(std?.grading_scheme) ? std.grading_scheme.filter((r) => r && r.name !== undefined && r.value !== undefined).map((r) => ({ name: String(r.name), value: Number(r.value) })) : null;
+      return rows && rows.length ? rows : null;
+    }, { force, maxAge });
   }
   function assignmentGroups(id, { force = false, refresh = false, maxAge = 0 } = {}) {
     return C.cached(`agroups:${id}`, 10 * MIN, async () => {
@@ -1870,7 +1886,7 @@
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,
     conversations, conversation, markRead, setStarred, replyTo, compose, searchRecipients, invalidateInbox,
-    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, progress,
+    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, gradingScheme, progress,
     announcements, discussions, discussion, discussionView, postEntry, markTopicRead, people, sections, courseGroups, pages, page,
     rootFolder, folderContents, folderByPath, file, courseFiles, COURSE_FILES_MAX, quizzes, quiz, quizSubmissions, quizApi, modules, moduleItemFor, markItemDone, assignmentNeighbours, itemNeighbours, gradeModel, fmtPts, roundHalfUp,
     notifications, notifState, setNotifState, notifUnread,
