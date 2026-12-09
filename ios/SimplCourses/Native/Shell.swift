@@ -577,6 +577,9 @@ struct ShellToolbar: ViewModifier {
     var add: (() -> Void)? = nil
     /// A screen's own menu (To Do's grouping), first in the capsule: with the title on the bar's row, nothing sits at its leading edge.
     var menu: AnyView? = nil
+    /// (build 80) Where the title goes: on the buttons' row (inlineLarge), or on a line of its own under it (large) for a
+    /// title too long to share the row — "Courses & Groups" was cut to "Courses & Gro…" beside the buttons.
+    var titleMode: ToolbarTitleDisplayMode = .inlineLarge
     @EnvironmentObject private var engine: Engine
     /// (Build 43) The Duo's rail: the buttons each the bar's own item, which iOS stacks down it — the capsule of them
     /// drawn here is one item, as wide as four buttons, and ran off the screen's edge there. (Build 46) The picture is
@@ -619,7 +622,7 @@ struct ShellToolbar: ViewModifier {
         // or opens made every screen afresh — what was open on it, where it was scrolled — in the middle of the change
         if #available(iOS 26.0, *) {
             content
-                .toolbarTitleDisplayMode(.inlineLarge)
+                .toolbarTitleDisplayMode(titleMode)
                 .toolbar {
                     if rail {
                         ToolbarItemGroup(placement: .topBarTrailing) { railItems }
@@ -631,7 +634,7 @@ struct ShellToolbar: ViewModifier {
                 }
         } else {
             content
-                .toolbarTitleDisplayMode(.inlineLarge)
+                .toolbarTitleDisplayMode(titleMode)
                 .toolbar {
                     if rail {
                         ToolbarItemGroup(placement: .topBarTrailing) { railItems }
@@ -738,7 +741,9 @@ struct ShellToolbar: ViewModifier {
 }
 
 extension View {
-    func shellToolbar(bell: Bool = false, calendar: Bool = false, add: (() -> Void)? = nil, menu: AnyView? = nil) -> some View { modifier(ShellToolbar(bell: bell, calendar: calendar, add: add, menu: menu)) }
+    func shellToolbar(bell: Bool = false, calendar: Bool = false, add: (() -> Void)? = nil, menu: AnyView? = nil, titleMode: ToolbarTitleDisplayMode = .inlineLarge) -> some View {
+        modifier(ShellToolbar(bell: bell, calendar: calendar, add: add, menu: menu, titleMode: titleMode))
+    }
 }
 
 /// What the web interface kept under the avatar on a phone (Settings, What's New, the Canvas profile, Sign out), as Apple's

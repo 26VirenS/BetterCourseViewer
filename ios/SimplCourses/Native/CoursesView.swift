@@ -65,7 +65,7 @@ struct CoursesView: View {
         .shellToolbar(menu: AnyView(
             Button { choose() } label: { Image(systemName: "checklist") }
                 .accessibilityLabel("Choose Courses")
-        ))
+        ), titleMode: .large) // (build 80: "Courses & Groups" on a line of its own, whole)
         .task(id: engine.dataVersion) { await load() }
         .onChange(of: data?.rows.count, initial: true) { _, n in if let n { Tour.shared.courses(n) } }
         .sheet(isPresented: $choosing) {
