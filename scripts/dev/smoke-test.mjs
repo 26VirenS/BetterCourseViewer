@@ -2763,95 +2763,19 @@ try {
   await page.click('.bcv-gpa__traychip');
   await waitText('.bcv-gpa__value', /^3\.4[23]$/);
   check(!(await page.$('.bcv-gpa__tray')) && (await page.$$('.bcv-gpa__tile')).length === 5, 'Show returns it to the overview and the GPA');
+  // (2.99.159) GPA settings live in Settings alone: no gear on the Grades page, no panel; Turn on tracking turns it on
+  // where it is pressed
+  check(!(await page.$('.bcv-gpa__gear')), 'no GPA settings on the Grades page: they are in Settings');
   await page.click('.bcv-gpa__track .bcv-btn');
-  await page.waitForSelector('.bcv-gpa-set', { timeout: 5000 });
-  // Upload CSV on the sheet itself (the Mac app's window has no Grades section): the file fills the two
-  // fields in and says what it read; numbers typed over them are the record instead
-  await page.setInputFiles('.bcv-gpa-set__csvfile', { name: 'transcript.csv', mimeType: 'text/csv', buffer: Buffer.from(['term,course,grade,credits', 'Fall 2025,MATH 021,A-,4', 'Fall 2025,WRI 010,B+,4', 'Spring 2026,PHYS 008,93%,4', 'Spring 2026,SPRK 010,P,1', 'Spring 2026,CHEM 002,3.0,2'].join('\n')) });
-  await page.waitForFunction(() => document.querySelector('#bcv-gpa-prior')?.value === '3.571', null, { timeout: 5000 });
-  check((await page.$eval('#bcv-gpa-prior-n', (e) => e.value)) === '4' && /^From transcript\.csv: 4 courses, 14 credits \(the GPA credit-weighted\), 1 row skipped \(no letter grade\)\. Numbers typed over these replace it\.$/.test((await texts('.bcv-gpa-set__from'))[0]) && /3\.57 across 4 courses read from transcript\.csv/.test((await texts('.bcv-toast')).join(' ')),
-    `Upload CSV on the sheet fills the fields in from the file and says what it read: ${(await texts('.bcv-gpa-set__from'))[0]}`);
-  // Download CSV on the sheet: the record's rows, then this term's courses with the letters Canvas shows now — next term's upload
-  const [shDl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('.bcv-gpa-set__dlbtn')]);
-  const shCsv = readFileSync(await shDl.path(), 'utf8').split('\n');
-  const thisTerm = shCsv.slice(5);
-  check(shDl.suggestedFilename() === 'simpl-courses-record.csv' && shCsv[0] === 'term,course,grade,credits' && shCsv[1] === 'Fall 2025,MATH 021,A-,4' && shCsv[4] === 'Spring 2026,CHEM 002,3.0,2' && thisTerm.length >= 3 && thisTerm.every((l) => /^Fall 2026,F26-[^,]+,[A-F][+-]?,$/.test(l)),
-    `Download CSV on the sheet: the file's rows, then this term's courses with their letters and the term's name, credits blank: ${thisTerm.join(' | ')}`);
-  await page.fill('#bcv-gpa-prior', '3.42');
-  await page.fill('#bcv-gpa-prior-n', '8');
-  await page.click('.bcv-gpa-set__ctl .bcv-gpa-set__step:last-child'); // + at the 4.00 default: already at the top of the scale
-  check((await texts('.bcv-gpa-set__val'))[0] === '4.00', `the goal does not climb past 4.00: ${(await texts('.bcv-gpa-set__val'))[0]}`);
-  await page.click('.bcv-gpa-set__ctl .bcv-gpa-set__step:first-child');
-  check((await texts('.bcv-gpa-set__val'))[0] === '3.95', 'goal steps by 0.05 in the settings sheet');
-  await page.click('.bcv-gpa-set__foot .bcv-btn');
-  await page.waitForFunction(() => !document.querySelector('.bcv-gpa__track') && !!document.querySelector('.bcv-gpa__trend'), null, { timeout: 5000 });
-  const hero = (await texts('.bcv-gpa__hero'))[0];
-  check(!/Cumulative|your goal/i.test(hero) && /One snapshot so far/.test((await texts('.bcv-gpa__trend'))[0]) && !(await page.$('.bcv-gpa__stat')), `tracking on: the trend beside the GPA card, no Momentum: ${hero.slice(0, 120)}`);
-  // prefs live in chrome.storage.local under `prefs:<canvas host>`; the first snapshot lands the day tracking starts
   const readPrefs = () => sw.evaluate(async () => Object.entries(await chrome.storage.local.get(null)).find(([k]) => k.startsWith('prefs:'))?.[1] || null);
-  check(await eventually(async () => { const p = await readPrefs(); return Array.isArray(p?.gpaSnapshots) && p.gpaSnapshots.length === 1 && typeof p.gpaSnapshots[0].gpa === 'number' && /^\d{4}-\d{2}-\d{2}$/.test(p.gpaSnapshots[0].date) && p.gpaTracking?.priorCourses === 8 && p.gpaGoal === 3.95; }), `a first snapshot is recorded the day tracking starts: ${JSON.stringify((await readPrefs())?.gpaSnapshots)}`);
-  check(!(await readPrefs())?.gpaTracking?.record, 'numbers typed over the file\'s are the record: its rows are not kept with them');
-  // (2.99.140) My grading scale, in GPA settings: the student's scale for every course without one of its own. On, A− taken
-  // off it (Delete on its handle), Done: 92.4% is a B+ (A from 93, B+ from 87) — off again, the course's own letter
-  await page.click('.bcv-gpa__gear');
-  await page.waitForSelector('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"]', { timeout: 5000 });
-  const usualSec = await page.evaluate(() => { const sw = document.querySelector('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"]'); const sec = sw.closest('.bcv-gpa-set__sec'); return { k: sec.querySelector('.bcv-gpa-set__k').textContent, on: sw.getAttribute('aria-checked'), body: sec.querySelector('.bcv-gpa-set__scale').hidden }; });
-  await page.click('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"]');
-  await page.waitForSelector('.bcv-gpa-set .bcv-sbar__knob[data-letter="A-"]', { state: 'visible', timeout: 3000 });
-  await page.focus('.bcv-gpa-set .bcv-sbar__knob[data-letter="A-"]');
-  await page.keyboard.press('Delete');
-  await shot(page, '16y-grading-scale-settings');
-  await page.click('.bcv-gpa-set__foot .bcv-btn');
-  await page.waitForFunction(() => !document.querySelector('.bcv-gpa-set') && document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'B+', null, { timeout: 5000 });
-  const usualSaved = (await readPrefs())?.gradeScales?.['*'];
-  check(usualSec.k === 'My grading scale' && usualSec.on === 'false' && usualSec.body === true && usualSaved?.['A-'] === null && usualSaved?.A === 93 && usualSaved?.['A+'] === 97, `My grading scale letters every course: A− off it, 92.4% is a B+ on the course's card: ${JSON.stringify({ usualSec, usualSaved })}`);
-  await page.click('.bcv-gpa__gear');
-  await page.waitForSelector('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"][aria-checked="true"]', { timeout: 5000 });
-  const usualBack = await page.$$eval('.bcv-gpa-set .bcv-sbar__knob', (els) => els.map((e) => e.dataset.letter).join(' '));
-  await page.click('.bcv-gpa-set .bcv-switch[aria-label="Use my own grading scale"]');
-  await page.click('.bcv-gpa-set__foot .bcv-btn');
-  await page.waitForFunction(() => !document.querySelector('.bcv-gpa-set') && document.querySelector('.bcv-gpa__panel .bcv-gr__letter')?.textContent === 'A−', null, { timeout: 5000 });
-  check(usualBack === 'A+ A B+ B B- C+ C C- D+ D D-' && !(await readPrefs())?.gradeScales?.['*'], `the sheet opens on the scale saved (A− still off), and switched off it lets it go: the card's A− again: ${usualBack}`);
-  // ---- past points on the trend: a day (or a term) and a GPA by hand, or a CSV of them, on the sheet ----
-  // tracking keeps one snapshot a day from today; what came before goes on the chart from the sheet's
-  // own History section, and the chart then spreads eight points across the whole, the first and the last always
-  const toastHas = (re) => page.waitForFunction((src) => [...document.querySelectorAll('.bcv-toast')].some((t) => new RegExp(src).test(t.textContent)), re.source, { timeout: 5000 });
-  await page.click('.bcv-gpa__gear');
-  await page.waitForSelector('.bcv-gpa-set__sec--hist', { timeout: 5000 });
-  check(/^1 point on the chart, since [A-Z][a-z]{2} \d{1,2}\.$/.test((await texts('.bcv-gpa-set__hist'))[0]) && (await page.$eval('#bcv-gpa-point-date', (e) => e.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(e.max))) && (await page.$eval('.bcv-gpa-set__sec--hist .bcv-gpa-set__k', (e) => e.textContent)) === 'Past points on the trend',
-    `the sheet's History section counts the points on the chart and takes a day no later than today: ${(await texts('.bcv-gpa-set__hist'))[0]}`);
-  // a GPA past the scale, a day yet to come: refused, nothing saved
-  await page.fill('#bcv-gpa-point-date', '2026-05-15');
-  await page.fill('#bcv-gpa-point-gpa', '5');
-  await page.click('.bcv-gpa-set__addpt');
-  await toastHas(/Give the point a day and a GPA from 0 to 4/);
-  await page.fill('#bcv-gpa-point-date', '2031-01-01');
-  await page.fill('#bcv-gpa-point-gpa', '3.6');
-  await page.click('.bcv-gpa-set__addpt');
-  await toastHas(/A past point: pick a day that has been/);
-  check((await readPrefs()).gpaSnapshots.length === 1, 'a GPA past 4 and a day yet to come are refused, nothing saved');
-  // a point by hand: last term's GPA on the term's last day, before today's own
-  await page.fill('#bcv-gpa-point-date', '2026-05-15');
-  await page.fill('#bcv-gpa-point-gpa', '3.6');
-  await page.click('.bcv-gpa-set__addpt');
-  await toastHas(/3\.60 on May 15 is on the chart/);
-  check(await eventually(async () => { const s = (await readPrefs()).gpaSnapshots; return s.length === 2 && s[0].date === '2026-05-15' && s[0].gpa === 3.6 && s[0].manual === true && s[1].date > s[0].date; }) && /^2 points on the chart, since May 15\.$/.test((await texts('.bcv-gpa-set__hist'))[0]) && (await page.$eval('#bcv-gpa-point-gpa', (e) => e.value)) === '',
-    `Add point puts a day and a GPA on the chart before today's own, and the section counts them: ${(await texts('.bcv-gpa-set__hist'))[0]}`);
-  // a CSV of dates and GPAs: no header needed, a term's name lands on its last day, a day already on
-  // the chart is kept as it is, a row with no date or no GPA is skipped
-  const histLines = ['Fall 2025,3.5', '5/1/2026,3.55', '2026-05-15,1.0', ...[1, 2, 3, 4, 5, 6].map((d) => `2026-06-0${d},3.${60 + d}`), 'not a date,3.0', '2026-07-01,'];
-  await page.setInputFiles('.bcv-gpa-set__histfile', { name: 'history.csv', mimeType: 'text/csv', buffer: Buffer.from(histLines.join('\n')) });
-  await toastHas(/8 points added to the chart/);
-  const histSnaps = (await readPrefs()).gpaSnapshots;
-  check(histSnaps.length === 10 && histSnaps.map((s) => s.date).join(',').startsWith('2025-12-15,2026-05-01,2026-05-15,2026-06-01,2026-06-02,2026-06-03,2026-06-04,2026-06-05,2026-06-06,') && histSnaps[0].gpa === 3.5 && histSnaps[2].gpa === 3.6 && histSnaps[8].gpa === 3.66 && /^10 points on the chart, since Dec 15 2025\.$/.test((await texts('.bcv-gpa-set__hist'))[0]),
-    `Import CSV: a term lands on its last day, a day already on the chart is kept, a row with no date or GPA is skipped: ${histSnaps.map((s) => `${s.date}=${s.gpa}`).join(' ')}`);
-  await page.setInputFiles('.bcv-gpa-set__histfile', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a csv at all\nnothing,here\n1,2') });
-  await toastHas(/That file needs a date and a GPA a line/);
-  check((await readPrefs()).gpaSnapshots.length === 10, 'a file with no date and GPA in it is refused and the chart stays');
-  await shot(page, '09f-grades-history-sheet');
-  // closing the sheet (the X, not Done) draws the chart again: eight of the ten spread across the whole,
-  // the first and today at the ends, the older year marked, the note saying how many it holds
-  await page.click('.bcv-gpa-set .bcv-sheet__close');
+  check(await eventually(async () => !!(await readPrefs())?.gpaTracking?.since) && !(await page.$('.bcv-gpa-set')), 'Turn on tracking turns it on in place, no panel');
+  // a history to draw: last term's GPA on its last day, a few days of the summer, and today's own snapshot
+  const histPts = [['2025-12-15', 3.5], ['2026-05-01', 3.55], ['2026-05-15', 3.6], ...[1, 2, 3, 4, 5, 6].map((d) => [`2026-06-0${d}`, +(3.6 + d / 100).toFixed(2)])];
+  await eventually(async () => ((await readPrefs())?.gpaSnapshots || []).length >= 1);
+  const todayPts = ((await readPrefs())?.gpaSnapshots || []).filter((x) => x.date > '2026-06-06');
+  await setPrefs({ gpaSnapshots: [...histPts.map(([date, gpa]) => ({ date, gpa })), ...todayPts] });
+  await page.reload();
+  await page.waitForSelector('.bcv-gpa__chart', { timeout: 15000 });
   await page.waitForFunction(() => document.querySelectorAll('.bcv-gpa__tick').length === 8, null, { timeout: 5000 });
   const tickL = await texts('.bcv-gpa__tick-l');
   const tickV = await texts('.bcv-gpa__tick-v');
@@ -2881,7 +2805,7 @@ try {
   page.once('dialog', (d) => d.accept());
   await page.click('.bcv-gpa__linkbtn');
   await page.waitForSelector('.bcv-gpa__track', { timeout: 5000 });
-  check(await eventually(async () => { const p = await readPrefs(); return p?.gpaTracking === null && Array.isArray(p?.gpaSnapshots) && p.gpaSnapshots.length === 0 && p.gpaGoal === 3.95; }) && !/Cumulative/.test((await texts('.bcv-gpa__hero'))[0]), 'Reset setup forgets the prior record and snapshots but keeps the goal (saved: the GPA card no longer says it, 2.99.157)');
+  check(await eventually(async () => { const p = await readPrefs(); return p?.gpaTracking === null && Array.isArray(p?.gpaSnapshots) && p.gpaSnapshots.length === 0; }) && !/Cumulative/.test((await texts('.bcv-gpa__hero'))[0]), 'Reset setup forgets the prior record and snapshots (the goal, set in Settings, is not its to forget)');
   } // grades panel
   if (on('submission')) {
 

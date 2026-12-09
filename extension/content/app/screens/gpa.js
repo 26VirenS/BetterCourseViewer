@@ -142,7 +142,6 @@
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const shortCode = (c) => (c.shortName || c.name).replace(/^[A-Z]\d{2}-/, '');
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const GEAR = 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00-1.2-2.9H3a2 2 0 110-4h.2a1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 002.9-1.2V3a2 2 0 114 0v.2a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.4 1z';
   const TREND = 'M4 17l5-6 4 3 6-8';
   const EYE_OFF = 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16';
   const MIN_Y = 2.4, MAX_Y = 4.0;
@@ -479,7 +478,6 @@
       return U.el('bcv-gpa__hero', [
         U.el('bcv-gpa__hero-head', [
           U.text('bcv-gpa__kicker', `Term GPA${term ? ` · ${term}` : ''}`, 'span'),
-          h('button', { type: 'button', class: 'bcv-gpa__gear', title: 'GPA settings', 'aria-label': 'GPA settings', onclick: (e) => openSettings(m, { from: e.currentTarget }) }, U.svg(GEAR, { size: 15, stroke: '#fff', width: 1.9 })),
         ]),
         U.el('bcv-gpa__big', [gpaFigure('bcv-gpa__value', m.termGpa, 0), U.text('bcv-gpa__of', 'of 4.00', 'span')]),
         U.text('bcv-gpa__hero-note', m.shownCount ? `${courseLabel(m)} · computed from your ${BCV.lms.name} scores` : 'No current course to score'),
@@ -516,7 +514,13 @@
           U.text('bcv-gpa__stat-label', 'Trend and momentum', 'span'),
         ]),
         U.text('bcv-gpa__track-text bcv-pretty', `${BCV.lms.name} keeps no GPA history. With tracking on, this page saves a snapshot a day: the trend, the change since the last one, and a cumulative GPA.`, 'p'),
-        U.btn('Turn on tracking', { kind: 'primary', cls: 'bcv-btn--fill36 bcv-gpa__track-btn', onClick: (e) => openSettings(m, { wantTracking: true, from: e.currentTarget }) }),
+        // (2.99.159) on where it is pressed — GPA settings (the GPA before this term, the goal, the history) are in Settings
+        U.btn('Turn on tracking', { kind: 'primary', cls: 'bcv-btn--fill36 bcv-gpa__track-btn', onClick: async () => {
+          tracking = { priorGpa: null, priorCourses: 0, since: tracking?.since || dayKey() };
+          await save();
+          await refresh();
+          U.toast('Tracking is on: a snapshot a day from now. Your GPA before this term goes in Settings → Grades.', { ms: 4200 });
+        } }),
       ]);
     }
 
@@ -627,203 +631,7 @@
       await refresh();
     }
 
-    // ---- settings sheet ----------------------------------------------------------------------
-    /** Do the numbers in the fields still say what the file's rows said? (then the rows stay with them) */
-    const rowsMatch = (rec, g, n) => { const sum = BCV.recordCsv?.summarize?.(rec.courses || []); return !!sum && Math.abs(sum.gpa - g) < 0.0005 && sum.courses === n; };
-    function openSettings(m, { wantTracking = false, from = null } = {}) {
-      document.querySelector('.bcv-sheet-ov')?.remove();
-      const ov = U.el('bcv-sheet-ov', null, { role: 'dialog', 'aria-label': 'GPA settings' });
-      let pendingGoal = hasGoal() ? goal : DEFAULT_GOAL;
-      let goalTouched = hasGoal(); // (no goal yet: the stepper's 4.00 is a starting point, kept only once it is stepped)
-      let on = !!tracking || wantTracking;
-      const priorGpa = h('input', { class: 'bcv-input bcv-gpa-set__input', id: 'bcv-gpa-prior', type: 'number', min: '0', max: '4', step: '0.01', placeholder: '3.42', value: hasPrior() ? String(tracking.priorGpa) : '' });
-      const priorN = h('input', { class: 'bcv-input bcv-gpa-set__input', id: 'bcv-gpa-prior-n', type: 'number', min: '1', max: '200', step: '1', placeholder: '8', value: hasPrior() ? String(tracking.priorCourses) : '' });
-      const goalVal = U.text('bcv-gpa-set__val', gpa2(pendingGoal), 'span');
-      const goalGap = U.text('bcv-gpa-set__s bcv-pretty', '');
-      const syncGoal = () => {
-        goalVal.textContent = gpa2(pendingGoal);
-        goalGap.textContent = !goalTouched ? 'No goal yet: step to the term GPA you are aiming for' : m.termGpa === null ? 'Set the term GPA you are aiming for' : m.termGpa >= pendingGoal ? `You are ${gpa2(m.termGpa - pendingGoal)} above this goal` : `You are ${gpa2(pendingGoal - m.termGpa)} below this goal`;
-      };
-      syncGoal();
-      // Upload CSV: a CSV of past courses (lib/record-csv.js says what it reads) fills the two fields in
-      // and, kept through Done, travels with them as the record's rows; a file that cannot be read says so
-      let pendingRecord = tracking?.record || null; // the rows behind the numbers in the fields, if a file gave them
-      const fromNote = U.text('bcv-gpa-set__s bcv-pretty bcv-gpa-set__from', '');
-      const sayFrom = () => { fromNote.textContent = pendingRecord?.name
-        ? `From ${pendingRecord.name}: ${U.plural(pendingRecord.courses?.length || 0, 'course')}${Number.isFinite(pendingRecord.credits) ? `, ${pendingRecord.credits} credits (the GPA credit-weighted)` : ''}${pendingRecord.skipped ? `, ${U.plural(pendingRecord.skipped, 'row')} skipped (no letter grade)` : ''}. Numbers typed over these replace it.`
-        : 'Or upload a CSV of your past courses — a header row, then course, grade, and credits and term if you have them — and these fill in from it. Letters, percentages and 4.0 points all read; P/NP and W are skipped.'; };
-      sayFrom();
-      const csvInput = h('input', { type: 'file', accept: '.csv,text/csv,text/plain', hidden: true, class: 'bcv-gpa-set__csvfile' });
-      csvInput.addEventListener('change', async () => {
-        const file = csvInput.files?.[0];
-        if (!file) return;
-        let rec;
-        try {
-          const text = await BCV.recordCsv.readText(file); // (read first: Safari lets go of the file once the input is cleared)
-          if (/^\s*(\ufeff)?date\s*,\s*term_gpa/i.test(text)) { // a history export dropped here is a history: past points for the chart
-            const added = await putHistory(BCV.recordCsv.history(text));
-            U.toast(added ? `${U.plural(added, 'point')} added to the chart (that file is a history, not a record of courses).` : 'That file is a history, and every day in it is on the chart already.');
-            return;
-          }
-          rec = BCV.recordCsv.record(text, file.name);
-        } catch (err) {
-          U.toast(BCV.recordCsv.explain(err), { error: true });
-          return;
-        } finally {
-          csvInput.value = '';
-        }
-        priorGpa.value = String(rec.priorGpa);
-        priorN.value = String(rec.priorCourses);
-        pendingRecord = rec.record;
-        sayFrom();
-        U.toast(`${gpa2(rec.priorGpa)} across ${U.plural(rec.priorCourses, 'course')} read from ${file.name}. Press Done to keep it.`);
-      });
-      // ---- History: past points for the trend, by hand or from a CSV ----
-      // Tracking keeps one snapshot a day from the day it is turned on; what came before it — last
-      // term's GPA, a figure from a transcript — can be put on the chart here: a day (or a term) and a
-      // GPA, or a CSV of them (lib/record-csv.js history). A day already recorded is replaced by the
-      // one typed, kept as it is on an import.
-      const pointDate = h('input', { class: 'bcv-input bcv-gpa-set__input bcv-gpa-set__date', id: 'bcv-gpa-point-date', type: 'date', max: dayKey() });
-      const pointGpa = h('input', { class: 'bcv-input bcv-gpa-set__input', id: 'bcv-gpa-point-gpa', type: 'number', min: '0', max: '4', step: '0.01', placeholder: '3.60' });
-      const histNote = U.text('bcv-gpa-set__s bcv-pretty bcv-gpa-set__hist', '');
-      const sayHist = () => { histNote.textContent = snaps.length ? `${U.plural(snaps.length, 'point')} on the chart, since ${U.fmtShort(`${snaps[0].date}T12:00:00`)}${snaps[0].date.slice(0, 4) === String(new Date().getFullYear()) ? '' : ` ${snaps[0].date.slice(0, 4)}`}.` : 'No points yet.'; };
-      sayHist();
-      let histTouched = false; // a point added or imported: the chart is drawn again when the sheet goes, Done or not
-      const putHistory = async (rows, { replace = false } = {}) => {
-        const r = BCV.recordCsv.mergeHistory(snaps, rows, { replace });
-        snaps = r.snaps.slice(-400);
-        await store.setPref('gpaSnapshots', snaps);
-        histTouched = true;
-        sayHist();
-        return r.added;
-      };
-      const addPoint = async () => {
-        const date = BCV.recordCsv.dayOf(pointDate.value);
-        const g = BCV.recordCsv.gpaOf(pointGpa.value);
-        if (!date || g === null) { U.toast('Give the point a day and a GPA from 0 to 4.', { error: true }); (date ? pointGpa : pointDate).focus(); return; }
-        if (date > dayKey()) { U.toast('A past point: pick a day that has been.', { error: true }); pointDate.focus(); return; }
-        await putHistory([{ date, gpa: g }], { replace: true });
-        pointGpa.value = '';
-        U.toast(`${gpa2(g)} on ${U.fmtShort(`${date}T12:00:00`)} is on the chart.`);
-      };
-      pointGpa.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPoint(); } });
-      const histInput = h('input', { type: 'file', accept: '.csv,text/csv,text/plain', hidden: true, class: 'bcv-gpa-set__histfile' });
-      histInput.addEventListener('change', async () => {
-        const file = histInput.files?.[0];
-        if (!file) return;
-        let rows;
-        try { rows = BCV.recordCsv.history(await BCV.recordCsv.readText(file)); } catch (err) { U.toast(String(err?.message) === 'not history' ? 'That file needs a date and a GPA a line (a term such as Fall 2025 counts as a date).' : BCV.recordCsv.explain(err), { error: true }); return; } finally { histInput.value = ''; }
-        const added = await putHistory(rows);
-        U.toast(added ? `${U.plural(added, 'point')} added to the chart.` : 'Nothing new: every day in that file is on the chart already.');
-      });
-      const histBody = U.el('bcv-gpa-set__fields', [
-        h('label', { class: 'bcv-gpa-set__field bcv-gpa-set__field--date' }, [h('span', { text: 'A day (or a term)' }), pointDate]),
-        h('label', { class: 'bcv-gpa-set__field' }, [h('span', { text: 'GPA then' }), pointGpa]),
-        U.el('bcv-gpa-set__csv', [
-          U.el('bcv-gpa-set__csvbtns', [
-            U.btn('Add point', { kind: 'sm', cls: 'bcv-gpa-set__addpt', onClick: addPoint }),
-            U.btn('Import CSV', { kind: 'sm', cls: 'bcv-gpa-set__histbtn', onClick: () => histInput.click() }),
-          ]),
-          histInput,
-          histNote,
-        ]),
-      ]);
-      const trackBody = U.el('bcv-gpa-set__fields', [
-        h('label', { class: 'bcv-gpa-set__field' }, [h('span', { text: 'GPA before this term' }), priorGpa]),
-        h('label', { class: 'bcv-gpa-set__field' }, [h('span', { text: 'Courses it covers' }), priorN]),
-        U.el('bcv-gpa-set__csv', [
-          U.el('bcv-gpa-set__csvbtns', [
-            U.btn('Upload CSV', { kind: 'sm', cls: 'bcv-gpa-set__csvbtn', onClick: () => csvInput.click() }),
-            // Download CSV: the record's rows and this term's courses with the letters Canvas shows now, in the
-            // shape Upload CSV reads — next term's record is this file, brought back
-            U.btn('Download CSV', { kind: 'sm', cls: 'bcv-gpa-set__dlbtn', onClick: () => {
-              const rows = [...(pendingRecord?.courses || []), ...m.rows.map((r) => ({ term: term || 'This term', course: r.c.name, grade: r.letter, credits: null }))];
-              if (!rows.length) { U.toast('Nothing to download yet.', { error: true }); return; }
-              const a = h('a', { href: URL.createObjectURL(new Blob([BCV.recordCsv.csv(rows)], { type: 'text/csv' })), download: 'simpl-courses-record.csv', hidden: true });
-              document.body.append(a);
-              a.click();
-              setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-            } }),
-          ]),
-          csvInput,
-          fromNote,
-        ]),
-      ]);
-      trackBody.hidden = !on;
-      const trackSwitch = U.switchEl(on, (v) => { on = v; trackBody.hidden = !on; }, 'Track GPA over time');
-      // (2.99.140) the student's own grading scale, for every course without one of its own: the bar, under a switch
-      let usualOn = !!ownOf(ALL), usualTouched = false;
-      const usualBar = scaleBar(scaleOf(ALL), { onChange: () => { usualTouched = true; } });
-      const usualBody = U.el('bcv-gpa-set__scale', [usualBar.el]);
-      usualBody.hidden = !usualOn;
-      const usualSwitch = U.switchEl(usualOn, (v) => { usualOn = v; usualBody.hidden = !v; usualTouched = true; }, 'Use my own grading scale');
-      const close = () => { BCV.ui.dismiss(ov); if (histTouched) { histTouched = false; refresh(); } };
-      const done = async () => {
-        const usualMap = usualTouched && usualOn ? usualBar.map() : null;
-        const usualBad = usualMap ? scaleError(usualMap) : '';
-        if (usualBad) { U.toast(usualBad, { error: true }); return; }
-        if (goalTouched) goal = clamp(pendingGoal, 0, 4);
-        if (on) {
-          // the record before this term is optional: without it, cumulative fills in from snapshots
-          const blank = !priorGpa.value.trim() && !priorN.value.trim();
-          const g = Number(priorGpa.value), n = Math.round(Number(priorN.value));
-          if (!blank && (!Number.isFinite(g) || g < 0 || g > 4 || !(n >= 1))) {
-            U.toast('Enter your GPA before this term (0–4) and how many courses it covers, or leave both blank.', { error: true });
-            priorGpa.focus();
-            return;
-          }
-          // the rows of a CSV — uploaded here or in Settings — stay with the numbers they gave; numbers typed over them are the record now
-          const fromFile = pendingRecord && rowsMatch(pendingRecord, g, n);
-          const keepRecord = !blank && fromFile ? { record: pendingRecord } : {};
-          tracking = blank ? { priorGpa: null, priorCourses: 0, since: tracking?.since || dayKey() } : { priorGpa: g, priorCourses: n, since: tracking?.since || dayKey(), ...keepRecord };
-        } else tracking = null;
-        if (usualTouched) { if (usualMap) await setScale(ALL, usualMap); else if (ownOf(ALL)) await setScale(ALL, null); }
-        await save();
-        histTouched = false;
-        close();
-        await refresh();
-      };
-      ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
-      ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-      ov.append(U.el('bcv-sheet bcv-gpa-set', [
-        U.el('bcv-sheet__head', [
-          h('div', { style: { flex: '1', minWidth: '0' } }, [U.text('bcv-sheet__title', 'GPA settings'), U.text('bcv-sheet__desc bcv-pretty', `Term GPA is the plain average of your course letter grades on a 4.0 scale — ${BCV.lms.name} publishes no credit weighting, so nothing here is guessed.`)]),
-          h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 13, stroke: 'var(--bcv-ink2)', width: 2.3 })),
-        ]),
-        U.el('bcv-sheet__list', [
-          U.el('bcv-gpa-set__sec bcv-gpa-set__sec--tint', [
-            U.el('bcv-gpa-set__body', [U.text('bcv-gpa-set__k', 'Term GPA goal'), goalGap]),
-            U.el('bcv-gpa-set__ctl', [
-              h('button', { type: 'button', class: 'bcv-gpa-set__step', text: '−', 'aria-label': 'Lower the goal', onclick: () => { pendingGoal = goalTouched ? clamp(+(pendingGoal - 0.05).toFixed(2), 0, 4) : DEFAULT_GOAL - 0.05; goalTouched = true; syncGoal(); } }),
-              goalVal,
-              h('button', { type: 'button', class: 'bcv-gpa-set__step', text: '+', 'aria-label': 'Raise the goal', onclick: () => { pendingGoal = clamp(+(pendingGoal + 0.05).toFixed(2), 0, 4); goalTouched = true; syncGoal(); } }),
-            ]),
-          ]),
-          U.el('bcv-gpa-set__sec', [
-            U.el('bcv-gpa-set__body', [U.text('bcv-gpa-set__k', 'Track GPA over time'), U.text('bcv-gpa-set__s bcv-pretty', `${BCV.lms.name} stores no GPA and no history. With your record before this term, this page shows a cumulative GPA and keeps one snapshot a day from now on.`)]),
-            trackSwitch,
-            trackBody,
-          ]),
-          U.el('bcv-gpa-set__sec', [
-            U.el('bcv-gpa-set__body', [U.text('bcv-gpa-set__k', 'My grading scale'), U.text('bcv-gpa-set__s bcv-pretty', `Letter every course by your school’s cutoffs, not ${BCV.lms.name}’s. A course’s own scale, set on its Details, comes first.`)]),
-            usualSwitch,
-            usualBody,
-          ]),
-          U.el('bcv-gpa-set__sec bcv-gpa-set__sec--hist', [
-            U.el('bcv-gpa-set__body', [U.text('bcv-gpa-set__k', 'Past points on the trend'), U.text('bcv-gpa-set__s bcv-pretty', 'The chart holds one snapshot a day from the day tracking came on. Put what came before it on the chart too: a day (or a term’s end) and the GPA you had then, or a CSV of dates and GPAs.')]),
-            histBody,
-          ]),
-        ]),
-        U.el('bcv-gpa-set__foot', [
-          h('span', { text: m.shownCount ? `${courseLabel(m)} · every course counts equally` : 'No current course to score' }),
-          U.btn('Done', { kind: 'primary', cls: 'bcv-btn--fill36', onClick: done }),
-        ]),
-      ]));
-      document.body.append(ov);
-      U.morphFrom(ov.firstElementChild, from); // out of the gear, or the banner's button
-      ov.tabIndex = -1;
-      if (wantTracking) priorGpa.focus(); else ov.focus();
-    }
+    // (2.99.159: the GPA settings sheet is gone from here — they are in Settings → Grades alone)
 
     async function resetTracking() {
       if (!window.confirm('Forget your prior GPA and every snapshot this page has saved?')) return;

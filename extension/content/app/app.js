@@ -969,8 +969,12 @@
     const r = anchor.getBoundingClientRect();
     const side = anchor.closest('.bcv-side')?.getBoundingClientRect();
     const bar = (anchor.closest('.bcv-acctbar') || anchor).getBoundingClientRect();
-    Object.assign(m.style, side && side.width > 200
-      ? { position: 'fixed', left: `${side.left + 10}px`, width: `${side.width - 20}px`, bottom: `${Math.max(8, window.innerHeight - bar.top + 6)}px`, top: 'auto', transformOrigin: 'center bottom' }
+    // (2.99.159) on the rail, the sidebar opens out under the menu (app.css): the menu as wide as the open sidebar's rows
+    const sideEl = anchor.closest('.bcv-side');
+    const openW = sideEl && document.documentElement.classList.contains('bcv-side-rail') ? parseFloat(getComputedStyle(sideEl).getPropertyValue('--bcv-side-open')) || 0 : 0;
+    const sideW = Math.max(side?.width || 0, openW);
+    Object.assign(m.style, side && sideW > 200
+      ? { position: 'fixed', left: `${side.left + 10}px`, width: `${sideW - 20}px`, bottom: `${Math.max(8, window.innerHeight - bar.top + 6)}px`, top: 'auto', transformOrigin: 'center bottom' }
       : { position: 'fixed', left: `${Math.max(8, r.left)}px`, bottom: `${Math.max(8, window.innerHeight - r.top + 6)}px`, top: 'auto', transformOrigin: 'left bottom' }); // (it grows up out of the row it hangs from)
     document.body.append(m);
     setTimeout(() => document.addEventListener('click', U.closeMenus, { once: true }), 0);
