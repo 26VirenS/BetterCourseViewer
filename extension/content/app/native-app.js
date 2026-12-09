@@ -3395,20 +3395,21 @@
     const task = (k) => { const m = BCV.plan.get(k); return { id: k, title: m.title, course: m.course || '', color: m.color || GRAY, due: m.due || null, dueWords: m.due ? `Due ${U.fmtDow(new Date(m.due))}` : '', url: m.url || null }; };
     return {
       id: ids[0], name: p.name || '', title: p.title, course: p.course || '', color: p.color || '#0a84ff', tint: p.tint || null,
-      at: p.at, mins: p.mins, allDay: !!p.allDay, repeat: p.repeat || '', alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '',
+      at: p.at, mins: p.mins, allDay: !!p.allDay, repeat: p.repeat || '', until: p.until || null, alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '',
       due: p.due || null, dueWords: p.due ? `${U.fmtDow(new Date(p.due))} · ${U.fmtTime(new Date(p.due))}` : '', url: p.url || null,
       tasks: ids.length > 1 ? ids.map(task) : [],
       repeats: BCV.plan.REPEATS.map(([key, label]) => ({ key, label })), alerts: BCV.plan.ALERTS.map(([minutes, label]) => ({ minutes, label })), tints: PLAN_TINTS,
     };
   }
-  /** Edit's Done (and a block's foot pulled: `mins` alone): { name, at, mins, allDay, repeat, alert, notes, tint }, one left
+  /** Edit's Done (and a block's foot pulled: `mins` alone): { name, at, mins, allDay, repeat, until, alert, notes, tint }, one left
    *  empty taken off, its group changed with it. `occurs`, the time of the block it was opened on: one of a repeating plan's
    *  given another day moves the series by as much. */
   async function planEdit({ id, occurs = null, ...f } = {}) {
     const p = BCV.plan.get(String(id));
     if (!p) return { error: 'That plan is not there any more.' };
     const fields = {};
-    for (const k of ['name', 'mins', 'allDay', 'repeat', 'alert', 'notes', 'tint']) if (k in f) fields[k] = typeof f[k] === 'string' ? f[k].trim() : f[k];
+    for (const k of ['name', 'mins', 'allDay', 'repeat', 'until', 'alert', 'notes', 'tint']) if (k in f) fields[k] = typeof f[k] === 'string' ? f[k].trim() : f[k];
+    if (fields.until && !/^\d{4}-\d{2}-\d{2}$/.test(fields.until)) return { error: 'That End Repeat day could not be read.' }; // (2.99.158)
     if ('alert' in fields && !Number.isFinite(fields.alert)) fields.alert = null;
     if ('repeat' in fields && fields.repeat && !BCV.plan.REPEATS.some(([k]) => k === fields.repeat)) return { error: 'That repeat is not one Simpl knows.' };
     if ('tint' in fields && fields.tint && !/^#[0-9a-f]{6}$/i.test(fields.tint)) return { error: 'That colour could not be read.' };

@@ -227,6 +227,28 @@ struct PlanPopover: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                // (1.3.232) End Repeat: Never, or On Date — the last day it comes round — while it repeats
+                if !draft.repeatKey.isEmpty {
+                    GridRow {
+                        key("End Repeat")
+                        HStack(spacing: 8) {
+                            Picker("End Repeat", selection: Binding(get: { draft.until != nil }, set: { on in
+                                draft.until = on ? (draft.until ?? cal.date(byAdding: .day, value: 30, to: draft.day)) : nil
+                            })) {
+                                Text("Never").tag(false)
+                                Text("On Date").tag(true)
+                            }
+                            .labelsHidden()
+                            .fixedSize()
+                            if let u = draft.until {
+                                DatePicker("End repeat on", selection: Binding(get: { u }, set: { draft.until = cal.startOfDay(for: $0) }), in: draft.day..., displayedComponents: .date)
+                                    .labelsHidden()
+                                    .datePickerStyle(.field)
+                                    .fixedSize()
+                            }
+                        }
+                    }
+                }
                 GridRow {
                     key("Alert")
                     Picker("Alert", selection: $draft.alert) {
@@ -326,6 +348,7 @@ struct PlanPopover: View {
             start: min(1425, d.allDay == true && into == 0 ? 9 * 60 : into),
             mins: max(15, d.mins),
             repeatKey: d.repeatKey ?? "",
+            until: d.until.flatMap { PlanDraft.day($0) },
             alert: d.alert,
             notes: d.notes ?? "",
             tint: d.tint
@@ -346,6 +369,7 @@ struct PlanPopover: View {
             "notes": draft.notes, "alert": draft.alert.map { $0 as Any } ?? NSNull(), "tint": draft.tint.map { $0 as Any } ?? NSNull(),
         ]
         if !draft.allDay { args["mins"] = draft.mins }
+        args["until"] = !draft.repeatKey.isEmpty ? (draft.until.map { PlanDraft.ymd($0) as Any } ?? NSNull()) : NSNull() // (1.3.232: End Repeat)
         if let occurs = event.occurs { args["occurs"] = occurs } // (one of a repeating plan's times: the series moves by as much)
         do {
             let r = try await engine.call("planEdit", args, as: ActReply.self)
@@ -416,6 +440,8 @@ struct PlanDetail: Decodable {
     var mins: Int
     var allDay: Bool?
     var repeatKey: String?
+    /// (1.3.232) End Repeat: the last day it comes round ("2026-12-31"), or none.
+    var until: String?
     var alert: Int?
     var notes: String?
     var dueWords: String?
@@ -426,7 +452,7 @@ struct PlanDetail: Decodable {
     var tints: [String]
 
     enum CodingKeys: String, CodingKey {
-        case id, name, title, course, color, tint, at, mins, allDay, alert, notes, dueWords, url, repeats, alerts, tints
+        case id, name, title, course, color, tint, at, mins, allDay, until, alert, notes, dueWords, url, repeats, alerts, tints
         case repeatKey = "repeat"
         case members = "tasks"
     }
@@ -446,9 +472,22 @@ struct PlanDraft {
     var start = 9 * 60
     var mins = 60
     var repeatKey = ""
+    /// (1.3.232) End Repeat's day at its midnight, or none (Never).
+    var until: Date?
     var alert: Int?
     var notes = ""
     var tint: String?
+
+    /// A day as the engine writes it ("2026-12-31"), and back.
+    static func ymd(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return String(format: "%04d-%02d-%02d", c.year ?? 2000, c.month ?? 1, c.day ?? 1)
+    }
+    static func day(_ s: String) -> Date? {
+        let p = s.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+    }
 
     /// A new start keeps the length, as far as midnight allows.
     mutating func setStart(_ s: Int) {

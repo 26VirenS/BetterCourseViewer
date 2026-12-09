@@ -1035,7 +1035,7 @@
         if (!p) { close(); return; }
         const occ = ev.occurs ?? Date.parse(p.at);
         const d0 = new Date(occ);
-        const st = { name: p.name || '', day: U.startOfDay(d0), start: Math.min(1425, Math.round((d0.getHours() * 60 + d0.getMinutes()) / 15) * 15), mins: p.mins || 60, allDay: !!p.allDay, repeat: p.repeat || '', alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '', tint: p.tint || null };
+        const st = { name: p.name || '', day: U.startOfDay(d0), start: Math.min(1425, Math.round((d0.getHours() * 60 + d0.getMinutes()) / 15) * 15), mins: p.mins || 60, allDay: !!p.allDay, repeat: p.repeat || '', until: p.until || null, alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '', tint: p.tint || null };
         const timeWord = (m) => U.fmtTime(new Date(2000, 0, 1, 0, m));
         const nameIn = h('input', { class: 'bcv-evedit__name', type: 'text', placeholder: `Work on ${p.title}`, 'aria-label': 'Title', value: st.name, maxlength: '120', oninput: () => { st.name = nameIn.value; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } } });
         const dayField = U.dateField(st.day, (d) => { st.day = U.startOfDay(d); }, { cls: 'bcv-evedit__day', label: 'Day' });
@@ -1061,7 +1061,19 @@
           paint();
           return btn;
         };
-        const repeatBtn = pick('Repeat', BCV.plan.REPEATS, () => st.repeat, (k) => { st.repeat = k; });
+        // (2.99.158) End Repeat: Never, or On Date — the last day it comes round — shown while it repeats
+        const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const fromYmd = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; };
+        const untilField = U.dateField(fromYmd(st.until) || U.addDays(st.day, 30), (d) => { st.until = ymd(d); }, { cls: 'bcv-evedit__day bcv-evedit__until', label: 'End repeat on' });
+        untilField.hidden = !st.until;
+        const endBtn = pick('End Repeat', [['', 'Never'], ['on', 'On Date']], () => (st.until ? 'on' : ''), (k) => {
+          st.until = k ? (st.until || ymd(U.addDays(st.day, 30))) : null;
+          untilField.hidden = !st.until;
+          place();
+        });
+        const endRow = U.el('bcv-evedit__row bcv-evedit__endrow', [U.text('bcv-evedit__k', 'End Repeat', 'span'), U.el('bcv-evedit__v', [endBtn, untilField])]);
+        endRow.hidden = !st.repeat;
+        const repeatBtn = pick('Repeat', BCV.plan.REPEATS, () => st.repeat, (k) => { st.repeat = k; endRow.hidden = !k; if (!k) st.until = null; place(); });
         const alertBtn = pick('Alert', BCV.plan.ALERTS, () => st.alert, (k) => { st.alert = k; });
         const notes = h('textarea', { class: 'bcv-evedit__notes', rows: '3', placeholder: 'Notes', 'aria-label': 'Notes', maxlength: '2000', oninput: () => { st.notes = notes.value; } });
         notes.value = st.notes;
@@ -1075,7 +1087,7 @@
           let at = st.allDay ? st.day.getTime() : st.day.getTime() + st.start * 60000;
           if (p.repeat && occ !== Date.parse(p.at)) at = Date.parse(p.at) + (at - (st.allDay ? U.startOfDay(d0).getTime() : occ)); // (one of a series: the series moves by as much)
           try {
-            await BCV.plan.edit(ev.planId, { name: st.name.trim(), at, mins: st.allDay ? p.mins : st.mins, allDay: st.allDay, repeat: st.repeat, alert: st.alert, notes: st.notes.trim(), tint: st.tint });
+            await BCV.plan.edit(ev.planId, { name: st.name.trim(), at, mins: st.allDay ? p.mins : st.mins, allDay: st.allDay, repeat: st.repeat, until: st.repeat ? st.until : null, alert: st.alert, notes: st.notes.trim(), tint: st.tint });
           } catch (err) {
             U.toast(`Could not save the plan: ${err.message}`, { error: true });
             return;
@@ -1091,6 +1103,7 @@
             field('All day', allSw),
             times,
             field('Repeat', repeatBtn),
+            endRow,
             field('Alert', alertBtn),
             field('Colour', U.el('bcv-evedit__tints', [null, ...TINTS].map(swatch))),
             notes,

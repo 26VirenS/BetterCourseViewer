@@ -90,7 +90,16 @@
         title: p.name || `Work on ${group && group.length > 1 ? group.map((g) => g.title).join(' + ') : p.title}`,
         ...(p.allDay ? { allDay: true, day: `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`, days: 1 } : { start: a, end: a + (p.mins || 60) * MIN }),
         url: abs(p.url),
-        rrule: { day: 'FREQ=DAILY', week: 'FREQ=WEEKLY', '2week': 'FREQ=WEEKLY;INTERVAL=2', month: 'FREQ=MONTHLY' }[p.repeat] || '',
+        rrule: (() => {
+          const base = { day: 'FREQ=DAILY', week: 'FREQ=WEEKLY', '2week': 'FREQ=WEEKLY;INTERVAL=2', month: 'FREQ=MONTHLY' }[p.repeat] || '';
+          // (2.99.158) End Repeat: its last day — a whole day's as a date, a timed one's as the end of that day in UTC
+          const m = base && /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.until || '');
+          if (!m) return base;
+          if (p.allDay) return `${base};UNTIL=${m[1]}${m[2]}${m[3]}`;
+          const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
+          const z = (n) => String(n).padStart(2, '0');
+          return `${base};UNTIL=${end.getUTCFullYear()}${z(end.getUTCMonth() + 1)}${z(end.getUTCDate())}T${z(end.getUTCHours())}${z(end.getUTCMinutes())}${z(end.getUTCSeconds())}Z`;
+        })(),
         alarm: Number.isFinite(p.alert) ? p.alert : null,
         description: group && group.length > 1
           ? [p.notes || '', ...group.map((g) => [g.title, g.course, g.due ? `due ${when(Date.parse(g.due))}` : ''].filter(Boolean).join(' · ')), p.allDay ? '' : `${BCV.plan.lenWord(p.mins || 60)} set aside`, 'Planned in Simpl'].filter(Boolean).join('\n')

@@ -382,7 +382,7 @@
       if (ev.location) L.push(`LOCATION:${esc(ev.location)}`);
       if (ev.url) L.push(`URL:${String(ev.url).replace(/[\r\n]/g, '')}`);
       if (ev.categories?.length) L.push(`CATEGORIES:${ev.categories.map(esc).join(',')}`);
-      if (ev.rrule && /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;INTERVAL=\d{1,2})?$/.test(ev.rrule)) L.push(`RRULE:${ev.rrule}`);
+      if (ev.rrule && /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;INTERVAL=\d{1,2})?(;UNTIL=\d{8}(T\d{6}Z)?)?$/.test(ev.rrule)) L.push(`RRULE:${ev.rrule}`);
       L.push(`TRANSP:${ev.free ? 'TRANSPARENT' : 'OPAQUE'}`);
       if (Number.isFinite(ev.alarm) && ev.alarm >= 0) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(ev.title)}`, `TRIGGER:${ev.alarm ? `-PT${Math.round(ev.alarm)}M` : 'PT0S'}`, 'END:VALARM');
       L.push('END:VEVENT');

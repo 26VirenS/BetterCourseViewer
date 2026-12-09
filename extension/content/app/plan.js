@@ -133,20 +133,28 @@
     return each(id, (p) => {
       const next = { ...p };
       for (const [k, v] of Object.entries(fields)) {
-        if (v == null || v === '' || v === false) delete next[k];
+        if (v == null || v === '' || v === false || (k === 'until' && !/^\d{4}-\d{2}-\d{2}$/.test(String(v)))) delete next[k];
         else next[k] = k === 'at' ? new Date(v).toISOString() : v;
       }
       next.mins = Math.max(15, Math.min(24 * 60, Number(next.mins) || 60));
+      if (!next.repeat) delete next.until; // (End Repeat goes with the repeat)
       return next;
     });
   }
   const REPEATS = [['', 'Never'], ['day', 'Every day'], ['week', 'Every week'], ['2week', 'Every 2 weeks'], ['month', 'Every month']];
   const ALERTS = [[null, 'None'], [0, 'At the time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [1440, '1 day before']];
-  /** When a plan falls in [from, to): its own time, and, repeating, each time after it (a hundred at most). */
+  /** (2.99.158) The end of a repeating plan's last day — `until`, a day as 'YYYY-MM-DD', counted whole — or Infinity. */
+  const untilEnd = (p) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p?.until || '');
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1).getTime() : Infinity;
+  };
+  /** When a plan falls in [from, to): its own time, and, repeating, each time after it (a hundred at most) up to its
+   *  End Repeat day, where it has one. */
   function occurrences(p, from, to) {
     const a = Date.parse(p.at);
     if (!a) return [];
     if (!p.repeat) return a >= from && a < to ? [a] : [];
+    to = Math.min(to, untilEnd(p)); // (2.99.158: End Repeat)
     const out = [];
     const d0 = new Date(a);
     const step = { day: 1, week: 7, '2week': 14 }[p.repeat];
