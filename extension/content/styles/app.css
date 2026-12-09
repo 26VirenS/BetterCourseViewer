@@ -14,7 +14,7 @@
 
 html[data-bcv-theme] {
   --bcv-line: max(1px, var(--bcv-dpx, 1px)); /* a hairline drawn as a shadow: one CSS pixel, or one screen pixel where that is more (below 100% zoom; content/early.js keeps --bcv-dpx) */
-  --bcv-version: "2.99.161"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
+  --bcv-version: "2.99.162"; /* the stylesheet's own version: content/app/app.js compares it with the script's and the manifest's (Safari can mix them after an update); bumped with every release */
   --bcv-bg: #f2f2f6; --bcv-card: #fff; --bcv-ink: #1c1c1e; --bcv-ink2: #3c3c43; --bcv-ink3: #8e8e93;
   --bcv-sep: rgba(60,60,67,.09); --bcv-edge: rgba(60,60,67,.1); --bcv-fill: rgba(118,118,128,.12); --bcv-fill2: rgba(118,118,128,.06);
   /* three materials (mockup 7): chrome for sticky bars and the sidebar, glass for floating panels, scrim behind a sheet */
@@ -2395,7 +2395,6 @@ html[data-bcv-theme="dark"] .bcv-rr-ov { --rr-dim0: .52; --rr-dim1: .78; }
 .bcv-gpa__ringbox { flex: none; position: relative; width: 82px; height: 86px; cursor: default; }
 /* the ring is one size, at rest and expanded: the group rings nest inside the course ring on hover, so the course ring never grows or shrinks (a state change, applied instantly — mockup 8 rule) */
 .bcv-gpa__ringwrap { position: absolute; top: 50%; left: 50%; width: 82px; height: 82px; transform: translate(-50%, -50%); }
-.bcv-gpa__ringsvg { display: block; width: 82px; height: 82px; transform: rotate(-90deg); }
 .bcv-gpa__ringletter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 20px/1 var(--bcv-display); letter-spacing: -.02em; pointer-events: none; }
 .bcv-gpa__ringletter[hidden], .bcv-gpa__hideslot[hidden], .bcv-gpa__cchip[hidden] { display: none; }
 .bcv-gpa__cinfo { flex: 1; min-width: 0; }
@@ -2431,7 +2430,7 @@ html[data-bcv-theme="dark"] .bcv-gpa__need--no { color: #ff8098; }
 .bcv-gpa__cchip { flex: none; white-space: nowrap; padding: 5px 9px; border-radius: 11px; font: 600 11.5px/1.2 var(--bcv-font); }
 .bcv-gpa__cchip--na { background: var(--bcv-fill); color: var(--bcv-ink3); }
 /* (2.99.157) the course bar: every course in sight under the GPA and the trend — up to eight on a line, two lines past
-   eight (--per, set by gpa.js); a tile too narrow for its ring beside its name stacks them; a narrow page wraps the tiles */
+   eight (--per, set by gpa.js); a narrow page wraps the tiles. (2.99.162) No rings on the tiles: the name, the score, the letter */
 .bcv-gpa__courses > .bcv-group__head { margin-bottom: 10px; }
 .bcv-gpa__coursebar { container: bcv-gpa-bar / inline-size; padding: 8px; border-radius: var(--bcv-r-card); background: var(--bcv-card); box-shadow: var(--bcv-shadow); }
 .bcv-gpa__cgrid { display: grid; grid-template-columns: repeat(var(--per, 4), minmax(0, 1fr)); gap: 6px; }
@@ -2440,11 +2439,8 @@ html[data-bcv-theme="dark"] .bcv-gpa__need--no { color: #ff8098; }
 .bcv-gpa__tile.is-on { background: var(--bcv-fill); box-shadow: inset 0 0 0 1.5px var(--bcv-cc, var(--bcv-blue)); }
 @media (hover: hover) and (pointer: fine) { .bcv-gpa__tile:not(.is-on):hover { background: var(--bcv-fill2, var(--bcv-fill)); } }
 .bcv-gpa__tile:focus-visible { outline: 2px solid var(--bcv-blue); outline-offset: 2px; }
-.bcv-gpa__tile-box { display: block; container: bcv-gpa-tile / inline-size; } /* (a button holding the container: Chrome drew it 0 points tall) */
-.bcv-gpa__tile-in { display: flex; align-items: center; gap: 11px; min-width: 0; }
-@container bcv-gpa-tile (max-width: 150px) { .bcv-gpa__tile-in { flex-direction: column; align-items: flex-start; gap: 8px; } }
-.bcv-gpa__tring { flex: none; display: block; width: 44px; height: 44px; }
-.bcv-gpa__tring .bcv-gpa__ringsvg { width: 44px; height: 44px; }
+.bcv-gpa__tile-box { display: block; }
+.bcv-gpa__tile-in { display: flex; align-items: center; min-width: 0; }
 .bcv-gpa__tbody { flex: 1; min-width: 0; display: flex; flex-direction: column; max-width: 100%; }
 .bcv-gpa__tname { font: 700 14.5px/1.25 var(--bcv-font); letter-spacing: -.01em; }
 .bcv-gpa__tsub { margin-top: 1px; font: 400 11.5px/1.3 var(--bcv-font); color: var(--bcv-ink3); }
@@ -2486,7 +2482,6 @@ html[data-bcv-theme="dark"] .bcv-gpa__need--no { color: #ff8098; }
 .bcv-gpa-detail { width: min(1080px, 100%); height: min(720px, calc(100vh - 56px)); }
 .bcv-gpa-detail__head { align-items: center; gap: 15px; }
 .bcv-gpa-detail__ring { flex: none; width: 62px; height: 62px; }
-.bcv-gpa-detail__ring .bcv-gpa__ringsvg { width: 62px; height: 62px; }
 .bcv-gpa-detail__title { font: 700 17px/1.25 var(--bcv-display); letter-spacing: -.02em; }
 .bcv-gpa-detail__name { margin-top: 2px; font: 400 12.5px/1.3 var(--bcv-font); color: var(--bcv-ink3); }
 .bcv-gpa-detail__line { margin-top: 6px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
@@ -7194,6 +7189,9 @@ button.bcv-std__head:focus-visible { outline: 2px solid var(--bcv-blue); outline
 @container bcv-grades (min-width: 560px) { .bcv-grv .bcv-gr__cards { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); } .bcv-grv .bcv-gr__card--std { grid-column: 1 / -1; } }
 .bcv-grv .bcv-gr__card { position: relative; height: 100%; box-sizing: border-box; }
 .bcv-grv .bcv-gr--total { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
+/* (2.99.162) the card as tall as the groups' beside it: What-If at its foot, the room above it (as the Mac's) */
+.bcv-grv .bcv-gr__card--total > .bcv-gr--total { height: 100%; box-sizing: border-box; }
+.bcv-grv .bcv-gr--total > .bcv-gr__wi { margin-top: auto; }
 .bcv-grv .bcv-gr__scalefold { grid-column: 1 / -1; margin-top: -16px; } /* (shut, it takes no room: the grid's gap goes inside it) */
 .bcv-scale__editor--card { margin: 16px 3px 6px; padding: 18px 22px; border-radius: 22px; }
 .bcv-scale--show { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--bcv-sep); }

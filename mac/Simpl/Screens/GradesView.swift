@@ -255,14 +255,10 @@ struct GradesView: View {
         .widthGate(900, wide: $split)
     }
 
-    /// A course in the bar: its rings, its name in its colour, its score and letter; pressed, it is the one shown under
-    /// the bar. A tile too narrow for its rings beside its name has them above it.
+    /// A course in the bar: its name in its colour, its score and letter (1.3.236: no rings); pressed, it is the one shown
+    /// under the bar.
     private func courseTile(_ r: GradeRow, on: Bool) -> some View {
         let color = Color(hex: r.color)
-        let bands = NestedRings.bands(total: r.pct, color: color, groups: r.cats.map { (pct: $0.pct, color: $0.color) }, limit: 3)
-        let ring = NestedRings(bands: bands, outerWidth: 4.5, innerWidth: 3, gap: 1.2, key: "grades:\(r.id)")
-            .frame(width: 42, height: 42)
-            .onHover { inside in if inside { MacTour.shared.did(.ringHover) } }
         let words = VStack(alignment: .leading, spacing: 2) {
             Text(r.code)
                 .font(.sHeadline)
@@ -293,13 +289,12 @@ struct GradesView: View {
             .padding(.top, 3)
         }
         return Button {
-            withAnimation(Motion.snappy) { picked = r.id }
+            // (1.3.236) the course under the bar swapped at once — only the tile's own mark glides (`.animation` below):
+            // the new course's cards drawn mid-spring read as out of line
+            picked = r.id
         } label: {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 11) { ring; words }
-                VStack(alignment: .leading, spacing: 8) { ring; words }
-            }
-            .padding(.horizontal, 11)
+            words
+            .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -1111,33 +1106,50 @@ struct CourseGradesView: View {
     private func totalCard(_ d: CourseGradesData) -> some View {
         let color = Color(hex: d.color)
         let rings = NestedRings.bands(total: d.total, color: whatIf ? .orange : color, groups: d.groups.map { (pct: $0.pct, color: $0.color) }, limit: 4)
+        // (1.3.236) nothing in it wider than the card: the target on its own line, not beside the rings — the menu, sized
+        // for "No Target", pushed the card 15 points past its column on either side, over the gap to the groups' card
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 16) {
                 NestedRings(bands: rings, outerWidth: 10, innerWidth: 6.5, gap: 2.5, key: "course-grades:\(courseId)")
-                    .frame(width: 104, height: 104)
-                VStack(alignment: .leading, spacing: 6) {
+                    .frame(width: 96, height: 96)
+                VStack(alignment: .leading, spacing: 4) {
                     Text(d.totalText)
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .contentTransition(.numericText(value: d.total ?? 0))
                     if let l = d.letter {
                         Text(whatIf ? "\(l) with what-if" : l)
                             .font(.sTitle3)
                             .foregroundStyle(whatIf ? Color.orange : color)
+                            .lineLimit(1)
                     }
-                    targetPicker(d)
                 }
                 Spacer(minLength: 0)
             }
+            targetRow(d)
             notes(d)
             Divider()
             scaleBlock(d)
+            // (1.3.236) What-If at the card's foot: the card is as tall as the groups' beside it, and the room goes here
+            Spacer(minLength: 0)
             Divider()
             whatIfControl(d)
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .card(tint: whatIf ? .orange : nil)
+    }
+
+    private func targetRow(_ d: CourseGradesData) -> some View {
+        HStack(spacing: 8) {
+            Text("Target")
+                .font(.sCallout)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            targetPicker(d)
+        }
     }
 
     private func targetPicker(_ d: CourseGradesData) -> some View {
@@ -1151,6 +1163,7 @@ struct CourseGradesView: View {
             }
         }
         .pickerStyle(.menu)
+        .labelsHidden()
         .fixedSize()
         .help("The grade you are aiming for in this course")
     }
@@ -1165,6 +1178,8 @@ struct CourseGradesView: View {
                     .font(.sCaption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
+                    .lineLimit(1)
+                    .layoutPriority(1)
                 Spacer(minLength: 6)
                 if let w = d.scaleWords, !w.isEmpty {
                     Text(w)
@@ -1176,6 +1191,7 @@ struct CourseGradesView: View {
             }
             ScaleLine(steps: steps)
             Button("Edit") { editingScale = true }
+                .glassButton()
                 .controlSize(.small)
                 .help("Set where each letter starts")
         }
@@ -1233,6 +1249,8 @@ struct CourseGradesView: View {
                     .accessibilityHidden(true)
                 Text("What-If Scores") // (1.3.232: its name alone)
                     .font(.sBody.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .help(whatIf ? "Type a score into any assignment, or add one. Nothing is saved." : "Try scores and see where your grade would land.")
                 Spacer(minLength: 8)
                 Toggle("What-If Scores", isOn: Binding(get: { whatIf }, set: { setWhatIf($0) }))

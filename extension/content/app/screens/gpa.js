@@ -146,17 +146,10 @@
   const EYE_OFF = 'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16';
   const MIN_Y = 2.4, MAX_Y = 4.0;
   const NS = 'http://www.w3.org/2000/svg';
-  const RING_R = 22; // the 56px course ring
-  const CAT_R = [16, 10.5, 5]; // nested group rings inside it
   const svgEl = (tag, attrs) => {
     const el = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
     return el;
-  };
-  const dashFor = (pct, r) => {
-    const c = 2 * Math.PI * r;
-    const f = (clamp(pct, 0, 100) / 100) * c;
-    return `${f.toFixed(1)} ${(c - f).toFixed(1)}`;
   };
 
   // ---- the trend ------------------------------------------------------------------------------
@@ -400,7 +393,7 @@
     let snaps = Array.isArray(snapsPref) ? snapsPref : [];
     const hidden = new Set(Array.isArray(hiddenPref) ? hiddenPref.map(String) : []); // dropped from the overview and the GPA, reversible
     let current = null; // the latest model, shared with the sheets
-    let entered = false; // entry motion (mockup 11) plays on the first draw only: GPA rolls, the trend line draws, rings sweep
+    let entered = false; // entry motion (mockup 11) plays on the first draw only: GPA rolls, the trend line draws
     const gmCache = new Map();
     /** The course's own grade model (rings, groups, weights, assignment rows), once per course. */
     const gmFor = (c) => {
@@ -524,40 +517,13 @@
       ]);
     }
 
-    // ---- course cards ------------------------------------------------------------------------
-    const ringTrack = () => (ctx.dark ? 'rgba(255,255,255,.1)' : 'rgba(120,120,128,.16)');
-    /** One thin ring per graded group (three at most), nested inside the course ring; each
-     *  sweeps in as it mounts (on hover, in the Details sheet), 90ms apart. */
-    /** `pick`: each group's ring is that group's (U.groupPicker), pressed to pick the group out. */
-    function catCircles(cats, pick = false) {
-      const out = [];
-      const mark = (ct) => (pick ? { 'data-group': ct.id, 'data-pick': ct.id } : {});
-      cats.slice(0, CAT_R.length).forEach((ct, k) => {
-        out.push(svgEl('circle', { cx: 28, cy: 28, r: CAT_R[k], fill: 'none', stroke: ringTrack(), 'stroke-width': 4.5, ...mark(ct) }));
-        if (ct.pct !== null) out.push(svgEl('circle', { cx: 28, cy: 28, r: CAT_R[k], fill: 'none', stroke: ct.color, 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-dasharray': dashFor(ct.pct, CAT_R[k]), class: 'bcv-ring--fill bcv-ring--fill-cat', style: `--bcv-delay: ${k * 90}ms`, ...mark(ct) }));
-      });
-      return out;
-    }
-    /** The ring (drawn at 82px on the cards, 62px in the Details sheet): the course total, plus the
-     *  group rings nested inside when expanded. `delay` (ms) sweeps the course arc in from empty;
-     *  null draws it at its value at once. */
-    function ringSvg(c, pct, cats, expanded, delay = null, pick = false) {
-      const svg = svgEl('svg', { viewBox: '0 0 56 56', class: 'bcv-gpa__ringsvg' });
-      const total = pick ? { 'data-group': 'total' } : {}; // (the course's own ring steps back when a group is picked out)
-      svg.append(svgEl('circle', { cx: 28, cy: 28, r: RING_R, fill: 'none', stroke: ringTrack(), 'stroke-width': 6, ...total }));
-      if (pct !== null) svg.append(svgEl('circle', { cx: 28, cy: 28, r: RING_R, fill: 'none', stroke: c.color, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': dashFor(pct, RING_R), ...(delay === null ? {} : { class: 'bcv-ring--fill', style: `--bcv-delay: ${delay}ms` }), ...total }));
-      if (expanded) svg.append(...catCircles(cats, pick));
-      return svg;
-    }
-
-
     // ---- (2.99.157) the course bar and the picked course's panel ----------------------------------------------------
     /** Every course shown, in the cards' old order: those with a score, then pass/fail, then those with none. */
     const tilesOf = (m) => [...m.rows, ...m.passFail.map((c) => (c.score === null || c.score === undefined ? { c, ungraded: true, passFail: true } : { c, passFail: true, pct: Number(c.score) })), ...m.unscored.map((c) => ({ c, ungraded: true }))];
     let picked = null; // the course whose panel shows (the first until one is picked; kept while the page lives)
     const pickedOf = (list) => list.find((r) => String(r.c.id) === String(picked)) || list[0] || null;
-    /** A course in the bar: its ring, its name, its score and letter; pressed, its panel shows under the bar. */
-    function courseTile(r, i, on) {
+    /** A course in the bar: its name, its score and letter (no ring: 2.99.162); pressed, its panel shows under the bar. */
+    function courseTile(r, on) {
       const c = r.c;
       const ungraded = !!r.ungraded;
       const pf = !!r.passFail;
@@ -568,7 +534,6 @@
         style: { '--bcv-cc': c.color }, title: `${label}: its groups and what is not graded yet`,
         onclick: () => { if (picked === c.id) return; picked = c.id; draw(); document.querySelector(`.bcv-gpa__tile[data-course="${CSS.escape(String(c.id))}"]`)?.focus(); },
       }, h('span', { class: 'bcv-gpa__tile-box' }, h('span', { class: 'bcv-gpa__tile-in' }, [
-        h('span', { class: 'bcv-gpa__tring' }, ringSvg(c, pct, [], false, entered ? null : Math.min(i * 60, 360))),
         h('span', { class: 'bcv-gpa__tbody' }, [
           h('span', { class: 'bcv-gpa__tname bcv-ellip', style: { color: c.palette.text }, text: label }),
           h('span', { class: 'bcv-gpa__tsub bcv-ellip', text: c.nickname ? c.originalName : (c.code || c.name) }),
@@ -587,7 +552,7 @@
       return h('div', { class: 'bcv-gpa__courses' }, [
         U.el('bcv-group__head', [U.h2('Courses'), U.text('bcv-group__sub bcv-ml-auto', list.length ? 'Pick a course to see all of it' : '', 'span')]),
         list.length
-          ? U.el('bcv-gpa__coursebar', U.el('bcv-gpa__cgrid', list.map((r, i) => U.enter(courseTile(r, i, r === on), i, 40)), { style: { '--per': String(Math.max(1, per)) }, role: 'group', 'aria-label': 'Courses' }))
+          ? U.el('bcv-gpa__coursebar', U.el('bcv-gpa__cgrid', list.map((r, i) => U.enter(courseTile(r, r === on), i, 40)), { style: { '--per': String(Math.max(1, per)) }, role: 'group', 'aria-label': 'Courses' }))
           : null,
       ]);
     }

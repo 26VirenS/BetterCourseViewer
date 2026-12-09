@@ -30,6 +30,9 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.162', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Cleaner Course Bar', body: 'Grades’ course bar shows names and scores, no rings.', icon: P.list },
+    ] },
     { version: '2.99.161', date: '2026-12-09', notes: [
       { kind: 'improved', title: 'Search, Simpler', body: 'Search shows your courses alone; Wikipedia is gone.', icon: P.list },
     ] },

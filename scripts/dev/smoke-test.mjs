@@ -6642,11 +6642,11 @@ try {
     top: [...document.querySelectorAll('.bcv-gpa__top > .bcv-enter')].map((e) => e.style.getPropertyValue('--bcv-delay')),
     side: [...document.querySelectorAll('.bcv-gpa__top > .bcv-gpa__side > .bcv-enter')].map((e) => e.style.getPropertyValue('--bcv-delay')),
     cards: [...document.querySelectorAll('.bcv-gpa__tile.bcv-enter')].map((e) => e.style.getPropertyValue('--bcv-delay')),
-    rings: [...document.querySelectorAll('.bcv-gpa__tile .bcv-ring--fill')].map((e) => `${getComputedStyle(e).animationName}@${getComputedStyle(e).animationDelay}`),
+    rings: document.querySelectorAll('.bcv-gpa__tile svg').length,
     value: document.querySelector('.bcv-gpa__value').textContent,
   }));
   check((gpaStagger.top.join(',') === '40ms,110ms' || (gpaStagger.top.join(',') === '40ms' && gpaStagger.side.length >= 1 && parseFloat(gpaStagger.side[gpaStagger.side.length - 1]) > 40)) && gpaStagger.cards[0] === '0ms' && gpaStagger.cards[1] === '40ms' && Math.max(...gpaStagger.cards.map(parseFloat)) <= 420, `Grades: hero, then trend (E16: tracking off, the slim card that asks for it), then cards on 55ms, capped at 420ms: ${JSON.stringify(gpaStagger)}`);
-  check(gpaStagger.rings.length === 4 && gpaStagger.rings.slice(0, 3).join(',') === 'bcv-ring-fill@0s,bcv-ring-fill@0.06s,bcv-ring-fill@0.12s' && /^3\.4[23]$/.test(gpaStagger.value), `the tiles' rings sweep to their score 60ms apart and the GPA has landed: ${gpaStagger.rings.join(',')} · ${gpaStagger.value}`);
+  check(gpaStagger.rings === 0 && /^3\.4[23]$/.test(gpaStagger.value), `(2.99.162) no rings on the course bar's tiles, and the GPA has landed: ${gpaStagger.rings} · ${gpaStagger.value}`);
   await page.mouse.move(5, 5);
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.bcv-stat', { timeout: 10000 });
