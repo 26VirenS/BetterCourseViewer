@@ -78,7 +78,7 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
     func saveBeforeQuit(then done: @escaping () -> Void) {
         pending?.cancel()
         guard let store = watched else { done(); return }
-        let once = Once(done)
+        let once = RunOnce(done)
         save(from: store) { DispatchQueue.main.async { once.run() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { once.run() }
     }
@@ -181,7 +181,7 @@ final class CookieJar: NSObject, WKHTTPCookieStoreObserver {
 }
 
 /// A callback run the first time it is asked, and never again (on the main queue).
-private final class Once {
+private final class RunOnce {
     private var work: (() -> Void)?
     init(_ work: @escaping () -> Void) { self.work = work }
     func run() {
