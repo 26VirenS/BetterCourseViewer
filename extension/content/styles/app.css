@@ -7152,6 +7152,7 @@ button.bcv-std__head:focus-visible { outline: 2px solid var(--bcv-blue); outline
 .bcv-grv .bcv-gr__card { position: relative; height: 100%; box-sizing: border-box; }
 .bcv-grv .bcv-gr--total { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
 .bcv-grv .bcv-gr--scale { padding: 16px 22px; }
+.bcv-grv .bcv-gr--scale > .bcv-gpa-detail__sec--line { padding-top: 0; border-top: 0; } /* (a card of its own: no rule over it) */
 .bcv-grv .bcv-gr--total > .bcv-gr__top { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 .bcv-grv .bcv-gr--total .bcv-rings__svg { width: 104px; height: 104px; flex: none; }
 .bcv-grv .bcv-gr--total .bcv-gr__center { gap: 8px; align-items: flex-start; }
