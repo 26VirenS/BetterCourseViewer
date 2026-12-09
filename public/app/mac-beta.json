@@ -1,11 +1,11 @@
 {
-  "version": "1.3.232",
-  "url": "https://github.com/26VirenS/BetterCourseViewer/releases/download/mac-v1.3.232/Simpl-Mac-1.3.232.zip",
-  "sha256": "619d719ca5d4d7b26a424a2292f0b8423a59ebc271bdd76b68396fdfb669c3e6",
-  "size": 75547275,
+  "version": "1.3.233",
+  "url": "https://github.com/26VirenS/BetterCourseViewer/releases/download/mac-v1.3.233/Simpl-Mac-1.3.233.zip",
+  "sha256": "032761f412abc490a94f03282094465817f218466280b20cab4e127e2b5fdb24",
+  "size": 75591864,
   "minimumOS": "14.0",
-  "notes": "https://github.com/26VirenS/BetterCourseViewer/releases/tag/mac-v1.3.232",
-  "published": "2026-12-09T03:22:04Z",
+  "notes": "https://github.com/26VirenS/BetterCourseViewer/releases/tag/mac-v1.3.233",
+  "published": "2026-12-09T04:31:04Z",
   "beta": true,
   "criticalVersion": "1.3.207"
 }
