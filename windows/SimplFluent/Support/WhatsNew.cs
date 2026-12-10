@@ -28,6 +28,9 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.120", "2026-12-10",
+            ("fixed", "GPA history kept safe", "Recording today's GPA never replaces the days before."),
+            ("improved", "No training courses", "Setup leaves out courses with \"training\" in the name.")),
         R("0.3.119", "2026-12-10",
             ("fixed", "GPA trend recorded", "Grades keeps a day of your GPA history for its trend.")),
         R("0.3.118", "2026-12-10",

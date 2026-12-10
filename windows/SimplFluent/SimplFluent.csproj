@@ -22,8 +22,8 @@
     <Product>Simpl</Product>
     <Company>Simpl Courses</Company>
     <Description>Simpl for Windows</Description>
-    <Version>0.3.119</Version>
-    <FileVersion>0.3.119.1</FileVersion>
+    <Version>0.3.120</Version>
+    <FileVersion>0.3.120.1</FileVersion>
     <InformationalVersion>0.3.119</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
