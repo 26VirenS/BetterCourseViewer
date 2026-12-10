@@ -119,6 +119,13 @@ public sealed class NavList : Grid
     private double? pillAt;
     /// <summary>What the rows built last draw (<see cref="Signature"/>).</summary>
     private string? drawn;
+    /// <summary>(0.3.118) The rows whose sections were folded out when the rows were last built: a course opening slides its
+    /// sections out under it, one closing slides them in, rather than every row below jumping.</summary>
+    private HashSet<string> unfolded = new();
+    /// <summary>The rows have been built once: the first build shows them as they are, with no slide.</summary>
+    private bool everDrawn;
+    /// <summary>A course whose sections are sliding out: scrolled into sight once they are out.</summary>
+    private string? opening;
 
     public NavList()
     {
@@ -155,10 +162,14 @@ public sealed class NavList : Grid
     private void Set(IReadOnlyList<NavEntry> entries, string? chosen, string sign)
     {
         drawn = sign;
+        var before = unfolded;
+        unfolded = new HashSet<string>();
+        var slide = everDrawn && Motion.On && !compact && !plain;
+        everDrawn = true;
         items.Children.Clear();
         rows.Clear();
         names.Clear();
-        foreach (var e in entries) Add(e, 0);
+        foreach (var e in entries) Add(e, 0, before, slide);
         Select(chosen);
     }
 
@@ -183,7 +194,9 @@ public sealed class NavList : Grid
         return s.ToString();
     }
 
-    private void Add(NavEntry e, int depth)
+    private void Add(NavEntry e, int depth) => Add(e, depth, null, false);
+
+    private void Add(NavEntry e, int depth, HashSet<string>? before, bool slide)
     {
         if (e.Separator || (e.Header && compact))
         {
@@ -205,8 +218,152 @@ public sealed class NavList : Grid
         if (e.Hover is { } hover) row.MouseEnter += (_, _) => hover();
         if (e.Prepare is { } prepare) Ahead.On(row, prepare);
         items.Children.Add(row);
-        if (e.Expanded && e.Children != null && !compact)
+        if (compact || e.Children == null) return;
+        var was = before?.Contains(e.Key) == true;
+        if (e.Expanded)
+        {
+            unfolded.Add(e.Key);
+            if (!slide || was)
+            {
+                foreach (var c in e.Children) Add(c, depth + 1);
+                return;
+            }
+            // (0.3.118) folded out just now: its sections slide out under it, as the Mac's do — not every row below jumping
+            var fold = new Stack { Orientation = Orientation.Vertical, Spacing = 4 };
+            var holder = new Border { Child = fold, ClipToBounds = true, Height = 0, Opacity = 0 };
+            items.Children.Add(holder);
+            var at = items.Children.Count;
             foreach (var c in e.Children) Add(c, depth + 1);
+            // (the rows Add put after the holder go into it)
+            while (items.Children.Count > at)
+            {
+                var r = items.Children[at];
+                items.Children.RemoveAt(at);
+                fold.Children.Add(r);
+            }
+            opening = e.Key;
+            SlideOut(holder, fold);
+        }
+        else if (slide && was)
+        {
+            // (folded in just now: its sections slide in under it, a picture of them that takes nothing — not the rows
+            //  themselves, gone already)
+            var fold = new Stack { Orientation = Orientation.Vertical, Spacing = 4, IsHitTestVisible = false };
+            foreach (var c in e.Children) if (!c.Separator && !c.Header) fold.Children.Add(Row(c, depth + 1));
+            var holder = new Border { Child = fold, ClipToBounds = true, IsHitTestVisible = false };
+            items.Children.Add(holder);
+            SlideIn(holder);
+        }
+    }
+
+    /// <summary>A course's sections sliding out: the space under it opening to their height, they fading in as it does.</summary>
+    private void SlideOut(Border holder, FrameworkElement fold)
+    {
+        void Go()
+        {
+            holder.Loaded -= Loaded;
+            // (their height as they would stand, measured now they are in the window, styled: the holder's own measure
+            //  passes them nothing, being 0 tall)
+            var w = holder.ActualWidth > 0 ? holder.ActualWidth : items.ActualWidth;
+            fold.Measure(new Size(w > 0 ? w : double.PositiveInfinity, double.PositiveInfinity));
+            var h = fold.DesiredSize.Height;
+            if (h <= 0) { holder.ClearValue(HeightProperty); holder.Opacity = 1; return; }
+            Motion.FromTo(holder, OpacityProperty, 0, 1, Motion.Page, Motion.Out);
+            Motion.FromTo(holder, HeightProperty, 0, h, Motion.Page, Motion.Out, 0, () =>
+            {
+                holder.BeginAnimation(HeightProperty, null);
+                holder.ClearValue(HeightProperty);
+                holder.BeginAnimation(OpacityProperty, null);
+                holder.Opacity = 1;
+                ShowOpened();
+            });
+        }
+        void Loaded(object? _, RoutedEventArgs __) => Go();
+        holder.Loaded += Loaded;
+    }
+
+    /// <summary>A course's sections sliding in: the space under it closing, they fading out; then gone.</summary>
+    private void SlideIn(Border holder)
+    {
+        void Loaded(object? _, RoutedEventArgs __)
+        {
+            holder.Loaded -= Loaded;
+            var h = holder.ActualHeight;
+            Motion.FromTo(holder, OpacityProperty, 1, 0, Motion.Page * 0.8, Motion.Out);
+            Motion.FromTo(holder, HeightProperty, h, 0, Motion.Page, Motion.Out, 0, () => items.Children.Remove(holder));
+        }
+        holder.Loaded += Loaded;
+    }
+
+    /// <summary>A course just opened, its sections out: it and they scrolled into sight, smoothly, only as far as they
+    /// need (the course at the top if they are taller than the pane).</summary>
+    private void ShowOpened()
+    {
+        if (opening is not { } key) return;
+        opening = null;
+        if (rows.TryGetValue(key, out var head) && head.IsVisible) Reveal(head, BlockHeight(key));
+    }
+
+    /// <summary>How tall a course's row and its sections are, from the top of its row to the foot of its last section.</summary>
+    private double BlockHeight(string key)
+    {
+        if (!rows.TryGetValue(key, out var head)) return 0;
+        var prefix = key + ":";
+        double top, bottom;
+        try
+        {
+            top = head.TranslatePoint(new Point(0, 0), items).Y;
+            bottom = top + head.ActualHeight;
+            foreach (var kv in rows)
+                if (kv.Key.StartsWith(prefix, StringComparison.Ordinal) && kv.Value.IsVisible)
+                    bottom = Math.Max(bottom, kv.Value.TranslatePoint(new Point(0, kv.Value.ActualHeight), items).Y);
+        }
+        catch { return head.ActualHeight; }
+        return bottom - top;
+    }
+
+    /// <summary>
+    /// A row (and <paramref name="height"/> of what is under it) scrolled into sight, smoothly and only as far as it must:
+    /// nothing moves when it is in sight already; a block taller than the pane shows from its top.
+    /// </summary>
+    private void Reveal(FrameworkElement row, double height)
+    {
+        DependencyObject? up = row;
+        while (up != null && up is not ScrollViewer) up = VisualTreeHelper.GetParent(up);
+        if (up is not ScrollViewer viewer) return;
+        double y;
+        try { y = row.TranslatePoint(new Point(0, 0), viewer).Y; } catch { return; }
+        const double room = 8;
+        var h = Math.Max(row.ActualHeight, height);
+        double by = 0;
+        if (y < room) by = y - room;
+        else if (y + h > viewer.ViewportHeight - room) by = Math.Min(y - room, y + h - (viewer.ViewportHeight - room));
+        if (Math.Abs(by) < 1) return;
+        ScrollTo(viewer, viewer.VerticalOffset + by);
+    }
+
+    private static EventHandler? scrolling;
+
+    /// <summary>The pane scrolled to <paramref name="to"/> over the page's own time and curve (at once without motion);
+    /// a scroll on its way when another comes is taken over from where it is.</summary>
+    private static void ScrollTo(ScrollViewer viewer, double to)
+    {
+        if (scrolling != null) { CompositionTarget.Rendering -= scrolling; scrolling = null; }
+        to = Math.Clamp(to, 0, viewer.ScrollableHeight);
+        var from = viewer.VerticalOffset;
+        if (!Motion.On || Math.Abs(to - from) < 1) { viewer.ScrollToVerticalOffset(to); return; }
+        var started = Environment.TickCount64;
+        EventHandler? tick = null;
+        tick = (_, _) =>
+        {
+            var t = Math.Min(1, (Environment.TickCount64 - started) / (double)Motion.Page);
+            viewer.ScrollToVerticalOffset(from + (to - from) * Motion.Out.Ease(t));
+            if (t < 1) return;
+            CompositionTarget.Rendering -= tick;
+            if (scrolling == tick) scrolling = null;
+        };
+        scrolling = tick;
+        CompositionTarget.Rendering += tick;
     }
 
     /// <summary>A row of the compact rail (<see cref="Compact"/>): its symbol (a course's lettered square, a tool's
@@ -397,32 +554,16 @@ public sealed class NavList : Grid
             else row.SetResourceReference(Control.BackgroundProperty, B.Subtle);
             if (key != shownKey)
             {
-                // (0.3.26) a course chosen — its home, or a section of another course than before — has its row scrolled
-                // to the top of the pane, its sections opening under it in sight
-                static string CtxOf(string? k) => k == null ? "" : k.IndexOf(':') is > 0 and var c ? k[..c] : k;
-                var course = CtxOf(key);
-                var toTop = !compact && course.StartsWith("courses/", StringComparison.Ordinal) && course != CtxOf(shownKey);
+                // (0.3.118) the row chosen brought into sight only when it is out of it, smoothly and only as far as it must —
+                // no jump of the course to the pane's top (0.3.26): a course opening is shown with its sections once they
+                // have slid out (ShowOpened). Once the pane has settled — its foot and its rows laid out — and only when the
+                // choice moved, so a pane scrolled by hand stays put; the row looked up then, not now: the rows may be built
+                // again meanwhile, as counts and sections arrive
                 shownKey = key;
-                if (toTop)
-                {
-                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
-                    {
-                        if (!rows.TryGetValue(course, out var head) || !head.IsVisible) return;
-                        DependencyObject? up = head;
-                        while (up != null && up is not ScrollViewer) up = VisualTreeHelper.GetParent(up);
-                        if (up is not ScrollViewer viewer) return;
-                        try { viewer.ScrollToVerticalOffset(viewer.VerticalOffset + head.TranslatePoint(new Point(0, 0), viewer).Y - 4); } catch { }
-                    });
-                    PlacePill(animate: true);
-                    return;
-                }
-                // (once the pane has settled — its foot and its rows laid out — and with a little room round it, so the row
-                //  is never left half under the foot; only when the choice moved, so a pane scrolled by hand stays put. The
-                //  row is looked up then, not now: the rows may be built again meanwhile, as counts and sections arrive)
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
                 {
-                    if (selected != null && rows.TryGetValue(selected, out var shown) && shown.IsVisible)
-                        shown.BringIntoView(new Rect(0, -8, shown.ActualWidth, shown.ActualHeight + 16));
+                    if (opening != null) return;
+                    if (selected != null && rows.TryGetValue(selected, out var shown) && shown.IsVisible) Reveal(shown, shown.ActualHeight);
                 });
             }
         }

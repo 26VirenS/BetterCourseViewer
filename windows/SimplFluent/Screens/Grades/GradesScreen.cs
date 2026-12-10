@@ -16,29 +16,29 @@ using TextBlock = System.Windows.Controls.TextBlock;
 namespace Simpl.Screens;
 
 /// <summary>
-/// Grades (the Mac's GradesView): the term GPA, your goal for it and how it has moved, then every course as rings inside
-/// rings — its total outermost, its assignment groups inside — with each group's weight and score as a bar, and every
-/// graded assignment by its letter. On a wide page the courses are a list with the one picked beside it: all its groups,
-/// its latest grades and what is still to be graded; on a narrow one they are cards. A course's own grades, where scores
-/// can be tried, are a click away.
+/// Grades (the Mac's GradesView): the term GPA, your goal for it and how it has moved; then (0.3.118, as the Mac's 1.3.231
+/// to 1.3.236) every course in a bar — its name in its colour, its score and letter, no rings — and the one picked under
+/// it, whole, as its own Grades shows it (CourseGradesScreen, embedded): its rings and total, target and grading scale,
+/// What-If, its groups' weights and each group's work on a card of its colour.
 /// </summary>
 public sealed class GradesScreen : Screen
 {
-    private const double WideAt = 880, SplitAt = 900;
-    private static readonly string[] Letters = { "A", "B", "C", "D", "F" };
+    private const double WideAt = 880;
+    /// <summary>(0.3.118) The narrowest a course's tile in the bar is: fewer to a line on a narrow page.</summary>
+    private const double TileMin = 150;
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     private readonly Loader<GradesData> data;
-    private readonly Loader<CourseGradesData> detail;
     private readonly DispatcherTimer goalSave = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private double goal = 4;
     private double? goalSeen;
     private bool goalTouched;
-    /// <summary>The course shown beside the list (the first until another is picked).</summary>
+    /// <summary>The course shown under the bar (the first until another is picked).</summary>
     private string? picked;
-    /// <summary>Item Grades' letter: 0 for all, then A to F.</summary>
-    private int band;
-    private bool showAll;
+    /// <summary>(0.3.118) The course picked, under the bar, as its own Grades shows it (the Mac's CourseGradesView,
+    /// embedded): its rings and total, target and grading scale, What-If, its groups and each group's work.</summary>
+    private CourseGradesScreen? panel;
+    private string? panelId;
     private FrameworkElement? commands;
     private string? lastSub;
 
@@ -51,7 +51,6 @@ public sealed class GradesScreen : Screen
     public GradesScreen(Engine.Engine engine) : base(engine)
     {
         data = Watch(new Loader<GradesData>());
-        detail = Watch(new Loader<CourseGradesData>());
         data.Changed += Arrived;
         // the goal, saved half a second after the last change (a run of presses is one save), half up to two places
         goalSave.Tick += (_, _) =>
@@ -72,8 +71,32 @@ public sealed class GradesScreen : Screen
     public override void Refresh()
     {
         data.Ensure(engine, "grades");
-        EnsureDetail();
+        panel?.Refresh();
     }
+
+    // (the course under the bar goes, comes back and is let go with the page)
+    public override void Hide()
+    {
+        base.Hide();
+        panel?.Hide();
+    }
+
+    public override void Release()
+    {
+        panel?.Hide();
+        panel?.Release();
+        panel = null;
+        panelId = null;
+        base.Release();
+    }
+
+    /// <summary>A score being typed in the course under the bar: Escape leaves its field.</summary>
+    public override bool Escape() => panel?.Escape() ?? false;
+
+    /// <summary>What-If on in the course under the bar: no live check meanwhile, and the page kept.</summary>
+    public override string? LiveHold => panel?.LiveHold ?? base.LiveHold;
+
+    public override bool Busy => panel?.LiveHold != null;
 
     private static string Headline(GradesData d)
     {
@@ -93,7 +116,6 @@ public sealed class GradesScreen : Screen
             goal = Math.Clamp(d.Goal, 0, 4);
             goalSeen = d.Goal;
         }
-        EnsureDetail();
         // (the screenshot suite: --open grades:101 opens that course's grades; --open grading-scale the shown course's scale)
         if (Launch.Take("grades:") is { } id && d.Rows.Any(r => r.Id == id)) engine.Go(Place.Section($"courses/{id}", "grades"));
         else if (d.Rows.Count > 0 && Launch.Take("grading-scale") != null)
@@ -105,21 +127,21 @@ public sealed class GradesScreen : Screen
 
     private GradeRow Shown(GradesData d) => d.Rows.FirstOrDefault(r => r.Id == picked) ?? d.Rows[0];
 
-    /// <summary>The course beside the list: its own grades read (only while there is room for it).</summary>
-    private void EnsureDetail()
+    /// <summary>How many of <paramref name="n"/> courses go on a line of the bar: up to eight, two lines past eight (split
+    /// evenly, 9 as 5 and 4), fewer where the page is too narrow for them.</summary>
+    private static int PerLine(int n, double w)
     {
-        if (Width >= SplitAt && data.Data is { Rows.Count: > 0 } d) detail.Ensure(engine, "courseGrades", new { id = Shown(d).Id });
+        var per = n <= 8 ? n : (n + 1) / 2;
+        var fit = Math.Max(1, (int)Math.Floor((Math.Max(320, w) - 16 + 6) / (TileMin + 6)));
+        return Math.Max(1, Math.Min(per, fit));
     }
-
-    private static int CardCols(double w) => Math.Max(1, (int)Math.Floor((Math.Max(320, w) + 16) / (300 + 16)));
 
     protected override bool LayoutChanges(double before, double now)
     {
-        // (the course beside the list checked only while there is room for it: narrowed, nothing shows it, and its grades
-        //  — a heavy read — were checked every minute all the same)
-        detail.Checks = now >= SplitAt;
-        if (now >= SplitAt && before < SplitAt) EnsureDetail();
-        return (before >= SplitAt) != (now >= SplitAt) || (before >= WideAt) != (now >= WideAt) || CardCols(before) != CardCols(now);
+        // (the course under the bar follows the page's width as its own page would)
+        panel?.SetWidth(now, WindowWidth);
+        var n = data.Data?.Rows.Count ?? 0;
+        return (before >= WideAt) != (now >= WideAt) || PerLine(n, before) != PerLine(n, now);
     }
 
     protected override FrameworkElement Build()
@@ -129,15 +151,11 @@ public sealed class GradesScreen : Screen
         trend = null;
         if (data.Data is not { } d) return K.LoadState(data.Error, () => data.Reload(engine, "grades"));
         var w = Math.Max(320, Width);
-        var split = w >= SplitAt;
+        // (0.3.118, as the Mac's 1.3.231–1.3.236: the term, every course in a bar, the one picked under it, whole — no list
+        //  with a summary beside it, no Item grades)
         var page = new Stack { Orientation = Orientation.Vertical, Spacing = 28 };
         page.Children.Add(Summary(d, w));
-        page.Children.Add(Courses(d, w, split));
-        if (d.Items.Count > 0) page.Children.Add(ItemGrades(d, split ? 2 : 1));
-        var fact = K.Columns("auto, *",
-            K.Icon(SymbolRegular.Info24, 16, B.Text2).Margin(0, 2, 9, 0).Align(HorizontalAlignment.Left, VerticalAlignment.Top).Col(0),
-            K.Wrapped($"Term GPA is worked out here from the scores {engine.LmsName} reports, on a 4.0 scale with every course counting equally. It is not your school’s official GPA.", Ty.Body, B.Text2).Col(1));
-        page.Children.Add(fact);
+        page.Children.Add(Courses(d, w));
         return page;
     }
 
@@ -297,62 +315,111 @@ public sealed class GradesScreen : Screen
         return K.Card(K.V(10, GradesKit.CardHeadingWith("Trend", readout), trend), new Thickness(18));
     }
 
-    // ---- the courses ----
+    // ---- the courses: a bar, and the one picked under it ----
 
-    /// <summary>The courses: a list with the one picked beside it on a wide page, cards on a narrow one.</summary>
-    private FrameworkElement Courses(GradesData d, double w, bool split)
+    /// <summary>Every course in a bar, always in sight, and the one picked under it as its own Grades shows it.</summary>
+    private FrameworkElement Courses(GradesData d, double w)
     {
-        string? note = d.Rows.Count == 0 ? null : split ? "Pick a course to see all of it" : "Click a course for each assignment’s grade and what-if scores";
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 0 };
-        v.Children.Add(Heading.Section("Courses", note));
-        if (d.Rows.Count == 0) v.Children.Add(K.Card(K.Empty(SymbolRegular.Library24, "No current courses.")));
-        else if (split) v.Children.Add(CourseSplit(d, w));
-        else v.Children.Add(CourseCards(d, w));
+        v.Children.Add(Heading.Section("Courses", d.Rows.Count == 0 ? null : "Pick a course to see all of it"));
+        if (d.Rows.Count == 0)
+        {
+            v.Children.Add(K.Card(K.Empty(SymbolRegular.Library24, "No current courses.")));
+            return v;
+        }
+        var shown = Shown(d);
+        v.Children.Add(CourseBar(d, w, shown));
+        var p = PanelFor(shown.Id);
+        p.SetWidth(w, WindowWidth);
+        if (!Away) p.Show();
+        Detach(p.View);
+        p.View.Margin = new Thickness(0, 18, 0, 0);
+        v.Children.Add(p.View);
         return v;
     }
 
-    private FrameworkElement CourseSplit(GradesData d, double w)
+    /// <summary>The course under the bar: the one kept, or made for the course picked (the one before it let go).</summary>
+    private CourseGradesScreen PanelFor(string id)
     {
-        var shown = Shown(d);
-        var list = new Stack { Orientation = Orientation.Vertical, Spacing = 0 };
-        for (var i = 0; i < d.Rows.Count; i++)
-        {
-            if (i > 0) list.Children.Add(K.Divider(76));
-            list.Children.Add(CourseRow(d.Rows[i], d.Rows[i].Id == shown.Id));
-        }
-        var listCard = K.Card(list, new Thickness(8));
-        listCard.VerticalAlignment = VerticalAlignment.Top;
-        var side = Detail(shown, d.Scale);
-        side.VerticalAlignment = VerticalAlignment.Top;
-        return K.Columns("370, 22, *", listCard.Col(0), side.Col(2));
+        if (panel != null && panelId == id) return panel;
+        if (panel != null) { panel.Hide(); panel.Release(); }
+        panel = new CourseGradesScreen(engine, $"courses/{id}", embedded: true);
+        panelId = id;
+        return panel;
     }
 
-    /// <summary>A course in the list: its rings, its code and name and how much is graded, its score and letter; the one
-    /// shown beside the list marked as Windows 11 marks a list's selection.</summary>
-    private FrameworkElement CourseRow(GradeRow r, bool on)
+    private static void Detach(FrameworkElement e)
+    {
+        switch (e.Parent)
+        {
+            case Panel p: p.Children.Remove(e); break;
+            case ContentControl c: c.Content = null; break;
+            case Decorator dd: dd.Child = null; break;
+        }
+    }
+
+    /// <summary>The bar: a tile a course, in one card, as many to a line as <see cref="PerLine"/> says.</summary>
+    private FrameworkElement CourseBar(GradesData d, double w, GradeRow shown)
+    {
+        var per = PerLine(d.Rows.Count, w - 16);
+        var grid = new Grid();
+        for (var c = 0; c < per; c++)
+        {
+            if (c > 0) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
+        var lines = (d.Rows.Count + per - 1) / per;
+        for (var r = 0; r < lines; r++)
+        {
+            if (r > 0) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(6) });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+        for (var k = 0; k < d.Rows.Count; k++)
+        {
+            var tile = CourseTile(d.Rows[k], d.Rows[k].Id == shown.Id);
+            Grid.SetColumn(tile, (k % per) * 2);
+            Grid.SetRow(tile, (k / per) * 2);
+            grid.Children.Add(tile);
+        }
+        AutomationProperties.SetName(grid, "Courses");
+        return K.Card(grid, new Thickness(8), 12);
+    }
+
+    /// <summary>A course in the bar: its name in its colour, its other name, its score and letter (no rings); the one
+    /// picked in a wash and a ring of its colour. Pressed, it is the one shown under the bar.</summary>
+    private FrameworkElement CourseTile(GradeRow r, bool on)
     {
         var color = K.Hex(r.Color);
-        var rings = GradesKit.Rings(r.Pct, color, GradesKit.Bands(r.Cats), 3, 48, 5.5, 3.5, 1.5);
-        rings.MouseEnter += (_, _) => Shell.Tour.Did(Shell.TourEvent.RingHover); // (the tour's "A quick breakdown")
-        // (the course's name whole, on two lines if it needs them; why it has no score — "Hidden by instructor" — under
-        //  how much is graded, in the name's column: only the "–" at the right, which leaves the name its room)
-        var words = K.V(2, K.Wrapped(r.Code, Ty.BodyStrong, B.Text, 2));
-        if (GradesKit.SecondName(r) is { } alt) words.Children.Add(K.Text(alt, Ty.Caption, B.Text2));
-        words.Children.Add(K.Wrapped(GradesKit.GradedLine(r), Ty.Caption, B.Text3, 2));
-        if (r.Letter == null && GradesKit.Why(r) is { } why) words.Children.Add(GradesKit.WhyNote(r, why).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
-        words.VerticalAlignment = VerticalAlignment.Center;
-        var score = K.Text(GradesKit.Percent(r.PctText, r.Pct), Ty.BodyLarge, r.Pct == null ? B.Text2 : B.Text).Tabular();
-        score.FontWeight = FontWeights.SemiBold;
-        score.HorizontalAlignment = HorizontalAlignment.Right;
-        var right = K.V(4, score);
-        if (r.Letter is { } l) right.Children.Add(GradesKit.Letter(l).Align(HorizontalAlignment.Right, VerticalAlignment.Center));
-        right.VerticalAlignment = VerticalAlignment.Center;
-        var pill = new Border { Width = 3, Height = 16, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Center };
-        if (on) pill.Bg(B.Accent);
-        var g = K.Columns("auto, auto, *, auto", pill.Margin(0, 0, 7, 0).Col(0), rings.Margin(0, 0, 14, 0).Col(1), words.Col(2), right.Margin(8, 0, 0, 0).Col(3));
-        var b = K.Subtle(g, () => Pick(r.Id), new Thickness(4, 10, 10, 10), 6);
-        if (on) b.SetResourceReference(Control.BackgroundProperty, B.Subtle);
-        b.ToolTip = GradesKit.Why(r) is { } tipWhy ? $"{r.Code}: {tipWhy}" : $"{r.Code}: its groups and its latest grades";
+        var name = K.Text(r.Code, Ty.BodyStrong);
+        name.Foreground = K.Brush(K.Darkened(color));
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        var words = K.V(2, name);
+        if (GradesKit.SecondName(r) is { } alt)
+        {
+            var second = K.Text(alt, Ty.Caption, B.Text2);
+            second.TextTrimming = TextTrimming.CharacterEllipsis;
+            words.Children.Add(second);
+        }
+        var score = K.Text(GradesKit.Percent(r.PctText, r.Pct), Ty.Subtitle, r.Pct == null ? B.Text2 : B.Text).Tabular();
+        var line = K.H(6, score.Align(HorizontalAlignment.Left, VerticalAlignment.Center));
+        if (r.Letter is { } l) line.Children.Add(GradesKit.Letter(l).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
+        else if (GradesKit.Why(r) is { } why)
+        {
+            var note = K.Text(why, Ty.Caption, B.Text2);
+            note.TextTrimming = TextTrimming.CharacterEllipsis;
+            line.Children.Add(note.Align(HorizontalAlignment.Left, VerticalAlignment.Center));
+        }
+        words.Children.Add(line.Margin(0, 3, 0, 0));
+        var face = new Border { Child = words, Padding = new Thickness(11, 10, 11, 10), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1.5) };
+        if (on)
+        {
+            face.Background = K.Brush(K.WithAlpha(color, Appearance.Dark ? 0.16 : 0.12));
+            face.BorderBrush = K.Brush(color);
+        }
+        else face.BorderBrush = Brushes.Transparent;
+        var b = K.Subtle(face, () => Pick(r.Id), new Thickness(0), 10);
+        b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        b.ToolTip = GradesKit.Why(r) is { } tipWhy ? $"{r.Code}: {tipWhy}" : $"{r.Code}: its groups and every grade";
         AutomationProperties.SetName(b, Spoken(r));
         AutomationProperties.SetItemStatus(b, on ? "Selected" : "");
         b.ContextMenu = CourseMenu(r);
@@ -363,7 +430,6 @@ public sealed class GradesScreen : Screen
     {
         if (id == picked) return;
         picked = id;
-        EnsureDetail();
         Render();
     }
 
@@ -388,290 +454,11 @@ public sealed class GradesScreen : Screen
         });
     }
 
-    /// <summary>A narrow page's courses: cards, as many across as fit, each opening the course's own grades.</summary>
-    private FrameworkElement CourseCards(GradesData d, double w)
-    {
-        const double gap = 16;
-        var cols = CardCols(w);
-        var grid = new Grid();
-        for (var i = 0; i < cols; i++)
-        {
-            if (i > 0) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        }
-        var rows = (d.Rows.Count + cols - 1) / cols;
-        for (var r = 0; r < rows; r++)
-        {
-            if (r > 0) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(gap) });
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        }
-        for (var k = 0; k < d.Rows.Count; k++)
-        {
-            var card = CourseCard(d.Rows[k]);
-            Grid.SetColumn(card, (k % cols) * 2);
-            Grid.SetRow(card, (k / cols) * 2);
-            grid.Children.Add(card);
-        }
-        return grid;
-    }
-
-    /// <summary>A course's card (the Mac's CourseGradeCard): its rings, score and letter, its target, how much of it is
-    /// graded, and each of its first four groups' weight and score as a bar.</summary>
-    private FrameworkElement CourseCard(GradeRow r)
-    {
-        var color = K.Hex(r.Color);
-        var rings = GradesKit.Rings(r.Pct, color, GradesKit.Bands(r.Cats), 3, 66, 7, 4.5, 2);
-        Shell.Tour.Mark(rings, Shell.TourSpot.GradeRing);
-        rings.MouseEnter += (_, _) => Shell.Tour.Did(Shell.TourEvent.RingHover);
-        var words = K.V(2, K.Wrapped(r.Code, Ty.BodyStrong, B.Text, 2));
-        if (GradesKit.SecondName(r) is { } alt) words.Children.Add(K.Text(alt, Ty.Caption, B.Text2));
-        words.Children.Add(K.Wrapped(GradesKit.GradedLine(r), Ty.Caption, B.Text3, 2));
-        if (r.Letter == null && GradesKit.Why(r) is { } why) words.Children.Add(GradesKit.WhyNote(r, why).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
-        words.VerticalAlignment = VerticalAlignment.Center;
-        var score = K.Text(GradesKit.Percent(r.PctText, r.Pct), Ty.Subtitle, r.Pct == null ? B.Text2 : B.Text).Tabular();
-        score.HorizontalAlignment = HorizontalAlignment.Right;
-        var tags = K.H(6);
-        if (r.Target is { } t) tags.Children.Add(K.Text($"Target {t}", Ty.Caption, B.Text2).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
-        if (r.Letter is { } l) tags.Children.Add(GradesKit.Letter(l));
-        tags.HorizontalAlignment = HorizontalAlignment.Right;
-        var right = K.V(4, score, tags);
-        right.VerticalAlignment = VerticalAlignment.Center;
-        var header = K.Columns("auto, *, auto", rings.Margin(0, 0, 14, 0).Col(0), words.Col(1), right.Margin(8, 0, 0, 0).Col(2));
-
-        FrameworkElement groups;
-        var cats = r.Cats.Take(4).ToList();
-        if (cats.Count == 0) groups = K.Text("No graded groups yet.", Ty.Caption, B.Text3);
-        else
-        {
-            var colors = GradesKit.CategoryColors(cats);
-            var lines = new Stack { Orientation = Orientation.Vertical, Spacing = 10 };
-            for (var i = 0; i < cats.Count; i++)
-                lines.Children.Add(GradesKit.CategoryLine(cats[i].Label, cats[i].Weight, cats[i].Value, cats[i].Pct, colors[i], $"grades:{r.Id}#cat{i}"));
-            groups = lines;
-        }
-        var content = K.V(14, header, groups);
-        var card = K.CardButton(content, () => engine.Go(Place.Section($"courses/{r.Id}", "grades")), 8, new Thickness(18));
-        Ahead.On(card, build => engine.Prepare(Place.Section($"courses/{r.Id}", "grades"), build));
-        Shell.Tour.Mark(card, Shell.TourSpot.GradeDetails); // (the tour's "What if?": a card opens every grade)
-        card.VerticalContentAlignment = VerticalAlignment.Top;
-        card.ToolTip = GradesKit.Why(r) is { } tipWhy ? $"{r.Code}: {tipWhy}" : $"{r.Code}: every assignment’s grade, and what-if scores";
-        AutomationProperties.SetName(card, Spoken(r));
-        card.ContextMenu = CourseMenu(r);
-        return card;
-    }
-
-    // ---- the course picked, beside the list (the Mac's GradeCourseDetail) ----
-
-    private const int FirstShown = 8;
-
-    /// <summary>
-    /// The course picked beside the list, in one card: its rings, score and letter and its target; each of its groups
-    /// with its weight and score; then its latest grades and what is still to be graded, each opening its assignment. Its
-    /// own Grades — every assignment, What-If — its home and its grading scale are a click away.
-    /// </summary>
-    private FrameworkElement Detail(GradeRow row, List<ScaleStep> scale)
-    {
-        var cg = detail.Data is { } dd && dd.Id == row.Id ? dd : null;
-        var failed = cg == null && detail.Data == null && detail.Error != null;
-        var color = K.Hex(row.Color);
-
-        // its rings, code and name, score, letter and target
-        var rings = GradesKit.Rings(row.Pct, color, GradesKit.Bands(row.Cats), 4, 124, 11, 7, 2.5);
-        Shell.Tour.Mark(rings, Shell.TourSpot.GradeRing);
-        rings.MouseEnter += (_, _) => Shell.Tour.Did(Shell.TourEvent.RingHover);
-        var words = K.V(5, K.Wrapped(row.Code, Ty.Subtitle, B.Text, 2));
-        if (GradesKit.SecondName(row) is { } alt) words.Children.Add(K.Wrapped(alt, Ty.Body, B.Text2, 2));
-        var score = new WrapPanel { Orientation = Orientation.Horizontal };
-        score.Children.Add(K.Text(GradesKit.Percent(row.PctText, row.Pct), Ty.Count, row.Pct == null ? B.Text2 : B.Text).Tabular().Margin(0, 0, 10, 0));
-        if (row.Letter is { } l) score.Children.Add(GradesKit.Letter(l).Margin(0, 0, 10, 0));
-        else if (GradesKit.Why(row) is { } why) score.Children.Add(GradesKit.WhyNote(row, why).Margin(0, 0, 10, 0).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
-        if (row.Target is { } t) score.Children.Add(K.Text($"Target {t}", Ty.Body, B.Text2).Align(HorizontalAlignment.Left, VerticalAlignment.Center));
-        words.Children.Add(score);
-        words.Children.Add(K.Text(GradesKit.GradedLine(row), Ty.Caption, B.Text3));
-        words.VerticalAlignment = VerticalAlignment.Center;
-        var header = K.Columns("auto, *", rings.Margin(0, 0, 22, 0).Col(0), words.Col(1));
-        AutomationProperties.SetName(header, Spoken(row));
-
-        // its own grades, its home, its grading scale
-        var every = K.Button("Every grade & what-if", () => engine.Go(Place.Section($"courses/{row.Id}", "grades")), accent: true, icon: SymbolRegular.Wand24);
-        every.ToolTip = "Every assignment’s grade, and scores to try";
-        Shell.Tour.Mark(every, Shell.TourSpot.GradeDetails);
-        var open = K.Button("Open course", () => engine.Go(Place.Home($"courses/{row.Id}")), icon: SymbolRegular.ArrowUpRight24);
-        var scaleButton = K.Button("Grading scale…", () => GradesSheets.Scale(engine, row.Id, row.Code, row.Scale ?? scale, row.OwnScale == true, row.ScaleWords, row.ScaleBack), icon: SymbolRegular.Options24);
-        scaleButton.ToolTip = row.OwnScale == true ? "Your instructor’s cutoffs for each letter" : "Set each letter’s cutoff as your instructor did";
-        var actions = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, -10) };
-        foreach (var b in new[] { every, open, scaleButton }) actions.Children.Add(b.Margin(0, 0, 10, 10));
-
-        var card = K.V(18, header, actions, K.Divider(), Groups(row, cg), K.Divider(), Work(cg, failed, color, scale));
-        return K.Card(card, new Thickness(20));
-    }
-
-    /// <summary>Every group, with its weight and score (the four the rings show until the course's own are read).</summary>
-    private FrameworkElement Groups(GradeRow row, CourseGradesData? cg)
-    {
-        var v = new Stack { Orientation = Orientation.Vertical, Spacing = 11 };
-        v.Children.Add(GradesKit.CardHeading("Assignment groups", cg?.Weighted == true ? "Weighted" : null));
-        if (cg is { Groups.Count: > 0 })
-        {
-            var colors = GradesKit.GroupColors(cg.Groups);
-            if (cg.Weighted == true) v.Children.Add(GradesKit.WeightBar(cg.Groups, colors).Margin(0, 0, 0, 2));
-            foreach (var g in cg.Groups)
-                v.Children.Add(GradesKit.CategoryLine(g.Name, g.WeightText, g.Value, g.Pct, colors.TryGetValue(g.Id, out var c) ? c : GradesKit.Gray, $"grades-detail:{row.Id}#{g.Id}"));
-        }
-        else if (row.Cats.Count == 0) v.Children.Add(K.Text("No graded groups yet.", Ty.Body, B.Text3));
-        else
-        {
-            var colors = GradesKit.CategoryColors(row.Cats);
-            for (var i = 0; i < row.Cats.Count; i++)
-                v.Children.Add(GradesKit.CategoryLine(row.Cats[i].Label, row.Cats[i].Weight, row.Cats[i].Value, row.Cats[i].Pct, colors[i], $"grades:{row.Id}#cat{i}"));
-        }
-        return v;
-    }
-
-    /// <summary>The latest grades, newest first, and what is still to be graded, soonest first.</summary>
-    private FrameworkElement Work(CourseGradesData? cg, bool failed, Color courseColor, List<ScaleStep> scale)
-    {
-        if (cg == null)
-        {
-            if (failed) return K.Empty(SymbolRegular.Warning24, "This course’s assignments could not be read.");
-            return new Grid { Margin = new Thickness(0, 24, 0, 24), Children = { K.Spinner(20) } };
-        }
-        var real = cg.Rows.Where(r => r.Added != true).ToList();
-        var graded = real.Where(r => r.Earned != null).OrderByDescending(r => r.Due ?? "", StringComparer.Ordinal).ToList();
-        var waiting = real.Where(r => r.Earned == null && r.Counted != false).OrderBy(r => r.Due ?? "9999", StringComparer.Ordinal).ToList();
-        var colors = GradesKit.GroupColors(cg.Groups);
-        var letters = cg.Scale.Count == 0 ? scale : cg.Scale;
-        var v = new Stack { Orientation = Orientation.Vertical, Spacing = 6 };
-        if (graded.Count == 0 && waiting.Count == 0) v.Children.Add(K.Empty(SymbolRegular.DocumentText24, "Nothing with points in this course yet."));
-        if (graded.Count > 0)
-        {
-            v.Children.Add(GradesKit.CardHeading("Latest grades", graded.Count > FirstShown ? $"{FirstShown} of {graded.Count}" : null));
-            v.Children.Add(Lines(graded.Take(FirstShown).ToList(), cg, colors, courseColor, letters));
-        }
-        if (waiting.Count > 0)
-        {
-            v.Children.Add(GradesKit.CardHeading("Not graded yet", waiting.Count > FirstShown ? $"{FirstShown} of {waiting.Count}" : null).Margin(0, graded.Count == 0 ? 0 : 12, 0, 0));
-            v.Children.Add(Lines(waiting.Take(FirstShown).ToList(), cg, colors, courseColor, letters));
-        }
-        return v;
-    }
-
-    private FrameworkElement Lines(List<CGRow> rows, CourseGradesData cg, Dictionary<string, Color> colors, Color courseColor, List<ScaleStep> scale)
-    {
-        var v = new Stack { Orientation = Orientation.Vertical, Spacing = 0, Margin = new Thickness(-8, 0, -8, 0) };
-        for (var i = 0; i < rows.Count; i++)
-        {
-            if (i > 0) v.Children.Add(K.Divider(29));
-            v.Children.Add(Line(rows[i], cg, colors.TryGetValue(rows[i].GroupId, out var c) ? c : courseColor, scale));
-        }
-        return v;
-    }
-
-    /// <summary>An assignment's line: its group's colour, its name over its group and when it was due, its badge, its letter and its score.</summary>
-    private FrameworkElement Line(CGRow r, CourseGradesData cg, Color color, List<ScaleStep> scale)
-    {
-        var group = cg.Groups.FirstOrDefault(g => g.Id == r.GroupId)?.Name;
-        var facts = string.Join(" · ", new[] { group, r.DueText }.Where(s => !string.IsNullOrEmpty(s)));
-        var words = K.V(2, K.Text(r.Name, Ty.Body, r.Dropped == true ? B.Text2 : B.Text));
-        if (facts.Length > 0) words.Children.Add(K.Text(facts, Ty.Caption, B.Text2));
-        words.VerticalAlignment = VerticalAlignment.Center;
-        var end = K.H(8);
-        if (!string.IsNullOrEmpty(r.Badge)) end.Children.Add(GradesKit.Status(r.Badge!, GradesKit.Tone(r.Badge!)));
-        if (LetterOf(r, scale) is { } l) end.Children.Add(GradesKit.Letter(l));
-        var points = K.Text(r.ScoreText, Ty.Body, r.Effective == null ? B.Text2 : B.Text).Tabular();
-        points.FontWeight = FontWeights.Medium;
-        points.MinWidth = 76;
-        points.TextAlignment = TextAlignment.Right;
-        points.VerticalAlignment = VerticalAlignment.Center;
-        end.Children.Add(points);
-        var g = K.Columns("auto, *, auto", K.Dot(color, 9).Margin(0, 0, 12, 0).Col(0), words.Col(1), end.Margin(8, 0, 0, 0).Col(2));
-        var b = K.Subtle(g, r.Url is { } u ? () => engine.GoTo(u, r.Name) : null, new Thickness(8, 8, 8, 8));
-        if (r.Url is { } url) b.ContextMenu = GradesKit.Menu(GradesKit.LinkItems(engine, url, r.Name, "Open assignment"));
-        if (r.Url != null) Ahead.On(b, build => engine.PrepareWeb(r.Url, build));
-        return b;
-    }
-
     /// <summary>An assignment's letter on the course's scale, from the score it has.</summary>
     internal static string? LetterOf(CGRow r, List<ScaleStep> scale)
     {
         if (r.Effective is not { } e || r.Possible <= 0) return null;
         var p = e / r.Possible * 100;
         return scale.FirstOrDefault(s => p >= s.Min)?.Letter ?? scale.LastOrDefault()?.Letter;
-    }
-
-    // ---- every graded assignment, by its letter (the Mac's ItemGradesCard) ----
-
-    /// <summary>
-    /// Every graded assignment across the courses, by its letter: All, A, B, C, D and F with how many each holds beside
-    /// the section's heading (Windows 11's SelectorBar), the work under it in one card — the first ones, then all of it;
-    /// in two columns on a wide page. A row clicked opens its assignment.
-    /// </summary>
-    private FrameworkElement ItemGrades(GradesData d, int columns)
-    {
-        var counts = d.Counts ?? d.Items.GroupBy(i => i.Band).ToDictionary(g => g.Key, g => g.Count());
-        var total = Letters.Sum(l => counts.GetValueOrDefault(l));
-        var choices = new List<string> { $"All {total}" };
-        choices.AddRange(Letters.Select(l => $"{l} {counts.GetValueOrDefault(l)}"));
-        var picker = new SelectorBar(choices, band);
-        AutomationProperties.SetName(picker, "Show grades by letter");
-        var holder = new ContentControl { Focusable = false, IsTabStop = false };
-        picker.Changed += i =>
-        {
-            band = i;
-            showAll = false;
-            holder.Content = ItemsCard(d, columns, holder);
-        };
-        holder.Content = ItemsCard(d, columns, holder);
-        return K.V(0, Heading.Section("Item grades", null, picker), holder);
-    }
-
-    private FrameworkElement ItemsCard(GradesData d, int columns, ContentControl holder)
-    {
-        var key = band == 0 ? "all" : Letters[band - 1];
-        var picked = band == 0 ? d.Items : d.Items.Where(i => i.Band == key).ToList();
-        var first = columns > 1 ? 16 : 12;
-        var shown = showAll ? picked : picked.Take(first).ToList();
-        var v = new Stack { Orientation = Orientation.Vertical, Spacing = 0 };
-        if (shown.Count == 0) v.Children.Add(K.Empty(SymbolRegular.Filter24, $"No {key} grades in your courses."));
-        var n = Math.Max(1, columns);
-        var grid = new Grid();
-        for (var c = 0; c < n; c++)
-        {
-            if (c > 0) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        }
-        for (var r = 0; r < (shown.Count + n - 1) / n; r++) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        for (var i = 0; i < shown.Count; i++)
-        {
-            var cell = K.V(0, i >= n ? K.Divider(30) : null, ItemRow(shown[i]));
-            Grid.SetColumn(cell, (i % n) * 2);
-            Grid.SetRow(cell, i / n);
-            grid.Children.Add(cell);
-        }
-        v.Children.Add(grid);
-        void Redo() => holder.Content = ItemsCard(d, columns, holder);
-        if (picked.Count > shown.Count)
-            v.Children.Add(K.Link($"Show all {picked.Count}", () => { showAll = true; Redo(); }).Margin(2, 8, 0, 2).Align(HorizontalAlignment.Left));
-        else if (showAll && picked.Count > first)
-            v.Children.Add(K.Link("Show fewer", () => { showAll = false; Redo(); }).Margin(2, 8, 0, 2).Align(HorizontalAlignment.Left));
-        return K.Card(v, new Thickness(6));
-    }
-
-    private FrameworkElement ItemRow(GradeItem item)
-    {
-        var words = K.V(2, K.Text(item.Name, Ty.Body), K.Text($"{item.Course} · {item.PctText}", Ty.Caption, B.Text2));
-        words.VerticalAlignment = VerticalAlignment.Center;
-        var score = K.Text(item.Score, Ty.Body).Tabular();
-        score.FontWeight = FontWeights.Medium;
-        score.MinWidth = 72;
-        score.TextAlignment = TextAlignment.Right;
-        score.VerticalAlignment = VerticalAlignment.Center;
-        var g = K.Columns("auto, *, auto, auto",
-            K.Dot(K.Hex(item.Color), 10).Margin(0, 0, 12, 0).Col(0), words.Col(1),
-            GradesKit.Letter(item.Band).Margin(8, 0, 8, 0).Col(2), score.Col(3));
-        var b = K.Subtle(g, () => engine.GoTo(item.Url, item.Name), new Thickness(8, 8, 8, 8));
-        if (!string.IsNullOrEmpty(item.Url)) b.ContextMenu = GradesKit.Menu(GradesKit.LinkItems(engine, item.Url!, item.Name));
-        Ahead.On(b, build => engine.PrepareWeb(item.Url, build));
-        return b;
     }
 }

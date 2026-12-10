@@ -32,6 +32,9 @@ public sealed class CourseGradesScreen : Screen
     private sealed record AddedWork(string Id, string GroupId, string Name, double Possible);
 
     private readonly string courseId;
+    /// <summary>(0.3.118) Shown under the Grades page's course bar: the cards and the groups' work alone — no scrolling of
+    /// its own (the Grades page scrolls), no What-If bar at its foot (the total's card says it).</summary>
+    private readonly bool embedded;
     private readonly Loader<CourseGradesData> grades;
     private readonly DispatcherTimer applying = new() { Interval = TimeSpan.FromMilliseconds(450) };
     private bool whatIf;
@@ -56,8 +59,9 @@ public sealed class CourseGradesScreen : Screen
     private string? keep;
     private bool quiet;
 
-    public CourseGradesScreen(Engine.Engine engine, string ctx) : base(engine)
+    public CourseGradesScreen(Engine.Engine engine, string ctx, bool embedded = false) : base(engine)
     {
+        this.embedded = embedded;
         courseId = ctx.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? ctx;
         grades = Watch(new Loader<CourseGradesData>());
         grades.Changed += Arrived;
@@ -236,15 +240,18 @@ public sealed class CourseGradesScreen : Screen
         PaintToggle();
         if (grades.Data is not { } d)
         {
-            ShowBar(null);
+            if (!embedded) ShowBar(null);
             return K.LoadState(grades.Error, () => Read(fresh: true, force: true));
         }
-        // (the shell's own page margins, as it gives a page that scrolls with it)
-        var pad = Width + 80 < 560 ? 20 : 40;
-        scroller.Padding = new Thickness(pad, 0, pad, 0);
-        // (the room at the foot is the page's, so it scrolls; with What-If on it is room for the bar, so the last rows,
-        // their scores to type, scroll clear of it — a scroller's own padding would stand still, a strip under the bar)
-        pageHost.Margin = new Thickness(0, 0, 0, whatIf ? 104 : 40);
+        if (!embedded)
+        {
+            // (the shell's own page margins, as it gives a page that scrolls with it)
+            var pad = Width + 80 < 560 ? 20 : 40;
+            scroller.Padding = new Thickness(pad, 0, pad, 0);
+            // (the room at the foot is the page's, so it scrolls; with What-If on it is room for the bar, so the last rows,
+            // their scores to type, scroll clear of it — a scroller's own padding would stand still, a strip under the bar)
+            pageHost.Margin = new Thickness(0, 0, 0, whatIf ? 104 : 40);
+        }
         var w = Width;
 
         // the field being typed in stays as it is through the rebuild, and keeps the keyboard
@@ -256,7 +263,7 @@ public sealed class CourseGradesScreen : Screen
         var page = new Stack { Orientation = Orientation.Vertical, Spacing = 28 };
         page.Children.Add(Overview(d, w));
         page.Children.Add(Assignments(d, w));
-        pageHost.Content = page;
+        if (!embedded) pageHost.Content = page;
 
         foreach (var id in fields.Keys.Where(k => !placed.Contains(k)).ToList()) fields.Remove(id);
         if (keep != null && fields.TryGetValue(keep, out var tb))
@@ -270,6 +277,7 @@ public sealed class CourseGradesScreen : Screen
             });
         }
         keep = null;
+        if (embedded) return page;
         ShowBar(whatIf ? d : null);
         return root;
     }
@@ -282,8 +290,14 @@ public sealed class CourseGradesScreen : Screen
         var colors = GradesKit.GroupColors(d.Groups);
         var total = TotalCard(d);
         var groups = GroupsCard(d, colors);
-        // (0.3.115) the total a small card on the left, the weights beside it; one over the other only when very narrow
-        if (w >= 620) return K.Columns("300, 18, *", total.Col(0), groups.Col(2));
+        // (0.3.115) the total a small card on the left, the weights beside it; one over the other only when very narrow.
+        // (0.3.118) The two as tall as each other, What-If at the total's foot
+        if (w >= 620)
+        {
+            total.VerticalAlignment = VerticalAlignment.Stretch;
+            groups.VerticalAlignment = VerticalAlignment.Stretch;
+            return K.Columns("300, 18, *", total.Col(0), groups.Col(2));
+        }
         return K.V(18, total, groups);
     }
 
@@ -292,7 +306,7 @@ public sealed class CourseGradesScreen : Screen
         var color = K.Hex(d.Color);
         var orange = GradesKit.Orange;
         var rings = GradesKit.Rings(d.Total, whatIf ? orange : color, GradesKit.Bands(d.Groups), 4, 104, 10, 6.5, 2.5);
-        var words = K.V(6, K.Text(d.TotalText, Ty.Title).Tabular());
+        var words = K.V(4, K.Text(d.TotalText, Ty.Title).Tabular());
         if (d.Letter is { } l)
         {
             var letter = K.Text(whatIf ? $"{l} with what-if" : l, Ty.BodyLarge);
@@ -300,20 +314,36 @@ public sealed class CourseGradesScreen : Screen
             letter.Foreground = K.Brush(K.Darkened(whatIf ? orange : color));
             words.Children.Add(letter);
         }
-        words.Children.Add(TargetPicker(d));
         words.VerticalAlignment = VerticalAlignment.Center;
         var head = K.Columns("auto, *", rings.Margin(0, 0, 16, 0).Col(0), words.Col(1));
         AutomationProperties.SetName(rings, $"{d.TotalText}{(d.Letter is { } sl ? ", " + sl : "")}");
 
-        var v = new Stack { Orientation = Orientation.Vertical, Spacing = 14 };
-        v.Children.Add(head);
+        // (0.3.118, as the Mac's 1.3.236) the target on a line of its own, nothing in the card wider than it; What-If at the
+        // card's foot, the room left over above it (the card as tall as the groups' beside it)
+        var v = new Grid();
+        var rows = new List<UIElement> { head, TargetPicker(d) };
         // (0.3.114) no words about what the figure is ("Canvas's total…", "Final so far…"): the one note kept is the student's
         // own weights, which make the figure differ from the school's
-        if (!string.IsNullOrEmpty(d.Note) && d.Note!.Contains("own weights", StringComparison.OrdinalIgnoreCase)) v.Children.Add(K.Wrapped(d.Note!, Ty.Body, B.Text2));
-        v.Children.Add(K.Divider());
-        v.Children.Add(ScaleBlock(d));
-        v.Children.Add(K.Divider());
-        v.Children.Add(WhatIfControl(d));
+        if (!string.IsNullOrEmpty(d.Note) && d.Note!.Contains("own weights", StringComparison.OrdinalIgnoreCase)) rows.Add(K.Wrapped(d.Note!, Ty.Body, B.Text2));
+        rows.Add(K.Divider());
+        rows.Add(ScaleBlock(d));
+        for (var i = 0; i < rows.Count; i++)
+        {
+            v.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            if (rows[i] is FrameworkElement fe && i > 0) fe.Margin = new Thickness(0, 14, 0, 0);
+            Grid.SetRow(rows[i], i);
+            v.Children.Add(rows[i]);
+        }
+        v.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 14 });
+        v.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        v.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var rule = K.Divider();
+        Grid.SetRow(rule, rows.Count + 1);
+        v.Children.Add(rule);
+        var foot = WhatIfControl(d);
+        foot.Margin = new Thickness(0, 14, 0, 0);
+        Grid.SetRow(foot, rows.Count + 2);
+        v.Children.Add(foot);
         // (What-If on: the card takes its colour)
         var inner = new Border { Child = v, Padding = new Thickness(18), CornerRadius = new CornerRadius(7) };
         var card = K.Card(inner, new Thickness(0));
@@ -379,12 +409,13 @@ public sealed class CourseGradesScreen : Screen
         var labels = new List<string> { "No target" };
         if (d.Target is { } t && !d.Scale.Any(s => s.Letter == t)) { tags.Add(t); labels.Add(t); }
         foreach (var s in d.Scale) { tags.Add(s.Letter); labels.Add(s.Letter); }
-        var box = new ComboBox { ItemsSource = labels, MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Left };
+        var box = new ComboBox { ItemsSource = labels, MinWidth = 120, HorizontalAlignment = HorizontalAlignment.Right };
         box.SelectedIndex = Math.Max(0, tags.IndexOf(d.Target ?? ""));
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0 && box.SelectedIndex < tags.Count) SetTarget(tags[box.SelectedIndex]); };
         box.ToolTip = "The grade you are aiming for in this course";
         AutomationProperties.SetName(box, "Target");
-        return K.H(10, K.Text("Target", Ty.Body, B.Text2).Align(HorizontalAlignment.Left, VerticalAlignment.Center), box);
+        // (0.3.118: "Target" at the left of its own line, the menu at the right)
+        return K.Columns("auto, *, auto", K.Text("Target", Ty.Body, B.Text2).Align(HorizontalAlignment.Left, VerticalAlignment.Center).Col(0), box.Col(2));
     }
 
     private FrameworkElement GroupsCard(CourseGradesData d, Dictionary<string, Color> colors)
@@ -406,8 +437,13 @@ public sealed class CourseGradesScreen : Screen
     private FrameworkElement WhatIfControl(CourseGradesData d)
     {
         var orange = GradesKit.Orange;
-        var icon = K.Icon(SymbolRegular.Wand24, 20, orange);
-        icon.Width = 26;
+        // (0.3.118, as the Mac's 1.3.233) What-If's mark: its wand, white on an orange tile
+        var icon = new Border
+        {
+            Width = 28, Height = 28, CornerRadius = new CornerRadius(8),
+            Background = new LinearGradientBrush(Color.FromRgb(0xff, 0xb3, 0x40), Color.FromRgb(0xff, 0x95, 0x00), 90),
+            Child = K.Icon(SymbolRegular.Wand24, 16, Colors.White).Align(HorizontalAlignment.Center, VerticalAlignment.Center),
+        };
         var words = K.V(2, K.Text("What-if scores", Ty.BodyStrong)); // (0.3.114: its name alone)
         words.VerticalAlignment = VerticalAlignment.Center;
         var toggle = new ToggleSwitch { IsChecked = whatIf, VerticalAlignment = VerticalAlignment.Center };
@@ -444,7 +480,7 @@ public sealed class CourseGradesScreen : Screen
                 clear.ToolTip = "Clear the what-if scores";
                 line.Children.Add(clear.Margin(8, 0, 0, 0).Col(1));
             }
-            line.Margin = new Thickness(38, 0, 0, 0);
+            line.Margin = new Thickness(40, 0, 0, 0);
             v.Children.Add(line);
         }
         return v;

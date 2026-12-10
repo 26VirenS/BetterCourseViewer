@@ -29,6 +29,8 @@ public static class WhatsNew
     public static readonly List<Release> Releases = new()
     {
         R("0.3.118", "2026-12-10",
+            ("improved", "Grades, as on the Mac", "A bar of your courses, the one you pick whole under it."),
+            ("improved", "A smoother sidebar", "A course's sections slide open; the sidebar no longer jumps."),
             ("fixed", "No more overlapping pages", "Pages built ahead no longer show through the one you're on.")),
         R("0.3.117", "2026-12-10",
             ("improved", "A simpler installer", "One window and one button; Simpl opens when it's in.")),
