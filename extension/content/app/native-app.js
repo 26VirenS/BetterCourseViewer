@@ -1208,11 +1208,19 @@
     if (tracking && gpa !== null) {
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const at = kept.findIndex((s) => s && s.date === today);
-      if (at < 0 || kept[at].gpa !== gpa) {
+      const cur = kept.find((s) => s && s.date === today);
+      if (!cur || cur.gpa !== gpa) {
         const snap = { date: today, gpa, scores: Object.fromEntries(scoredRows.map((r) => [r.id, r.pct])) };
-        kept = (at < 0 ? [...kept, snap] : kept.map((s, i) => (i === at ? snap : s))).slice(-400);
-        await store.setPref('gpaSnapshots', kept).catch(() => {});
+        // (today laid on the history as storage holds it when written, never on the copy read above, and no day ever
+        //  taken off: a copy read before days were added can't put the history back shorter)
+        const put = (list) => {
+          const l = Array.isArray(list) ? list.slice() : [];
+          const at = l.findIndex((s) => s && s.date === today);
+          if (at < 0) l.push(snap); else l[at] = snap;
+          return l;
+        };
+        const next = await store.updatePref('gpaSnapshots', put).catch(() => null);
+        if (Array.isArray(next)) kept = next;
       }
     }
     const snaps = kept.filter((x) => x && x.date && Number.isFinite(x.gpa));

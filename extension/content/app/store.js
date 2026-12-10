@@ -75,7 +75,8 @@
     }
   };
   const applyOp = (p, op) => {
-    if ('value' in op) p[op.key] = op.value;
+    if (op.fn) p[op.key] = op.fn(p[op.key]); // (2.99.164: worked out from what storage holds as it is written)
+    else if ('value' in op) p[op.key] = op.value;
     else {
       const cur = p[op.key] && typeof p[op.key] === 'object' ? { ...p[op.key] } : {};
       for (const [k, v] of Object.entries(op.patch)) { if (v === null || v === undefined) delete cur[k]; else cur[k] = v; }
@@ -118,6 +119,10 @@
   /** Changes some entries of an object-valued pref (a null entry deletes), and resolves to the
    *  whole object as it is now — for maps that several tabs edit, such as the To Do priorities. */
   const mergePref = (key, patch) => write({ key, patch: patch || {} });
+  /** (2.99.164) A pref worked out from what storage holds the moment it is written — never from a copy read before —
+   *  and resolves to it: a list added to here and elsewhere (the GPA history) is never put back shorter. `fn` is given
+   *  the stored value and returns the next; it may run more than once (laid over a newer read), so it must be pure. */
+  const updatePref = (key, fn) => write({ key, fn });
   try {
     api.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !changes[prefKey]) return;
@@ -2126,7 +2131,7 @@
   BCV.store = {
     keptAssignments, // (2.98.92)
     restoreKept, forgetKept, // (2.99.33)
-    env, pref, prefNow, setPref, mergePref, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
+    env, pref, prefNow, setPref, mergePref, updatePref, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
     planner, classify, todo, todoWindow, setComplete, dismiss, restore, invalidatePlanner, plannerOverrides, createNote, createNotes, deleteNote, deleteNotes, REPEATS, repeatDates, activity, activitySummary, unreadCount, groups, group, workStatus, workFlags,
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,
