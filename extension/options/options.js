@@ -274,6 +274,7 @@
       $('devRollSub').textContent = `Another version, put in this one’s place. It stays until Update now, or (2.99.35 and later) a version newer than ${u.hold || st.version}.`;
       setSwitch($('loginItem'), !!st.loginItem);
       setSwitch($('betaUpdates'), !!u.beta);
+      setSwitch($('devCanary'), !!u.canary); // (2.99.166)
       if (document.querySelector('.section.is-active')?.id === 'data') renderStats();
     };
     self.SimplApp.onState(paintApp);
@@ -1072,6 +1073,15 @@
     const newer = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; };
     const card = $('devRoll'), sel = $('devVersions'), msg = $('devRollMsg');
     card.hidden = false;
+    // (2.99.166) Get canary updates: the app's window alone, found in this section and nowhere else
+    if (self.SimplApp.setCanaryUpdates) {
+      $('devCanaryCard').hidden = false;
+      onSwitch($('devCanary'), async (on) => {
+        setSwitch($('devCanary'), on);
+        const r = await self.SimplApp.setCanaryUpdates(on).catch(() => null);
+        if (!r || r.ok === false) { setSwitch($('devCanary'), !on); flash((r && r.message) || 'Could not change the update channel', true); }
+      });
+    }
     let list = [];
     const say = (t) => { msg.hidden = false; msg.textContent = t; };
     self.SimplApp.releases().then((r) => {

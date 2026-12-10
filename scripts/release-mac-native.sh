@@ -234,9 +234,14 @@ fi
 # (1.3.72) a Critical Update (MAC_CRITICAL=1, the workflow's critical switch): a release proper (never a beta), marked
 # in its notes; the feeds name it (criticalVersion, scripts/publish-site.sh), and every Mac on an older version installs
 # the newest release at its next check, whatever its update settings (Updater.swift)
+# (1.3.241) a canary (MAC_CANARY=1): a pre-release named so, which only the canary feed (/app/mac-canary.json) offers —
+# to Macs with Developer ▸ Get canary updates on; the beta feed passes it over (scripts/publish-site.sh)
 if [ -n "${MAC_TEST:-}" ]; then
   BETA_TITLE=" Test Build"; BETA_FLAG=(--prerelease)
   BETA_LINE=$'\n**This is a test build.** Only Macs on the test channel (Developer ▸ Updates ▸ Test Builds, joined with its code) are offered it.\n'
+elif [ -n "${MAC_CANARY:-}" ]; then
+  BETA_TITLE=" Canary"; BETA_FLAG=(--prerelease)
+  BETA_LINE=$'\n**This is a canary.** Only Macs with *Developer ▸ Updates ▸ Get canary updates* on are offered it. It may not work.\n'
 elif [ -n "${MAC_CRITICAL:-}" ]; then
   BETA_TITLE=" Critical Update"; BETA_FLAG=()
   BETA_LINE=$'\n**This is a Critical Update.** Every Mac running an older Simpl installs it at its next update check, whatever its update settings.\n<!-- simpl-critical -->\n'

@@ -345,6 +345,10 @@ class ViewController: NSViewController, WKNavigationDelegate, WKUIDelegate, WKSc
             Updater.shared.beta = body["on"] as? Bool ?? false
             replyHandler(["ok": true], nil)
             pushState()
+        case "app.setCanaryUpdates": // (2.99.166) Get canary updates (Settings ▸ Developer)
+            Updater.shared.canary = body["on"] as? Bool ?? false
+            replyHandler(["ok": true], nil)
+            pushState()
         case "app.setLoginItem":
             let problem = LoginItem.set(body["on"] as? Bool ?? true)
             replyHandler(["ok": problem == nil, "message": problem ?? ""], nil)

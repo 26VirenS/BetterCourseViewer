@@ -55,8 +55,27 @@ final class Updater {
     private var betaFeedURL: URL {
         releaseFeedURL.deletingLastPathComponent().appendingPathComponent("latest-beta.json")
     }
-    /// (2.99.38) The feed read: the beta one while Get beta updates is on.
-    var feedURL: URL { beta ? betaFeedURL : releaseFeedURL }
+    /// (2.99.166) The canary feed: the newest version published of all, a canary too.
+    private var canaryFeedURL: URL {
+        releaseFeedURL.deletingLastPathComponent().appendingPathComponent("latest-canary.json")
+    }
+    /// (2.99.38) The feed read: the beta one while Get beta updates is on; (2.99.166) the canary one while Get canary
+    /// updates is.
+    var feedURL: URL { canary ? canaryFeedURL : beta ? betaFeedURL : releaseFeedURL }
+    private static let canaryKey = "SimplCanaryUpdates"
+    /// (2.99.166) Get canary updates (Settings ▸ Developer only): the canary feed read from now on, at once — builds before
+    /// the betas, which may not work. Turned off, the app stays on the canary it has until a newer version comes on the
+    /// feed it reads then (a version is never taken back by this switch).
+    var canary: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.canaryKey) }
+        set {
+            guard newValue != canary else { return }
+            UserDefaults.standard.set(newValue, forKey: Self.canaryKey)
+            publish()
+            if case .available = state { state = .idle }
+            check()
+        }
+    }
     private static let betaKey = "SimplBetaUpdates"
     /// (2.99.38) Get beta updates: the beta feed read from now on, at once. Turned off, the app stays on the beta it has
     /// until a release newer than it (a version is never taken back by this switch).
@@ -407,7 +426,7 @@ final class Updater {
     /// The state as the settings window shows it. (2.99.35) `rolledBackFrom` while a version put back is held, `hold`
     /// the version a rollback now would hold back to, and `waits` when the version found waits for Update now.
     var report: [String: Any] {
-        var d: [String: Any] = ["version": currentVersion, "feed": feedURL.absoluteString, "hold": holdAfterRollback, "checked": lastCheck?.timeIntervalSince1970 ?? 0, "beta": beta]
+        var d: [String: Any] = ["version": currentVersion, "feed": feedURL.absoluteString, "hold": holdAfterRollback, "checked": lastCheck?.timeIntervalSince1970 ?? 0, "beta": beta, "canary": canary]
         if let from = rolledBackFrom { d["rolledBackFrom"] = from }
         switch state {
         case .idle: d["state"] = "idle"

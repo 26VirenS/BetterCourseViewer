@@ -194,6 +194,10 @@
           <div class="row row--pad"><span class="row__body"><span class="row__t">Roll back the app</span><span class="row__s" id="devRollSub">Another version, put in this one&rsquo;s place. It stays until Update now, or (2.99.35 and later) a newer version.</span></span><select class="input" id="devVersions" aria-label="Version"></select><button type="button" class="btn" id="devRollback">Install</button></div>
           <p class="note note--msg devroll__msg" id="devRollMsg" hidden></p>
         </div>
+        <!-- (2.99.166) the app's window alone, and only here: builds before the betas -->
+        <div class="card card--list" id="devCanaryCard" hidden>
+          <div class="row row--pad"><span class="row__body"><span class="row__t row__t--med">Get canary updates</span><span class="row__s">Builds published before the betas, as soon as they are made. They may not work. Turned off, you stay on a canary until a newer beta or release.</span></span><button class="switch" id="devCanary" type="button" role="switch" aria-checked="false" aria-label="Get canary updates"><span class="switch__knob"></span></button></div>
+        </div>
         <div class="devtabs" id="devTabs" role="tablist" aria-label="Developer tools">
           <button type="button" class="devtab" role="tab" data-pane="sim">Simulate</button>
           <button type="button" class="devtab" role="tab" data-pane="quiz">Quiz</button>

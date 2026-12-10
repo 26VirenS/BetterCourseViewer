@@ -77,6 +77,7 @@ const FAKE_APP = () => {
       case 'app.state': return window.__appState;
       case 'app.releases': return { ok: true, releases: [{ version: '9.9.9', url: 'https://example.test/Simpl-Courses-Mac-9.9.9.zip', sha256: 'abc' }, { version: '9.9.8', url: 'https://example.test/Simpl-Courses-Mac-9.9.8.zip', sha256: 'def' }, { version: '9.9.7', url: 'https://example.test/Simpl-Courses-Mac-9.9.7.zip' }] };
       case 'app.rollback': return { ok: true };
+      case 'app.setCanaryUpdates': window.__appState.update.canary = !!m.on; return { ok: true };
       case 'app.openSafariSettings': return { ok: false, message: 'Safari is not running.' };
       case 'app.moveToApplications': return { ok: false, message: 'The Applications folder cannot be written. Drag the app to the Applications folder in the Finder, then open it again.' };
       case 'file.save': return { ok: true, path: '/tmp/settings.json' };
@@ -255,6 +256,17 @@ try {
   check(dialogs.at(-1) === 'Install Simpl Courses 9.9.8 in place of this one?\n\nIt stays on 9.9.8 until a version newer than 9.10.1 comes out, or you choose Update now.', `the rollback asks first, and says the version put back stays: ${JSON.stringify(dialogs.at(-1))}`);
   check(rolled.length === 1 && rolled[0].version === '9.9.8' && rolled[0].url === 'https://example.test/Simpl-Courses-Mac-9.9.8.zip' && rolled[0].sha256 === 'def' && (await text('#devRollMsg')) === 'Installing 9.9.8: the app relaunches once it is in place.', `Install asks the app for that version, its zip and its checksum, and says so: ${JSON.stringify(rolled)}`);
   await page.screenshot({ path: join(root, 'scripts', 'dev', 'out', 'mac-window-rollback.png') });
+
+  // ---- Developer: Get canary updates (2.99.166) — found here alone, the app told at once
+  console.log('developer: canary updates');
+  check(!(await page.$eval('#devCanaryCard', (e) => e.hidden)) && (await page.$eval('#devCanary', (e) => e.getAttribute('aria-checked'))) === 'false', 'the Developer section shows Get canary updates, off');
+  await page.click('#devCanary');
+  await page.waitForTimeout(300);
+  const canaryCalls = await calls('app.setCanaryUpdates');
+  check(canaryCalls.length === 1 && canaryCalls[0].on === true && (await page.$eval('#devCanary', (e) => e.getAttribute('aria-checked'))) === 'true', `Get canary updates turned on reaches the app: ${JSON.stringify(canaryCalls)}`);
+  await page.$eval('#devCanaryCard', (e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(root, 'scripts', 'dev', 'out', 'mac-window-dev-canary.png') });
 
   // ---- Developer: the tabs reach Safari's extension — each ask left in the store, answered by the extension on its next sync
   console.log('developer: asks that wait for Safari');

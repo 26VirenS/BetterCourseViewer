@@ -276,6 +276,14 @@ private struct DevUpdates: View {
                 guard testJoined, let p = await TestChannel.peek() else { return }
                 testFeed = p.test ? "\(p.version) (test build)" : "\(p.version) (no test build newer)"
             }
+            // (1.3.241) the canary channel: builds before the betas, for this Mac alone — found here and nowhere else
+            Section {
+                Toggle("Get canary updates", isOn: $u.canary)
+            } header: {
+                Text("Canary")
+            } footer: {
+                Text("Builds published before the betas, as soon as they are made. They may not work. Turned off, Simpl stays on a canary it has until a newer beta or release comes.")
+            }
             Section {
                 LabeledContent("State", value: DevMode.describe(u.state))
                 LabeledContent("Last check", value: u.lastCheck.map { $0.formatted(date: .abbreviated, time: .standard) } ?? "never")
@@ -295,6 +303,7 @@ private struct DevUpdates: View {
                 HStack {
                     Button("Use Stable Feed") { feed = Updater.stableFeed.absoluteString }
                     Button("Use Beta Feed") { feed = Updater.betaFeed.absoluteString }
+                    Button("Use Canary Feed") { feed = Updater.canaryFeed.absoluteString }
                     Button("Clear") { feed = "" }
                 }
             } header: {

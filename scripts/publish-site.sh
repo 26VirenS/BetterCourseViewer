@@ -114,17 +114,22 @@ print("/app/latest.json → " + version)
   # (2.99.38) the Safari app's beta feed, /app/latest-beta.json, for a Simpl Courses with Get beta updates on: the newest
   # v* release with the app's zip of all, a beta (a pre-release) or not — so a beta Mac also moves on to a release newer
   # than its beta. /download/mac and /app/latest.json never name a beta (above).
-  SAFARI_BETA="$(gh api "repos/$REPO/releases?per_page=100" --jq '[.[] | select((.draft | not) and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) and any(.assets[]; .name | startswith("Simpl-Courses-Mac-")))] | sort_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber? // 0)) | last' 2>/dev/null || true)"
+  # (2.99.166) and its canary feed, /app/latest-canary.json, for one with Developer ▸ Get canary updates on: the newest of
+  # all, a canary (a pre-release named "canary") too — which the beta feed passes over
+  for CH in beta canary; do
+  if [ "$CH" = "beta" ]; then ONLY='and ((.name // "") | test("\\bcanary\\b"; "i") | not)'; else ONLY=''; fi
+  SAFARI_BETA="$(gh api "repos/$REPO/releases?per_page=100" --jq '[.[] | select((.draft | not) and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) and any(.assets[]; .name | startswith("Simpl-Courses-Mac-")) '"$ONLY"')] | sort_by(.tag_name | ltrimstr("v") | split(".") | map(tonumber? // 0)) | last' 2>/dev/null || true)"
   if [ -n "$SAFARI_BETA" ] && [ "$SAFARI_BETA" != "null" ]; then
     mkdir -p build/site-sync/public/app
     printf '%s' "$SAFARI_BETA" | python3 -c '
-import json, sys
+import json, re, sys
 rel, repo = json.loads(sys.stdin.read()), sys.argv[1]
 tag = rel["tag_name"]; version = tag[1:]
 asset = next((a for a in rel.get("assets", []) if a.get("name") == f"Simpl-Courses-Mac-{version}.zip"), None)
 if not asset: sys.exit("no Safari app zip on " + tag)
 digest = asset.get("digest") or ""
-if not digest.startswith("sha256:"): sys.exit("no checksum for " + asset["name"] + ": /app/latest-beta.json left as it is")
+ch = sys.argv[2]
+if not digest.startswith("sha256:"): sys.exit("no checksum for " + asset["name"] + f": /app/latest-{ch}.json left as it is")
 json.dump({
     "version": version,
     "url": asset["browser_download_url"],
@@ -134,10 +139,12 @@ json.dump({
     "notes": rel.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}",
     "published": rel.get("published_at"),
     "beta": bool(rel.get("prerelease")),
-}, open("build/site-sync/public/app/latest-beta.json", "w"), indent=2)
-print("/app/latest-beta.json → " + version + (" (beta)" if rel.get("prerelease") else ""))
-' "$REPO" || echo "no Safari app beta feed written"
+    "canary": bool(re.search(r"\bcanary\b", rel.get("name") or "", re.I)),
+}, open(f"build/site-sync/public/app/latest-{ch}.json", "w"), indent=2)
+print(f"/app/latest-{ch}.json → " + version + (" (beta)" if rel.get("prerelease") else ""))
+' "$REPO" "$CH" || echo "no Safari app $CH feed written"
   fi
+  done
   # (2.99.133) every version of the Safari app published, newest first, for its Developer section's rollback
   # (/app/safari-versions.json): every v* release with the app's zip, a beta too, across all GitHub's pages of releases —
   # the app read only the first 40 releases, which the Mac's and Windows' share, so only the last few were offered
@@ -167,11 +174,15 @@ print(f"/app/safari-versions.json → {len(out)} versions, {newest} to {oldest}"
   fi
   # (1.3.17) the beta feed, /app/mac-beta.json, for Macs with Get beta updates on: the newest mac-v* release of all, a
   # beta (a pre-release) or not — so a beta Mac also moves on to a release newer than its beta
-  BETA_REL="$(gh api "repos/$REPO/releases?per_page=100" --jq '[.[] | select((.draft | not) and (.tag_name | startswith("mac-v")))] | sort_by(.tag_name | ltrimstr("mac-v") | split(".") | map(tonumber? // 0)) | last' 2>/dev/null || true)"
+  # (1.3.241) and its canary feed, /app/mac-canary.json, for Macs with Developer ▸ Get canary updates on: the newest of
+  # all, a canary (a pre-release named "canary") too — which the beta feed passes over
+  for CH in beta canary; do
+  if [ "$CH" = "beta" ]; then ONLY='and ((.name // "") | test("\\bcanary\\b"; "i") | not)'; else ONLY=''; fi
+  BETA_REL="$(gh api "repos/$REPO/releases?per_page=100" --jq '[.[] | select((.draft | not) and (.tag_name | startswith("mac-v")) '"$ONLY"')] | sort_by(.tag_name | ltrimstr("mac-v") | split(".") | map(tonumber? // 0)) | last' 2>/dev/null || true)"
   if [ -n "$BETA_REL" ] && [ "$BETA_REL" != "null" ]; then
     mkdir -p build/site-sync/public/app
     printf '%s' "$BETA_REL" | python3 -c '
-import json, sys
+import json, re, sys
 rel, repo = json.loads(sys.stdin.read()), sys.argv[1]
 tag = rel["tag_name"]; version = tag[len("mac-v"):]
 asset = next((a for a in rel.get("assets", []) if a.get("name") == f"Simpl-Mac-{version}.zip"), None)
@@ -188,10 +199,13 @@ feed = {
   "beta": bool(rel.get("prerelease")),
 }
 if len(sys.argv) > 2 and sys.argv[2]: feed["criticalVersion"] = sys.argv[2]
-json.dump(feed, open("build/site-sync/public/app/mac-beta.json", "w"), indent=2)
-print("/app/mac-beta.json → " + version + (" (beta)" if feed["beta"] else ""))
-' "$REPO" "$CRITICAL" || echo "no Simpl for Mac beta feed written"
+ch = sys.argv[3]
+feed["canary"] = bool(re.search(r"\bcanary\b", rel.get("name") or "", re.I))
+json.dump(feed, open(f"build/site-sync/public/app/mac-{ch}.json", "w"), indent=2)
+print(f"/app/mac-{ch}.json → " + version + (" (beta)" if feed["beta"] else ""))
+' "$REPO" "$CRITICAL" "$CH" || echo "no Simpl for Mac $CH feed written"
   fi
+  done
   # (1.3.209) the test channel's feed, /app/test/<key>.json, for the Macs that joined it (Developer ▸ Updates ▸ Test
   # Builds, with its code — mac/Simpl/Support/Updater.swift TestChannel): the newest of the test builds (mac-test-v*,
   # a tag no other feed reads) and every mac-v* release, a beta or not. The key is a hash of the code; the code itself
@@ -243,12 +257,15 @@ print("/app/test/(the channel).json → " + version + (" (a test build)" if feed
     mkdir -p build/site-sync/public/app
     printf '%s' "$WIN_RELS" | python3 -c '
 import json, re, sys
-tags = re.compile(r"^windows-fluent-(beta-)?v(\d+)$")
+tags = re.compile(r"^windows-fluent-(beta-|canary-)?v(\d+)$")
 runs = {}
+canaries = []
 for r in json.loads(sys.stdin.read() or "[]"):
     m = tags.match(r.get("tag_name") or "")
     if r.get("draft") or not m: continue
     run = int(m.group(2))
+    # (0.3.121) a canary (windows-fluent-canary-v<run>) only for a copy with Developer ▸ Get canary updates on
+    if m.group(1) == "canary-": canaries.append(run); continue
     beta = bool(m.group(1)) or re.search(r"\bbeta\b", r.get("name") or "", re.I) is not None
     if run in runs and not runs[run][0]: continue
     runs[run] = (beta, "<!-- simpl-critical -->" in (r.get("body") or ""))
@@ -257,6 +274,7 @@ def newest(usual, critical):
     found = [run for run, (beta, crit) in runs.items() if (not usual or not beta) and (not critical or crit)]
     return max(found) if found else None
 feed = {"newest": newest(True, False), "newestBeta": newest(False, False), "critical": newest(True, True), "criticalBeta": newest(False, True)}
+feed["newestCanary"] = max([x for x in [feed["newestBeta"]] + canaries if x is not None], default=None)
 json.dump(feed, open("build/site-sync/public/app/windows-latest.json", "w"), indent=2)
 print("/app/windows-latest.json → " + json.dumps(feed))
 ' || echo "no Simpl for Windows feed written"

@@ -19,6 +19,10 @@ on:
         description: 'A beta: the Release is a pre-release, and only the Safari app beta feed (/app/latest-beta.json) names it — /app/latest.json, /download/mac and the Chrome download stay where they are'
         type: boolean
         default: false
+      canary:
+        description: 'A canary (2.99.166): a pre-release named "canary", which only the Safari app canary feed (/app/latest-canary.json) names — for a Simpl Courses with Developer ▸ Get canary updates on. Every other feed and download stays where it is'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -64,11 +68,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BETA: ${{ inputs.beta && 'true' || 'false' }}
+          CANARY: ${{ inputs.canary && 'true' || 'false' }}
         run: |
           VERSION="$(python3 -c "import json;print(json.load(open('extension/manifest.json'))['version'])")"
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
+          elif [ "$CANARY" = "true" ]; then
+            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Simpl Courses $VERSION canary" --generate-notes --prerelease
           elif [ "$BETA" = "true" ]; then
             gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Simpl Courses $VERSION beta" --generate-notes --prerelease
           else
@@ -94,6 +101,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           GH_TOKEN: ${{ github.token }}
           BETA: ${{ inputs.beta && 'true' || 'false' }} # (2.99.38: a beta names only the beta feed)
+          CANARY: ${{ inputs.canary && 'true' || 'false' }} # (2.99.166: a canary only the canary feed)
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }} # (the zip signed as it is released: scripts/sign-releases.py)
         run: ./scripts/release-mac-app.sh
 

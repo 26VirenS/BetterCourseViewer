@@ -73,6 +73,7 @@
     installUpdate: () => call('app.installUpdate'),
     setLoginItem: (on) => call('app.setLoginItem', { on: !!on }),
     setBetaUpdates: (on) => call('app.setBetaUpdates', { on: !!on }), // (2.99.38) Get beta updates
+    setCanaryUpdates: (on) => call('app.setCanaryUpdates', { on: !!on }), // (2.99.166) Get canary updates (Developer)
     openStore: () => call('app.openStore'),
     releases: () => call('app.releases'), // (the Developer section: the versions published)
     rollback: (r) => call('app.rollback', { version: r.version, url: r.url, sha256: r.sha256 || '' }),

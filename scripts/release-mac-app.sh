@@ -105,7 +105,9 @@ echo "✅ $ZIP ($SIZE bytes, sha256 $SHA)"
 if gh release view "$TAG" >/dev/null 2>&1; then
   gh release upload "$TAG" "$ZIP" --clobber
 else
-  if [ "${BETA:-false}" = "true" ]; then
+  if [ "${CANARY:-false}" = "true" ]; then
+    gh release create "$TAG" "$ZIP" --target "${GITHUB_SHA:-HEAD}" --title "$APP_NAME $VERSION canary" --generate-notes --prerelease
+  elif [ "${BETA:-false}" = "true" ]; then
     gh release create "$TAG" "$ZIP" --target "${GITHUB_SHA:-HEAD}" --title "$APP_NAME $VERSION beta" --generate-notes --prerelease
   else
     gh release create "$TAG" "$ZIP" --target "${GITHUB_SHA:-HEAD}" --title "$APP_NAME $VERSION" --generate-notes
@@ -121,10 +123,17 @@ rm -rf build/site
 git worktree add build/site origin/site
 mkdir -p build/site/public/app
 # (2.99.38) the beta feed, /app/latest-beta.json (Get beta updates): this version, a beta or not, unless it already names
-# a newer one; a beta names only it — /app/latest.json and /download/mac stay on the release they name
-python3 - "$VERSION" "$ASSET" "$SHA" "$SIZE" "$TAG" "${BETA:-false}" build/site/public/app/latest-beta.json <<'PY'
+# a newer one; a beta names only it — /app/latest.json and /download/mac stay on the release they name. (2.99.166) The
+# canary feed, /app/latest-canary.json (Developer ▸ Get canary updates), the same way for every version; a canary names
+# only it — the beta feed stays where it is too
+PRE=false
+{ [ "${BETA:-false}" = "true" ] || [ "${CANARY:-false}" = "true" ]; } && PRE=true
+FEEDS="build/site/public/app/latest-canary.json"
+[ "${CANARY:-false}" = "true" ] || FEEDS="$FEEDS build/site/public/app/latest-beta.json"
+for FEED in $FEEDS; do
+python3 - "$VERSION" "$ASSET" "$SHA" "$SIZE" "$TAG" "$PRE" "$FEED" "${CANARY:-false}" <<'PY'
 import json, sys, datetime
-version, asset, sha, size, tag, beta, path = sys.argv[1:8]
+version, asset, sha, size, tag, beta, path, canary = sys.argv[1:9]
 key = lambda v: [int(x) if x.isdigit() else 0 for x in v.split(".")]
 try: had = json.load(open(path)).get("version") or "0"
 except Exception: had = "0"
@@ -138,8 +147,22 @@ json.dump({
     "notes": f"https://github.com/26VirenS/BetterCourseViewer/releases/tag/{tag}",
     "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "beta": beta == "true",
+    "canary": canary == "true",
 }, open(path, "w"), indent=2)
 PY
+done
+if [ "${CANARY:-false}" = "true" ]; then
+  (
+    cd build/site
+    git config user.name "github-actions[bot]"
+    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    git add -A
+    git commit -q -m "Mac app $VERSION canary: the canary update feed" || echo "the canary feed already says $VERSION"
+    git push origin HEAD:site
+  )
+  echo "✅ $SITE/app/latest-canary.json says $VERSION (canary); every other feed left as it is"
+  exit 0
+fi
 if [ "${BETA:-false}" = "true" ]; then
   (
     cd build/site

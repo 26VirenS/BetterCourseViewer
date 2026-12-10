@@ -1331,6 +1331,7 @@ push_set() {
   shoot light-37-developer 16 -SimplOpen developer # (1.3.72: the Developer window)
   shoot light-37b-developer-logs 20 -SimplOpen developer -SimplDevPage logs # (1.3.134: Simpl's own lines in Logs)
   shoot light-37c-developer-crashes 20 -SimplOpen developer -SimplDevPage crashes # (1.3.146: the crash log — runs of the suite's that were stopped, kept)
+  shoot light-37d-developer-updates 20 -SimplOpen developer -SimplDevPage updates # (1.3.241: Updates, Get canary updates among its switches)
   shoot light-01p-dashboard-preview 16 -SimplOpen preview
   # (1.3.102) an assignment pushed on the Dashboard (as Hand In or See Feedback pushes one), then the Dashboard's row in
   # the sidebar pressed again: the Dashboard at its root, nothing pushed (again_check) — (1.3.133) 45 s: on a slow GitHub

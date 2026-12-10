@@ -75,10 +75,25 @@ final class Updater: ObservableObject {
         // (1.3.209) a Mac on the test channel (Developer ▸ Updates ▸ Test Builds, joined with its code): its own feed,
         // the newest test build or the newest version of all, whichever is newer
         if let channel = TestChannel.channel { return TestChannel.feed(channel) }
+        // (1.3.241) Get canary updates (Developer ▸ Updates): the canary feed, the newest version of all, a canary too
+        if canary { return Self.canaryFeed }
         return beta ? Self.betaFeed : Self.stableFeed
     }
     static let stableFeed = URL(string: "https://simplcourses.com/app/mac-latest.json")!
     static let betaFeed = URL(string: "https://simplcourses.com/app/mac-beta.json")!
+    static let canaryFeed = URL(string: "https://simplcourses.com/app/mac-canary.json")!
+    /// (1.3.241) Get canary updates, found only in the Developer window: the canary feed read in place of the others, at
+    /// once — builds before the betas, which may not work. Turned off, Simpl stays on a canary it has until a beta (with
+    /// Get beta updates on) or a release newer than it comes; a version is never taken back by this switch.
+    @Published var canary: Bool = UserDefaults.standard.bool(forKey: Updater.canaryKey) {
+        didSet {
+            guard canary != oldValue else { return }
+            UserDefaults.standard.set(canary, forKey: Self.canaryKey)
+            check()
+        }
+    }
+    private static let canaryKey = "SimplCanaryUpdates"
+
     /// (1.3.17; back in 1.3.226) Get beta updates (Settings ▸ Updates): the beta feed read in place of the usual one, at
     /// once. Turned off, Simpl stays on a beta it has until a release newer than it comes.
     @Published var beta: Bool = UserDefaults.standard.bool(forKey: Updater.betaKey) {
