@@ -581,6 +581,9 @@ ui_review() {
   MODE=light shoot light-11w-course-grades-whatif 16 -SimplPlace section:courses/101:grades -SimplWhatIf YES
   # (M11) the same scrolled to its foot (-SimplWhatIfFoot): the last group clear of What-If's bar (whatif_check)
   MODE=light shoot light-11x-course-grades-whatif-foot 30 -SimplPlace section:courses/101:grades -SimplWhatIf YES -SimplWhatIfFoot YES
+  # (1.3.239) the grading scale's popup as the web's: the bar to slide, a letter picked (its field), one off the scale
+  MODE=light shoot light-11y-course-grades-scale 18 -SimplPlace section:courses/101:grades -SimplScaleEditor YES -SimplScalePick B -SimplScaleOff D−
+  MODE=dark shoot dark-11y-course-grades-scale 18 -SimplPlace section:courses/101:grades -SimplScaleEditor YES -SimplScalePick B -SimplScaleOff D−
   MODE=light shoot light-25b-compose-attached 16 -SimplPlace inbox -SimplOpen compose -SimplAttach "$PWD/docs/screenshots/calendar.png"
   # (1.3.226) people found as "an" is typed in To: hung under the field, every one of them shown, each with their role and
   # the courses shared in words

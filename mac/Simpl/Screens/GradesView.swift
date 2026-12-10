@@ -929,6 +929,9 @@ struct CourseGradesView: View {
     @State private var whatIfBarHeight: CGFloat = 0
     /// (1.3.232) The grading scale's popup, open.
     @State private var editingScale = false
+    /// (1.3.239) The screenshot suite's -SimplScaleEditor YES: the grading scale's popup opened once the grades are in.
+    private static let shotScale = UserDefaults.standard.bool(forKey: "SimplScaleEditor")
+    @State private var shotScaleTried = false
     /// (M11) The screenshot suite's -SimplWhatIfFoot YES: the page scrolled to its foot under What-If's bar, and how far
     /// the last row ends above the bar said on the console (WhatIfFootProbe).
     private static let footShot = UserDefaults.standard.bool(forKey: "SimplWhatIfFoot")
@@ -1010,6 +1013,7 @@ struct CourseGradesView: View {
             // flag taken once went to whichever copy loaded first, now and then the one put away, leaving What-If off on
             // the one in the picture; a copy put away, its task cancelled, takes nothing)
             if data != nil, !whatIf, !shotWhatIfTried, Self.shotWhatIf, !Task.isCancelled { shotWhatIfTried = true; setWhatIf(true) }
+            if data != nil, !shotScaleTried, Self.shotScale, !Task.isCancelled { shotScaleTried = true; editingScale = true }
         }
         // (1.3.80) checked every ten minutes while it is on show — never while What-If is on: nothing changes under the
         // scores being tried, in this window or another
@@ -2145,9 +2149,10 @@ private struct ScaleLine: View {
     }
 }
 
-/// (1.2.17) A course's grading scale, as its instructor set it (the syllabus's cutoffs): the lowest percentage for each
-/// letter from A+ down to D (F is anything under). Saved, the course's letter, its target and Grade needed follow it;
-/// Standard Scale goes back to the usual cutoffs.
+/// (1.2.17) A course's grading scale, as its instructor set it (the syllabus's cutoffs). Saved, the course's letter, its
+/// target and Grade needed follow it. (1.3.239) As the web's popup (gpa.js scaleSheet, 2.99.159): where it comes from,
+/// the bar to slide (ScaleBar) — no list of fields — and Save, or back to what the course falls back to where the
+/// student's own cutoffs stand (its own scheme in Canvas, their usual scale, the standard one).
 private struct GradingScaleSheet: View {
     let courseID: String
     let course: String
@@ -2161,52 +2166,41 @@ private struct GradingScaleSheet: View {
     /// (1.3.79) Its popup over the window, which Cancel and Save close.
     @Environment(\.popup) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var values: [String: String] = [:]
+    /// Each letter's cutoff as the bar has it (A−, not A-); a letter off the scale has none.
+    @State private var cut: [String: Double] = [:]
+    @State private var seeded = false
     @State private var error: String?
     @State private var saving = false
 
-    private var letters: [ScaleStep] { scale.filter { $0.letter != "F" } }
-
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("Grading Scale").font(.sTitle3.weight(.semibold))
-                Text(course).font(.sCallout).foregroundStyle(.secondary)
-                if let words, !words.isEmpty {
-                    Label(words, systemImage: back == nil || own ? "slider.horizontal.3" : "checkmark.seal")
-                        .font(.sCallout)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 2)
-                }
+                Text([course, words ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.sCallout)
+                    .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
+            .padding(.horizontal, 22)
+            .padding(.top, 20)
+            .padding(.bottom, 8)
             .popupHeader() // (1.3.79: dragged by its head, the popup moves)
-            Form {
-                Section {
-                    ForEach(letters, id: \.letter) { s in
-                        LabeledContent(s.letter) {
-                            HStack(spacing: 4) {
-                                TextField("", text: binding(s.letter), prompt: Text(Self.fmt(s.min)))
-                                    .multilineTextAlignment(.trailing)
-                                    .frame(width: 70)
-                                Text("% and up").foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                } footer: {
-                    Text("Enter the lowest percentage for each letter, as your syllabus or instructor sets it.")
-                        .font(.sCallout)
-                        .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 10) {
+                if seeded {
+                    ScaleBar(cut: $cut) { if error != nil { withAnimation(errorMotion) { error = nil } } }
                 }
                 if let error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .font(.sCallout)
+                        .foregroundStyle(.red)
+                        .transition(.opacity)
                 }
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
+            .padding(.horizontal, 22)
+            .padding(.top, 4)
+            .padding(.bottom, 16)
             Divider()
-            HStack {
+            HStack(spacing: 8) {
                 if own {
                     // (1.3.232) back to what the course falls back to: its own scheme in Canvas, the student's usual scale,
                     // or the standard one
@@ -2220,45 +2214,53 @@ private struct GradingScaleSheet: View {
                     .buttonStyle(.borderedProminent)
             }
             .disabled(saving)
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 14)
         }
-        .frame(width: 400, height: 560)
-        .onAppear {
-            for s in letters where values[s.letter] == nil { values[s.letter] = Self.fmt(s.min) }
-        }
+        .frame(width: 640)
+        .onAppear(perform: seed)
     }
 
-    private func binding(_ letter: String) -> Binding<String> {
-        Binding(get: { values[letter] ?? "" }, set: { values[letter] = $0 })
+    /// The bar starts from the scale as the course has it: its letters kept, each at its cutoff; the others off it.
+    private func seed() {
+        guard !seeded else { return }
+        var c: [String: Double] = [:]
+        for s in scale where s.letter != "F" && s.min.isFinite { c[s.letter.replacingOccurrences(of: "-", with: "−")] = s.min }
+        cut = c.isEmpty ? ScaleBar.standard : c
+        seeded = true
     }
 
-    private static func fmt(_ v: Double) -> String {
-        v == v.rounded() ? String(Int(v)) : String(format: "%g", v)
-    }
-
-    /// The cutoffs typed, checked: each from 0 to 100, each lower than the letter above it.
-    private func collect() -> [String: Double]? {
-        var out: [String: Double] = [:]
+    /// The scale to save, checked as the engine checks it: each letter kept from 0 to 100, under the one kept above it,
+    /// at least one kept besides F. A letter off the scale is sent as nothing (null).
+    private func collect() -> [String: Any]? {
+        var out: [String: Any] = [:]
         var last = Double.infinity
-        for s in letters {
-            let raw = (values[s.letter] ?? "").trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "%", with: "")
-            guard let v = Double(raw), v >= 0, v <= 100 else {
-                withAnimation(errorMotion) { error = "\(s.letter) needs a percentage from 0 to 100." }
+        var kept = 0
+        for l in ScaleBar.letters {
+            let key = l.replacingOccurrences(of: "−", with: "-")
+            guard let v = cut[l] else { out[key] = NSNull(); continue }
+            guard v >= 0, v <= 100 else {
+                withAnimation(errorMotion) { error = "\(l) needs a percentage from 0 to 100." }
                 return nil
             }
             guard v < last else {
-                withAnimation(errorMotion) { error = "\(s.letter)’s cutoff must be lower than the letter above it." }
+                withAnimation(errorMotion) { error = "\(l)’s cutoff must be lower than the letter above it." }
                 return nil
             }
             last = v
-            out[s.letter.replacingOccurrences(of: "−", with: "-")] = v
+            kept += 1
+            out[key] = v
+        }
+        guard kept > 0 else {
+            withAnimation(errorMotion) { error = "Keep at least one letter above F." }
+            return nil
         }
         withAnimation(errorMotion) { error = nil }
         return out
     }
 
-    /// Saved (`nil`: the standard scale again).
-    private func save(_ map: [String: Double]?) async {
+    /// Saved (`nil`: what the course falls back to again).
+    private func save(_ map: [String: Any]?) async {
         saving = true
         defer { saving = false }
         let args: [String: Any] = ["id": courseID, "scale": map.map { $0 as Any } ?? NSNull()]
@@ -2271,7 +2273,469 @@ private struct GradingScaleSheet: View {
         }
     }
 
-    /// (1.3.76) Why the scale could not be saved comes and goes as a row of the form does (its own insert and removal),
-    /// on the snappy spring; under Reduce Motion a short ease.
+    /// (1.3.76) Why the scale could not be saved comes and goes on the snappy spring; under Reduce Motion a short ease.
     private var errorMotion: Animation { reduceMotion ? .easeInOut(duration: 0.15) : Motion.snappy }
+}
+
+/// (1.3.239) A grading scale as a bar to slide, as the web's (gpa.js scaleBar, 2.99.140). Left to right it runs from
+/// `lo` (50%, or lower when a letter starts lower) to 100%: a stretch in each kept letter's colour from its cutoff up to
+/// the next letter's, F under the lowest, and on each cutoff a handle with its letter on a flag — above the bar and
+/// below it in turn, so neighbours stay apart. A handle slides along the bar, held between the letters on either side,
+/// in half points (the arrow keys the same, Shift five at a time; the field under the bar takes any figure). Dragged up
+/// or down off the bar, Remove, or Delete takes its letter off the scale — the letter under it then runs up to the next
+/// one kept — and it waits under the bar, where a press puts it back (at its usual cutoff when that still fits, else
+/// halfway between its neighbours).
+private struct ScaleBar: View {
+    @Binding var cut: [String: Double]
+    var onChange: () -> Void = {}
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var picked: String?
+    @State private var lo: Double = 50
+    @State private var drag: Drag?
+    @State private var text = ""
+    @State private var problem: String?
+    @FocusState private var focus: Focus?
+
+    private enum Focus: Hashable { case knob(String), field }
+    private struct Drag: Equatable {
+        let letter: String
+        let grab: CGFloat
+        let y0: CGFloat
+        var dy: CGFloat = 0
+        var off = false
+    }
+    private struct Part: Identifiable {
+        let letter: String
+        let from: Double
+        let to: Double
+        var id: String { letter }
+    }
+
+    /// A+ to D−, as shown (A−, not A-); F is anything under the lowest kept.
+    static let letters = ["A+", "A", "A−", "B+", "B", "B−", "C+", "C", "C−", "D+", "D", "D−"]
+    static let standard: [String: Double] = ["A+": 97, "A": 93, "A−": 90, "B+": 87, "B": 83, "B−": 80, "C+": 77, "C": 73, "C−": 70, "D+": 67, "D": 63, "D−": 60]
+    /// How far a handle goes up or down off the bar before letting go takes its letter off.
+    private static let offBy: CGFloat = 40
+
+    private var kept: [String] { Self.letters.filter { cut[$0] != nil } }
+    private var gone: [String] { Self.letters.filter { cut[$0] == nil } }
+    private var motion: Animation? { reduceMotion ? nil : Motion.snappy }
+
+    /// Where the bar starts: ten under the lowest letter kept, in tens, from 0 to 50.
+    private func floorOf() -> Double {
+        let low = kept.last.flatMap { cut[$0] } ?? 60
+        return min(max(((low - 10) / 10).rounded(.down) * 10, 0), 50)
+    }
+
+    private func x(_ v: Double, _ w: CGFloat) -> CGFloat {
+        CGFloat((min(max(v, lo), 100) - lo) / max(1, 100 - lo)) * w
+    }
+
+    /// Where a kept letter may go: over the letter kept under it, under the one kept over it (or 100 at the top).
+    private func room(_ l: String) -> (up: Double?, down: Double?, min: Double, max: Double) {
+        let k = kept
+        guard let i = k.firstIndex(of: l) else { return (nil, nil, 0, 100) }
+        let up = i > 0 ? cut[k[i - 1]] : nil
+        let down = i < k.count - 1 ? cut[k[i + 1]] : nil
+        return (up, down, down.map { $0 + 0.5 } ?? 0, up.map { $0 - 0.5 } ?? 100)
+    }
+
+    private func rangeWords(_ l: String) -> String { room(l).up.map { "to under \(Self.fig($0))%" } ?? "to 100%" }
+
+    /// 90, 89.5, 89.45.
+    static func fig(_ v: Double) -> String {
+        let r = (v * 100).rounded() / 100
+        return r == r.rounded() ? String(Int(r)) : String(format: "%g", r)
+    }
+
+    private static func band(_ l: String) -> Color { LetterChip.color(String(l.prefix(1))) }
+
+    /// A plus letter deeper, a minus lighter, F lightest, as the web's bar and the scale's line under the rings.
+    private static func shade(_ l: String) -> Double {
+        if l == "F" { return 0.3 }
+        if l.hasSuffix("+") { return 0.84 }
+        if l.hasSuffix("−") || l.hasSuffix("-") { return 0.42 }
+        return 0.62
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            lane
+            info
+                .frame(minHeight: 32)
+            if !gone.isEmpty {
+                tray
+                    .transition(.opacity)
+            }
+            Group {
+                if let problem {
+                    Text(problem).foregroundStyle(.red)
+                } else if let d = drag, d.off {
+                    Text("Let go to take \(d.letter) off the scale.").foregroundStyle(.secondary)
+                } else {
+                    Text("Drag a letter off the bar to take it off the scale.").foregroundStyle(.tertiary)
+                }
+            }
+            .font(.sFootnote)
+        }
+        .onAppear {
+            // (the screenshot suite: -SimplScaleOff D− takes a letter off, -SimplScalePick B picks one, nothing pressed)
+            if let off = UserDefaults.standard.string(forKey: "SimplScaleOff"), cut[off] != nil, kept.count > 1 { cut[off] = nil }
+            lo = floorOf()
+            if let p = UserDefaults.standard.string(forKey: "SimplScalePick"), cut[p] != nil { picked = p }
+        }
+        .onChange(of: picked) { _, l in
+            text = l.flatMap { cut[$0] }.map(Self.fig) ?? ""
+        }
+        .onChange(of: cut) { _, c in
+            if focus != .field, let l = picked, let v = c[l] { text = Self.fig(v) }
+        }
+        .onChange(of: text) { _, t in typed(t) }
+        .onChange(of: focus) { old, new in
+            if old == .field, new != .field { take() }
+        }
+    }
+
+    // MARK: The bar
+
+    private var lane: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack(alignment: .topLeading) {
+                track(w)
+                ForEach(Array(stride(from: lo, through: 100, by: 10)), id: \.self) { v in
+                    Text("\(Int(v))%")
+                        .font(.system(size: 10, weight: .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(.tertiary)
+                        .fixedSize()
+                        .position(x: x(v, w), y: 98)
+                }
+                ForEach(Array(kept.enumerated()), id: \.element) { i, l in
+                    knob(l, down: i % 2 == 1, w: w)
+                }
+            }
+            .frame(width: w, height: 104, alignment: .topLeading)
+            .coordinateSpace(.named("scale-lane"))
+        }
+        .frame(height: 104)
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Grading scale")
+    }
+
+    /// The stretches: each kept letter from its cutoff up to the one above it, F from the bar's start to the lowest.
+    private func track(_ w: CGFloat) -> some View {
+        let k = kept
+        var parts: [Part] = []
+        for (i, l) in k.enumerated() {
+            guard let from = cut[l] else { continue }
+            parts.append(Part(letter: l, from: from, to: i > 0 ? cut[k[i - 1]] ?? 100 : 100))
+        }
+        parts.append(Part(letter: "F", from: lo, to: k.last.flatMap { cut[$0] } ?? 100))
+        return ZStack(alignment: .topLeading) {
+            ForEach(parts) { p in
+                Rectangle()
+                    .fill(Self.band(p.letter).opacity(Self.shade(p.letter)))
+                    .frame(width: max(0, x(p.to, w) - x(p.from, w) - (p.to >= 100 ? 0 : 1.5)), height: 10)
+                    .offset(x: x(p.from, w))
+            }
+        }
+        .frame(width: w, height: 10, alignment: .topLeading)
+        .background(Theme.well)
+        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .offset(y: 39)
+        .animation(drag == nil ? motion : nil, value: cut)
+        .animation(motion, value: lo)
+        .accessibilityHidden(true)
+    }
+
+    /// A letter's handle: its flag, a stem and a dot on its cutoff — the flag above the bar, or under it.
+    private func knob(_ l: String, down: Bool, w: CGFloat) -> some View {
+        let color = Self.band(l)
+        let selected = picked == l
+        let d = drag?.letter == l ? drag : nil
+        let off = d?.off == true
+        let flag = Text(l)
+            .font(.system(size: 12, weight: .bold))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .frame(minWidth: 28, minHeight: 22)
+            .foregroundStyle(off || selected ? Color.white : color)
+            .background(off ? Color.red : selected ? color : color.opacity(0.16), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .padding(-3)
+                    .opacity(focus == .knob(l) && d == nil ? 1 : 0)
+            }
+            .scaleEffect(d != nil ? 1.08 : 1)
+        let stem = Rectangle().fill(color.opacity(0.55)).frame(width: 2, height: 15)
+        let dot = Circle()
+            .fill(Theme.card)
+            .overlay(Circle().strokeBorder(color, lineWidth: 2.5))
+            .frame(width: 14, height: 14)
+            .shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
+        let v = cut[l] ?? 0
+        return VStack(spacing: 0) {
+            if down { dot; stem; flag } else { flag; stem; dot }
+        }
+        .frame(width: 34)
+        .contentShape(Rectangle())
+        .opacity(off ? 0.6 : 1)
+        .offset(y: d?.dy ?? 0)
+        .gesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .named("scale-lane"))
+                .onChanged { moved(l, $0, w) }
+                .onEnded { _ in ended(l) }
+        )
+        .focusable()
+        .focused($focus, equals: .knob(l))
+        .focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat]) { key(l, $0) }
+        .onChange(of: focus) { _, f in if f == .knob(l), picked != l { picked = l } }
+        .help("Drag to set \(l)’s cutoff; drag it off the bar to take it off the scale")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(l) cutoff")
+        .accessibilityValue("\(l) from \(Self.fig(v))% \(rangeWords(l))")
+        .accessibilityAdjustableAction { dir in step(l, by: dir == .increment ? 0.5 : -0.5) }
+        .accessibilityAction(named: "Take \(l) off the scale") { remove(l) }
+        .position(x: x(v, w), y: (down ? 37 : 0) + 25.5)
+        .animation(drag?.letter == l ? nil : motion, value: v)
+        .animation(motion, value: lo)
+        .animation(motion, value: d?.dy)
+        .zIndex(d != nil ? 3 : selected ? 2 : 1)
+        .transition(.scale(scale: 0.85).combined(with: .opacity))
+    }
+
+    // MARK: What the handles do
+
+    private func moved(_ l: String, _ g: DragGesture.Value, _ w: CGFloat) {
+        guard let v0 = cut[l], w > 0 else { return }
+        if drag?.letter != l {
+            drag = Drag(letter: l, grab: g.startLocation.x - x(v0, w), y0: g.startLocation.y)
+            picked = l
+            focus = .knob(l)
+            problem = nil
+        }
+        guard var d = drag else { return }
+        d.dy = min(max(g.location.y - d.y0, -Self.offBy - 16), Self.offBy + 16)
+        d.off = abs(d.dy) > Self.offBy && kept.count > 1
+        drag = d
+        if d.off { return }
+        let r = room(l)
+        guard r.min <= r.max else { return }
+        let raw = lo + Double((g.location.x - d.grab) / w) * (100 - lo)
+        let v = min(max((raw * 2).rounded() / 2, r.min), r.max)
+        if v != cut[l] {
+            cut[l] = v
+            onChange()
+        }
+    }
+
+    private func ended(_ l: String) {
+        let wasOff = drag?.off == true
+        withAnimation(motion) { drag = nil }
+        if wasOff { remove(l) } else { settle() }
+    }
+
+    /// A letter brought low: the bar reaches further down (only once a drag is over, never under the pointer).
+    private func settle() {
+        let f = floorOf()
+        if f != lo { withAnimation(motion) { lo = f } }
+    }
+
+    private func step(_ l: String, by: Double) {
+        guard let v = cut[l] else { return }
+        let r = room(l)
+        guard r.min <= r.max else { return }
+        set(l, min(max(((v + by) * 2).rounded() / 2, r.min), r.max))
+    }
+
+    private func set(_ l: String, _ v: Double) {
+        guard cut[l] != v else { return }
+        withAnimation(motion) {
+            cut[l] = v
+            lo = floorOf()
+        }
+        problem = nil
+        onChange()
+    }
+
+    private func key(_ l: String, _ press: KeyPress) -> KeyPress.Result {
+        let by: Double = press.modifiers.contains(.shift) ? 5 : 0.5
+        let r = room(l)
+        switch press.key {
+        case .rightArrow, .upArrow: step(l, by: by)
+        case .leftArrow, .downArrow: step(l, by: -by)
+        case .pageUp: step(l, by: 5)
+        case .pageDown: step(l, by: -5)
+        case .home: if r.min <= r.max { set(l, r.min) }
+        case .end: if r.min <= r.max { set(l, r.max) }
+        case .delete, .deleteForward: remove(l)
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    private func remove(_ l: String) {
+        guard cut[l] != nil else { return }
+        guard kept.count > 1 else { problem = "Keep at least one letter above F."; return }
+        let k = kept
+        let i = k.firstIndex(of: l) ?? 0
+        withAnimation(motion) {
+            cut[l] = nil
+            picked = nil
+            lo = floorOf()
+        }
+        problem = nil
+        onChange()
+        let next: String? = i + 1 < k.count ? k[i + 1] : i > 0 ? k[i - 1] : nil
+        if let next, focus != nil { focus = .knob(next) }
+    }
+
+    private func add(_ l: String) {
+        guard let idx = Self.letters.firstIndex(of: l) else { return }
+        let above = Self.letters[..<idx].reversed().first { cut[$0] != nil }
+        let below = Self.letters[(idx + 1)...].first { cut[$0] != nil }
+        let up = above.flatMap { cut[$0] }
+        let down = below.flatMap { cut[$0] } ?? 0
+        let fits = { (v: Double) in v > down && (up.map { v < $0 } ?? (v <= 100)) }
+        let mid = ((up ?? 100) + down) / 2
+        guard let v = [Self.standard[l] ?? mid, (mid * 2).rounded() / 2, (mid * 100).rounded() / 100].first(where: fits) else {
+            problem = "No room for \(l) between \(above ?? "the top") and \(below ?? "F")."
+            return
+        }
+        withAnimation(motion) {
+            cut[l] = v
+            picked = l
+            lo = floorOf()
+        }
+        problem = nil
+        onChange()
+        focus = .knob(l)
+    }
+
+    // MARK: Under the bar
+
+    @ViewBuilder
+    private var info: some View {
+        if let l = picked, cut[l] != nil {
+            HStack(spacing: 7) {
+                Text(l)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 28, minHeight: 24)
+                    .background(Self.band(l), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                Text("from").foregroundStyle(.secondary)
+                HStack(spacing: 3) {
+                    TextField("", text: $text)
+                        .textFieldStyle(.plain)
+                        .multilineTextAlignment(.trailing)
+                        .font(.system(size: 13, weight: .semibold))
+                        .monospacedDigit()
+                        .frame(width: 46)
+                        .focused($focus, equals: .field)
+                        .onSubmit(take)
+                        .accessibilityLabel("Lowest percentage for \(l)")
+                    Text("%").foregroundStyle(.tertiary)
+                }
+                .padding(.horizontal, 8)
+                .frame(height: 30)
+                .background(Theme.well, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.6), lineWidth: 2)
+                        .opacity(focus == .field ? 1 : 0)
+                }
+                Text(rangeWords(l))
+                    .foregroundStyle(.tertiary)
+                    .monospacedDigit()
+                Spacer(minLength: 8)
+                Button { remove(l) } label: {
+                    Text("Remove")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.red)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 5)
+                        .background(Color.red.opacity(0.14), in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(kept.count <= 1)
+                .opacity(kept.count <= 1 ? 0.4 : 1)
+                .accessibilityLabel("Take \(l) off the scale")
+            }
+            .font(.system(size: 12.5, weight: .medium))
+        } else {
+            Text("Pick a letter on the bar to type its cutoff.")
+                .font(.sFootnote)
+                .foregroundStyle(.tertiary)
+        }
+    }
+
+    /// The letters taken off, each a press from going back on.
+    private var tray: some View {
+        PillFlow(spacing: 6, lineSpacing: 6) {
+            Text("NOT ON THE SCALE")
+                .font(.system(size: 10.5, weight: .semibold))
+                .tracking(0.4)
+                .foregroundStyle(.tertiary)
+                .frame(height: 26)
+            ForEach(gone, id: \.self) { l in
+                Button { add(l) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.system(size: 9, weight: .bold))
+                        Text(l).font(.system(size: 12, weight: .bold))
+                    }
+                    .padding(.leading, 7)
+                    .padding(.trailing, 9)
+                    .frame(height: 26)
+                    .foregroundStyle(Self.band(l))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Self.band(l).opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .help("Put \(l) back on the scale")
+                .accessibilityLabel("Put \(l) back on the scale")
+            }
+        }
+    }
+
+    // MARK: The field
+
+    /// A figure typed that fits between the letters on either side moves the handle at once (so Save, even pressed
+    /// with Return in the field, keeps what was typed); one that does not waits for Return or the field being left.
+    private func typed(_ t: String) {
+        guard focus == .field, let l = picked, let cur = cut[l], let v = Self.parse(t), v != cur else { return }
+        let r = room(l)
+        guard v >= 0, v <= 100, r.up.map({ v < $0 }) ?? true, r.down.map({ v > $0 }) ?? true else { return }
+        cut[l] = v
+        problem = nil
+        onChange()
+    }
+
+    /// Return, or the field left: a figure that does not fit is said, and the field goes back to the cutoff.
+    private func take() {
+        guard let l = picked, let cur = cut[l] else { return }
+        let r = room(l)
+        if let v = Self.parse(text), v >= 0, v <= 100, r.up.map({ v < $0 }) ?? true, r.down.map({ v > $0 }) ?? true {
+            set(l, v)
+            text = Self.fig(v)
+            return
+        }
+        problem = "\(l) needs a cutoff \(r.down.map { "over \(Self.fig($0))%" } ?? "from 0%") \(r.up.map { "and under \(Self.fig($0))%" } ?? "up to 100%")."
+        text = Self.fig(cur)
+    }
+
+    private static func parse(_ t: String) -> Double? {
+        let s = t.filter { "0123456789.".contains($0) }
+        guard !s.isEmpty, let v = Double(s), v.isFinite else { return nil }
+        return (v * 100).rounded() / 100
+    }
 }
