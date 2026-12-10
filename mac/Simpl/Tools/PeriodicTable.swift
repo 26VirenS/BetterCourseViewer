@@ -596,16 +596,22 @@ struct PeriodicTableTool: View {
     // MARK: The table
 
     private func table(_ size: CGSize) -> some View {
-        ToolPage(spacing: 14) {
+        // (1.3.237) the table as wide as the tool, less the page's margins (ToolPage's 40 a side) — measured out here, never
+        // from inside the scroll view: there, a scroll bar that takes room (a Mac with a mouse: Show scroll bars when
+        // scrolling is "always") made the cells smaller, the table shorter, the bar go, the cells larger, the bar come
+        // back — the table laid out again and again, the app frozen with it, at a narrow window's height
+        let wide = max(240, min(1300, size.width - 80)) - (colouring.trend != nil ? 24 : 0)
+        return ToolPage(spacing: 14) {
             top
             colourBar
             trendWrap {
                 PTGrid(shown: hovered, matches: matches, category: colouring == .category ? category : nil, colouring: colouring,
                        pick: { e, rect in pickElement(e, from: rect, in: size) },
                        hover: { e in hovered = e })
+                .frame(width: wide)
                 .tourTarget("ptGrid")
             }
-            .frame(maxWidth: 1300)
+            .frame(maxWidth: 1300, alignment: .leading)
             Text("Point at an element to see it here; press it to open its page — its atom, orbitals and electron cloud in 3D there too. Type a symbol, name or number and press Return to open its page.")
                 .font(.sCallout)
                 .foregroundStyle(.secondary)
