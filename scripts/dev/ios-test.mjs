@@ -890,6 +890,8 @@ try {
   const hi = await nc('historyImport', { text: 'date,term_gpa\n2026-01-12,3.512\n2026-01-13,3.6' });
   const hi2 = await nc('historyImport', { text: 'date,term_gpa\n2026-01-12,2.0' });
   const grTrend = await nc('grades');
+  const grAgain = await nc('grades');
+  const todayKey = await sp.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   const he = await nc('historyExport');
   const ri = await nc('recordImport', { text: 'course,grade,credits\nMATH 21,A,4\nWRI 10,B,4\nPE 1,P,1', name: 'past.csv' });
   const rc = await nc('recordClear');
@@ -897,6 +899,9 @@ try {
   const sBad = await nc('settingsImport', { text: 'not json' });
   const sGood = await nc('settingsImport', { text: se.text });
   const si2 = await nc('settingsSave', { tracking: si0.tracking, goal: si0.goal, whatIf: si0.whatIf });
+  // (2.99.164) the apps keep the history themselves: the Grades call records today, once (the web's Grades page did alone)
+  check(grTrend.trend?.some((p) => p.date === todayKey) && grAgain.trend?.length === grTrend.trend.length && he.text.split('\n').some((l) => l.startsWith(`${todayKey},`)),
+    `the Grades call records today's GPA in the history, once a day: ${JSON.stringify({ today: todayKey, days: grTrend.trend?.map((p) => p.date), again: grAgain.trend?.length })}`);
   check(grTrend.trend?.length >= 2 && grTrend.trend.every((p) => p.gpaText === half(p.gpa, 2).toFixed(2) && /^\w{3} \d{1,2}(, \d{4})?$/.test(p.dateText)), `the GPA history's days as the chart's readout writes them ("Jan 12 · 3.51"): ${JSON.stringify(grTrend.trend?.map((p) => `${p.dateText} · ${p.gpaText}`))}`);
   check(!si0.error && typeof si0.history === 'string' && typeof si0.recordNote === 'string' && si1.tracking && si1.goal === 3.46 && si1.whatIf === false && !hi.error && /Imported 2 days/.test(hi.message) && hi.info.days >= 2 && /Nothing new/.test(hi2.message) && he.text.split('\n')[0] === 'date,term_gpa' && he.text.includes('2026-01-12,3.512') && !ri.error && /^3\.50 across 2 courses/.test(ri.message) && /1 skipped/.test(ri.message) && /^3\.50 across 2 courses before this term$/.test(ri.info.record) && /past\.csv/.test(ri.info.recordNote) && rc.record === null && rc.tracking && se.name.endsWith('.json') && JSON.parse(se.text).appearance && /not a settings export/.test(sBad.error || '') && sGood.ok && si2.goal === si0.goal && si2.whatIf === si0.whatIf, `Settings in the app: the switches and goal saved and read back, a GPA history imported (a day already here kept) and exported, a record read from a CSV and cleared, the settings exported and imported (a wrong file refused): ${JSON.stringify({ si0, si1: [si1.tracking, si1.goal, si1.whatIf], hi: hi.message || hi.error, hi2: hi2.message, he: he.text?.slice(0, 60), ri: ri.message || ri.error, rec: ri.info?.record, note: ri.info?.recordNote, rc: rc.record, bad: sBad.error, good: sGood })}`);
   // (1.4.8) due-date reminders: what is still to hand in, for the phone to set its own alerts with

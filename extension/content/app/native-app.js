@@ -1200,8 +1200,22 @@
     const scoredRows = rows.filter((r) => r.points !== null);
     const { items: gi, counts } = G.gradedItems(list, gmFor);
     const tracking = !!(trackingPref && typeof trackingPref === 'object' && (trackingPref.since || Number.isFinite(trackingPref.priorGpa)));
-    const snaps = Array.isArray(snapsPref) ? snapsPref.filter((x) => x && x.date && Number.isFinite(x.gpa)) : [];
+    let kept = Array.isArray(snapsPref) ? snapsPref : [];
     const gpa = scoredRows.length ? scoredRows.reduce((a, r) => a + r.points, 0) / scoredRows.length : null;
+    // (2.99.164) one snapshot a day while grade history is on, today's kept current, as the web's Grades page keeps them
+    // (screens/gpa.js snapshot): the apps only read the history before, so on an app alone it never grew a day and the
+    // trend never showed
+    if (tracking && gpa !== null) {
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const at = kept.findIndex((s) => s && s.date === today);
+      if (at < 0 || kept[at].gpa !== gpa) {
+        const snap = { date: today, gpa, scores: Object.fromEntries(scoredRows.map((r) => [r.id, r.pct])) };
+        kept = (at < 0 ? [...kept, snap] : kept.map((s, i) => (i === at ? snap : s))).slice(-400);
+        await store.setPref('gpaSnapshots', kept).catch(() => {});
+      }
+    }
+    const snaps = kept.filter((x) => x && x.date && Number.isFinite(x.gpa));
     return {
       term: term || '', gpa, goal, ...gpaWords(gpa, goal), gpaNote: gpaNoteOf(rows),
       scale: keptSteps(G.scaleOf ? G.scaleOf(null) : G.SCALE), // (2.99.140: the student's scale for every course, where set)
