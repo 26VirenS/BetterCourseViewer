@@ -18,7 +18,11 @@ public static partial class Updates
     /// of its own because a copy from before the beta channel (0.3.0 and earlier) lists only the first, and took any
     /// 0.x version it found there, a beta too: under its own tag a beta never reaches it.
     /// </summary>
-    private static readonly Regex Tags = new(@"^windows-fluent-(beta-)?v(\d+)$", RegexOptions.CultureInvariant);
+    private static readonly Regex Tags = new(@"^windows-fluent-(beta-|canary-)?v(\d+)$", RegexOptions.CultureInvariant);
+
+    /// <summary>(0.3.121) A canary's tag, windows-fluent-canary-v&lt;run&gt;: a build before the betas, only for a copy with
+    /// Developer ▸ Get canary updates on (a copy from before it reads no such tag at all).</summary>
+    internal static bool IsCanary(string tag) => tag.StartsWith("windows-fluent-canary-v", StringComparison.Ordinal);
 
     /// <summary>A version's run and whether it is a beta, from its release's tag and title — a beta's tag says so, and
     /// so does the title of one published under the usual tag as a beta; null for a tag that is not a Windows 11-look
@@ -64,10 +68,11 @@ public static partial class Updates
                 }
             DateTime? published = r.TryGetProperty("published_at", out var p) && DateTime.TryParse(p.GetString(), null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) ? d : null;
             list.Add(new Release(tag, run, $"v{run:000}", beta, published, size,
-                r.TryGetProperty("html_url", out var hu) ? hu.GetString() ?? "" : "", r.TryGetProperty("body", out var b) ? b.GetString() : null, setup));
+                r.TryGetProperty("html_url", out var hu) ? hu.GetString() ?? "" : "", r.TryGetProperty("body", out var b) ? b.GetString() : null, setup, IsCanary(tag)));
         }
         // (newest first; of a run's two, the usual release before the beta — and only it kept)
-        list.Sort((a, b) => a.Run != b.Run ? b.Run.CompareTo(a.Run) : a.Beta.CompareTo(b.Beta));
+        // (0.3.121: of a run's canary and its beta or usual release, the canary last — the one kept the more public)
+        list.Sort((a, b) => a.Run != b.Run ? b.Run.CompareTo(a.Run) : a.Canary != b.Canary ? a.Canary.CompareTo(b.Canary) : a.Beta.CompareTo(b.Beta));
         return list.Where((r, i) => i == 0 || list[i - 1].Run != r.Run).ToList();
     }
 
@@ -82,9 +87,10 @@ public static partial class Updates
     /// an older version) until a usual release newer than it comes. Critical when it, or one it may take between this
     /// copy and it, is a Critical Update: a usual release's reaches every copy, a beta's only the copies taking betas.
     /// </summary>
-    internal static Choice Choose(IEnumerable<Release> published, int currentRun, bool betas)
+    internal static Choice Choose(IEnumerable<Release> published, int currentRun, bool betas, bool canaries = false)
     {
-        var mine = published.Where(r => r.Run > currentRun && (betas || !r.Beta)).ToList();
+        // (0.3.121) the canaries only for a copy with Get canary updates on (Developer)
+        var mine = published.Where(r => r.Run > currentRun && (betas || !r.Beta) && (canaries || !r.Canary)).ToList();
         var newest = mine.OrderByDescending(r => r.Run).ThenBy(r => r.Beta).FirstOrDefault();
         return new Choice(newest, mine.Any(r => r.Critical));
     }
@@ -103,8 +109,9 @@ public static partial class Updates
     /// (<c>newest</c>), and with Get beta updates on (<paramref name="betas"/>) the newest of all, a beta's too
     /// (<c>newestBeta</c>). 0 when it names none, or the feed is not as it should be.
     /// </summary>
-    internal static int NewestRun(JsonElement feed, bool betas) =>
-        betas ? Math.Max(FeedRun(feed, "newest"), FeedRun(feed, "newestBeta")) : FeedRun(feed, "newest");
+    internal static int NewestRun(JsonElement feed, bool betas, bool canaries = false) =>
+        Math.Max(betas ? Math.Max(FeedRun(feed, "newest"), FeedRun(feed, "newestBeta")) : FeedRun(feed, "newest"),
+                 canaries ? FeedRun(feed, "newestCanary") : 0);
 
     private static int FeedRun(JsonElement feed, string name) =>
         feed.ValueKind == JsonValueKind.Object && feed.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var run) ? run : 0;

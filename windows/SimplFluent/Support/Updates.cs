@@ -43,7 +43,7 @@ public static partial class Updates
     /// <summary>A file a version was published with: where it downloads from, its size, its SHA-256 when GitHub gives it.</summary>
     public sealed record Asset(string Url, long Size, string? Sha256);
 
-    public sealed record Release(string Tag, int Run, string Version, bool Beta, DateTime? Published, long Size, string Url, string? Notes, Asset? Setup)
+    public sealed record Release(string Tag, int Run, string Version, bool Beta, DateTime? Published, long Size, string Url, string? Notes, Asset? Setup, bool Canary = false)
     {
         /// <summary>A Critical Update: its notes carry the mark (<see cref="CriticalMark"/>).</summary>
         public bool Critical => Notes?.Contains(CriticalMark, StringComparison.Ordinal) == true;
@@ -163,6 +163,10 @@ public static partial class Updates
     /// is made all the same, but nothing found installs by itself — except a Critical Update, which nothing holds back.
     /// </summary>
     public static bool Paused { get => Prefs.Bool("updates:paused"); set { Prefs.Set("updates:paused", value ? true : null); Changed?.Invoke(); } }
+    /// <summary>(0.3.121) Get canary updates, found only in the Developer window: the canaries (windows-fluent-canary-v&lt;run&gt;),
+    /// builds published before the betas, taken too. Turned off, a copy on a canary stays on it until a newer version
+    /// comes (a version is never taken back by this switch).</summary>
+    public static bool Canary { get => Prefs.Bool("updates:canary"); set { Prefs.Set("updates:canary", value ? true : null); Changed?.Invoke(); _ = Check(); } }
 
     public static DateTime? LastCheck
     {
@@ -414,7 +418,7 @@ public static partial class Updates
             var critical = CriticalRun(doc.RootElement, true);
             // (0.3.89: any version newer than this copy, not a Critical Update alone — but not the one already found,
             //  nor, a Critical Update aside, one an earlier version put back stays below)
-            var run = Math.Max(critical, NewestRun(doc.RootElement, true));
+            var run = Math.Max(critical, NewestRun(doc.RootElement, true, Canary));
             if (run <= CurrentRun || run == lookedFor || Found?.Run >= run || restarting || checking) return;
             if (run != critical && StayingFrom is { } back && run <= back) return;
             lookedFor = run;
@@ -456,7 +460,7 @@ public static partial class Updates
             // (an update that began going in meanwhile is left to finish)
             if (restarting) { checking = false; return; }
             // (0.3.103: the newest of all, a beta or not — no copy is left on the last usual release while betas go on)
-            var (newest, critical) = Choose(list, CurrentRun, true);
+            var (newest, critical) = Choose(list, CurrentRun, true, Canary);
             if (newest != null)
             {
                 // (the same version downloaded already: ready to go in as it was)

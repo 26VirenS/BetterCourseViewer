@@ -24,6 +24,26 @@ public class UpdatesTests
             "Release notes." + (critical ? "\n" + Updates.CriticalMark : ""),
             new Updates.Asset($"{Page}/download/{tag}/{Updates.SetupName}", 60 << 20, null));
 
+    /// <summary>(0.3.121) A canary, under its own tag.</summary>
+    private static Updates.Release Canary(int run) => Make($"windows-fluent-canary-v{run:000}", run, true, false) with { Canary = true };
+
+    [Fact]
+    public void CanariesOnlyWithGetCanaryUpdatesOn()
+    {
+        var published = new[] { Canary(112), Beta(110), Stable(106) };
+        // (off, as every copy is: the canary passed over for the newest beta)
+        Assert.Equal("windows-fluent-beta-v110", Updates.Choose(published, 100, betas: true).Found?.Tag);
+        // (on: the canary)
+        Assert.Equal("windows-fluent-canary-v112", Updates.Choose(published, 100, betas: true, canaries: true).Found?.Tag);
+        // (on a canary with the switch off: it stays, until something newer than it comes)
+        Assert.Null(Updates.Choose(published, 112, betas: true).Found);
+        Assert.Equal("windows-fluent-v114", Updates.Choose(new[] { Stable(114), Canary(112) }, 112, betas: true).Found?.Tag);
+        // (the tag read as a canary's, and a pre-release's)
+        Assert.True(Updates.IsCanary("windows-fluent-canary-v112"));
+        Assert.False(Updates.IsCanary("windows-fluent-beta-v110"));
+        Assert.Equal((112, true), Updates.Read("windows-fluent-canary-v112", "Simpl for Windows 0.3.121 canary"));
+    }
+
     [Fact]
     public void AStableCopyIsNeverOfferedABeta()
     {

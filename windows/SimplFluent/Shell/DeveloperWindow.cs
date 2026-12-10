@@ -792,6 +792,10 @@ public sealed class DeveloperWindow : FluentWindow
         var paused = new ToggleSwitch { IsChecked = Updates.Paused };
         paused.Checked += (_, _) => Updates.Paused = true;
         paused.Unchecked += (_, _) => Updates.Paused = false;
+        // (0.3.121) the canary channel, found here and nowhere else
+        var canary = new ToggleSwitch { IsChecked = Updates.Canary };
+        canary.Checked += (_, _) => Updates.Canary = true;
+        canary.Unchecked += (_, _) => Updates.Canary = false;
 
         // (0.3.83) an update played through, as from any earlier version (Support/UpdateRehearsal.cs)
         var older = WhatsNew.Older();
@@ -839,6 +843,7 @@ public sealed class DeveloperWindow : FluentWindow
             K.SectionHeader("Channel"),
             K.Group(
                 K.Row(SymbolRegular.Beaker24, "Betas", "Every copy takes the newest version, a beta or not (0.3.103).", Value(Updates.WaitingText)),
+                K.Row(SymbolRegular.Flash24, "Get canary updates", "Builds published before the betas, as soon as they are made. They may not work. Turned off, Simpl stays on a canary until a newer version.", canary),
                 K.Row(SymbolRegular.Pause24, "Pause updates", "Looked for all the same, but nothing installs by itself (a critical update still does).", paused),
                 K.Row(SymbolRegular.ArrowDownload24, "Look now", Updates.Off ? "A development run never updates." : null, K.Button("Check for updates", () => _ = Updates.Check()))),
             K.SectionHeader("Simulate an update"),
