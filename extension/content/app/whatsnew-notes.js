@@ -30,6 +30,9 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.164', date: '2026-12-10', notes: [
+      { kind: 'improved', title: 'No Training Courses', body: 'Select all leaves out courses with “training” in the name.', icon: P.list },
+    ] },
     { version: '2.99.163', date: '2026-12-09', notes: [
       { kind: 'fixed', title: 'Solid Previews', body: 'Previews in Safari no longer show the page through.', icon: P.check },
     ] },
