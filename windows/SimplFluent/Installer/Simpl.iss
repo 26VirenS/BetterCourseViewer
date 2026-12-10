@@ -1,5 +1,7 @@
-; Simpl for Windows (windows/SimplFluent), installed: Simpl-Setup.exe, made with Inno Setup 6 (7 reads it too) by CI
-; right after `dotnet publish`, from the published folder (.github/workflows/windows-fluent.yml).
+; Simpl for Windows (windows/SimplFluent), installed: made with Inno Setup 6 (7 reads it too) by CI right after `dotnet
+; publish`, from the published folder (.github/workflows/windows-fluent.yml), as Simpl-Install.exe -- (0.3.117) carried
+; inside Simpl-Setup.exe (windows/SetupFront), the window a student sees, which runs it silently; started with any
+; arguments, as Simpl's own updates start it, Simpl-Setup.exe is this installer, arguments and exit code alike.
 ;
 ; Easy on the student: installed for them alone, in %LOCALAPPDATA%\Programs\Simpl, so no administrator's permission is
 ; asked; no welcome page and one question (a desktop shortcut too?), then the last page with Open Simpl ticked. A Start
@@ -33,6 +35,9 @@
 #endif
 #ifndef OutputDir
   #define OutputDir "..\..\..\dist"
+#endif
+#ifndef OutputName
+  #define OutputName "Simpl-Setup"
 #endif
 
 ; The names Simpl itself uses (Program.cs: AppIdentity and Instance) -- the same on both sides, always.
@@ -98,7 +103,7 @@ UninstallDisplayName=Simpl
 UninstallDisplayIcon={app}\Simpl.exe
 
 OutputDir={#OutputDir}
-OutputBaseFilename=Simpl-Setup
+OutputBaseFilename={#OutputName}
 Compression=lzma2/max
 SolidCompression=yes
 ; (as small, made on four cores at once: CI makes it in about a third of the time)

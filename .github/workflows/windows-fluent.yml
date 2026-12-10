@@ -25,6 +25,7 @@ on:
     paths:
       - 'windows/SimplFluent/**'
       - 'windows/SimplFluent.Tests/**'
+      - 'windows/SetupFront/**' # (Simpl-Setup.exe's window, 0.3.117)
       # (what the app carries beside it: the extension the engine runs, the bridge and the sign-in reader)
       - 'extension/**'
       - 'ios/SimplCourses/Web/bridge.js'
@@ -2206,16 +2207,31 @@ jobs:
           if ($env:SIGNTOOL) {
             $sign = @('/DSign', ('/Ssimpl=$q' + $env:SIGNTOOL + '$q sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib $q' + $env:SIGN_DLIB + '$q /dmdf $q' + $env:SIGN_METADATA + '$q $f'))
           }
-          & $iscc @sign "/DAppVersion=$version" "/DAppDisplayVersion=$display" "/DSourceDir=$PWD\dist\Simpl" "/DOutputDir=$PWD\dist" windows\SimplFluent\Installer\Simpl.iss
+          # (0.3.117) the installer itself as Simpl-Install.exe, carried inside Simpl-Setup.exe -- the window a student sees
+          # (windows/SetupFront), which runs it silently, and is it whenever it is started with arguments
+          & $iscc @sign "/DAppVersion=$version" "/DAppDisplayVersion=$display" "/DSourceDir=$PWD\dist\Simpl" "/DOutputDir=$PWD\dist" "/DOutputName=Simpl-Install" windows\SimplFluent\Installer\Simpl.iss
           if ($LASTEXITCODE -ne 0) { Write-Host "::error::ISCC failed ($LASTEXITCODE)"; exit 1 }
-          if (-not (Test-Path dist/Simpl-Setup.exe)) { Write-Host "::error::ISCC made no dist/Simpl-Setup.exe"; exit 1 }
+          if (-not (Test-Path dist/Simpl-Install.exe)) { Write-Host "::error::ISCC made no dist/Simpl-Install.exe"; exit 1 }
+          # the window: Win32, Direct2D and DirectWrite, the C++ runtime built in (nothing to install first), Simpl's
+          # files counted for its progress line
+          $files = @(Get-ChildItem dist/Simpl -Recurse -File).Count
+          cmake -S windows/SetupFront -B build-setup -A x64 "-DSIMPL_INNER=$PWD\dist\Simpl-Install.exe" "-DSIMPL_FILE_COUNT=$files" "-DSIMPL_VERSION=$version" "-DSIMPL_DISPLAY_VERSION=$display"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::the setup window's CMake failed ($LASTEXITCODE)"; exit 1 }
+          cmake --build build-setup --config Release
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::the setup window did not build ($LASTEXITCODE)"; exit 1 }
+          Copy-Item build-setup\Release\Simpl-Setup.exe dist\Simpl-Setup.exe -Force
+          Remove-Item dist\Simpl-Install.exe   # (it is inside Simpl-Setup.exe now; never published on its own)
+          if ($env:SIGNTOOL) {
+            & $env:SIGNTOOL sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib $env:SIGN_DLIB /dmdf $env:SIGN_METADATA dist\Simpl-Setup.exe
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error::signing Simpl-Setup.exe failed ($LASTEXITCODE)"; exit 1 }
+          }
           if ($env:SIGNTOOL) {
             $sig = Get-AuthenticodeSignature dist/Simpl-Setup.exe
             if ($sig.Status -ne 'Valid') { Write-Host "::error::Simpl-Setup.exe is not signed ($($sig.Status))"; exit 1 }
             Write-Host "Simpl-Setup.exe signed by $($sig.SignerCertificate.Subject)"
           }
           $size = [math]::Round((Get-Item dist/Simpl-Setup.exe).Length / 1MB, 1)
-          Write-Host "Simpl-Setup.exe, version $version ($display): $size MB"
+          Write-Host "Simpl-Setup.exe, version $version ($display): $size MB ($files files of Simpl's inside)"
       - uses: actions/upload-artifact@v4
         with:
           name: release-setup
@@ -2505,6 +2521,60 @@ jobs:
           Keep-Logs
           Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue
           Write-Host "Uninstall Simpl, from Simpl itself: it quit, its uninstaller took the program, its shortcut and its entry away, and what Simpl keeps was kept"
+
+          # 7. (0.3.117) the window a student opens: Simpl-Setup.exe with no arguments -- up at once, pictured, Install
+          #    pressed (SIMPL_SETUP_TEST=install: as a student would, 1.5 s after it is up), Simpl installed where it goes
+          #    for a student and opened by it, then the window gone by itself; then uninstalled again
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public static class SetupShot {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+          }
+          "@
+          # (PrintWindow's whole content, PW_RENDERFULLCONTENT: what Direct2D drew, whatever the desktop shows)
+          function Save-SetupShot($hwnd, $path) {
+            $r = New-Object SetupShot+RECT
+            [void][SetupShot]::GetWindowRect($hwnd, [ref]$r)
+            $bmp = New-Object System.Drawing.Bitmap ([Math]::Max(1, $r.Right - $r.Left)), ([Math]::Max(1, $r.Bottom - $r.Top))
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            [void][SetupShot]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+          }
+          $studentDir = Join-Path $env:LOCALAPPDATA 'Programs\Simpl'
+          $studentExe = Join-Path $studentDir 'Simpl.exe'
+          $env:SIMPL_SETUP_TEST = 'install'
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          $front = Start-Process -FilePath dist\Simpl-Setup.exe -PassThru
+          $null = $front.Handle
+          while ($front.MainWindowHandle -eq 0 -and -not $front.HasExited -and $clock.ElapsedMilliseconds -lt 15000) { Start-Sleep -Milliseconds 25; $front.Refresh() }
+          $upIn = $clock.ElapsedMilliseconds
+          Remove-Item Env:SIMPL_SETUP_TEST
+          if ($front.MainWindowHandle -eq 0) { Fail "Simpl-Setup.exe showed no window in 15 s" }
+          if ($front.MainWindowTitle -ne 'Simpl Setup') { Fail "Simpl-Setup.exe's window is called '$($front.MainWindowTitle)', not Simpl Setup" }
+          Write-Host "Simpl-Setup.exe's window was up $upIn ms after it was started"
+          if ($upIn -gt 3000) { Write-Host "::warning::Simpl-Setup.exe took $upIn ms to show its window" }
+          Start-Sleep -Milliseconds 500
+          Save-SetupShot $front.MainWindowHandle 'shots/setup-window.png'
+          Start-Sleep -Milliseconds 1800   # (Install pressed at 1.5 s: the line moving)
+          if (-not $front.HasExited) { Save-SetupShot $front.MainWindowHandle 'shots/setup-window-installing.png' }
+          if (-not $front.WaitForExit(300000)) { Fail "Simpl-Setup.exe was still open five minutes after Install" }
+          if ($front.ExitCode -ne 0) { Fail "Simpl-Setup.exe (its window) ended with $($front.ExitCode)" }
+          if (-not (Test-Path $studentExe)) { Fail "Simpl-Setup.exe's Install put no Simpl.exe in $studentDir" }
+          if (-not (Test-Path $entry)) { Fail "Simpl is not in Settings > Apps after Simpl-Setup.exe's Install" }
+          if (-not (Test-Path $startMenu)) { Fail "Simpl-Setup.exe's Install made no Start menu shortcut" }
+          $until = (Get-Date).AddSeconds(30)
+          while (-not (Get-Process Simpl -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -eq $studentExe } catch { $false } }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+          if (-not (Get-Process Simpl -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -eq $studentExe } catch { $false } })) { Fail "Simpl-Setup.exe did not open Simpl once it was installed" }
+          Write-Host "Simpl-Setup.exe, opened as a student opens it: up in $upIn ms, Simpl installed in $studentDir and opened, the window gone ($([math]::Round($clock.Elapsed.TotalSeconds)) s in all)"
+          $u = Start-Process -FilePath (Join-Path $studentDir 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($u.ExitCode -ne 0) { Fail "the uninstaller, after Simpl-Setup.exe's Install, exited with $($u.ExitCode)" }
+          Get-Process Simpl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         if: always()
         with:
