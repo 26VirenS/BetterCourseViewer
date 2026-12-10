@@ -254,13 +254,14 @@ public sealed partial class AppShell
     {
         shownLeaf = to;
         to.Root.Visibility = Visibility.Visible;
-        // (any other page still up — one that waited for its answer and was passed by — folds away at once)
-        foreach (var l in leaves.Values)
-            if (l != to && l != from && l.PreparedAt == 0 && l.Root.Visibility != Visibility.Collapsed) Away(l);
+        // (any other page still up — one that waited for its answer and was passed by — folds away at once; one built
+        //  ahead stays laid out, unseen)
+        Tidy(to, from);
         if (move == Move.None || from == null || HasWindow(to.Root) || HasWindow(from.Root))
         {
             Rest(to);
             if (from != null && from != to) Away(from);
+            Tidy(to, null);
             FadeHeader(false);
             return;
         }
@@ -285,7 +286,7 @@ public sealed partial class AppShell
         var ms = Motion.Page;
         Motion.To(to.Root, UIElement.OpacityProperty, 1, ms, Motion.Out);
         Motion.To(to.Shift, TranslateTransform.XProperty, 0, ms, Motion.Out);
-        Motion.To(to.Shift, TranslateTransform.YProperty, 0, ms, Motion.Out, 0, () => { if (to.Turn == mine) Rest(to); });
+        Motion.To(to.Shift, TranslateTransform.YProperty, 0, ms, Motion.Out, 0, () => { if (to.Turn == mine) { Rest(to); Tidy(to, null); } });
         // (the page going fades quicker than the one coming arrives, so the two are never both half there for long)
         Motion.To(from.Root, UIElement.OpacityProperty, 0, ms * 0.6, Motion.Out);
         Motion.To(from.Shift, TranslateTransform.XProperty, outX, ms, Motion.Out, 0, () =>
@@ -295,6 +296,31 @@ public sealed partial class AppShell
             Trim();
         });
         FadeHeader(true);
+    }
+
+    /// <summary>
+    /// (0.3.118) Only the page on show drawn: every other page in the deck not in a move (<paramref name="also"/>, the one
+    /// going) is put away — one built ahead kept laid out but unseen (Hidden, under the rest), any other folded away. The
+    /// pages are clear, the window's backdrop under them, so one left drawn showed through the page on show: 0.3.76 to
+    /// 0.3.117 built the main pages ahead and left each of them drawn, the Dashboard under Grades, To Do and Notifications
+    /// for seconds at a time.
+    /// </summary>
+    private void Tidy(Leaf shown, Leaf? also)
+    {
+        foreach (var l in leaves.Values)
+        {
+            if (l == shown || l == also || l.Turn != 0 || l.Root.Visibility != Visibility.Visible) continue;
+            if (l.PreparedAt != 0) Unseen(l);
+            else Away(l);
+        }
+    }
+
+    /// <summary>A page built ahead: laid out at the next pass, never drawn until it is shown.</summary>
+    private static void Unseen(Leaf l)
+    {
+        Still(l);
+        l.Root.Visibility = Visibility.Hidden;
+        Panel.SetZIndex(l.Root, -1);
     }
 
     /// <summary>No move left on a page: shown as it stands.</summary>
@@ -516,12 +542,9 @@ public sealed partial class AppShell
             if (!s.Ready) s.RenderNow();
             if (s.Placeholder) return;
             var leaf = Mount(s);
-            if (leaf.Turn == 0 && leaf.Root.Visibility != Visibility.Visible)
-            {
-                // (laid out at the next pass, never drawn until it is shown)
-                leaf.Root.Visibility = Visibility.Hidden;
-                Panel.SetZIndex(leaf.Root, -1);
-            }
+            // (laid out at the next pass, never drawn until it is shown — 0.3.118: whatever it was, a page just mounted
+            //  being Visible as every new one is; only the page on show and one in a move are left as they are)
+            if (leaf != shownLeaf && leaf.Turn == 0) Unseen(leaf);
             leaf.PreparedAt = Environment.TickCount64;
             SweepPreparedSoon();
         }
