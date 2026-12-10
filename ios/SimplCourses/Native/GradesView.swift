@@ -344,7 +344,15 @@ struct CourseGradesView: View {
     private func header(_ d: CourseGradesData) -> some View {
         let color = Color(hex: d.color)
         let rings = NestedRings.bands(total: d.total, color: whatIf ? .orange : color, groups: d.groups.map { (pct: $0.pct, color: $0.color) }, limit: 4)
-        let legend = Array(d.groups.filter { $0.pct != nil }.prefix(rings.count - 1))
+        // (build 83, 2.99.165) every group, in the course's own order, as Canvas's own table lists them — not only the ones with a
+        // ring (three or four with graded work): a group with no ring has its own colour's dot, or a hollow one while
+        // nothing in it is graded
+        let ringed = Array(d.groups.filter { $0.pct != nil }.prefix(rings.count - 1)).map(\.id)
+        let legend = d.groups
+        let dot: (CGGroup) -> Color = { g in
+            if let i = ringed.firstIndex(of: g.id), i + 1 < rings.count { return rings[i + 1].color }
+            return g.color.map { Color(hex: $0) } ?? .secondary
+        }
         return VStack(alignment: .leading, spacing: 14) {
             // (iPhone 1.8) the ring and the total side by side at the phone's size; in a wide screen's narrower column,
             // a smaller ring and total, so the total is never cut short
@@ -357,24 +365,30 @@ struct CourseGradesView: View {
             // has no room for all three
             if !legend.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(legend.enumerated()), id: \.offset) { i, g in
+                    ForEach(legend) { g in
                         let weight = g.weightText.flatMap { $0.isEmpty ? nil : $0 }
+                        let scored = g.pct != nil
+                        let mark = Group {
+                            if scored { Circle().fill(dot(g)) } else { Circle().strokeBorder(Color.secondary.opacity(0.6), lineWidth: 1.5) }
+                        }.frame(width: 9, height: 9)
+                        let value = Text(g.value ?? "—").font(.subheadline.weight(scored ? .semibold : .regular).monospacedDigit())
+                            .foregroundStyle(scored ? Color.primary : Color.secondary)
                         ViewThatFits(in: .horizontal) {
                             HStack(spacing: 8) {
-                                Circle().fill(rings[i + 1].color).frame(width: 9, height: 9)
+                                mark
                                 Text(g.name).font(.subheadline).lineLimit(1)
                                 Spacer(minLength: 6)
                                 if let weight { Text(weight).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-                                Text(g.value ?? "—").font(.subheadline.weight(.semibold).monospacedDigit())
+                                value
                             }
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Circle().fill(rings[i + 1].color).frame(width: 9, height: 9)
+                                mark
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(g.name).font(.subheadline).lineLimit(2)
                                     if let weight { Text(weight).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                                 }
                                 Spacer(minLength: 6)
-                                Text(g.value ?? "—").font(.subheadline.weight(.semibold).monospacedDigit())
+                                value
                             }
                         }
                     }

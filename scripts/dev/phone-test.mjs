@@ -522,6 +522,9 @@ try {
   await page.click('.bcv-ph-gcard:nth-child(1) .bcv-ph-gcard__hd');
   check(await eventually(async () => (await page.$$('.bcv-ph-gcard.is-open')).length === 1 && (await page.$$('.bcv-ph-gcard.is-open .bcv-ph-ring__cat')).length > 0 && (await page.$$('.bcv-ph-gcard.is-open .bcv-ph-cat')).length > 0 && (await page.$$('.bcv-ph-gcard.is-open .bcv-ph-target__btn')).length > 3), 'tapping a card opens its category rings, the breakdown and the target picker');
   await shot('04b-grades-open');
+  // (2.99.165) every assignment group is listed, as Canvas's own table lists them — not only the first four graded ones
+  const catsAll = await page.evaluate(async () => { const card = document.querySelector('.bcv-ph-gcard.is-open'); const gs = await fetch(`/api/v1/courses/${card.dataset.course}/assignment_groups?per_page=50`).then((r) => r.text()).then((t) => JSON.parse(t.replace(/^while\(1\);/, ""))); return { shown: card.querySelectorAll('.bcv-ph-cat').length, groups: gs.length, none: card.querySelectorAll('.bcv-ph-cat--none').length }; });
+  check(catsAll.shown === catsAll.groups && catsAll.groups > 0, `the open card lists every assignment group, graded or not: ${JSON.stringify(catsAll)}`);
   await page.click('.bcv-ph-gcard:nth-child(2) .bcv-ph-gcard__hd');
   check(await eventually(async () => (await page.$$('.bcv-ph-gcard.is-open')).length === 1 && (await page.$eval('.bcv-ph-gcard:nth-child(2)', (e) => e.classList.contains('is-open')))), 'opening another card folds the first (one open at a time)');
   const targetBefore = await page.$eval('.bcv-ph-gcard.is-open .bcv-ph-target__btn.is-on', (e) => e.textContent).catch(() => null);

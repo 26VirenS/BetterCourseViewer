@@ -1284,7 +1284,9 @@
     function card(r, i) {
       const c = r.c;
       const open = expanded === c.id;
-      const cats = gmFor(c).legend;
+      // (2.99.165) every group, as Canvas's own table lists them: the graded ones, then those with nothing graded yet
+      const gmc = gmFor(c);
+      const cats = [...(gmc.legend || []), ...(gmc.ungraded || []).map((u) => ({ id: u.id, label: u.name, weightText: u.weightText ? `${u.weightText} of grade` : '', value: 'ungraded', pct: null, color: null }))];
       const ring = h('span', { class: 'bcv-ph-ring' }, [ringSvg(r, entered ? null : Math.min(i * 70, 320)), ...(open ? catRings(cats) : [])]);
       const head = h('button', { type: 'button', class: 'bcv-ph-gcard__hd', 'aria-expanded': open ? 'true' : 'false', onclick: () => { expanded = open ? null : c.id; drawList(); } }, [
         ring,
@@ -1305,13 +1307,13 @@
         const defIdx = r.scored ? r.S.indexOf(G.letterFor(r.pct, r.S)) : -1;
         const idx = G.snapIdx ? G.snapIdx(r.S, curIdx >= 0 ? curIdx : defIdx) : curIdx >= 0 ? curIdx : defIdx;
         const more = U.el('bcv-ph-gcard__more', [
-          cats.length ? U.el('bcv-ph-cats', cats.slice(0, 4).map((ct) => U.el('bcv-ph-cat', [
-            h('span', { class: 'bcv-ph-cat__dot', style: { background: ct.color } }),
+          cats.length ? U.el('bcv-ph-cats', cats.map((ct) => U.el(`bcv-ph-cat${ct.pct === null ? ' bcv-ph-cat--none' : ''}`, [
+            h('span', { class: 'bcv-ph-cat__dot', style: ct.color ? { background: ct.color } : null }),
             U.el('bcv-ph-cat__body', [
               U.el('bcv-ph-cat__line', [U.text('bcv-ph-cat__name bcv-ellip', ct.label, 'span'), U.text('bcv-ph-cat__w', ct.weightText || '', 'span'), U.text('bcv-ph-cat__pct', ct.value, 'span')]),
               h('span', { class: 'bcv-ph-cat__bar' }, h('span', { class: 'bcv-work__fill--grow', style: { width: `${Math.max(0, Math.min(100, ct.pct ?? 0))}%`, background: ct.color } })),
             ]),
-          ]))) : U.text('bcv-ph-load__none', 'No graded groups yet.'),
+          ]))) : U.text('bcv-ph-load__none', 'No assignment groups.'),
           whatIf ? U.el('bcv-ph-whatif__row', [
             U.text('bcv-ph-whatif__k', 'What-if score', 'span'),
             h('input', { class: 'bcv-input bcv-ph-whatif__in', type: 'number', min: '0', max: '100', step: '0.1', inputmode: 'decimal', placeholder: r.scored ? String(r.pct) : '—', value: Number.isFinite(whatIfVals[c.id]) ? String(whatIfVals[c.id]) : '', 'aria-label': `What-if score for ${c.shortName || c.name}`, onchange: (e) => { const v = Number(e.target.value); if (e.target.value === '' || !Number.isFinite(v)) delete whatIfVals[c.id]; else whatIfVals[c.id] = Math.max(0, Math.min(100, v)); paintHero(); drawList(); } }),
