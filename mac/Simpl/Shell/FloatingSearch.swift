@@ -217,27 +217,27 @@ struct FloatingSearchOverlay: View {
             removal: .modifier(active: Materialise(scale: 0.98, lift: -4, blur: 0, opacity: 0), identity: Materialise()))
     }
 
+    /// (1.3.241) As macOS 26's Spotlight: the field a pill of glass of its own, the results a rounded card of glass
+    /// under it with a gap between — each row a plain icon, its name and the keys that open it.
     private func panel(maxHeight: CGFloat) -> some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 10) {
             field
+                .glassCapsule()
+                .shadow(color: .black.opacity(0.2), radius: 24, y: 10)
             if !palette.sections.isEmpty {
-                Divider().opacity(0.6)
                 results(maxHeight: maxHeight)
-                footer
+                    .glassCard(radius: 26)
+                    .shadow(color: .black.opacity(0.18), radius: 26, y: 12)
+                    .transition(.opacity.combined(with: .offset(y: -6)))
             }
         }
         // (the results coming and going with the panel's height, not in a jump)
         .animation(reduceMotion ? nil : FloatingSearch.resize, value: palette.sections.isEmpty)
-        .glassCard(radius: 22)
-        .shadow(color: .black.opacity(0.22), radius: 30, y: 14)
         .onAppear { DispatchQueue.main.async { focused = true } }
     }
 
     private var field: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(.secondary)
+        HStack(spacing: 12) {
             if let s = palette.scope {
                 HStack(spacing: 5) {
                     Image(systemName: s.symbol)
@@ -259,7 +259,7 @@ struct FloatingSearchOverlay: View {
             }
             TextField(palette.scope.map { "Search \($0.title.lowercased())" } ?? "Search or type /", text: $engine.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 21))
+                .font(.system(size: 26))
                 .focused($focused)
                 .onSubmit { run(chosenRow) }
                 .onKeyPress(.downArrow) { move(1); return .handled }
@@ -287,14 +287,30 @@ struct FloatingSearchOverlay: View {
                     engine.query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 17))
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
                 .help("Clear")
             }
+            // (Spotlight's microphone: the Mac's own dictation, into the field)
+            Button {
+                focused = true
+                DispatchQueue.main.async { NSApp.sendAction(Selector(("startDictation:")), to: nil, from: nil) }
+            } label: {
+                Image(systemName: "mic")
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Dictate")
+            .accessibilityLabel("Dictate")
         }
-        .padding(.horizontal, 18)
-        .frame(height: 58)
+        .padding(.leading, 28)
+        .padding(.trailing, 20)
+        .frame(height: 68)
     }
 
     private func results(maxHeight: CGFloat) -> some View {
@@ -305,7 +321,7 @@ struct FloatingSearchOverlay: View {
                         sectionView(section)
                     }
                 }
-                .padding(8)
+                .padding(10)
                 // (sections answering later — the school's, after a pause in the typing — fade in where they go)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: palette.sections.map(\.title))
             }
@@ -320,12 +336,14 @@ struct FloatingSearchOverlay: View {
 
     private func sectionView(_ section: PaletteSection) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(section.title)
-                .font(.sFootnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-                .padding(.bottom, 2)
+            if Self.headed(section) {
+                Text(section.title)
+                    .font(.sFootnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 10)
+                    .padding(.bottom, 2)
+            }
             ForEach(section.items) { item in
                 row(item)
                     .id(item.id)
@@ -334,17 +352,22 @@ struct FloatingSearchOverlay: View {
         .transition(.opacity)
     }
 
+    /// (1.3.241) The four kinds before anything is typed are a list of their own, as Spotlight's: no heading over them.
+    private static func headed(_ section: PaletteSection) -> Bool {
+        !section.items.allSatisfy { $0.id.hasPrefix("scope.") }
+    }
+
     private func row(_ item: PaletteItem) -> some View {
         let on = chosenRow?.id == item.id
         let live = item.action != .nothing
-        return HStack(spacing: 12) {
+        return HStack(spacing: 16) {
             Image(systemName: item.symbol)
-                .font(.sCallout.weight(.semibold))
-                .foregroundStyle(item.color.map { Color(hex: $0) } ?? Theme.accent)
-                .frame(width: 26)
+                .font(.system(size: 19, weight: .regular))
+                .foregroundStyle(item.color.map { Color(hex: $0) } ?? Color.primary)
+                .frame(width: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
-                    .font(.sBody.weight(on ? .medium : .regular))
+                    .font(.system(size: 16, weight: on ? .medium : .regular))
                     .lineLimit(1)
                 if let sub = item.sub, !sub.isEmpty {
                     Text(sub)
@@ -356,14 +379,14 @@ struct FloatingSearchOverlay: View {
             Spacer(minLength: 12)
             if let t = item.trailing, !t.isEmpty {
                 Text(t)
-                    .font(.sFootnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 15).monospacedDigit())
+                    .foregroundStyle(.tertiary)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 14)
+        .padding(.vertical, (item.sub ?? "").isEmpty ? 10 : 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(on ? Theme.accent.opacity(0.16) : .clear))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Color.primary.opacity(0.09) : .clear))
         .contentShape(Rectangle())
         .opacity(live ? 1 : 0.75)
         .onHover { inside in
@@ -379,32 +402,12 @@ struct FloatingSearchOverlay: View {
     /// The list's own height: each heading and row as it is drawn (a row with a line under its title, taller), so the
     /// panel is as tall as its results, up to the most the window allows.
     private var listHeight: CGFloat {
-        var h: CGFloat = 16
+        var h: CGFloat = 20
         for s in palette.sections {
-            h += 30
-            for it in s.items { h += (it.sub ?? "").isEmpty ? 34 : 48 }
+            if Self.headed(s) { h += 30 }
+            for it in s.items { h += ((it.sub ?? "").isEmpty ? 42 : 50) + 2 }
         }
         return h
-    }
-
-    private var footer: some View {
-        HStack(spacing: 14) {
-            Text("↑↓ to choose")
-            Text("↩ to open")
-            if completes { Text("⇥ to complete") }
-            Spacer()
-            Text("esc to close")
-        }
-        .font(.sFootnote)
-        .foregroundStyle(.tertiary)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 8)
-    }
-
-    /// The row chosen completes a command (Tab).
-    private var completes: Bool {
-        if case .fill = chosenRow?.action { return true }
-        return false
     }
 
     private var chosenRow: PaletteItem? {

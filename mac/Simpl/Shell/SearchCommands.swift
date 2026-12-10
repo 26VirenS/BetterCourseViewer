@@ -265,7 +265,7 @@ final class SearchPalette: ObservableObject {
     private func emptySections(_ engine: Engine) -> (sections: [PaletteSection], job: Job?) {
         guard let scope else {
             let rows = SearchScope.allCases.map { k in
-                PaletteItem(id: "scope.\(k.rawValue)", title: k.title, sub: k.hint, symbol: k.symbol, trailing: k.key, action: .scope(k.rawValue))
+                PaletteItem(id: "scope.\(k.rawValue)", title: k.title, sub: nil, symbol: k.symbol, trailing: k.key, action: .scope(k.rawValue))
             }
             return ([PaletteSection(title: "Search In", items: rows)], nil)
         }
