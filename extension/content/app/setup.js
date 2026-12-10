@@ -280,9 +280,12 @@
     const draw = () => {
       const list = st.courses;
       const count = h('span', { text: `${st.favs.size} of ${list.length} selected` });
-      const allBtn = h('button', { type: 'button', class: 'linkbtn', id: 'selectAll', text: st.favs.size === list.length ? 'Clear all' : 'Select all', onclick: () => {
-        const all = st.favs.size === list.length;
-        st.favs = new Set(all ? [] : list.map((c) => c.id));
+      // (2.99.164) Select all leaves the training courses out ("Canvas Student Training"): one can still be ticked by hand
+      const every = store.isTraining ? list.filter((c) => !store.isTraining(c)) : list;
+      const pickable = every.length ? every : list;
+      const allOn = () => pickable.every((c) => st.favs.has(c.id));
+      const allBtn = h('button', { type: 'button', class: 'linkbtn', id: 'selectAll', text: allOn() ? 'Clear all' : 'Select all', onclick: () => {
+        st.favs = new Set(allOn() ? [] : pickable.map((c) => c.id));
         draw();
       } });
       const rows = h('div', { class: 'rows mscroll' }, list.map((c) => {
@@ -301,7 +304,7 @@
           row.classList.toggle('is-on', now);
           row.setAttribute('aria-checked', now ? 'true' : 'false');
           count.textContent = `${st.favs.size} of ${list.length} selected`;
-          allBtn.textContent = st.favs.size === list.length ? 'Clear all' : 'Select all';
+          allBtn.textContent = allOn() ? 'Clear all' : 'Select all';
           nextBtn.disabled = st.favs.size === 0;
           sayHint();
           paintChrome();

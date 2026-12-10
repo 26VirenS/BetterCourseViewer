@@ -338,7 +338,11 @@
       }
       courses.list = list;
       const starred = list.filter((c) => c.favorite).map((c) => c.id);
-      courses.shown = new Set(starred.length ? starred : list.map((c) => c.id)); // nothing starred: Canvas shows every course
+      // nothing starred: Canvas shows every course — (2.99.164) and Simpl every one but the training courses ("Canvas
+      // Student Training"), as the sidebar does (store.js favorites), unless every course is one
+      const training = (c) => /training/i.test([c.name, c.originalName, c.code].filter(Boolean).join(' '));
+      const usual = list.filter((c) => !training(c));
+      courses.shown = new Set(starred.length ? starred : (usual.length ? usual : list).map((c) => c.id));
       courses.targets = (prefs.gradeTargets && typeof prefs.gradeTargets === 'object') ? { ...prefs.gradeTargets } : {};
       drawCourses();
     } catch (e) {

@@ -899,6 +899,9 @@ try {
   const sBad = await nc('settingsImport', { text: 'not json' });
   const sGood = await nc('settingsImport', { text: se.text });
   const si2 = await nc('settingsSave', { tracking: si0.tracking, goal: si0.goal, whatIf: si0.whatIf });
+  // (2.99.164) a training course is never chosen for the student: told apart by its name, its real name or its code
+  const trainingSays = await sp.evaluate(() => [{ name: 'Canvas Student Training' }, { name: 'Bio', originalName: 'Title IX TRAINING' }, { name: 'X', code: 'TRAINING-101' }, { name: 'MATH 021' }, { name: 'Train Dynamics' }].map((c) => self.BCV.store.isTraining(c)));
+  check(trainingSays.join() === 'true,true,true,false,false', `a training course is told by its name, real name or code, and nothing else is: ${trainingSays.join()}`);
   // (2.99.164) the apps keep the history themselves: the Grades call records today, once (the web's Grades page did alone)
   check(grTrend.trend?.some((p) => p.date === todayKey) && grAgain.trend?.length === grTrend.trend.length && he.text.split('\n').some((l) => l.startsWith(`${todayKey},`)),
     `the Grades call records today's GPA in the history, once a day: ${JSON.stringify({ today: todayKey, days: grTrend.trend?.map((p) => p.date), again: grAgain.trend?.length })}`);

@@ -372,7 +372,11 @@
     // install of this app before) — a first run here starts from them, and nothing picks them over. Favourites that are
     // every current course are Canvas's own default: nothing chosen yet
     const current = (all || []).filter((c) => c.state === 'current');
-    const chosenBefore = !done && !ownIds && current.some((c) => favIds.has(String(c.id))) && current.some((c) => !favIds.has(String(c.id)));
+    // (2.99.164) a training course is never ticked for the student (nor left out of a choice by it): the default leaves it
+    // out, unless every course is one
+    const training = (c) => !!store.isTraining?.(c) && !current.every((x) => store.isTraining(x));
+    const pool = current.filter((c) => !training(c));
+    const chosenBefore = !done && !ownIds && pool.some((c) => favIds.has(String(c.id))) && pool.some((c) => !favIds.has(String(c.id)));
     const courses = current.map((c) => {
       const code = c.code || c.name || 'Course';
       // (2.99.33) one name a course: `label` is the name the sidebar will show (its nickname, else its name), `sub` what
@@ -384,7 +388,7 @@
         label, sub: [otherName(label, c.originalName, c.code), c.term, (c.teachers || [])[0]].filter(Boolean).join(' · '),
         // (2.99.33) a first run starts with every current course ticked — what the sidebar shows when nothing is chosen, so
         // the setup can be left as it stands — and run again, from today's choice
-        on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : chosenBefore ? favIds.has(String(c.id)) : true,
+        on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : chosenBefore ? favIds.has(String(c.id)) : !training(c),
         target: letterFmt(aimOf(targets[c.id])),
         // (2.99.164) what an app's own judge of which courses count (the iPhone's Apple Intelligence) goes by: its term,
         // the student's role in it, its teacher, and whether it has a grade yet; `fresh`: nothing chosen before, here or

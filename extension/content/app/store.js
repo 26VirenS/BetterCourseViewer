@@ -307,17 +307,26 @@
     return 'Student';
   }
 
-  /** Favourite courses in dashboard order (falls back to all current courses). */
+  /** (2.99.164) A training course ("Canvas Student Training", "Title IX Training"): never chosen for the student — left
+   *  out of Select all, of the courses shown while nothing is starred, and of what is starred along with a first star.
+   *  One the student stars is theirs, and shows. */
+  const isTraining = (c) => !!c && /training/i.test([c.name, c.originalName, c.code].filter(Boolean).join(' '));
+  /** Leaves the training courses out of a list Simpl chose — unless that would leave none. */
+  const lessTraining = (list) => { const kept = (list || []).filter((c) => !isTraining(c)); return kept.length ? kept : (list || []); };
+
+  /** Favourite courses in dashboard order (falls back to all current courses). (2.99.164) While nothing is starred —
+   *  Canvas then shows every current course — the training courses are left out. */
   async function favorites({ force = false, refresh = false, maxAge = 0 } = {}) {
     const [all, cardList] = await Promise.all([courses({ force, refresh, maxAge }), cards({ force, refresh, maxAge }).catch(() => [])]);
     const byId = new Map(all.map((c) => [c.id, c]));
+    const starred = all.some((c) => c.favorite);
     const order = (cardList || []).map((k) => String(k.id));
     const favs = order.map((id) => byId.get(id)).filter(Boolean).map((c) => {
       const k = (cardList || []).find((x) => String(x.id) === c.id) || {};
       return { ...c, favorite: true, shortName: k.shortName || c.name, subtitle: k.subtitle || c.sections[0] || '', cardTerm: k.term || c.term, links: k.links || [] };
     });
-    if (favs.length) return favs;
-    return all.filter((c) => c.state === 'current').map((c) => ({ ...c, shortName: c.name, subtitle: c.sections[0] || '', cardTerm: c.term, links: [] }));
+    if (favs.length) return starred ? favs : lessTraining(favs);
+    return lessTraining(all.filter((c) => c.state === 'current').map((c) => ({ ...c, shortName: c.name, subtitle: c.sections[0] || '', cardTerm: c.term, links: [] })));
   }
 
   async function setFavorite(courseId, on) {
@@ -327,7 +336,8 @@
       const all = await courses().catch(() => []);
       if (all.length && !all.some((c) => c.favorite)) {
         const shown = await cards().catch(() => []);
-        for (const k of shown || []) if (String(k.id) !== String(courseId)) await C.post(`/api/v1/users/self/favorites/courses/${k.id}`, {}).catch(() => {});
+        const byId = new Map(all.map((c) => [String(c.id), c]));
+        for (const k of shown || []) if (String(k.id) !== String(courseId) && !isTraining(byId.get(String(k.id)) || k)) await C.post(`/api/v1/users/self/favorites/courses/${k.id}`, {}).catch(() => {});
       }
       await C.post(`/api/v1/users/self/favorites/courses/${courseId}`, {});
     } else {
@@ -336,7 +346,8 @@
       const all = await courses().catch(() => []);
       if (all.length && !all.some((c) => c.favorite)) {
         const shown = await cards().catch(() => []);
-        for (const k of shown || []) if (String(k.id) !== String(courseId)) await C.post(`/api/v1/users/self/favorites/courses/${k.id}`, {}).catch(() => {});
+        const byId = new Map(all.map((c) => [String(c.id), c]));
+        for (const k of shown || []) if (String(k.id) !== String(courseId) && !isTraining(byId.get(String(k.id)) || k)) await C.post(`/api/v1/users/self/favorites/courses/${k.id}`, {}).catch(() => {});
       } else await C.del(`/api/v1/users/self/favorites/courses/${courseId}`);
     }
     await Promise.all([C.invalidate('courses:all'), C.invalidate('cards')]);
@@ -2131,7 +2142,7 @@
   BCV.store = {
     keptAssignments, // (2.98.92)
     restoreKept, forgetKept, // (2.99.33)
-    env, pref, prefNow, setPref, mergePref, updatePref, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
+    env, pref, prefNow, setPref, mergePref, updatePref, isTraining, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
     planner, classify, todo, todoWindow, setComplete, dismiss, restore, invalidatePlanner, plannerOverrides, createNote, createNotes, deleteNote, deleteNotes, REPEATS, repeatDates, activity, activitySummary, unreadCount, groups, group, workStatus, workFlags,
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,
