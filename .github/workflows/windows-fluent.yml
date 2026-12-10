@@ -62,6 +62,10 @@ on:
         description: A beta (windows-fluent-beta-v<run>, offered only with Get beta updates on); off publishes the usual release, a beta's green run too
         type: boolean
         default: false
+      canary:
+        description: A canary (0.3.121; windows-fluent-canary-v<run>, taken only with Developer ▸ Get canary updates on; never a Critical Update)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -2682,7 +2686,10 @@ jobs:
           #  earlier, which install it by themselves, too -- comes only from Run workflow with beta off, so a commit of
           #  anyone's that happens to carry the word never reaches every PC)
           beta="${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.beta) }}"
-          critical="${{ github.event_name == 'workflow_dispatch' && inputs.critical }}"
+          critical="${{ github.event_name == 'workflow_dispatch' && inputs.critical && !inputs.canary }}"
+          canary="${{ github.event_name == 'workflow_dispatch' && inputs.canary }}"
+          # (0.3.121) a canary is a beta too (its version in the title, its own words), under a tag of its own
+          if [ "$canary" = "true" ]; then beta=true; fi
           # (a beta, asked for by Run workflow ▸ beta or a push's [preview]: a tag of its own, which Simpl's Updates reads
           #  as a beta and offers only with Get beta updates on -- and which a Simpl from before the beta channel, 0.3.0
           #  and earlier, never reads at all: it lists windows-fluent-v<run> alone. Titled with the version its commit's
@@ -2694,6 +2701,7 @@ jobs:
             test -n "$v"
             tag="windows-fluent-beta-v$n"
             title="Simpl for Windows $v beta (v$n)"
+            if [ "$canary" = "true" ]; then tag="windows-fluent-canary-v$n"; title="Simpl for Windows $v canary (v$n)"; fi
           fi
           # (the installer first, the portable zip beside it; Simpl's own Updates finds Simpl-Setup.exe by its name)
           test -f release/Simpl-Setup.exe
@@ -2705,7 +2713,9 @@ jobs:
           if [ "$beta" = "true" ] || [ "$critical" = "true" ]; then
             notes="$RUNNER_TEMP/notes.md"
             {
-              if [ "$beta" = "true" ]; then
+              if [ "$canary" = "true" ]; then
+                printf '**A canary.** Only a Simpl with **Developer ▸ Updates ▸ Get canary updates** on takes it (0.3.121 and newer). It may not work.\n\n'
+              elif [ "$beta" = "true" ]; then
                 printf '**A beta.** Simpl 0.3.103 and newer take it by themselves; 0.3.102 and earlier offer it only with **Settings ▸ Updates ▸ Get beta updates** on. To get it now: download **Simpl-Setup.exe** below and open it (it installs over the Simpl you have, your settings and sign-in as they were).\n\n'
               fi
               cat windows/SimplFluent/RELEASE_NOTES.md
