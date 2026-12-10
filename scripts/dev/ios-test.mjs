@@ -787,6 +787,10 @@ try {
   // (1.3) the iPhone's own setup: the courses that count and the goals, read and written (nothing of the look)
   const su = await nc('setupInfo');
   const onIds = (su.courses || []).filter((c) => c.on).map((c) => c.id);
+  // (2.99.164) what the iPhone's Apple Intelligence judges by: each course's term, the student's role, its teacher, a grade
+  check((su.courses || []).length > 0 && su.courses.every((c) => typeof c.term === 'string' && typeof c.role === 'string' && typeof c.teacher === 'string' && typeof c.graded === 'boolean' && typeof c.fresh === 'boolean')
+    && su.courses.some((c) => c.graded) && su.courses.every((c) => c.role === 'Student'),
+  `setupInfo gives each course its term, role, teacher and whether it has a grade: ${JSON.stringify((su.courses || []).slice(0, 2).map((c) => [c.code, c.term, c.role, c.teacher ? 'teacher' : '', c.graded, c.fresh]))}`);
   const first = onIds[0];
   const saved1 = await nc('setupSave', { courses: onIds, nicknames: {}, targets: { [first]: 'B+' }, tracking: true, goal: 3.7 });
   const su2 = await nc('setupInfo');

@@ -380,6 +380,10 @@
         // the setup can be left as it stands — and run again, from today's choice
         on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : true,
         target: letterFmt(aimOf(targets[c.id])),
+        // (2.99.164) what an app's own judge of which courses count (the iPhone's Apple Intelligence) goes by: its term,
+        // the student's role in it, its teacher, and whether it has a grade yet; `fresh`: nothing chosen before (a first run)
+        term: c.term || '', role: c.role || 'Student', teacher: (c.teachers || [])[0] || '', graded: c.score !== null && c.score !== undefined || !!c.grade,
+        fresh: !ownIds && !done,
       };
     });
     const g = Number.isFinite(Number(goal)) && goal !== null ? Number(goal) : 4;

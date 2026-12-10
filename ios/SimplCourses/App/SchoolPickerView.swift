@@ -8,8 +8,11 @@ import SwiftUI
 /// The sign-in that follows is the school's own page, with the app's own form over it where the page has a username and
 /// password.
 struct SchoolPickerView: View {
+    /// (build 81) Opened from the welcome's search: its field ready to type in, the keyboard up.
+    var focusSearch = false
     @EnvironmentObject private var session: AppSession
     @StateObject private var search = SchoolSearch()
+    @FocusState private var searching: Bool
     @State private var query = AppSession.pickerQuery ?? ""
     @State private var typing = false
     @State private var address = ""
@@ -77,10 +80,18 @@ struct SchoolPickerView: View {
             }
             .navigationTitle("Find your school")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "School name")
+            .searchFocused($searching)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .onChange(of: query) { _, q in search.find(q) }
-            .task { await search.load(); if !query.isEmpty { search.find(query) } }
+            .task {
+                if focusSearch {
+                    try? await Task.sleep(nanoseconds: 350_000_000) // (once the welcome has crossfaded away)
+                    searching = true
+                }
+                await search.load()
+                if !query.isEmpty { search.find(query) }
+            }
             .alert("That does not look like a Canvas or Brightspace address", isPresented: $invalid) {
                 Button("OK", role: .cancel) {}
             } message: {

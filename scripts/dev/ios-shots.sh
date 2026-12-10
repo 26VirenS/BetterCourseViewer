@@ -135,7 +135,8 @@ for mode in light dark; do
   launch "$mode-22-settings" 18 -SimplOpen settings
   # (1.9, build 72) the tour after the first setup, step by step
   tour "$mode"
-  # (1.6.1) the first run: the school searched for by name
+  # (build 81) the first launch's welcome, then (1.6.1) the school searched for by name
+  launch "$mode-23a-welcome" 8 -SimplWelcome YES
   launch "$mode-23-school" 12 -SimplPicker merced
 done
 # (2.99.22) Brightspace: a made-up student's (scripts/dev/mock-brightspace.mjs), in light — no Inbox or Groups in the menu

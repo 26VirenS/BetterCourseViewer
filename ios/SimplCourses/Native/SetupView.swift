@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 
 /// The courses and goals the setup reads and writes (`setupInfo`).
 struct SetupInfo: Decodable {
@@ -10,6 +13,13 @@ struct SetupInfo: Decodable {
         var color: String
         var on: Bool
         var target: String
+        /// (build 81) What the on-device judge goes by (CoursePicker): the term, the student's role, the teacher, whether it
+        /// has a grade yet; `fresh`, nothing was chosen before.
+        var term: String?
+        var role: String?
+        var teacher: String?
+        var graded: Bool?
+        var fresh: Bool?
     }
 
     var done: Bool
@@ -42,6 +52,10 @@ struct SetupScreen: View {
     @State private var seeded = false
     @State private var saving = false
     @State private var error: String?
+    /// (build 81) Apple Intelligence choosing the courses that count, on a first run: at work, done, or not here.
+    @State private var picking: CoursePicker.State = .idle
+    /// A tick changed by hand: what Apple Intelligence says afterwards does not undo it.
+    @State private var touched = false
 
     var body: some View {
         NavigationStack {
@@ -77,6 +91,17 @@ struct SetupScreen: View {
         tracking = d.tracking
         goal = d.goal
         if d.done { step = .courses } // (run again from Settings: straight to the courses)
+        // (build 81) a first run: Apple Intelligence, on the iPhone itself, ticks the courses that count toward the GPA while
+        // the welcome is read — orientation, resource and support sites, trainings left out
+        if !d.done, d.courses.count > 1, d.courses.allSatisfy({ $0.fresh != false }) {
+            picking = .working
+            let picked = await CoursePicker.choose(d.courses)
+            guard let picked, !picked.isEmpty else { picking = .idle; return }
+            if !touched {
+                withAnimation(.snappy) { chosen = picked }
+            }
+            picking = .picked(picked.count)
+        }
     }
 
     /// Three steps after the welcome, as a bar of three.
@@ -118,7 +143,7 @@ struct SetupScreen: View {
                     .arrive(0, welcomed)
                     .padding(.top, 48)
                 VStack(spacing: 8) {
-                    Text("Welcome to Simpl Courses").font(.largeTitle.weight(.bold)).multilineTextAlignment(.center)
+                    Text("You’re In").font(.largeTitle.weight(.bold)).multilineTextAlignment(.center) // (build 81: the welcome is before the school is found)
                     Text("\(engine.lmsName), simply, on your iPhone. Two quick questions and you’re in.")
                         .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
@@ -151,6 +176,7 @@ struct SetupScreen: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Which classes are you in?").font(.title2.weight(.bold))
                     Text("Only select the courses that count towards your GPA.").font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+                    picker
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 4))
@@ -168,6 +194,7 @@ struct SetupScreen: View {
                         Spacer()
                         Button(chosen.count == d.courses.count ? "Clear All" : "Select All") {
                             Haptics.select()
+                            touched = true
                             chosen = chosen.count == d.courses.count ? [] : Set(d.courses.map(\.id))
                         }
                         .font(.footnote.weight(.semibold))
@@ -181,11 +208,36 @@ struct SetupScreen: View {
         .listStyle(.insetGrouped)
     }
 
+    /// (build 81) What Apple Intelligence is doing with the ticks: choosing, or what it chose.
+    @ViewBuilder
+    private var picker: some View {
+        switch picking {
+        case .working:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Apple Intelligence is choosing your classes…")
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding(.top, 4)
+            .transition(.opacity)
+        case .picked(let n):
+            Label(touched ? "Apple Intelligence chose \(n). You’ve made changes." : "Apple Intelligence chose \(n) that count. Check them, then continue.", systemImage: "sparkles")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.top, 4)
+                .transition(.opacity)
+        case .idle:
+            EmptyView()
+        }
+    }
+
     private func courseRow(_ c: SetupInfo.Course) -> some View {
         let on = chosen.contains(c.id)
         return VStack(alignment: .leading, spacing: 8) {
             Button {
                 Haptics.select()
+                touched = true
                 if on { chosen.remove(c.id) } else { chosen.insert(c.id) }
             } label: {
                 HStack(spacing: 12) {
@@ -386,4 +438,86 @@ struct SetupScreen: View {
         }
         saving = false
     }
+}
+
+// MARK: - Apple Intelligence (build 81)
+
+/// The courses that count toward the GPA, chosen on the iPhone itself by Apple Intelligence (the Foundation Models
+/// framework, iOS 26, on a device that has it turned on): real classes ticked; orientation, advising, resource and
+/// support sites, trainings, sandboxes and courses the student does not take as a student left out. Nothing leaves the
+/// phone. Where the model is not there (an older iPhone, Apple Intelligence off, iOS 18), or it does not answer in
+/// time, nil: the setup keeps its own ticks.
+enum CoursePicker {
+    enum State: Equatable {
+        case idle
+        case working
+        case picked(Int)
+    }
+
+    /// How long the setup waits for an answer before going on without one.
+    static let patience: UInt64 = 15_000_000_000
+
+    static func choose(_ courses: [SetupInfo.Course]) async -> Set<String>? {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            return await withTaskGroup(of: Set<String>?.self) { group in
+                group.addTask { await ask(courses) }
+                group.addTask {
+                    try? await Task.sleep(nanoseconds: patience)
+                    return nil
+                }
+                let first = await group.next() ?? nil
+                group.cancelAll()
+                return first
+            }
+        }
+        #endif
+        return nil
+    }
+
+    /// One line a course, as the model reads it.
+    static func line(_ c: SetupInfo.Course) -> String {
+        var parts = ["id: \(c.id)", "code: \(c.code)"]
+        if !c.name.isEmpty, c.name != c.code { parts.append("name: \(c.name)") }
+        if let t = c.term, !t.isEmpty { parts.append("term: \(t)") }
+        parts.append("role: \(c.role ?? "Student")")
+        if let t = c.teacher, !t.isEmpty { parts.append("teacher: yes") } else { parts.append("teacher: none listed") }
+        parts.append("has a grade: \(c.graded == true ? "yes" : "no")")
+        return parts.joined(separator: " | ")
+    }
+
+    static let instructions = """
+    You help a college student set up a grades app. You are given the student's current courses from their school's \
+    learning site. Choose the ones that are real academic classes whose grades count toward the student's GPA. \
+    Leave out anything that is not a class taken for a grade: orientation, advising, academic success or resource sites, \
+    student success hubs, attestations, trainings and modules on conduct or safety, libraries, clubs, housing, sandboxes, \
+    test or practice courses, and any course where the student's role is not Student. A lab or discussion section that \
+    has its own course counts. When you are unsure about a course, include it. Answer with the ids exactly as given.
+    """
+
+    #if canImport(FoundationModels)
+    @available(iOS 26.0, *)
+    @Generable
+    struct Choice {
+        @Guide(description: "The ids of the courses that count toward the student's GPA, exactly as given")
+        var ids: [String]
+    }
+
+    @available(iOS 26.0, *)
+    private static func ask(_ courses: [SetupInfo.Course]) async -> Set<String>? {
+        guard case .available = SystemLanguageModel.default.availability else { return nil }
+        let rules: String = instructions
+        let session = LanguageModelSession(instructions: rules)
+        let prompt: String = "The student's current courses:\n" + courses.map(line).joined(separator: "\n")
+        do {
+            let answer = try await session.respond(to: prompt, generating: Choice.self)
+            let known = Set(courses.map(\.id))
+            let ids = Set(answer.content.ids.map { $0.trimmingCharacters(in: .whitespaces) }).intersection(known)
+            return ids.isEmpty ? nil : ids
+        } catch {
+            NSLog("Simpl: Apple Intelligence did not choose the courses: %@", String(describing: error))
+            return nil
+        }
+    }
+    #endif
 }

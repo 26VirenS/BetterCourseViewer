@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Courses & Groups: the selected courses, each with its colour, its score, its unread announcements and how much
+/// Courses: the selected courses, each with its colour, its score, its unread announcements and how much
 /// is handed in; a swipe (or a long press) to give one a nickname. (Build 80) The student's groups under them (they were
 /// in the account menu), the past ones a row away.
 struct CoursesView: View {
@@ -60,12 +60,12 @@ struct CoursesView: View {
                 LoadState(error: error) { Task { await load() } }
             }
         }
-        .navigationTitle("Courses & Groups")
+        .navigationTitle("Courses")
         // (1.9) Choose Courses, first in the bar's capsule
         .shellToolbar(menu: AnyView(
             Button { choose() } label: { Image(systemName: "checklist") }
                 .accessibilityLabel("Choose Courses")
-        ), titleMode: .large) // (build 80: "Courses & Groups" on a line of its own, whole)
+        ))
         .task(id: engine.dataVersion) { await load() }
         .onChange(of: data?.rows.count, initial: true) { _, n in if let n { Tour.shared.courses(n) } }
         .sheet(isPresented: $choosing) {

@@ -173,7 +173,7 @@ struct NativeShell: View {
             Tab("Today", systemImage: "sun.max.fill", value: AppTab.today) {
                 stack(.today) { TodayView() }
             }
-            Tab("Courses & Groups", systemImage: "books.vertical.fill", value: AppTab.courses) { // (build 80: the groups under the courses)
+            Tab("Courses", systemImage: "books.vertical.fill", value: AppTab.courses) { // (build 80: the groups under the courses)
                 stack(.courses) { CoursesView() }
             }
             Tab("To Do", systemImage: "checklist", value: AppTab.todo) {
@@ -578,7 +578,7 @@ struct ShellToolbar: ViewModifier {
     /// A screen's own menu (To Do's grouping), first in the capsule: with the title on the bar's row, nothing sits at its leading edge.
     var menu: AnyView? = nil
     /// (build 80) Where the title goes: on the buttons' row (inlineLarge), or on a line of its own under it (large) for a
-    /// title too long to share the row — "Courses & Groups" was cut to "Courses & Gro…" beside the buttons.
+    /// title too long to share the row.
     var titleMode: ToolbarTitleDisplayMode = .inlineLarge
     @EnvironmentObject private var engine: Engine
     /// (Build 43) The Duo's rail: the buttons each the bar's own item, which iOS stacks down it — the capsule of them
