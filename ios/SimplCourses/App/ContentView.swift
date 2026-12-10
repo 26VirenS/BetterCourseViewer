@@ -32,6 +32,8 @@ struct ContentView: View {
         // (1.7.5) a school picked or changed crossfades, as the splash does into the app (Engine.setPhase's 0.3s)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .easeInOut(duration: 0.3), value: session.host)
         .animation(reduceMotion ? .easeOut(duration: 0.2) : .easeInOut(duration: 0.3), value: welcomed)
+        // (build 82) someone who had a school before this build is not new: no welcome for them, even after signing out
+        .onAppear { if session.host != nil, !AppSession.welcomeShot { welcomed = true } }
         .task(id: crash.report) {
             guard crash.report != nil else { return }
             try? await Task.sleep(nanoseconds: 2_500_000_000) // (once the app is up)

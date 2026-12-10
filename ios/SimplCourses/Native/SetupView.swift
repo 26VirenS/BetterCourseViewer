@@ -92,8 +92,10 @@ struct SetupScreen: View {
         goal = d.goal
         if d.done { step = .courses } // (run again from Settings: straight to the courses)
         // (build 81) a first run: Apple Intelligence, on the iPhone itself, ticks the courses that count toward the GPA while
-        // the welcome is read — orientation, resource and support sites, trainings left out
-        if !d.done, d.courses.count > 1, d.courses.allSatisfy({ $0.fresh != false }) {
+        // the welcome is read — orientation, resource and support sites, trainings left out. (build 82) Only for a student
+        // who has chosen nothing anywhere (`fresh`, the engine's word: no choice on this iPhone, and Canvas favourites that
+        // are still every course); one who chose before keeps exactly that, untouched
+        if !d.done, d.courses.count > 1, d.courses.allSatisfy({ $0.fresh == true }) {
             picking = .working
             let picked = await CoursePicker.choose(d.courses)
             guard let picked, !picked.isEmpty else { picking = .idle; return }

@@ -367,7 +367,13 @@
     const own = await ownSelection().catch(() => null); // (iPhone 1.9: the iPhone's own choice, ticked as it is)
     const ownIds = own ? new Set(own) : null;
     const targets = targetsPref && typeof targetsPref === 'object' ? targetsPref : {};
-    const courses = (all || []).filter((c) => c.state === 'current').map((c) => {
+    // (2.99.164) the courses chosen before, anywhere: Simpl keeps a choice as the student's Canvas favourites, exactly, so
+    // favourites that leave some current course out are a choice made already (in Simpl on another computer, or an
+    // install of this app before) — a first run here starts from them, and nothing picks them over. Favourites that are
+    // every current course are Canvas's own default: nothing chosen yet
+    const current = (all || []).filter((c) => c.state === 'current');
+    const chosenBefore = !done && !ownIds && current.some((c) => favIds.has(String(c.id))) && current.some((c) => !favIds.has(String(c.id)));
+    const courses = current.map((c) => {
       const code = c.code || c.name || 'Course';
       // (2.99.33) one name a course: `label` is the name the sidebar will show (its nickname, else its name), `sub` what
       // is new under it (its real title where Canvas has one apart from the label, its code when that says more, its term,
@@ -378,12 +384,13 @@
         label, sub: [otherName(label, c.originalName, c.code), c.term, (c.teachers || [])[0]].filter(Boolean).join(' · '),
         // (2.99.33) a first run starts with every current course ticked — what the sidebar shows when nothing is chosen, so
         // the setup can be left as it stands — and run again, from today's choice
-        on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : true,
+        on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : chosenBefore ? favIds.has(String(c.id)) : true,
         target: letterFmt(aimOf(targets[c.id])),
         // (2.99.164) what an app's own judge of which courses count (the iPhone's Apple Intelligence) goes by: its term,
-        // the student's role in it, its teacher, and whether it has a grade yet; `fresh`: nothing chosen before (a first run)
+        // the student's role in it, its teacher, and whether it has a grade yet; `fresh`: nothing chosen before, here or
+        // anywhere — only then may it pick
         term: c.term || '', role: c.role || 'Student', teacher: (c.teachers || [])[0] || '', graded: c.score !== null && c.score !== undefined || !!c.grade,
-        fresh: !ownIds && !done,
+        fresh: !ownIds && !done && !chosenBefore,
       };
     });
     const g = Number.isFinite(Number(goal)) && goal !== null ? Number(goal) : 4;

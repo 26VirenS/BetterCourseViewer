@@ -791,6 +791,29 @@ try {
   check((su.courses || []).length > 0 && su.courses.every((c) => typeof c.term === 'string' && typeof c.role === 'string' && typeof c.teacher === 'string' && typeof c.graded === 'boolean' && typeof c.fresh === 'boolean')
     && su.courses.some((c) => c.graded) && su.courses.every((c) => c.role === 'Student'),
   `setupInfo gives each course its term, role, teacher and whether it has a grade: ${JSON.stringify((su.courses || []).slice(0, 2).map((c) => [c.code, c.term, c.role, c.teacher ? 'teacher' : '', c.graded, c.fresh]))}`);
+  // (2.99.164) a first run for a student who chose courses before (Canvas favourites that leave a course out): it starts
+  // from them and is not fresh, so the iPhone's Apple Intelligence never picks over them; with favourites that are every
+  // course (Canvas's default), it is fresh
+  const firstRun = await sp.evaluate(async () => {
+    const S = self.BCV.store, api = self.BCV.api, favs = S.favorites, pref = S.pref;
+    const was = await api.storage.local.get('setup:done');
+    const cur = (await S.courses({ force: true })).filter((c) => c.state === 'current');
+    try {
+      await api.storage.local.remove('setup:done');
+      S.pref = (k, f) => (k === 'selectedCourses' ? Promise.resolve(null) : pref(k, f));
+      S.favorites = async () => cur.slice(0, 2);
+      const chose = await self.BCVNative.call('setupInfo');
+      S.favorites = async () => cur;
+      const none = await self.BCVNative.call('setupInfo');
+      return {
+        chose: chose.courses.map((c) => [c.id, c.on, c.fresh]), none: none.courses.map((c) => [c.on, c.fresh]),
+        want: cur.slice(0, 2).map((c) => String(c.id)), n: cur.length,
+      };
+    } finally { S.favorites = favs; S.pref = pref; await api.storage.local.set(was); }
+  });
+  check(firstRun.n > 2 && firstRun.chose.every(([id, on, fresh]) => on === firstRun.want.includes(id) && fresh === false)
+    && firstRun.none.every(([on, fresh]) => on === true && fresh === true),
+  `a first run keeps a choice made before (its favourites ticked, not fresh: nothing picks over it); with nothing chosen it is fresh: ${JSON.stringify(firstRun)}`);
   const first = onIds[0];
   const saved1 = await nc('setupSave', { courses: onIds, nicknames: {}, targets: { [first]: 'B+' }, tracking: true, goal: 3.7 });
   const su2 = await nc('setupInfo');
