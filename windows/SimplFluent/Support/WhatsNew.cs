@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.119", "2026-12-10",
+            ("fixed", "GPA trend recorded", "Grades keeps a day of your GPA history for its trend.")),
         R("0.3.118", "2026-12-10",
             ("improved", "Grades, as on the Mac", "A bar of your courses, the one you pick whole under it."),
             ("improved", "A smoother sidebar", "A course's sections slide open; the sidebar no longer jumps."),
