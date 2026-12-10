@@ -18,7 +18,7 @@
 // Simpl's own starter tools (src/tool-starters.js) are not kept: they are served beside the approved ones.
 // Nothing about the people who send or add themes or tools is kept: no accounts, no counts, no addresses.
 //
-// The review (/community/review): a passcode, the COMMUNITY_KEY secret, opens a signed cookie good for twelve hours;
+// The review (/community/admin; /community/review sends on to it): a passcode, the COMMUNITY_KEY secret, opens a signed cookie good for twelve hours;
 // with it the pending themes and tools can be seen, approved or turned down, and an approved one taken down. Each new
 // one is announced where reports go (REPORT_WEBHOOK, src/report.js `deliver`). Every refusal carries a code: SC-C-…,
 // and for what is wrong with a tool sent in, the format's own SC-T-… (validateTool).
@@ -206,7 +206,7 @@ async function answer(request, env, fetchImpl, now) {
     await kv.put(`theme:${id}`, JSON.stringify(rec));
     await kv.put('list:pending', JSON.stringify([id, ...pending]));
     if (env.REPORT_WEBHOOK) {
-      const entry = { category: 'Community theme', text: `A theme to look at: “${rec.name}”${rec.maker ? ` by ${rec.maker}` : ''}. Approve or turn it down at ${url.origin}/community/review`, email: '', phone: '', shots: [], codes: [], version: '', browser: '', page: 'Simpl Community', agent: '' };
+      const entry = { category: 'Community theme', text: `A theme to look at: “${rec.name}”${rec.maker ? ` by ${rec.maker}` : ''}. Approve or turn it down at ${url.origin}/community/admin`, email: '', phone: '', shots: [], codes: [], version: '', browser: '', page: 'Simpl Community', agent: '' };
       try { await deliver(entry, reportId(now), env.REPORT_WEBHOOK, fetchImpl); } catch { /* the theme is kept all the same */ }
     }
     return json({ ok: true, id });
@@ -328,7 +328,7 @@ async function answerTools(request, env, fetchImpl, now, url, path, ip) {
   await kv.put(`tool:${id}`, JSON.stringify({ status: 'pending', submitted: today(now), tool }));
   await kv.put('list:tools-pending', JSON.stringify([id, ...pending]));
   if (env.REPORT_WEBHOOK) {
-    const entry = { category: 'Community tool', text: `A tool to look at: “${tool.name}”${tool.maker ? ` by ${tool.maker}` : ''} — ${tool.summary} Approve or turn it down at ${url.origin}/community/review`, email: '', phone: '', shots: [], codes: [], version: '', browser: '', page: 'Simpl Community', agent: '' };
+    const entry = { category: 'Community tool', text: `A tool to look at: “${tool.name}”${tool.maker ? ` by ${tool.maker}` : ''} — ${tool.summary} Approve or turn it down at ${url.origin}/community/admin`, email: '', phone: '', shots: [], codes: [], version: '', browser: '', page: 'Simpl Community', agent: '' };
     try { await deliver(entry, reportId(now), env.REPORT_WEBHOOK, fetchImpl); } catch { /* the tool is kept all the same */ }
   }
   return json({ ok: true, id, status: 'pending' });

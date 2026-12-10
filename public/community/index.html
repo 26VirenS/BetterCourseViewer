@@ -62,10 +62,8 @@ h1 { margin: 64px 0 0; font: 700 clamp(36px, 5.4vw, 60px)/1.05 var(--font-displa
 .state { margin-top: 44px; padding: 40px 28px; border-radius: 22px; background: var(--tile); text-align: center; color: var(--text-2); }
 .state b { display: block; font: 600 21px/1.3 var(--font-display); color: var(--text); margin-bottom: 6px; }
 
-.share { margin-top: 72px; display: grid; grid-template-columns: 1fr auto; gap: 18px 28px; align-items: center; padding: 30px 32px; border-radius: 22px; background: var(--tile); }
-.share h2 { margin: 0; font: 700 26px/1.2 var(--font-display); letter-spacing: -.025em; }
-.share p { margin: 8px 0 0; color: var(--text-2); font-size: 16px; }
-@media (max-width: 640px) { .share { grid-template-columns: 1fr; } }
+/* (each tab's one line on what to do next, under its grid: no box, no second Get Simpl -- the bar at the top has it) */
+.hint { margin: 48px 0 0; text-align: center; font-size: 14px; line-height: 1.5; color: var(--text-3); text-wrap: balance; }
 
 /* Preview: the theme full size, in light or dark */
 dialog.pv { width: min(1180px, 100% - 32px); max-height: calc(100% - 32px); padding: 0; border: 0; border-radius: 22px; background: var(--bg); color: var(--text); box-shadow: 0 40px 120px -20px rgba(0, 0, 0, .5); overflow: auto; }
@@ -118,7 +116,7 @@ footer a { color: var(--text-2); text-decoration: none; }
 
 <main class="wrap">
   <h1>Simpl Community</h1>
-  <p class="lead">Themes and tools made by students. Preview a theme on Simpl’s Dashboard, or try a tool right here, then add it in Simpl.</p>
+  <p class="lead">Themes and tools, made by students. Preview a theme, or try a tool right here.</p>
 
   <div class="tabs" role="tablist" aria-label="Simpl Community">
     <button type="button" role="tab" id="tab-themes" aria-controls="panel-themes" aria-selected="true" data-tab="themes">Themes</button>
@@ -129,13 +127,7 @@ footer a { color: var(--text-2); text-decoration: none; }
     <div class="grid" data-grid aria-live="polite"></div>
     <div class="state" data-state hidden></div>
 
-    <section class="share">
-      <div>
-        <h2>Made one you like?</h2>
-        <p>In Simpl, open Appearance, make your theme, then choose Community and Share. Every theme is looked at before it shows up here.</p>
-      </div>
-      <a class="btn btn--blue" href="/#get">Get Simpl</a>
-    </section>
+    <p class="hint">Made one? In Simpl, open Appearance ▸ Community ▸ Share. Each theme is looked at before it shows up here.</p>
   </section>
 
   <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" data-panel="tools" hidden>
@@ -147,13 +139,7 @@ footer a { color: var(--text-2); text-decoration: none; }
     <div class="tgrid" data-tools aria-live="polite"></div>
     <div class="state" data-tools-state hidden></div>
 
-    <section class="share">
-      <div>
-        <h2>Add these in Simpl</h2>
-        <p>Tools are added from the Tools page of Simpl for Mac and Simpl for Windows: open Tools, then Community. Each one works there just as it does here, even with no connection. Made a tool? Share it, and it shows up here once it’s been looked at.</p>
-      </div>
-      <a class="btn btn--blue" href="/#get">Get Simpl</a>
-    </section>
+    <p class="hint">Add one from the Tools page of Simpl for Mac and Simpl for Windows: Tools ▸ Community. It works there even offline.</p>
   </section>
 </main>
 
