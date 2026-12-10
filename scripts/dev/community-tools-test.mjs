@@ -156,7 +156,7 @@ let first;
   check(res.ok && b.ok && b.status === 'pending' && /^[a-z0-9]{8}$/.test(first) && res.headers.get('access-control-allow-origin') === '*', `a tool sent in is taken (id ${first}), waiting`);
   check(rec.status === 'pending' && rec.submitted === today && rec.tool.id === first && !('version' in rec.tool) && !('created' in rec.tool) && rec.tool.name === 'Box Volume' && rec.tool.color === '#30b0c7' && !F.validateTool(rec.tool, { strict: true }).error, `kept as checked: the site’s own id (not the sender’s), no version or day until approved, its text cleaned: ${JSON.stringify({ id: rec.tool.id, name: rec.tool.name, color: rec.tool.color })}`);
   check(JSON.parse(await kv.get('list:tools-pending'))[0] === first, 'it waits in list:tools-pending');
-  check(hooked.length === 1 && /Community tool/.test(hooked[0]) && /Box Volume/.test(hooked[0]) && /\/community\/review/.test(hooked[0]), 'the owner is told, with where to review it');
+  check(hooked.length === 1 && /Community tool/.test(hooked[0]) && /Box Volume/.test(hooked[0]) && /\/community\/admin/.test(hooked[0]), 'the owner is told, with where to review it');
   const g = await body(await call('tools'));
   const one = await call(`tools/${first}`);
   check(g.tools.length === S.STARTERS.length && one.status === 404, 'not in the gallery yet, and not to be fetched by its id');
@@ -270,7 +270,7 @@ try {
   const page = watch(await ctx.newPage(), 'gallery');
   await page.goto(`${BASE}/community/?tab=tools`);
   const cards = await until(() => page.locator('.tcard').count().then((n) => (n === S.STARTERS.length ? n : null)));
-  const shape = await page.evaluate(() => ({ tab: document.querySelector('[aria-selected="true"]')?.dataset.tab, themes: document.querySelector('[data-panel="themes"]').hidden, tools: document.querySelector('[data-panel="tools"]').hidden, tiles: document.querySelectorAll('.tcard .tv-tile svg path, .tcard .tv-tile svg circle').length > 8, nudge: /Tools page of Simpl for Mac and Simpl for Windows/.test(document.querySelector('[data-panel="tools"] .share').textContent), adds: document.querySelectorAll('.tcard [data-add], .tcard.theme').length }));
+  const shape = await page.evaluate(() => ({ tab: document.querySelector('[aria-selected="true"]')?.dataset.tab, themes: document.querySelector('[data-panel="themes"]').hidden, tools: document.querySelector('[data-panel="tools"]').hidden, tiles: document.querySelectorAll('.tcard .tv-tile svg path, .tcard .tv-tile svg circle').length > 8, nudge: /Tools page of Simpl for Mac and Simpl for Windows/.test(document.querySelector('[data-panel="tools"] .hint').textContent), adds: document.querySelectorAll('.tcard [data-add], .tcard.theme').length }));
   await page.screenshot({ path: join(out, 'community-tools-tab.png') });
   check(cards === S.STARTERS.length && shape.tab === 'tools' && shape.themes && !shape.tools && shape.tiles && shape.nudge && shape.adds === 0, `?tab=tools: the Tools tab, a card for each tool with its symbol, and the nudge to add them in Simpl for Mac and Windows: ${JSON.stringify({ cards, ...shape })}`);
   const ohm0 = await heroOf(page, 's-ohms');
@@ -396,7 +396,10 @@ try {
   const rctx = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
   const rv = watch(await rctx.newPage(), 'review');
   rv.on('dialog', (d) => d.accept());
+  // (the old address sends on to the admin page)
   await rv.goto(`${BASE}/community/review/`);
+  await rv.waitForURL(/\/community\/admin\/$/, { timeout: 6000 }).catch(() => {});
+  check(new URL(rv.url()).pathname === '/community/admin/', `/community/review/ goes on to /community/admin/ (${rv.url()})`);
   await rv.waitForSelector('[data-login]:not([hidden])');
   await rv.fill('#key', KEY);
   await rv.click('[data-login] button[type="submit"]');

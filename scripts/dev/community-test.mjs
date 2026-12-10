@@ -79,7 +79,7 @@ let first;
   check(rec.status === 'pending' && rec.name === 'Sunset bLibrary/b' && rec.accent === '#ff375f' && rec.look === 'dark', `kept as pending, its name cleaned and its colour in lower case: ${JSON.stringify({ name: rec.name, accent: rec.accent })}`);
   check(!!kv.m.get(`photo:${first}:side`) && !kv.m.get(`photo:${first}:overdue`), 'its photo kept, and a photo for a place the theme does not use is not');
   check(JSON.parse(await kv.get('list:pending'))[0] === first, 'it waits in the pending list');
-  check(hooked.length === 1 && /Community theme/.test(hooked[0]) && /\/community\/review/.test(hooked[0]), 'the owner is told, with where to review it');
+  check(hooked.length === 1 && /Community theme/.test(hooked[0]) && /\/community\/admin/.test(hooked[0]), 'the owner is told, with where to review it');
 }
 // not public yet
 {

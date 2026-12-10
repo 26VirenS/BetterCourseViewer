@@ -141,7 +141,7 @@ everyone. Three pages, plain HTML like the rest:
 - `public/community/make/` — the maker at `/community/make/`: a tool's name, line, maker, group, symbol and colour, its
   inputs and results (each formula checked as it is typed), a table and a note, working beside the form as it is
   built; **Share with Community** sends it in. The draft stays in the browser. `?from=<id>` starts from a gallery tool.
-- `public/community/review/` — the owner's review at `/community/review`, behind a passcode: the themes and tools
+- `public/community/admin/` — the owner's review at `/community/admin` (`/community/review` sends on to it), behind a passcode: the themes and tools
   waiting, each drawn (a tool working, with its JSON), to approve or turn down, and what is in the gallery, to take down.
 
 A tool is data, never code (`docs/community-tools.md`, format 1). The one check of a tool and its formulas, the
