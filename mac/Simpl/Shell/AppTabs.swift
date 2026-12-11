@@ -69,6 +69,9 @@ final class AppTabs: ObservableObject {
         var file: TabFile?
         /// (1.4.3) What it belongs to (an assignment's Feedback and Rubric).
         var group: Group?
+        /// (1.4.5) The tab in front when it opened (nil: Simpl's own screens): closed while in front, that one comes back
+        /// (or, closed since, the one it came from in turn).
+        var from: UUID?
     }
 
     @Published private(set) var tabs: [Tab] = []
@@ -107,7 +110,61 @@ final class AppTabs: ObservableObject {
 
     func select(_ id: UUID?) {
         guard selected != id, id == nil || tabs.contains(where: { $0.id == id }) else { return }
-        withAnimation(Self.motion) { selected = id }
+        withAnimation(Self.motion) { setFront(id) }
+    }
+
+    /// The tab in front set — (1.4.5) and, one nested in a group, remembered as the group's piece in front.
+    private func setFront(_ id: UUID?) {
+        selected = id
+        if let id, let t = tabs.first(where: { $0.id == id }), let g = t.group?.id, head(of: g) != nil { groupFront[g] = id }
+    }
+
+    // MARK: - (1.4.5) Groups nested under their tab
+
+    /// The piece of each group last in front (its assignment's own screen, or a piece under it): the group's tab, pressed
+    /// again, shows it.
+    private var groupFront: [String: UUID] = [:]
+
+    /// The assignment's own tab, at the head of its group (open).
+    func head(of group: String) -> Tab? {
+        tabs.first { $0.group?.id == group && isHead($0) }
+    }
+
+    /// One of a group's pieces — Feedback, the Rubric, a tool or a page opened from the assignment — under its open
+    /// assignment's tab: not in the bar of tabs, but in the bar that hangs under that tab while it is in front.
+    func isNested(_ t: Tab) -> Bool {
+        guard let g = t.group?.id, !isHead(t) else { return false }
+        return head(of: g) != nil
+    }
+
+    /// The tabs of the bar: each but those nested under their assignment's.
+    var topLevel: [Tab] { tabs.filter { !isNested($0) } }
+
+    /// The tab of the bar that stands for `t`: its assignment's, when it is nested.
+    func top(of t: Tab) -> Tab {
+        if isNested(t), let g = t.group?.id, let h = head(of: g) { return h }
+        return t
+    }
+
+    /// The bar's tab in front (an assignment's, while one of its pieces is).
+    var selectedTop: UUID? { current.map { top(of: $0).id } }
+
+    /// What a press on a tab of the bar shows: an assignment's, its piece last in front.
+    func front(of t: Tab) -> UUID {
+        guard isHead(t), let g = t.group?.id, let id = groupFront[g], tabs.contains(where: { $0.id == id }) else { return t.id }
+        return id
+    }
+
+    /// A group's pieces under its assignment, in order.
+    func pieces(of group: String) -> [Tab] {
+        tabs.filter { $0.group?.id == group && !isHead($0) }
+    }
+
+    /// The group in front, while it has pieces: its assignment's tab and them (the bar under the tab shows them).
+    var nestedFront: (head: Tab, pieces: [Tab])? {
+        guard let t = current, let g = t.group?.id, let h = head(of: g) else { return nil }
+        let p = pieces(of: g)
+        return p.isEmpty ? nil : (h, p)
     }
 
     /// Simpl's own screens in front.
@@ -153,13 +210,15 @@ final class AppTabs: ObservableObject {
             lastOpened = Date()
             return
         }
-        let t = Self.screenTab(route, title: title)
+        var t = Self.screenTab(route, title: title)
         if let r = replacing, let i = tabs.firstIndex(where: { $0.id == r }) {
             replacing = nil
             let old = tabs[i]
+            t.from = old.from // (1.4.5: closed, it goes back where the one it took the place of would have)
             withAnimation(Self.motion) {
                 tabs[i] = t
-                if selected == old.id { selected = t.id }
+                for j in tabs.indices where tabs[j].from == old.id { tabs[j].from = t.id }
+                if selected == old.id { setFront(t.id) }
             }
             // (the assignment it took the place of: its Feedback and Rubric go with it)
             if let g = old.group?.id, g != t.group?.id { for c in tabs where c.group?.id == g { close(c.id) } }
@@ -187,7 +246,7 @@ final class AppTabs: ObservableObject {
     func restore(_ list: [Tab], selected index: Int?) {
         guard tabs.isEmpty, !list.isEmpty else { return }
         tabs = list
-        selected = index.flatMap { list.indices.contains($0) ? list[$0].id : nil }
+        setFront(index.flatMap { list.indices.contains($0) ? list[$0].id : nil })
         lastOpened = Date()
     }
 
@@ -235,6 +294,12 @@ final class AppTabs: ObservableObject {
         t.group = group
         views[t.id] = view
         if let onClose { closers[t.id] = onClose }
+        // (1.4.5) its assignment's tab opened too, behind it, if it is not open: the piece nests under it
+        if let g = group, head(of: g.id) == nil, let route = g.route {
+            var h = Self.screenTab(route, title: g.title)
+            h.from = selected
+            withAnimation(Self.motion) { tabs.insert(h, at: place(for: h)) }
+        }
         insert(t)
     }
 
@@ -319,17 +384,21 @@ final class AppTabs: ObservableObject {
         if let selected { close(selected) }
     }
 
-    /// Every tab but this one closed (each asked, as its × would).
+    /// Every tab but this one closed (each asked, as its × would) — (1.4.5) those of its group kept with it.
     func closeOthers(than id: UUID) {
-        for t in tabs where t.id != id { close(t.id) }
+        guard let keep = tabs.first(where: { $0.id == id }).map({ top(of: $0).id }) else { return }
+        for t in tabs where top(of: t).id != keep && t.id != keep { close(t.id) }
     }
 
-    /// The next tab (`by` 1) or the one before (-1), Simpl's own screens counted first, round from the last to them.
+    /// The next tab (`by` 1) or the one before (-1) of the bar, Simpl's own screens counted first, round from the last
+    /// to them — (1.4.5) an assignment's showing its piece last in front.
     func step(_ by: Int) {
-        guard !tabs.isEmpty else { return }
-        let order: [UUID?] = [nil] + tabs.map { Optional($0.id) }
-        let at = order.firstIndex(of: selected) ?? 0
-        select(order[(at + by + order.count) % order.count])
+        let bar = topLevel
+        guard !bar.isEmpty else { return }
+        let order: [UUID?] = [nil] + bar.map { Optional($0.id) }
+        let at = order.firstIndex(of: selectedTop) ?? 0
+        let next = order[(at + by + order.count) % order.count]
+        select(next.flatMap { id in bar.first { $0.id == id } }.map(front(of:)))
     }
 
     /// A page's tab taken out to a window of its own (Move Tab to New Window): its launch, to open there.
@@ -355,12 +424,16 @@ final class AppTabs: ObservableObject {
         if look { show(.look) } else { remove(.look) }
     }
 
-    /// (Safari's way: a new tab next to the one it came from, in front.)
-    private func insert(_ t: Tab) {
+    /// (Safari's way: a new tab next to the one it came from, in front.) (1.4.5) What opens from an assignment's tab or
+    /// one of its pieces — a tool, a page, a quiz, a file — nests under it too; closed, the tab it came from comes back.
+    private func insert(_ tab: Tab) {
+        var t = tab
+        t.from = selected
+        if t.group == nil, t.kind.nests, let g = current?.group, head(of: g.id) != nil { t.group = g }
         let at = place(for: t)
         withAnimation(Self.motion) {
             tabs.insert(t, at: at)
-            selected = t.id
+            setFront(t.id)
         }
         lastOpened = Date()
         if OpenClock.verbose { NSLog("[Simpl] tabs: %@ opened, %d open", Self.name(t.kind), tabs.count) }
@@ -376,13 +449,26 @@ final class AppTabs: ObservableObject {
         return at
     }
 
-    /// (Safari's way: the tab in front closed, the one after it comes to the front, else the one before.)
+    /// (1.4.5) The tab in front closed: the one it was opened from comes back to the front — or, that one closed since,
+    /// the one it came from in turn; opened from Simpl's own screens, they do.
     private func drop(_ id: UUID) {
         guard let i = tabs.firstIndex(where: { $0.id == id }) else { return }
+        let gone = tabs[i]
         withAnimation(Self.motion) {
             tabs.remove(at: i)
-            if selected == id { selected = i < tabs.count ? tabs[i].id : (i > 0 ? tabs[i - 1].id : nil) }
+            // (those opened from it go back where it came from)
+            for j in tabs.indices where tabs[j].from == id { tabs[j].from = gone.from }
+            if selected == id {
+                if let f = gone.from, tabs.contains(where: { $0.id == f }) {
+                    setFront(f)
+                } else if gone.from == nil {
+                    setFront(nil)
+                } else {
+                    setFront(i < tabs.count ? tabs[i].id : (i > 0 ? tabs[i - 1].id : nil)) // (Safari's way)
+                }
+            }
         }
+        if let g = gone.group?.id, groupFront[g] == id { groupFront[g] = nil }
         held.remove(id)
         asks[id] = nil
         views[id] = nil
@@ -414,32 +500,55 @@ struct AppTabBar: View {
     @Environment(\.openWindow) private var openWindow
     /// The chip the pointer is over ("app", or a tab's id): no line beside it, as beside the one in front.
     @State private var hovered: String?
+    /// (1.4.5) Where each tab of the bar is: the bar of an assignment's pieces hangs under its tab.
+    @State private var frames: [String: CGRect] = [:]
+    private static let space = "simpl.tabbar"
 
     var body: some View {
-        let ids = Self.items(tabs.tabs)
-        let front = tabs.selected?.uuidString ?? "app"
-        EqualRow(spacing: 2) {
-            ForEach(Array(ids.enumerated()), id: \.element) { i, id in
-                chip(id)
-                    .layoutValue(key: TabFixedWidth.self, value: id.hasPrefix(Self.groupPrefix))
-                    .overlay(alignment: .leading) {
-                        // (a hairline between two tabs neither of which is in front or under the pointer — none beside
-                        // a group's label)
-                        let quiet = hairline(at: i, in: ids, front: front)
-                        Rectangle()
-                            .fill(Color.primary.opacity(0.16))
-                            .frame(width: 1, height: 14)
-                            .offset(x: -1.5)
-                            .opacity(quiet ? 1 : 0)
-                    }
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+        let ids = Self.items(tabs)
+        let front = tabs.selectedTop?.uuidString ?? "app"
+        let nested = tabs.nestedFront
+        VStack(spacing: 0) {
+            EqualRow(spacing: 2) {
+                ForEach(Array(ids.enumerated()), id: \.element) { i, id in
+                    chip(id)
+                        .layoutValue(key: TabFixedWidth.self, value: id.hasPrefix(Self.groupPrefix))
+                        .background {
+                            GeometryReader { g in
+                                Color.clear.preference(key: TabFrames.self, value: [id: g.frame(in: .named(Self.space))])
+                            }
+                        }
+                        .overlay(alignment: .leading) {
+                            // (a hairline between two tabs neither of which is in front or under the pointer — none
+                            // beside a group's label)
+                            let quiet = hairline(at: i, in: ids, front: front)
+                            Rectangle()
+                                .fill(Color.primary.opacity(0.16))
+                                .frame(width: 1, height: 14)
+                                .offset(x: -1.5)
+                                .opacity(quiet ? 1 : 0)
+                        }
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
+            }
+            .padding(3)
+            .glassCard(radius: 12)
+            .padding(.horizontal, 12)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+            // (1.4.5) the assignment in front's pieces — its Feedback, Rubric, a tool or page opened from it — in a bar
+            // of their own, hanging under its tab
+            if let nested {
+                HangUnder(x: frames[nested.head.id.uuidString]?.midX ?? 0) {
+                    NestedBar(tabs: tabs, head: nested.head, pieces: nested.pieces, menu: { menu($0) })
+                }
+                .padding(.bottom, 6)
+                .transition(.opacity.combined(with: .offset(y: -6)))
             }
         }
-        .padding(3)
-        .glassCard(radius: 12)
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
-        .padding(.bottom, 4)
+        .coordinateSpace(name: Self.space)
+        .onPreferenceChange(TabFrames.self) { frames = $0 }
+        .animation(.easeOut(duration: 0.18), value: nested?.head.id)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tabs")
     }
@@ -456,13 +565,14 @@ struct AppTabBar: View {
         return gb == nil || ga != gb
     }
 
-    /// (1.4.3) The bar's pieces: Simpl's own screens, then each tab — a group's label before its first.
+    /// (1.4.3) The bar's pieces: Simpl's own screens, then each tab — (1.4.5) those nested under their assignment's
+    /// tab left out (they hang under it); a group's label before the first of a group whose assignment is not open.
     static let groupPrefix = "group:"
 
-    static func items(_ tabs: [AppTabs.Tab]) -> [String] {
+    static func items(_ tabs: AppTabs) -> [String] {
         var out = ["app"]
         var last: String?
-        for t in tabs {
+        for t in tabs.topLevel {
             if let g = t.group?.id, g != last, !(t.kind.isScreen) { out.append(groupPrefix + g) }
             last = t.group?.id
             out.append(t.id.uuidString)
@@ -486,13 +596,16 @@ struct AppTabBar: View {
                     selected: tabs.selected == nil, closable: false, hovered: $hovered, key: id,
                     select: { tabs.showApp() }, close: {})
         } else if let t = tabs.tabs.first(where: { $0.id.uuidString == id }) {
+            let inFront = tabs.selectedTop == t.id
             Group {
                 if let b = t.browser {
-                    PageChip(tab: t, browser: b, selected: tabs.selected == t.id, hovered: $hovered, tabs: tabs)
+                    PageChip(tab: t, browser: b, selected: inFront, hovered: $hovered, tabs: tabs)
                 } else {
-                    TabChip(title: title(of: t), icon: icon(of: t), selected: tabs.selected == t.id, closable: true,
-                            hovered: $hovered, key: id, select: { tabs.select(t.id) }, close: { tabs.close(t.id) },
-                            member: t.group != nil && !t.kind.isScreen)
+                    // (1.4.5) an assignment's: how many pieces hang under it, and a press shows the one last in front
+                    let count = t.group.map { tabs.pieces(of: $0.id).count } ?? 0
+                    TabChip(title: title(of: t), icon: icon(of: t), selected: inFront, closable: true,
+                            hovered: $hovered, key: id, select: { tabs.select(tabs.front(of: t)) }, close: { tabs.close(t.id) },
+                            member: t.group != nil && !t.kind.isScreen, nested: tabs.isHead(t) ? count : 0)
                 }
             }
             .contextMenu { menu(t) }
@@ -649,6 +762,8 @@ struct TabChip: View {
     let close: () -> Void
     /// (1.4.3) One of a group's (an assignment's Feedback or Rubric): a faint tint of the accent, as its label has.
     var member = false
+    /// (1.4.5) How many pieces hang under it (an assignment's tab): shown beside its title.
+    var nested = 0
     @State private var over = false
     @State private var overClose = false
     @Environment(\.colorScheme) private var scheme
@@ -666,6 +781,20 @@ struct TabChip: View {
                     .foregroundStyle(selected ? .primary : .secondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                if nested > 0 {
+                    // (1.4.5: its pieces, hanging under it while it is in front)
+                    HStack(spacing: 2) {
+                        Image(systemName: "square.stack.fill").font(.system(size: 8, weight: .semibold))
+                        Text("\(nested)").font(.system(size: 10, weight: .semibold)).monospacedDigit()
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 5)
+                    .frame(height: 16)
+                    .background(Capsule().fill(Color.primary.opacity(0.08)))
+                    .fixedSize()
+                    .help(nested == 1 ? "1 more tab under it" : "\(nested) more tabs under it")
+                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
+                }
             }
             .padding(.horizontal, 28) // (room for the × at either side: the title never under it)
             .frame(maxWidth: .infinity)
@@ -718,8 +847,14 @@ struct TabChip: View {
         .accessibilityLabel("Close Tab")
     }
 
-    @ViewBuilder
-    private var iconView: some View {
+    private var iconView: some View { TabIconView(icon: icon) }
+}
+
+/// (1.4.5) A tab's icon, as its chip and the bar under an assignment's tab draw it.
+struct TabIconView: View {
+    let icon: TabChip.Icon
+
+    var body: some View {
         switch icon {
         case .app:
             Image(nsImage: NSApp.applicationIconImage)
@@ -773,6 +908,170 @@ private struct SiteIcon: View {
 /// (1.4.3) A piece of the bar as wide as it asks (a group's label), not a share of the room.
 private struct TabFixedWidth: LayoutValueKey {
     static let defaultValue = false
+}
+
+/// (1.4.5) Where each tab of the bar is, by its id, in the bar's own space.
+private struct TabFrames: PreferenceKey {
+    static let defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+/// (1.4.5) Its one piece as wide as it asks, its middle under `x` — kept inside the bar's edges.
+private struct HangUnder: Layout {
+    var x: CGFloat
+    private let inset: CGFloat = 12
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let s = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: proposal.width ?? s.width, height: s.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let v = subviews.first else { return }
+        let s = v.sizeThatFits(.unspecified)
+        let w = min(s.width, max(bounds.width - inset * 2, 0))
+        let left = min(max(bounds.minX + x - w / 2, bounds.minX + inset), bounds.maxX - inset - w)
+        v.place(at: CGPoint(x: left, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: w, height: s.height))
+    }
+}
+
+/// (1.4.5) The pieces of the assignment in front, under its tab: its own screen first, then its Feedback, Rubric and
+/// whatever was opened from it — each a press away, the one in front raised, each but the first with its ×. Shown only
+/// while the assignment's tab is in front; the piece last in front is what the tab shows when it comes back.
+private struct NestedBar<M: View>: View {
+    @ObservedObject var tabs: AppTabs
+    let head: AppTabs.Tab
+    let pieces: [AppTabs.Tab]
+    let menu: (AppTabs.Tab) -> M
+    @EnvironmentObject private var engine: Engine
+
+    var body: some View {
+        HStack(spacing: 2) {
+            NestedChip(title: AppTabBar.screenName(routeOf(head)), icon: icon(head), selected: tabs.selected == head.id,
+                       closable: false, select: { tabs.select(head.id) }, close: {})
+                .help(AppTabBar.kindTitle(head, engine: engine))
+            ForEach(pieces) { p in
+                Group {
+                    if let b = p.browser {
+                        NestedPageChip(browser: b, fallback: p.launch?.title ?? "Page", selected: tabs.selected == p.id,
+                                       select: { tabs.select(p.id) }, close: { tabs.close(p.id) })
+                    } else {
+                        NestedChip(title: AppTabBar.kindTitle(p, engine: engine), icon: icon(p), selected: tabs.selected == p.id,
+                                   closable: true, select: { tabs.select(p.id) }, close: { tabs.close(p.id) })
+                    }
+                }
+                .contextMenu { menu(p) }
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            }
+        }
+        .padding(3)
+        .glassCard(radius: 11)
+        .animation(.easeOut(duration: 0.18), value: pieces.map(\.id))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(AppTabBar.kindTitle(head, engine: engine))’s tabs")
+    }
+
+    private func routeOf(_ t: AppTabs.Tab) -> Route {
+        if case .screen(let r) = t.kind { return r }
+        return .groups
+    }
+
+    private func icon(_ t: AppTabs.Tab) -> TabChip.Icon {
+        switch t.kind {
+        case .screen: return .symbol("doc.text.fill", Theme.accent)
+        case .page: return .symbol("globe", .secondary)
+        case .quiz: return .symbol("questionmark.square.fill", Theme.accent)
+        case .alta: return .symbol("brain.head.profile", .orange)
+        case .look:
+            let look = PageLook.named(engine.lookTool?.look ?? "")
+            return .symbol(look.symbol, look.color)
+        case .tool: return .symbol("sparkles", Theme.accent)
+        case .file: return .file(t.file?.name ?? "")
+        case .view(let key): return AppTabBar.symbol(forPopup: key)
+        }
+    }
+}
+
+/// (1.4.5) A page's piece: its title as the page has it.
+private struct NestedPageChip: View {
+    @ObservedObject var browser: ToolBrowser
+    let fallback: String
+    let selected: Bool
+    let select: () -> Void
+    let close: () -> Void
+
+    var body: some View {
+        let title = !browser.title.isEmpty ? browser.title : !browser.name.isEmpty ? browser.name : fallback
+        NestedChip(title: title, icon: browser.loading && browser.title.isEmpty ? .loading : .site(browser.current),
+                   selected: selected, closable: true, select: select, close: close)
+    }
+}
+
+/// (1.4.5) One piece in the bar under an assignment's tab: as wide as its name asks (to a point), raised while in front,
+/// its × at its left while the pointer is over it.
+private struct NestedChip: View {
+    let title: String
+    let icon: TabChip.Icon
+    let selected: Bool
+    let closable: Bool
+    let select: () -> Void
+    let close: () -> Void
+    @State private var over = false
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        HStack(spacing: 5) {
+            ZStack {
+                if closable && over {
+                    Button(action: close) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16, height: 16)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Close Tab")
+                    .accessibilityLabel("Close \(title)")
+                    .transition(.opacity)
+                } else {
+                    TabIconView(icon: icon)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: 16, height: 16)
+            Text(title)
+                .font(.system(size: 12, weight: selected ? .medium : .regular))
+                .foregroundStyle(selected ? .primary : .secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: 180, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 10)
+        .frame(height: 24)
+        .background {
+            if selected {
+                shape.fill(scheme == .dark ? Color.white.opacity(0.16) : Color.white.opacity(0.92))
+                    .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.1), radius: 1.5, y: 0.5)
+            } else if over {
+                shape.fill(Color.primary.opacity(0.06))
+            }
+        }
+        .contentShape(shape)
+        .onTapGesture { select() }
+        .onHover { on in withAnimation(.easeOut(duration: 0.12)) { over = on } }
+        .help(title)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? AccessibilityTraits([.isButton, .isSelected]) : AccessibilityTraits.isButton)
+        .accessibilityAction { select() }
+        .accessibilityAction(named: "Close Tab") { if closable { close() } }
+    }
 }
 
 /// Its pieces side by side, each the same width — the room shared out evenly, as Safari's tabs are; (1.4.3) a group's
@@ -1032,6 +1331,15 @@ extension AppTabs.Kind {
     var isScreen: Bool {
         if case .screen = self { return true }
         return false
+    }
+
+    /// (1.4.5) Opened from an assignment's tab, it nests under it: a page or tool of the web, a quiz, Alta's, Macmillan's
+    /// or ALEKS's assignment, a file, a popup's view — not another screen (a tab of its own), nor Simpl's own tools.
+    var nests: Bool {
+        switch self {
+        case .page, .quiz, .alta, .look, .file, .view: return true
+        case .tool, .screen: return false
+        }
     }
 }
 

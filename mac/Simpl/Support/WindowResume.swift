@@ -25,6 +25,9 @@ final class WindowResume {
         var title: String?
         var file: String?
         var name: String?
+        /// (1.4.5) The assignment a page or file was opened from ("course/id"), and its name: nested under it again.
+        var group: String?
+        var groupTitle: String?
     }
 
     private weak var engine: Engine?
@@ -95,6 +98,16 @@ final class WindowResume {
     }
 
     private static func tab(_ s: SavedTab) -> AppTabs.Tab? {
+        guard var t = bare(s) else { return nil }
+        if !t.kind.isScreen, let g = s.group {
+            let parts = g.split(separator: "/").map(String.init)
+            t.group = AppTabs.Group(id: g, title: s.groupTitle ?? "Assignment",
+                                    route: parts.count == 2 ? .assignment(course: parts[0], id: parts[1]) : nil)
+        }
+        return t
+    }
+
+    private static func bare(_ s: SavedTab) -> AppTabs.Tab? {
         switch s.kind {
         case "screen":
             guard let parts = s.route, let r = route(parts) else { return nil }
@@ -157,10 +170,10 @@ final class WindowResume {
             return SavedTab(kind: "screen", route: parts, title: t.title)
         case .page:
             guard let l = t.launch else { return nil }
-            return SavedTab(kind: "page", launch: l, title: l.title)
+            return SavedTab(kind: "page", launch: l, title: l.title, group: t.group?.id, groupTitle: t.group?.title)
         case .file:
             guard let f = t.file else { return nil }
-            return SavedTab(kind: "file", file: f.file.path, name: f.name)
+            return SavedTab(kind: "file", file: f.file.path, name: f.name, group: t.group?.id, groupTitle: t.group?.title)
         default:
             return nil
         }
