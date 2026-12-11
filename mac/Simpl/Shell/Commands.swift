@@ -48,14 +48,28 @@ struct SimplCommands: Commands {
                 .disabled(!ready)
         }
 
+        // (1.3.241) File ▸ Close Tab (⌘W) while a tab is in front, Close Window (⇧⌘W) — Close (⌘W) otherwise
+        CommandGroup(replacing: .saveItem) {
+            TabCloseCommands()
+        }
+
         CommandGroup(before: .sidebar) {
-            Button("Reload") { engine?.refresh() }
+            // (1.3.241: a page's tab in front — the page loaded again)
+            Button("Reload") {
+                if let page = engine?.tabs.currentBrowser { page.reload() } else { engine?.refresh() }
+            }
                 .keyboardShortcut("r")
                 .disabled(!ready)
             Button("Reload \(session.lmsName) Page") { engine?.reload() }
                 .keyboardShortcut("r", modifiers: [.command, .option])
                 .disabled(engine == nil)
             Divider()
+        }
+
+        // (1.3.241) View ▸ Show Previous Tab and Show Next Tab
+        CommandGroup(after: .sidebar) {
+            Divider()
+            TabStepCommands()
         }
 
         CommandMenu("Go") {
@@ -156,12 +170,17 @@ private struct GoBackForward: View {
     @ObservedObject var whereabouts: Whereabouts
     let engine: Engine?
 
+    @FocusedObject private var tabs: AppTabs?
+
     var body: some View {
-        Button("Back") { engine?.goBack() }
+        // (1.3.241) a page's tab in front: the page's own Back and Forward; another tab's: none to go
+        let page = tabs?.currentBrowser
+        let tabFront = tabs?.selected != nil
+        Button("Back") { if let page { page.back() } else if !tabFront { engine?.goBack() } }
             .keyboardShortcut("[")
-            .disabled(engine == nil || !whereabouts.nav.canGoBack)
-        Button("Forward") { engine?.goForward() }
+            .disabled(engine == nil || (page == nil && (tabFront || !whereabouts.nav.canGoBack)))
+        Button("Forward") { if let page { page.forward() } else if !tabFront { engine?.goForward() } }
             .keyboardShortcut("]")
-            .disabled(engine == nil || !whereabouts.nav.canGoForward)
+            .disabled(engine == nil || (page == nil && (tabFront || !whereabouts.nav.canGoForward)))
     }
 }

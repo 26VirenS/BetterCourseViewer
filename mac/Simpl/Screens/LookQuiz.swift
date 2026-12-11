@@ -149,17 +149,18 @@ struct LookQuizScreen: View {
                         .help("Reload")
                         .disabled(url == nil)
                     Button {
-                        // (the classic window, with Back, Forward, Share and Open in Browser — the work goes on there)
+                        // (the tool's own page, with Back, Forward, Share and Open in Browser — the work goes on there;
+                        //  1.3.241: in a tab of its own)
                         if let m = launch.moduleItem {
                             engine.openTool(.moduleItem(course: launch.course, id: m, title: launch.title))
                         } else {
                             engine.openTool(.assignment(course: launch.course, id: launch.assignment, title: launch.title))
                         }
                         dismiss()
-                    } label: { Label("Open in Window", systemImage: "macwindow") }
+                    } label: { Label("Open as a Page", systemImage: "globe") }
                         .labelStyle(.iconOnly)
                         .glassButton()
-                        .help("Open in a window of its own, with Back, Forward and Open in Browser")
+                        .help("Open the tool's own page in a tab, with Back, Forward and Open in Browser")
                 }
             }
         }

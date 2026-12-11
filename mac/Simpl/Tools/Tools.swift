@@ -324,17 +324,14 @@ final class ToolsCenter: ObservableObject {
         handoffTool = files.isEmpty ? nil : k
         handoffInfo = info
         guard let host = engine ?? popupEngine ?? AppModel.shared.engine else { return }
-        if let was = popupEngine, was !== host { was.popups.close(Self.popupKey) }
+        if let was = popupEngine, was !== host { was.tabs.remove(.tool) }
         withAnimation(Motion.gentle) {
             if afresh && popup == k { popupMade += 1 }
             popup = k
             community = nil
         }
         popupEngine = host
-        host.popups.present(Self.popupKey, title: k.name, layout: .large, sizeKey: "tool.\(k.rawValue)",
-                            onClose: { [weak self] in self?.popupClosed() }) {
-            ToolPopup()
-        }
+        host.tabs.show(.tool) // (1.3.241: in a tab of the window, no longer a popup over it — Shell/AppTabs.swift)
     }
 
     /// (1.3.211) Simpl Community's browser, or a tool added from it, opened in the tool's popup over the window — as one of
@@ -344,16 +341,13 @@ final class ToolsCenter: ObservableObject {
         handoffTool = nil
         handoffInfo = [:]
         guard let host = engine ?? popupEngine ?? AppModel.shared.engine else { return }
-        if let was = popupEngine, was !== host { was.popups.close(Self.popupKey) }
+        if let was = popupEngine, was !== host { was.tabs.remove(.tool) }
         withAnimation(Motion.gentle) {
             popup = nil
             community = what
         }
         popupEngine = host
-        host.popups.present(Self.popupKey, title: what.title, layout: .large, sizeKey: what.sizeKey,
-                            onClose: { [weak self] in self?.popupClosed() }) {
-            CommunityPopupView()
-        }
+        host.tabs.show(.tool) // (1.3.241: in the tool's tab)
     }
 
     /// The tool's popup closed (its ×, Escape, ⌘W, or its window closing).
@@ -363,9 +357,17 @@ final class ToolsCenter: ObservableObject {
         popupEngine = nil
     }
 
-    /// The tool's popup closed from within it (its ×).
+    /// (1.3.241) The tool's tab closed (its ×, ⌘W) in the window it is in.
+    func tabClosed(from engine: Engine?) {
+        guard engine == nil || popupEngine == nil || popupEngine === engine else { return }
+        popupClosed()
+    }
+
+    /// The tool's popup closed from within it (its ×). (1.3.241: its tab.)
     func closePopup() {
-        popupEngine?.popups.close(Self.popupKey)
+        guard let host = popupEngine else { return }
+        host.tabs.remove(.tool)
+        popupClosed()
     }
 
     /// (the screenshot suite) The tool its launch asked for (-SimplTool), opened in its popup over the main window — and

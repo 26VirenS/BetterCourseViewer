@@ -117,7 +117,7 @@ struct GeoGebraWeb: NSViewRepresentable {
         /// A link GeoGebra shows (its help, its sign-in) opens in the browser, never in the calculator.
         func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             if a.navigationType == .linkActivated, a.targetFrame?.isMainFrame != false, let u = a.request.url, u.scheme?.hasPrefix("http") == true {
-                NSWorkspace.shared.open(u)
+                Task { @MainActor in InApp.open(u) } // (1.3.241: in a tab of the window)
                 decisionHandler(.cancel)
                 return
             }

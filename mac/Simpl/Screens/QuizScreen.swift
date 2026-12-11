@@ -15,7 +15,9 @@ import SwiftUI
 struct QuizScreen: View {
     let launch: QuizLaunch
     @EnvironmentObject private var engine: Engine
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var sheetDismiss
+    /// (1.3.241) Its tab (Shell/AppTabs.swift): taken in a tab of the window now, no longer a sheet over it.
+    @Environment(\.popup) private var tab
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var run: QuizRun
     @State private var confirmLeave = false
@@ -55,10 +57,18 @@ struct QuizScreen: View {
                 }
         }
         // (1.3.7) exactly that size: a sheet keeps to its least width, not its ideal one, so the ideal alone left it at 720
-        .frame(width: ideal.width, height: ideal.height) // (1.2: the window's room, never taller than it)
+        // (1.3.241: in a tab, the tab's whole room)
+        .frame(width: tab.inTab ? nil : ideal.width, height: tab.inTab ? nil : ideal.height) // (1.2: the window's room, never taller than it)
+        .frame(maxWidth: tab.inTab ? .infinity : nil, maxHeight: tab.inTab ? .infinity : nil)
         .background(PageGround())
         .tint(tint)
         .interactiveDismissDisabled(inAttempt) // (Escape is Close, which asks first during an attempt)
+        // (1.3.241) its tab's × and ⌘W during an attempt ask first, as Close did (every answer is saved; it stays open)
+        .tabCloseAsks {
+            guard run.stage != .submitting else { return false }
+            if inAttempt { confirmLeave = true; return false }
+            return true
+        }
         .task { await start() }
         .onReceive(clock) { t in run.checkClock(t) }
         .onChange(of: engine.dataVersion) { _, _ in
@@ -282,6 +292,11 @@ struct QuizScreen: View {
     /// Close: at once outside an attempt; during one, after asking (every answer is saved; the attempt stays open).
     private func close() {
         if inAttempt { confirmLeave = true } else { dismiss() }
+    }
+
+    /// The quiz closed: its tab (1.3.241), else its sheet.
+    private func dismiss() {
+        if tab.inTab { tab.close() } else { sheetDismiss() }
     }
 
     /// Submit (⌘Return): always asked first, with what is still blank.

@@ -47,7 +47,7 @@ private struct MoreWindowBody: View {
             EngineHost(engine: engine) // (its own bottom layer, empty: the page stays in the main window)
             switch engine.phase {
             case .native:
-                MainShell()
+                MainShell(tabs: engine.tabs)
                     .transition(.opacity)
             case .starting:
                 Splash()

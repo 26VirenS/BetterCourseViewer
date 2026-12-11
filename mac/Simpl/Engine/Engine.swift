@@ -161,7 +161,10 @@ final class Engine: ObservableObject, ShellListener {
         AltaSpare.shared.prepare(self, quiet: 0.6)
     }
     /// An external tool or a page of Canvas's own to open in a window of its own (the window opens it, then clears this).
+    /// (1.3.241) In a tab of the window (AppTabs), as the quiz, Alta's and Macmillan's or ALEKS's assignment are.
     @Published var tool: ToolLaunch?
+    /// (1.3.241) This window's tabs (Shell/AppTabs.swift).
+    lazy var tabs = AppTabs(engine: self)
     /// The guided setup (a sheet): the first run, and Settings ▸ General ▸ Courses shown and goals.
     @Published var setup = false {
         didSet { if !setup && oldValue { schedulePopups() } }
@@ -1151,6 +1154,7 @@ final class Engine: ObservableObject, ShellListener {
 
     /// (1.3.13) A page of another site — a course's link, a link in an announcement — in a browser window of Simpl's
     /// own (the tool window: Back, Forward, Reload, Share, Open in Browser), never sent off to the Mac's browser.
+    /// (1.3.241) In a tab of the window.
     func openBrowser(_ u: URL, title: String = "") {
         tool = ToolLaunch(title: title.isEmpty ? (u.host ?? "Link") : title, args: ["page": u.absoluteString])
     }
