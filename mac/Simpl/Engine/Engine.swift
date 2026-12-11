@@ -451,6 +451,7 @@ final class Engine: ObservableObject, ShellListener {
         takeLaunchPlace()
         if let push = UserDefaults.standard.string(forKey: "SimplPush"), !push.isEmpty { openWeb(push, title: "") }
         Walk.startIfAsked(self) // (1.3.78: the screenshot suite's walk, -SimplWalk)
+        MenuBarShot.openIfAsked() // (1.3.241: the screenshot suite's look at a menu of the menu bar, -SimplMenuBar)
         var moreTool = false
         if let q = LaunchOpen.take("quiz:") {
             let parts = q.split(separator: ":").map(String.init)

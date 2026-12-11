@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 // (1.3.152) Search as the web's box afloat (extension/content/app/search.js): a press in the toolbar's search field (1.3.154) — or
-// ⌘K, or Edit ▸ Search Commands — brings a large field over the middle of the window with its results under it, and
+// ⌘K, or Edit ▸ Search… — brings a large field over the middle of the window with its results under it, and
 // nothing else changes: no screen of its own, the page stays where it is (and is not dimmed). Before anything is typed,
 // the four kinds to search in (Courses ⌘1, Work ⌘2, Files ⌘3, Actions ⌘4); a kind chosen sits in the field as a chip
 // and lists its own things at once — your courses, what is due this week, the files changed last, every command —

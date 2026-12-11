@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// (1.3.72) Developer mode: hidden until it is asked for — seven clicks on the app's icon in Settings ▸ About, or
-/// Control-Option-Shift-Command-D anywhere in the app (again to leave it). Unlocked, the Simpl menu has a Developer
+/// Control-Option-Shift-Command-D anywhere in the app (again to leave it); (1.3.241) or Simpl ▸ Developer Mode. Unlocked, the Simpl menu has a Developer
 /// menu and the Developer window opens: what the app is running on, its updates, its engine (a console that calls it),
 /// Knewton Alta (Save Page Code lives here now, and Alta's Error Logs), the interface's first-run steps
 /// and its window, and every preference it keeps.
@@ -101,7 +101,7 @@ final class DevMode: ObservableObject {
     }
 }
 
-/// The Developer menu, under the Simpl menu while developer mode is on.
+/// The Developer menu, under the Simpl menu while developer mode is on (under Simpl ▸ Developer Mode, 1.3.241).
 struct DeveloperMenu: View {
     @ObservedObject var dev: DevMode
     let engine: Engine?
@@ -119,8 +119,7 @@ struct DeveloperMenu: View {
             Button("Reload \(engine?.lmsName ?? "School") Page") { engine?.reload() }.disabled(engine == nil)
             Button("Check for Updates Now") { Updater.shared.check() }
             Button("Copy Diagnostics") { copyToPasteboard(DevMode.diagnostics()) }
-            Divider()
-            Button("Leave Developer Mode") { dev.lock() }
+            // (1.3.241: left by Simpl ▸ Developer Mode, the checkmark over this menu — Shell/Commands.swift)
         }
     }
 }
@@ -186,7 +185,7 @@ struct DeveloperView: View {
                 case .preferences: DevDefaults()
                 }
             }
-            .navigationTitle("Developer") // (the title Leave Developer Mode finds it by)
+            .navigationTitle("Developer") // (the title DevMode.lock() finds it by)
             .navigationSubtitle((page ?? .overview).title)
         }
         .frame(minWidth: 760, minHeight: 520)

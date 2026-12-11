@@ -1332,6 +1332,15 @@ push_set() {
   shoot light-37b-developer-logs 20 -SimplOpen developer -SimplDevPage logs # (1.3.134: Simpl's own lines in Logs)
   shoot light-37c-developer-crashes 20 -SimplOpen developer -SimplDevPage crashes # (1.3.146: the crash log — runs of the suite's that were stopped, kept)
   shoot light-37d-developer-updates 20 -SimplOpen developer -SimplDevPage updates # (1.3.241: Updates, Get canary updates among its switches)
+  # (1.3.241) the menu bar put in order around Simpl: each of its menus opened over the window (-SimplMenuBar,
+  # Shell/MenuBarShot.swift)
+  shoot light-38a-menu-simpl 14 -SimplMenuBar Simpl
+  shoot light-38b-menu-file 14 -SimplMenuBar File
+  shoot light-38c-menu-view 14 -SimplMenuBar View
+  shoot light-38d-menu-go 14 -SimplMenuBar Go
+  shoot light-38e-menu-tools 14 -SimplMenuBar Tools
+  shoot light-38f-menu-help 14 -SimplMenuBar Help
+  MODE=dark shoot dark-38d-menu-go 14 -SimplMenuBar Go
   shoot light-01p-dashboard-preview 16 -SimplOpen preview
   # (1.3.102) an assignment pushed on the Dashboard (as Hand In or See Feedback pushes one), then the Dashboard's row in
   # the sidebar pressed again: the Dashboard at its root, nothing pushed (again_check) — (1.3.133) 45 s: on a slow GitHub

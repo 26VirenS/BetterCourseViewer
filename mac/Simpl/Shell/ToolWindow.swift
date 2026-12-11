@@ -19,14 +19,14 @@ struct ToolWindow: View {
     @StateObject private var browser = ToolBrowser()
 
     var body: some View {
-        ToolPage(launch: launch, browser: browser)
+        SitePage(launch: launch, browser: browser)
     }
 }
 
 /// The tool's page: in a window of its own (`ToolWindow`), with the window's toolbar and title, or (1.3.241) in a tab of
 /// the main window (`inTab`), where the window's own toolbar does Back, Forward and Reload for it and the tab's ⋯ menu
 /// the rest (AppTabs).
-struct ToolPage: View {
+struct SitePage: View {
     let launch: ToolLaunch?
     @ObservedObject var browser: ToolBrowser
     var inTab = false

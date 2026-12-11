@@ -511,7 +511,7 @@ struct AppTabPages: View {
     private func page(_ t: AppTabs.Tab) -> some View {
         switch t.kind {
         case .page:
-            if let b = t.browser { ToolPage(launch: t.launch, browser: b, inTab: true) }
+            if let b = t.browser { SitePage(launch: t.launch, browser: b, inTab: true) }
         case .quiz:
             if let q = engine.quiz {
                 QuizScreen(launch: q)
@@ -696,12 +696,31 @@ struct TabCloseCommands: View {
                 if let key = NSApp.keyWindow, key is NSPanel { key.performClose(nil) } else { tabs.closeCurrent() }
             }
             .keyboardShortcut("w")
+            // (as Safari's: every tab but the one in front)
+            Button("Close Other Tabs") { if let id = tabs.selected { tabs.closeOthers(than: id) } }
+                .keyboardShortcut("w", modifiers: [.command, .option])
+                .disabled(tabs.tabs.count < 2)
             Button("Close Window") { NSApp.keyWindow?.performClose(nil) }
                 .keyboardShortcut("w", modifiers: [.command, .shift])
         } else {
             Button("Close") { NSApp.keyWindow?.performClose(nil) }
                 .keyboardShortcut("w")
         }
+    }
+}
+
+/// Window ▸ Move Tab to New Window (as Safari's): the page's tab in front taken out to a window of its own.
+struct TabWindowCommands: View {
+    @FocusedObject private var tabs: AppTabs?
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        let front = tabs?.tabs.first(where: { $0.id == tabs?.selected })
+        Button("Move Tab to New Window") {
+            if let tabs, let front, let launch = tabs.detach(front.id) { openWindow(id: "tool", value: launch) }
+        }
+        .disabled(front?.kind != .page)
+        Divider()
     }
 }
 
