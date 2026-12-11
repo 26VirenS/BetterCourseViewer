@@ -729,6 +729,40 @@ public static partial class Updates
         return why;
     }
 
+    /// <summary>
+    /// (0.3.121) Simpl's own files not all there (<see cref="Engine.ScriptBundle.Missing"/>: an update that did not
+    /// finish, under an installer before 0.3.121's, deleted the page's scripts and never put them back): the newest
+    /// version this copy may take — this one again when there is none newer — downloaded and checked as an update's is,
+    /// and put in as Restart to Update does. Simpl closes and opens again, whole. Null once it is going in, else why not.
+    /// </summary>
+    public static async Task<string?> Repair()
+    {
+        if (Off || !Installed) return "This copy of Simpl wasn’t put here by its installer.";
+        if (checking || restarting || State is Mode.Checking or Mode.Downloading or Mode.Installing) return "Simpl is busy with an update. Try again in a moment.";
+        List<Release> list;
+        try { list = await Releases(); }
+        catch (Exception e) { return "Simpl couldn’t reach GitHub: " + e.Message; }
+        var r = Choose(list, CurrentRun - 1, true, Canary).Found;
+        if (r == null || r.Setup == null) return "No installer for this version or a newer one was found.";
+        Found = r;
+        Critical = false;
+        downloaded = null;
+        State = Mode.Available;
+        Message = null;
+        Log.Write($"update: {r.Version} asked for, to put Simpl's missing files back");
+        Changed?.Invoke();
+        await Download();
+        if (State == Mode.Ready && Found == r)
+        {
+            InstallAndRestart();
+            return State == Mode.Failed ? Message ?? "The installer could not be started." : null;
+        }
+        var why = Message ?? $"Could not download {r.Version}.";
+        Log.Write($"update: {r.Version} not put in to repair ({why})");
+        _ = Check();
+        return why;
+    }
+
     /// <summary>The installer fetched into <paramref name="part"/>, after what an earlier try left there when the server
     /// sends the rest (206); from the start otherwise. A minute with nothing coming gives up.</summary>
     private static async Task Fetch(Asset setup, string part)
@@ -1224,6 +1258,7 @@ public static partial class Updates
             if (since < 0 || since > 30) return;
             Resumed = r;
             Log.Write($"update: back after updating to {r.To} ({Version}), the window {r.Window}, at {r.Place ?? "(no place)"}");
+            SetupSaid();
             if (NotTaken(r.To, CurrentRun) is { } run)
             {
                 notTaken = run;
@@ -1232,6 +1267,43 @@ public static partial class Updates
         }
         catch (Exception e) { Log.Write("update: where it was could not be read: " + e.Message); }
     }
+
+    /// <summary>
+    /// (0.3.121) What the installer said, opened again after an update: the lines of its log (Setup.log beside the
+    /// installer, the newest written in the last half hour) that tell how it went — a file it could not replace, an
+    /// error, a rollback, the folders moved aside and put back, success — in simpl.log, the user's own folder written as
+    /// %USERPROFILE%. Before, an update that did not go in never said why.
+    /// </summary>
+    private static void SetupSaid()
+    {
+        try
+        {
+            var root = Path.Combine(Path.GetTempPath(), "Simpl-Update");
+            if (!Directory.Exists(root)) return;
+            var log = Directory.EnumerateFiles(root, "Setup.log", SearchOption.AllDirectories)
+                .Select(f => new FileInfo(f))
+                .Where(f => DateTime.UtcNow - f.LastWriteTimeUtc < TimeSpan.FromMinutes(30))
+                .OrderByDescending(f => f.LastWriteTimeUtc)
+                .FirstOrDefault();
+            if (log == null) return;
+            var lines = new List<string>();
+            using (var s = new FileStream(log.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(s))
+                for (var l = reader.ReadLine(); l != null; l = reader.ReadLine())
+                    if (SetupTelling.IsMatch(l)) lines.Add(l);
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            foreach (var l in lines.TakeLast(12))
+            {
+                var said = SetupStamp.Replace(l, "").Trim();
+                if (home.Length > 0) said = said.Replace(home, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+                Log.Write("update: the installer said: " + (said.Length > 300 ? said[..300] + "…" : said));
+            }
+        }
+        catch (Exception e) { Log.Write("update: the installer's log could not be read: " + e.Message); }
+    }
+
+    private static readonly Regex SetupTelling = new(@"error|fail|fatal|roll(ing)? back|could not|did not finish|succeeded|aside|put back|was open|abort|in use|denied", RegexOptions.IgnoreCase);
+    private static readonly Regex SetupStamp = new(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(\.\d+)?\s+");
 
     /// <summary>The run an update that did not take went to put in (null: none, or it took).</summary>
     private static int? notTaken;

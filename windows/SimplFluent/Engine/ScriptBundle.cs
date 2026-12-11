@@ -84,6 +84,36 @@ public static class ScriptBundle
     })();
     """;
 
+    /// <summary>
+    /// (0.3.121) What of the page's own scripts is not there to be read: Web's bridge and sign-in reader, the manifest,
+    /// and every script and stylesheet it names. Empty when all is. An update that did not finish under an installer
+    /// before 0.3.121's left none of them (it deleted the folders first), and <see cref="File"/> reads a missing file as
+    /// nothing: the page then loaded bare, never said it was ready, and Simpl stayed on its kept screens for good.
+    /// </summary>
+    public static List<string> Missing()
+    {
+        var missing = new List<string>();
+        foreach (var f in new[] { "bridge.js", "login.js" })
+            if (!System.IO.File.Exists(Path.Combine(WebDir, f))) missing.Add("Web/" + f);
+        if (!System.IO.File.Exists(Path.Combine(ExtensionDir, "manifest.json")))
+        {
+            missing.Add("extension/manifest.json");
+            return missing;
+        }
+        var manifest = Manifest();
+        var named = new List<string>();
+        if (manifest["background"]?["scripts"] is JsonArray background) named.AddRange(background.Select(n => n?.ToString() ?? ""));
+        foreach (var entry in (manifest["content_scripts"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+        {
+            if (entry["js"] is JsonArray js) named.AddRange(js.Select(n => n?.ToString() ?? ""));
+            if (entry["css"] is JsonArray css) named.AddRange(css.Select(n => n?.ToString() ?? ""));
+        }
+        if (named.Count == 0) missing.Add("extension/manifest.json (unreadable)");
+        foreach (var path in named.Where(p => p.Length > 0).Distinct())
+            if (!System.IO.File.Exists(Path.Combine(ExtensionDir, path.Replace('/', Path.DirectorySeparatorChar)))) missing.Add("extension/" + path);
+        return missing;
+    }
+
     /// <summary>The scripts for the school at <paramref name="host"/>, in order.</summary>
     public static List<string> Scripts(string host, bool shellOn)
     {

@@ -179,6 +179,8 @@ public sealed partial class Engine : Observable, IShellListener
         started = true;
         // (the extension's scripts read and put together meanwhile, off the window's thread)
         var bundle = Task.Run(() => ScriptBundle.Scripts(Host, shellOn: true));
+        // (0.3.121) the page's own scripts not all there — an update that did not finish took them: said, and mended
+        var missing = Task.Run(() => ScriptBundle.Missing());
         // signed in here before: the app's own screens at once, while the web view starts (what they read waits for the
         // page, as it would)
         OpenOnKept();
@@ -213,6 +215,7 @@ public sealed partial class Engine : Observable, IShellListener
         if (Launch.Flag("demo")) Bridge.Shared.Seed(ScriptBundle.DemoSeed());
         // the extension's scripts, then the sign-in reader on every page (the school's sign-in pages above all): all asked
         // for at once, one after another in that order — the order they run in — and all in before the first page
+        if (await missing is { Count: > 0 } gone) MissingFiles(gone);
         var adding = new List<Task<string>>();
         foreach (var s in await bundle) adding.Add(core.AddScriptToExecuteOnDocumentCreatedAsync(s));
         adding.Add(core.AddScriptToExecuteOnDocumentCreatedAsync(ScriptBundle.LoginScript(BaseUrl.Host)));
@@ -384,6 +387,77 @@ public sealed partial class Engine : Observable, IShellListener
         if (!string.Equals(url.Host, BaseUrl.Host, StringComparison.OrdinalIgnoreCase) || IsSignIn(url.AbsolutePath))
         {
             if (Phase != Phase.Web) { openedOnKept = false; ready = false; SetPhase(Phase.Web); }
+        }
+        else if (openedOnKept && !shownNative) WatchStart();
+    }
+
+    // MARK: - (0.3.121) A start that never gets ready
+
+    private bool startWatched;
+    private bool repairAsked;
+
+    /// <summary>
+    /// Opened on the kept screens and the school's page come, the page has said nothing (shell.state) in half a minute:
+    /// what the page holds written down, and it is loaded again; nothing in another half minute, the page is shown as it
+    /// is, rather than the kept screens staying up for good with every read failing ("Couldn't update"). Once a start.
+    /// </summary>
+    private async void WatchStart()
+    {
+        if (startWatched || Shot.Asked) return;
+        startWatched = true;
+        for (var round = 0; round < 2; round++)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30));
+            if (shownNative || !openedOnKept || Phase != Phase.Native || Web.CoreWebView2 is not { } core) return;
+            var holds = await PageHolds(core);
+            if (round == 0)
+            {
+                Log.Write($"start: not ready half a minute after the page came ({holds}); the page loaded again");
+                core.Reload();
+            }
+            else
+            {
+                Log.Write($"start: still not ready after loading the page again ({holds}); the page shown as it is");
+                openedOnKept = false;
+                SetPhase(Phase.Web);
+            }
+        }
+    }
+
+    /// <summary>What the page holds, for the log: its path, how far it loaded, and how far Simpl's scripts got (no
+    /// words of the page's own).</summary>
+    private static async Task<string> PageHolds(CoreWebView2 core)
+    {
+        const string probe = "(function(){try{var h=document.documentElement,B=window.BCV,N=window.BCVBridge&&window.BCVBridge.native;"
+            + "var signed=!!((window.ENV&&window.ENV.current_user_id)||document.querySelector('meta[name=\"csrf-token\"]'));"
+            + "return [location.pathname,document.readyState,'scripts '+(B?'in':'none'),'bridge '+(N?(N.shell?'with the shell':'without the shell'):'none'),"
+            + "'app '+(B&&B.app?'up':'none'),'calls '+(window.BCVNative?'there':'none'),signed?'signed in':'not signed in',"
+            + "h&&h.classList.contains('bcv-settled')?'settled':'not settled'].join(' · ');}catch(e){return 'unread: '+e.message;}})()";
+        try { return JsonSerializer.Deserialize<string>(await core.ExecuteScriptAsync(probe)) ?? "unread"; }
+        catch (Exception e) { return "unread: " + e.Message; }
+    }
+
+    /// <summary>
+    /// Some of the page's own scripts are not there (<see cref="ScriptBundle.Missing"/>): said in the log, and the student
+    /// asked once to repair Simpl — the newest version downloaded and put in over this one (<see cref="Updates.Repair"/>).
+    /// </summary>
+    private async void MissingFiles(List<string> missing)
+    {
+        Log.Write($"start: {missing.Count} of Simpl's own files are not there ({string.Join(", ", missing.Take(3))}{(missing.Count > 3 ? ", …" : "")}): an update that did not finish took them");
+        if (repairAsked || Shot.Asked || Updates.Off || !Updates.Installed) return;
+        repairAsked = true;
+        // (asked over the window once it is up: a sheet needs it there)
+        for (var i = 0; i < 40 && Application.Current?.MainWindow is not { IsLoaded: true }; i++) await Task.Delay(250);
+        var owner = Application.Current?.MainWindow;
+        var go = await Shell.Dialogs.Ask(owner, "Simpl needs to be repaired",
+            "Some of Simpl's own files are missing, so it can't load your courses. An update probably didn't finish.\n\n"
+            + "Repair downloads Simpl again and puts them back. Simpl closes and opens again; your settings and sign-in are kept.",
+            "Repair", "Not Now");
+        if (!go) { Log.Write("start: repair put off"); return; }
+        if (await Updates.Repair() is { } why)
+        {
+            Log.Write("start: could not repair: " + why);
+            Shell.Dialogs.Fail("Simpl couldn't repair itself", why + "\n\nDownload Simpl again from simplcourses.com and open the installer. Your settings and sign-in are kept.", owner);
         }
     }
 

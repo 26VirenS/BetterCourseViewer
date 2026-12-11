@@ -142,10 +142,15 @@ SimplIsOpen=Simpl is open, so Setup will close it first.%n%nIt opens again at th
 [Tasks]
 Name: "desktopicon"; Description: "Put a shortcut on the &desktop"; GroupDescription: "Shortcuts:"; Flags: unchecked
 
-[InstallDelete]
-; (an earlier version's own folders, so nothing it had and this one has not is left to be read)
-Type: filesandordirs; Name: "{app}\extension"
-Type: filesandordirs; Name: "{app}\Web"
+; (0.3.121) an earlier version's own folders -- extension and Web, the page's scripts -- are no longer deleted here
+; ([InstallDelete]), before anything is put in: Setup never undoes that, so an update that failed after it left Simpl
+; with no page scripts, opened on its kept screens and never ready again ("Couldn't update"). They are moved aside as
+; the installing starts and put back if it never finishes ([Code], CurStepChanged and DeinitializeSetup).
+
+[UninstallDelete]
+; (what a Setup that was stopped dead -- the PC switched off -- left aside)
+Type: filesandordirs; Name: "{app}\extension.before-update"
+Type: filesandordirs; Name: "{app}\Web.before-update"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -173,6 +178,9 @@ const
 var
   { the new version put in place (ssPostInstall): an update that never got there opens the old one again }
   InstallDone: Boolean;
+  { (0.3.121) the earlier version's extension and Web folders moved aside (ssInstall), to be put back if the new
+    version never gets there }
+  MovedAside: Boolean;
 
 { kernel32, to ask an open Simpl to quit. (Setup is a 32-bit program, as Inno Setup makes it by default: a handle fits
   in an Integer, and a BOOL is one.) }
@@ -268,12 +276,71 @@ begin
     WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
 end;
 
-{ The new version is in place: ssPostInstall comes only after a successful install (and after the [Run] entries, which
-  also run only then). }
+{ (0.3.121) One of the earlier version's own folders ({app}\extension, {app}\Web) moved aside as the installing starts,
+  so nothing it had and this one has not is left to be read -- not deleted: Setup never undoes a delete, and an update
+  that failed after one left Simpl with no page scripts. Left in place (and its files written over) if it cannot be
+  moved. }
+procedure MoveAside(const Name: String);
+var
+  Dir, Aside: String;
+begin
+  Dir := ExpandConstant('{app}\' + Name);
+  Aside := Dir + '.before-update';
+  if DirExists(Aside) then
+    DelTree(Aside, True, True, True);
+  if not DirExists(Dir) then
+    Exit;
+  if RenameFile(Dir, Aside) then
+    Log('Moved aside until the new version is in: ' + Name)
+  else
+    Log('Could not move ' + Name + ' aside: its files are written over where they are.');
+end;
+
+{ The installing never finished: the folder as the earlier version had it put back in place of whatever part of the
+  new one got there (Setup's own rollback takes back what it wrote, not what was moved). }
+procedure PutBack(const Name: String);
+var
+  Dir, Aside: String;
+begin
+  Dir := ExpandConstant('{app}\' + Name);
+  Aside := Dir + '.before-update';
+  if not DirExists(Aside) then
+    Exit;
+  if DirExists(Dir) then
+    DelTree(Dir, True, True, True);
+  if RenameFile(Aside, Dir) then
+    Log('The installing did not finish: ' + Name + ' put back as it was.')
+  else
+    Log('The installing did not finish, and ' + Name + ' could not be put back.');
+end;
+
+{ The new version is in: what was moved aside is not needed. }
+procedure DropAside(const Name: String);
+var
+  Aside: String;
+begin
+  Aside := ExpandConstant('{app}\' + Name) + '.before-update';
+  if DirExists(Aside) then
+    DelTree(Aside, True, True, True);
+end;
+
+{ The installing starts (ssInstall: before anything is written): the earlier version's own folders moved aside. The new
+  version is in place: ssPostInstall comes only after a successful install (and after the [Run] entries, which also run
+  only then). }
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then
+  begin
+    MovedAside := True;
+    MoveAside('extension');
+    MoveAside('Web');
+  end;
   if CurStep = ssPostInstall then
+  begin
     InstallDone := True;
+    DropAside('extension');
+    DropAside('Web');
+  end;
 end;
 
 { An update Simpl ran (Restart to Update) that could not put the new version in place -- another Simpl that would not
@@ -285,6 +352,12 @@ var
   Dir, Exe: String;
   ResultCode: Integer;
 begin
+  { (0.3.121) any install that started and did not finish, an update or not: the page's scripts as they were }
+  if MovedAside and not InstallDone then
+  begin
+    PutBack('extension');
+    PutBack('Web');
+  end;
   if InstallDone or not WizardSilent or not UpdatingFromSimpl then
     Exit;
   { (the installed copy's entry in Settings > Apps, named by AppId) }
