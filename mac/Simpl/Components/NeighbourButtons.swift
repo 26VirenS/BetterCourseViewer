@@ -22,6 +22,7 @@ struct NeighbourButtons: View {
     /// Its id (a page's: its url name).
     let id: String
     @EnvironmentObject private var engine: Engine
+    @Environment(\.screenTab) private var screenTab
     @State private var around: ItemNeighbours?
 
     var body: some View {
@@ -55,6 +56,8 @@ struct NeighbourButtons: View {
 
     private func open(_ item: ItemNeighbours.Item?) {
         guard let item else { return }
+        screenTab?.replaceNext() // (1.4.3: in a tab, the next item takes its place, not a tab of its own)
         engine.openWeb(item.url, title: item.name)
+        screenTab?.keepTab() // (what opened as something else — a tool, a file — leaves the tab as it is)
     }
 }

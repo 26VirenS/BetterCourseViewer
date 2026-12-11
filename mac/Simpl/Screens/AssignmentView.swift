@@ -54,22 +54,21 @@ struct AssignmentView: View {
                 LoadState(error: model.error) { Task { await load() } }
             }
         }
-        .navigationTitle(model.data?.title ?? "Assignment")
-        .navigationSubtitle(model.data?.context ?? "")
         .openTimed("Assignment", ready: model.data != nil, live: model.data != nil && !model.kept, source: model.source)
-        .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                NeighbourButtons(ctx: "courses/\(course)", type: "Assignment", id: id) // (a quiz's too: the next opens as a page, not a quiz)
-                if stepOutOfSight, let d = model.data, let next = nextStep(d) {
-                    Button { act(d, next) } label: {
-                        Label(next.title, systemImage: next.symbol)
-                    }
-                    .help(next.help)
-                    .transition(.opacity)
+        // (1.4.3: in a tab of its own, its name told to the tab and these in a bar at its top)
+        .screenChrome(title: model.data?.title ?? "Assignment", subtitle: model.data?.context ?? "") {
+            NeighbourButtons(ctx: "courses/\(course)", type: "Assignment", id: id) // (a quiz's too: the next opens as a page, not a quiz)
+            if stepOutOfSight, let d = model.data, let next = nextStep(d) {
+                Button { act(d, next) } label: {
+                    Label(next.title, systemImage: next.symbol)
                 }
-                CanvasMenu(url: canvasURL, title: model.data?.title ?? "Assignment")
+                .help(next.help)
+                .transition(.opacity)
             }
+            CanvasMenu(url: canvasURL, title: model.data?.title ?? "Assignment")
         }
+        // (1.4.3) its feedback asked for while its tab was open already: shown now
+        .onChange(of: engine.arrival) { _, _ in if let d = model.data { arrived(d) } }
         .task(id: engine.dataVersion) { await load() }
         // (1.3.80: checked every ten minutes while on show — never while Hand In or the feedback is up over it)
         .liveChecks(model, pace: .course)
@@ -80,7 +79,7 @@ struct AssignmentView: View {
                 HandInSheet(assignment: d, dropped: dropped) { await handedInHere() }
             }
         }
-        .floatingPopup("feedback:\(owner)", title: "Feedback", item: $review, layout: .large) { t in
+        .floatingPopup("feedback:\(owner)", title: "Feedback", item: $review, layout: .large, tab: true, group: tabGroup) { t in // (1.4.2: its files, in a tab)
             if let d = model.data {
                 SubmissionReview(assignment: d, picked: t.file)
             }
@@ -89,6 +88,11 @@ struct AssignmentView: View {
 
     /// Which assignment this is, to the rubric ring over the window.
     private var owner: String { "\(course)/\(id)" }
+
+    /// (1.4.3) Its Feedback and Rubric tabs' group: kept together after its own tab.
+    private var tabGroup: AppTabs.Group {
+        AppTabs.Group(id: owner, title: model.data?.title ?? "Assignment", route: .assignment(course: course, id: id))
+    }
 
     private var canvasURL: String { model.data?.canvasUrl ?? "/courses/\(course)/assignments/\(id)?bcv=native" }
 

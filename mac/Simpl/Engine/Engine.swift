@@ -210,7 +210,7 @@ final class Engine: ObservableObject, ShellListener {
         let id: String
         let feedback: Bool
     }
-    var arrival: Arrival?
+    @Published var arrival: Arrival? // (1.4.3: published — its assignment's tab, open already, shows it)
     /// The Settings window is up: nothing else is put up over the main window meanwhile.
     var settingsOpen = false {
         didSet { if !settingsOpen && oldValue { schedulePopups() } }
@@ -994,9 +994,24 @@ final class Engine: ObservableObject, ShellListener {
         if case .section(let ctx, _) = place { Task { await loadSections(ctx) } }
     }
 
-    /// A screen pushed on the place showing.
-    func push(_ route: Route) {
+    /// A screen pushed on the place showing — (1.4.3) an assignment, a discussion or announcement, a page in a tab of its
+    /// own instead (Shell/AppTabs.swift), wherever it is opened from.
+    func push(_ route: Route, title: String = "") {
+        if Engine.opensInTab(route) {
+            tabs.open(route: route, title: title)
+            return
+        }
         moving(.deeper) { $0.push(route) }
+    }
+
+    /// (1.4.3) What opens in a tab of its own: the owner, "opening something in assignments or modules or like long lists
+    /// should open in a new tab" — from To Do, Grades, the Dashboard and the search too. A folder and a conversation are
+    /// still pushed on the screen they are opened from.
+    static func opensInTab(_ route: Route) -> Bool {
+        switch route {
+        case .assignment, .topic, .page: return true
+        default: return false
+        }
     }
 
     func goBack() {
@@ -1044,7 +1059,11 @@ final class Engine: ObservableObject, ShellListener {
 
     /// A native screen by its route: a course, a group, a section, the Inbox and the roots are places in the sidebar;
     /// an assignment, a discussion, a page, a folder, a conversation are pushed on the place showing.
-    func open(_ route: Route) {
+    func open(_ route: Route, title: String = "") {
+        if Engine.opensInTab(route) {
+            push(route, title: title)
+            return
+        }
         switch route {
         case .course(let id): go(.home("courses/\(id)"), kind: .deeper)
         case .group(let id): go(.home("groups/\(id)"), kind: .deeper)
@@ -1102,7 +1121,7 @@ final class Engine: ObservableObject, ShellListener {
         }
         if let route = nativeRoute(for: url, title: title) {
             if case .assignment(_, let id) = route, let u = absolute(url), Engine.isSubmission(u) { arrival = Arrival(id: id, feedback: true) }
-            open(route)
+            open(route, title: title)
             return
         }
         if let t = tabName(for: url) {
@@ -1179,7 +1198,7 @@ final class Engine: ObservableObject, ShellListener {
         }
         if let route = nativeRoute(for: raw, title: title), case .assignment(_, let id) = route {
             arrival = Arrival(id: id, feedback: feedback)
-            push(route)
+            push(route, title: title)
             return
         }
         openWeb(raw, title: title)

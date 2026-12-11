@@ -507,12 +507,12 @@ private struct PagesList: View {
                     RowsCard {
                         DividedRows(data: d.rows) { p in
                             RowLink {
-                                engine.push(.page(ctx: ctx, slug: p.slug))
+                                engine.push(.page(ctx: ctx, slug: p.slug), title: p.title)
                             } label: {
                                 InfoRow(title: p.title, sub: p.sub, symbol: "doc.richtext", tint: Color(hex: d.color))
                             }
                             .canvasRowMenu(p.title, url: "/\(ctx)/pages/\(p.slug)", engine: engine) {
-                                engine.push(.page(ctx: ctx, slug: p.slug))
+                                engine.push(.page(ctx: ctx, slug: p.slug), title: p.title)
                             }
                         }
                     }
@@ -558,15 +558,12 @@ struct PageView: View {
                 LoadState(error: model.error) { Task { await load() } }
             }
         }
-        .navigationTitle(model.data?.title ?? "Page")
-        .navigationSubtitle(model.data?.context ?? "")
-        .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                if let s = model.data?.slug, !s.isEmpty {
-                    NeighbourButtons(ctx: ctx, type: "Page", id: s)
-                }
-                CanvasMenu(url: canvasPath, title: model.data?.title ?? "Page")
+        // (1.4.3: in a tab of its own, its name told to the tab and these in a bar at its top)
+        .screenChrome(title: model.data?.title ?? "Page", subtitle: model.data?.context ?? "") {
+            if let s = model.data?.slug, !s.isEmpty {
+                NeighbourButtons(ctx: ctx, type: "Page", id: s)
             }
+            CanvasMenu(url: canvasPath, title: model.data?.title ?? "Page")
         }
         .task(id: engine.dataVersion) { await load() }
         .liveChecks(model, pace: .course) // (1.3.80: a course's pages checked every ten minutes while on show)

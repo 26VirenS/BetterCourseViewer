@@ -42,7 +42,12 @@ final class RubricPopup: ObservableObject {
         if let was = self.engine, was !== engine { was.popups.close(Self.key) }
         item = next
         self.engine = engine
-        engine.popups.present(Self.key, title: "\(next.title) rubric", layout: .large, onClose: { [weak self] in self?.closed() }) {
+        // (1.4.3) in a tab, kept with its assignment's (the owner: "tab, but it should nest under the assignment itself")
+        let parts = next.owner.split(separator: "/", maxSplits: 1).map(String.init)
+        let group = AppTabs.Group(id: next.owner, title: next.title,
+                                  route: parts.count == 2 ? .assignment(course: parts[0], id: parts[1]) : nil)
+        engine.popups.present(Self.key, title: "Rubric", layout: .large, tab: true, group: group,
+                              onClose: { [weak self] in self?.closed() }) {
             RubricPopupView(item: next, leaving: false) { [weak self] in self?.dismiss() }
                 .id(next.id)
         }

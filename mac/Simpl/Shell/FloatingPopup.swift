@@ -157,9 +157,10 @@ extension View {
     /// window (FloatingPopups); closed however it is closed, `item` is set to nil. `engine`: the window's (else the
     /// one this view is in).
     func floatingPopup<Item: Identifiable, V: View>(_ key: String, title: String, item: Binding<Item?>, layout: PopupLayout = .fitted,
-                                                    engine: Engine? = nil, tab: Bool = false,
+                                                    engine: Engine? = nil, tab: Bool = false, group: AppTabs.Group? = nil,
                                                     @ViewBuilder content: @escaping (Item) -> V) -> some View {
-        modifier(FloatingPopupItem(key: key, title: title, item: item, layout: layout, engine: engine, tab: tab, popup: content))
+        modifier(FloatingPopupItem(key: key, title: title, item: item, layout: layout, engine: engine, tab: tab, group: group,
+                                   popup: content))
     }
 
     /// (1.3.79) A popup over the window while `isPresented`, as `.sheet(isPresented:)` puts one up — never blocking the
@@ -340,6 +341,7 @@ private struct FloatingPopupItem<Item: Identifiable, V: View>: ViewModifier {
     let layout: PopupLayout
     let engine: Engine?
     let tab: Bool
+    let group: AppTabs.Group?
     let popup: (Item) -> V
     @Environment(\.engineLink) private var link
 
@@ -357,7 +359,8 @@ private struct FloatingPopupItem<Item: Identifiable, V: View>: ViewModifier {
     private func show(_ it: Item) {
         let binding = $item
         // (another item in the same popup is shown afresh, never with the last one's state)
-        (engine ?? link.acting).popups.present(key, title: title, layout: layout, tab: tab, onClose: { binding.wrappedValue = nil }) {
+        (engine ?? link.acting).popups.present(key, title: title, layout: layout, tab: tab, group: group,
+                                               onClose: { binding.wrappedValue = nil }) {
             popup(it).id(it.id)
         }
     }
@@ -444,14 +447,16 @@ final class FloatingPopups {
     /// large popup's size is kept under (a tool's own, `tool.dna`; nil, `key` up to a colon — "feedback:…" is "feedback").
     /// (1.3.170) `light`: closed by a press anywhere outside it too (a note, a list to be read and left) — and the press
     /// that closed it, on what opens it, opening it no more (as a popover's button).
-    /// (1.4.2) `tab`: in a tab of the window instead (Shell/AppTabs.swift) — a large one always is (the feedback, a
-    /// rubric); What's New, History and Help ask to be.
+    /// (1.4.2) `tab`: in a tab of the window instead (Shell/AppTabs.swift) — the feedback on a piece of work, with its
+    /// files. (1.4.3) Only what asks: a popup — What's New, History and Help, a form — stays a popup (the owner: "popup
+    /// modals should NOT be tabs"); `group`: the assignment it belongs to, its tab kept with the assignment's (the
+    /// feedback, the rubric).
     func present<V: View>(_ key: String, title: String, layout: PopupLayout = .fitted, ground: Bool = true, anchor: UnitPoint = .top,
-                          sizeKey: String? = nil, light: Bool = false, tab: Bool = false, onClose: (() -> Void)? = nil,
-                          @ViewBuilder content: () -> V) {
-        if tab || layout.isLarge, let engine {
+                          sizeKey: String? = nil, light: Bool = false, tab: Bool = false, group: AppTabs.Group? = nil,
+                          onClose: (() -> Void)? = nil, @ViewBuilder content: () -> V) {
+        if tab, let engine {
             if let panel = panels.removeValue(forKey: key) { panel.goOut(animated: false) } // (up as a popup before: a tab now)
-            engine.tabs.present(key, title: title, view: AnyView(content()), onClose: onClose)
+            engine.tabs.present(key, title: title, view: AnyView(content()), group: group, onClose: onClose)
             said()
             return
         }

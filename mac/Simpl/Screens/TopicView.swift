@@ -30,21 +30,18 @@ struct TopicView: View {
                 LoadState(error: model.error) { Task { await load() } }
             }
         }
-        .navigationTitle(model.data?.title ?? "Discussion")
-        .navigationSubtitle(model.data.map { kindLine($0) } ?? "")
         .openTimed("Discussion", ready: model.data != nil, live: model.data != nil && !model.kept, source: model.source)
-        .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                if let d = model.data {
-                    NeighbourButtons(ctx: ctx, type: d.announcement == true ? "Announcement" : "Discussion", id: id)
-                }
-                Button { reply(to: nil) } label: {
-                    Label("Reply", systemImage: "arrowshape.turn.up.left")
-                }
-                .help(replyTip)
-                .disabled(model.data?.canReply != true)
-                CanvasMenu(url: "/\(ctx)/discussion_topics/\(id)?bcv=native", title: model.data?.title ?? "Discussion")
+        // (1.4.3: in a tab of its own, its name told to the tab and these in a bar at its top)
+        .screenChrome(title: model.data?.title ?? "Discussion", subtitle: model.data.map { kindLine($0) } ?? "") {
+            if let d = model.data {
+                NeighbourButtons(ctx: ctx, type: d.announcement == true ? "Announcement" : "Discussion", id: id)
             }
+            Button { reply(to: nil) } label: {
+                Label("Reply", systemImage: "arrowshape.turn.up.left")
+            }
+            .help(replyTip)
+            .disabled(model.data?.canReply != true)
+            CanvasMenu(url: "/\(ctx)/discussion_topics/\(id)?bcv=native", title: model.data?.title ?? "Discussion")
         }
         .task(id: engine.dataVersion) { await load() }
         // (1.3.80: checked every ten minutes while on show — the page marks it read again only when Canvas says

@@ -11,8 +11,11 @@ import WebKit
 // ⇧⌘] and ⇧⌘[ go from tab to tab, and a press on a row of the sidebar shows Simpl's screens again. A tab keeps its page
 // as it was while another is in front. Back, Forward and Reload in the toolbar are the page's in a page's tab.
 // (1.4.2) A file from the school opens in a tab too (its preview window's Share, Open in its app and Download over it),
-// and so do the popups that showed something to read: the feedback on a piece of work, a rubric, What's New, History and
-// Help. Short forms (a nickname, a What-If score, Hand In, a new message) stay popups.
+// and so does the feedback on a piece of work, with its files. (1.4.3) Popups stay popups: What's New, History and Help,
+// the short forms. An assignment, a discussion or announcement, a page opens in a tab of its own, from wherever it is
+// opened (a course's lists, To Do, Grades, the Dashboard, the search) — its Previous, Next and the rest in a bar at the
+// tab's top, not the toolbar. An assignment's Feedback and Rubric tabs keep together right after its tab (or, its tab
+// closed, after a label of its name: a press shows it, its × closes them); closing the assignment closes them too.
 
 /// A window's tabs (each window of Simpl has its own: `Engine.tabs`).
 @MainActor
@@ -25,9 +28,21 @@ final class AppTabs: ObservableObject {
         case quiz, alta, look, tool
         /// (1.4.2) A file from the school, previewed (as many as are opened).
         case file
-        /// (1.4.2) What a popup over the window showed, by the popup's key (`FloatingPopups.present`): the feedback, a
-        /// rubric, What's New, History or Help.
+        /// (1.4.2) What a popup over the window showed, by the popup's key (`FloatingPopups.present`): an assignment's
+        /// feedback, (1.4.3) its rubric.
         case view(String)
+        /// (1.4.3) A screen of Simpl's own: an assignment, a discussion or announcement, a page.
+        case screen(Route)
+    }
+
+    /// (1.4.3) What a tab belongs to — an assignment, for its Feedback and Rubric — shown as a label before its tabs.
+    struct Group {
+        /// The assignment ("course/id").
+        let id: String
+        /// Its name, on the label.
+        let title: String
+        /// Its screen, shown by a press on the label.
+        let route: Route?
     }
 
     /// (1.4.2) A file's tab: the file (in Simpl's own folder), its name, and its copy in Downloads once it has one.
@@ -52,6 +67,8 @@ final class AppTabs: ObservableObject {
         var title: String?
         /// (1.4.2) A file's tab: the file.
         var file: TabFile?
+        /// (1.4.3) What it belongs to (an assignment's Feedback and Rubric).
+        var group: Group?
     }
 
     @Published private(set) var tabs: [Tab] = []
@@ -127,22 +144,97 @@ final class AppTabs: ObservableObject {
         insert(t)
     }
 
+    /// (1.4.3) A screen in a tab of its own: the tab already showing it brought to the front, else a new one after the
+    /// tab in front — or in place of the tab whose Previous or Next asked for it (`replacing`).
+    func open(route: Route, title: String = "") {
+        if let t = tabs.first(where: { $0.kind == .screen(route) }) {
+            replacing = nil
+            select(t.id)
+            lastOpened = Date()
+            return
+        }
+        var t = Tab(kind: .screen(route))
+        if !title.isEmpty { t.title = title }
+        if case .assignment(let course, let id) = route {
+            t.group = Group(id: "\(course)/\(id)", title: title.isEmpty ? "Assignment" : title, route: route)
+        }
+        if let r = replacing, let i = tabs.firstIndex(where: { $0.id == r }) {
+            replacing = nil
+            let old = tabs[i]
+            withAnimation(Self.motion) {
+                tabs[i] = t
+                if selected == old.id { selected = t.id }
+            }
+            // (the assignment it took the place of: its Feedback and Rubric go with it)
+            if let g = old.group?.id, g != t.group?.id { for c in tabs where c.group?.id == g { close(c.id) } }
+            lastOpened = Date()
+            return
+        }
+        insert(t)
+    }
+
+    /// (1.4.3) The tab whose Previous or Next is opening another screen: the next screen opened takes its place.
+    var replacing: UUID?
+
+    /// (1.4.3) A screen's name, told by the screen in its tab (its chip and the window's title; an assignment's, its
+    /// group's label too).
+    func setTitle(_ id: UUID, _ title: String) {
+        guard let i = tabs.firstIndex(where: { $0.id == id }), tabs[i].title != title else { return }
+        tabs[i].title = title
+        if let g = tabs[i].group, isHead(tabs[i]) {
+            let named = Group(id: g.id, title: title, route: g.route)
+            for j in tabs.indices where tabs[j].group?.id == g.id { tabs[j].group = named }
+        }
+    }
+
+    /// (1.4.3) The assignment's own tab, at the head of its group.
+    func isHead(_ t: Tab) -> Bool {
+        if case .screen = t.kind, t.group != nil { return true }
+        return false
+    }
+
     /// (1.4.2) What a popup would have shown, in a tab — or, one already showing under `key`, shown what is asked of it
     /// now and brought to the front. `onClose` is told when it closes, however it is closed.
-    func present(_ key: String, title: String, view: AnyView, onClose: (() -> Void)?) {
+    func present(_ key: String, title: String, view: AnyView, group: Group? = nil, onClose: (() -> Void)?) {
         if let i = tabs.firstIndex(where: { $0.kind == .view(key) }) {
-            tabs[i].title = title
-            views[tabs[i].id] = view
-            closers[tabs[i].id] = onClose
-            select(tabs[i].id)
+            var t = tabs[i]
+            t.title = title
+            views[t.id] = view
+            closers[t.id] = onClose
+            if t.group?.id != group?.id {
+                // (another assignment's rubric in the one rubric tab: moved to that assignment's tabs)
+                t.group = group
+                withAnimation(Self.motion) {
+                    tabs.remove(at: i)
+                    tabs.insert(t, at: place(for: t))
+                }
+            } else {
+                tabs[i] = t
+            }
+            select(t.id)
             lastOpened = Date()
             return
         }
         var t = Tab(kind: .view(key))
         t.title = title
+        t.group = group
         views[t.id] = view
         if let onClose { closers[t.id] = onClose }
         insert(t)
+    }
+
+    /// (1.4.3) Every tab of a group closed (its label's ×), each asked as its × would.
+    func closeGroup(_ id: String) {
+        for t in tabs where t.group?.id == id { close(t.id) }
+    }
+
+    /// (1.4.3) A group's label pressed: Simpl's screens in front, on the assignment.
+    func showGroup(_ g: Group) {
+        if let head = tabs.first(where: { $0.group?.id == g.id && isHead($0) }) {
+            select(head.id)
+        } else if let route = g.route {
+            open(route: route, title: g.title)
+        }
     }
 
     /// (1.4.2) What the tab under `key` shows, given afresh (nothing, when it is not open).
@@ -198,8 +290,12 @@ final class AppTabs: ObservableObject {
         case .alta: engine?.alta = nil
         case .look: engine?.lookTool = nil
         case .tool: ToolsCenter.shared.tabClosed(from: engine)
-        case .file: break
+        case .file, .screen: break
         case .view: closer?()
+        }
+        // (1.4.3) an assignment's tab closed: its Feedback and Rubric with it
+        if isHead(t), let g = t.group?.id {
+            for c in tabs where c.group?.id == g { close(c.id) }
         }
     }
 
@@ -246,13 +342,23 @@ final class AppTabs: ObservableObject {
 
     /// (Safari's way: a new tab next to the one it came from, in front.)
     private func insert(_ t: Tab) {
-        let after = selected.flatMap { id in tabs.firstIndex { $0.id == id } }
+        let at = place(for: t)
         withAnimation(Self.motion) {
-            tabs.insert(t, at: after.map { $0 + 1 } ?? tabs.count)
+            tabs.insert(t, at: at)
             selected = t.id
         }
         lastOpened = Date()
         if OpenClock.verbose { NSLog("[Simpl] tabs: %@ opened, %d open", Self.name(t.kind), tabs.count) }
+    }
+
+    /// Where a new tab goes: (1.4.3) one of a group after the group's last; any other after the tab in front — past the
+    /// end of a group it is inside, never splitting one.
+    private func place(for t: Tab) -> Int {
+        if let g = t.group?.id, isHead(t), let first = tabs.firstIndex(where: { $0.group?.id == g }) { return first }
+        if let g = t.group?.id, let last = tabs.lastIndex(where: { $0.group?.id == g }) { return last + 1 }
+        var at = selected.flatMap { id in tabs.firstIndex { $0.id == id } }.map { $0 + 1 } ?? tabs.count
+        while at > 0, at < tabs.count, let g = tabs[at - 1].group?.id, tabs[at].group?.id == g { at += 1 }
+        return at
     }
 
     /// (Safari's way: the tab in front closed, the one after it comes to the front, else the one before.)
@@ -278,6 +384,7 @@ final class AppTabs: ObservableObject {
         case .tool: return "a tool"
         case .file: return "a file"
         case .view(let key): return key
+        case .screen: return "a screen"
         }
     }
 }
@@ -294,14 +401,16 @@ struct AppTabBar: View {
     @State private var hovered: String?
 
     var body: some View {
-        let ids = ["app"] + tabs.tabs.map(\.id.uuidString)
+        let ids = Self.items(tabs.tabs)
         let front = tabs.selected?.uuidString ?? "app"
         EqualRow(spacing: 2) {
             ForEach(Array(ids.enumerated()), id: \.element) { i, id in
                 chip(id)
+                    .layoutValue(key: TabFixedWidth.self, value: id.hasPrefix(Self.groupPrefix))
                     .overlay(alignment: .leading) {
-                        // (a hairline between two tabs neither of which is in front or under the pointer)
-                        let quiet = i > 0 && ![id, ids[i - 1]].contains(front) && ![id, ids[i - 1]].contains(hovered ?? "")
+                        // (a hairline between two tabs neither of which is in front or under the pointer — none beside
+                        // a group's label)
+                        let quiet = hairline(at: i, in: ids, front: front)
                         Rectangle()
                             .fill(Color.primary.opacity(0.16))
                             .frame(width: 1, height: 14)
@@ -320,9 +429,44 @@ struct AppTabBar: View {
         .accessibilityLabel("Tabs")
     }
 
+    /// Whether a hairline goes before the piece at `i`: between two tabs neither of which is in front or under the
+    /// pointer — (1.4.3) none beside a group's label, nor between two tabs of one group.
+    private func hairline(at i: Int, in ids: [String], front: String) -> Bool {
+        guard i > 0 else { return false }
+        let a = ids[i - 1], b = ids[i]
+        if [a, b].contains(front) || [a, b].contains(hovered ?? "") { return false }
+        if a.hasPrefix(Self.groupPrefix) || b.hasPrefix(Self.groupPrefix) { return false }
+        let ga = tabs.tabs.first(where: { $0.id.uuidString == a })?.group?.id
+        let gb = tabs.tabs.first(where: { $0.id.uuidString == b })?.group?.id
+        return gb == nil || ga != gb
+    }
+
+    /// (1.4.3) The bar's pieces: Simpl's own screens, then each tab — a group's label before its first.
+    static let groupPrefix = "group:"
+
+    static func items(_ tabs: [AppTabs.Tab]) -> [String] {
+        var out = ["app"]
+        var last: String?
+        for t in tabs {
+            if let g = t.group?.id, g != last, !(t.kind.isScreen) { out.append(groupPrefix + g) }
+            last = t.group?.id
+            out.append(t.id.uuidString)
+        }
+        return out
+    }
+
     @ViewBuilder
     private func chip(_ id: String) -> some View {
-        if id == "app" {
+        if id.hasPrefix(Self.groupPrefix) {
+            let gid = String(id.dropFirst(Self.groupPrefix.count))
+            if let g = tabs.tabs.first(where: { $0.group?.id == gid })?.group {
+                GroupLabel(title: g.title, show: { tabs.showGroup(g) }, close: { tabs.closeGroup(gid) })
+                    .contextMenu {
+                        Button("Show Assignment") { tabs.showGroup(g) }
+                        Button("Close Tabs") { tabs.closeGroup(gid) }
+                    }
+            }
+        } else if id == "app" {
             TabChip(title: AppTabBar.title(of: engine.nav.current.place, engine: engine), icon: .app,
                     selected: tabs.selected == nil, closable: false, hovered: $hovered, key: id,
                     select: { tabs.showApp() }, close: {})
@@ -332,7 +476,8 @@ struct AppTabBar: View {
                     PageChip(tab: t, browser: b, selected: tabs.selected == t.id, hovered: $hovered, tabs: tabs)
                 } else {
                     TabChip(title: title(of: t), icon: icon(of: t), selected: tabs.selected == t.id, closable: true,
-                            hovered: $hovered, key: id, select: { tabs.select(t.id) }, close: { tabs.close(t.id) })
+                            hovered: $hovered, key: id, select: { tabs.select(t.id) }, close: { tabs.close(t.id) },
+                            member: t.group != nil && !t.kind.isScreen)
                 }
             }
             .contextMenu { menu(t) }
@@ -379,6 +524,7 @@ struct AppTabBar: View {
         case .tool: return tools.popup?.name ?? tools.community?.title ?? "Tool"
         case .file: return t.file?.name ?? "File"
         case .view: return t.title ?? "Simpl"
+        case .screen(let r): return t.title ?? Self.screenName(r)
         }
     }
 
@@ -395,6 +541,23 @@ struct AppTabBar: View {
             return .symbol("sparkles", Theme.accent)
         case .file: return .file(t.file?.name ?? "")
         case .view(let key): return Self.symbol(forPopup: key)
+        case .screen(let r):
+            switch r {
+            case .assignment: return .symbol("doc.text.fill", Theme.accent)
+            case .topic: return .symbol("bubble.left.and.bubble.right.fill", .green)
+            case .page: return .symbol("doc.richtext.fill", .orange)
+            default: return .symbol("square.on.square", .secondary)
+            }
+        }
+    }
+
+    /// (1.4.3) A screen's tab's name before the screen has its own.
+    static func screenName(_ r: Route) -> String {
+        switch r {
+        case .assignment: return "Assignment"
+        case .topic: return "Discussion"
+        case .page: return "Page"
+        default: return "Simpl"
         }
     }
 
@@ -469,6 +632,8 @@ struct TabChip: View {
     let key: String
     let select: () -> Void
     let close: () -> Void
+    /// (1.4.3) One of a group's (an assignment's Feedback or Rubric): a faint tint of the accent, as its label has.
+    var member = false
     @State private var over = false
     @State private var overClose = false
     @Environment(\.colorScheme) private var scheme
@@ -505,6 +670,8 @@ struct TabChip: View {
                     .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.1), radius: 1.5, y: 0.5)
             } else if over {
                 shape.fill(Color.primary.opacity(0.06))
+            } else if member {
+                shape.fill(Color.accentColor.opacity(0.08))
             }
         }
         .contentShape(shape)
@@ -588,7 +755,13 @@ private struct SiteIcon: View {
     }
 }
 
-/// Its pieces side by side, each the same width — the room shared out evenly, as Safari's tabs are.
+/// (1.4.3) A piece of the bar as wide as it asks (a group's label), not a share of the room.
+private struct TabFixedWidth: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Its pieces side by side, each the same width — the room shared out evenly, as Safari's tabs are; (1.4.3) a group's
+/// label as wide as its name asks (160 points at most), first.
 private struct EqualRow: Layout {
     var spacing: CGFloat = 2
 
@@ -599,12 +772,65 @@ private struct EqualRow: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard !subviews.isEmpty else { return }
-        let n = CGFloat(subviews.count)
-        let width = max((bounds.width - spacing * (n - 1)) / n, 0)
+        let fixed = subviews.map { $0[TabFixedWidth.self] ? min($0.sizeThatFits(.unspecified).width, 160) : nil }
+        let taken = fixed.compactMap { $0 }.reduce(0, +)
+        let shared = CGFloat(fixed.filter { $0 == nil }.count)
+        let room = bounds.width - spacing * CGFloat(subviews.count - 1) - taken
+        let width = shared > 0 ? max(room / shared, 0) : 0
+        var x = bounds.minX
         for (i, v) in subviews.enumerated() {
-            v.place(at: CGPoint(x: bounds.minX + CGFloat(i) * (width + spacing), y: bounds.midY), anchor: .leading,
-                    proposal: ProposedViewSize(width: width, height: bounds.height))
+            let w = fixed[i] ?? width
+            v.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(width: w, height: bounds.height))
+            x += w + spacing
         }
+    }
+}
+
+/// (1.4.3) A group's label in the bar: the assignment's name on a faint tint of the accent, before its Feedback and
+/// Rubric tabs. A press shows the assignment; its × (at its left, while the pointer is over it) closes its tabs.
+private struct GroupLabel: View {
+    let title: String
+    let show: () -> Void
+    let close: () -> Void
+    @State private var over = false
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if over {
+                Button(action: close) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8, weight: .bold))
+                        .frame(width: 14, height: 14)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Close Tabs")
+                .accessibilityLabel("Close \(title)’s Tabs")
+                .transition(.opacity)
+            } else {
+                Image(systemName: "doc.text.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 14, height: 14)
+            }
+            Text(title)
+                .font(.system(size: 11.5, weight: .semibold))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .foregroundStyle(Color.accentColor)
+        .padding(.horizontal, 9)
+        .frame(height: 22)
+        .background(Capsule().fill(Color.accentColor.opacity(over ? 0.2 : 0.13)))
+        .frame(height: 28)
+        .contentShape(Rectangle())
+        .onTapGesture { show() }
+        .onHover { on in withAnimation(.easeOut(duration: 0.12)) { over = on } }
+        .help("Show \(title)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), tab group")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { show() }
+        .accessibilityAction(named: "Close Tabs") { close() }
     }
 }
 
@@ -657,6 +883,12 @@ struct AppTabPages: View {
             SizedPage { ToolTabPage() }
         case .file:
             if let f = t.file { FileTabPage(file: f, front: front) }
+        case .screen(let route):
+            RouteScreen(route: route)
+                .background(PageGround())
+                .environment(\.popup, PopupHandle()) // (a screen, not a popup in a tab)
+                .environment(\.screenTab, ScreenTab(id: t.id, tabs: tabs))
+                .environment(\.liveOnShow, front) // (checked live only while it is in front)
         case .view:
             if let v = tabs.views[t.id] {
                 SizedPage { v }
@@ -781,6 +1013,87 @@ enum FileTabActions {
     }
 }
 
+extension AppTabs.Kind {
+    var isScreen: Bool {
+        if case .screen = self { return true }
+        return false
+    }
+}
+
+/// (1.4.3) A screen shown in a tab of its own, as the screen sees it (`@Environment(\.screenTab)`): its name told to the
+/// tab, and its Previous and Next opening in place of it. Nil in Simpl's own screens.
+struct ScreenTab {
+    let id: UUID
+    weak var tabs: AppTabs?
+
+    @MainActor
+    func named(_ title: String) { tabs?.setTitle(id, title) }
+
+    /// What is opened next (Previous, Next) takes this tab's place.
+    @MainActor
+    func replaceNext() { tabs?.replacing = id }
+
+    /// What was opened was not a screen (a tool, a file): the tab left as it is.
+    @MainActor
+    func keepTab() { tabs?.replacing = nil }
+}
+
+private struct ScreenTabKey: EnvironmentKey {
+    static let defaultValue: ScreenTab? = nil
+}
+
+extension EnvironmentValues {
+    var screenTab: ScreenTab? {
+        get { self[ScreenTabKey.self] }
+        set { self[ScreenTabKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// (1.4.3) A screen's name and its actions: in Simpl's own screens, the window's title and the toolbar's buttons, as
+    /// ever; in a tab of its own, its name told to the tab and its actions in a bar at the tab's top, its course's name
+    /// beside them (a screen in a tab out of sight never puts buttons in the toolbar or its name on the window).
+    func screenChrome<A: View>(title: String, subtitle: String, @ViewBuilder actions: () -> A) -> some View {
+        modifier(ScreenChrome(title: title, subtitle: subtitle, actions: actions()))
+    }
+}
+
+private struct ScreenChrome<A: View>: ViewModifier {
+    let title: String
+    let subtitle: String
+    let actions: A
+    @Environment(\.screenTab) private var tab
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let tab {
+            content
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    HStack(spacing: 10) {
+                        Text(subtitle)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 12)
+                        actions
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(.bar)
+                    .overlay(alignment: .bottom) { Divider() }
+                }
+                .onChange(of: title, initial: true) { _, t in tab.named(t) }
+        } else {
+            content
+                .navigationTitle(title)
+                .navigationSubtitle(subtitle)
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) { actions }
+                }
+        }
+    }
+}
+
 // MARK: - The toolbar's part
 
 /// (In a page's tab) the page's own Back and Forward, where the window's are.
@@ -814,7 +1127,7 @@ struct TabWindowTitle: ViewModifier {
                 if let b = t.browser {
                     PageTitle(browser: b, fallback: t.launch?.title ?? "Page")
                 } else {
-                    WindowTitler(title: AppTabBar.kindTitle(t, engine: engine), subtitle: "")
+                    WindowTitler(title: AppTabBar.kindTitle(t, engine: engine), subtitle: t.group?.title ?? "")
                 }
             } else {
                 WindowTitler(title: nil, subtitle: "")
