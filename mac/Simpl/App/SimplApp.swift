@@ -79,12 +79,6 @@ final class AppModel: ObservableObject {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationWillFinishLaunching(_ notification: Notification) {
-        // (1.3.241) Simpl's own tabs (Shell/AppTabs.swift), not the Mac's window tabs too: no Show Tab Bar, Show All Tabs
-        // or Merge All Windows in the menus, before any window is made
-        NSWindow.allowsAutomaticWindowTabbing = false
-    }
-
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.onlyCopy()
         UNUserNotificationCenter.current().delegate = Reminders.shared // (a reminder pressed opens its work)

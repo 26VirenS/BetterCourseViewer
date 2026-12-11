@@ -5,8 +5,6 @@ import SwiftUI
 /// is pushed on it, and the toolbar: Back and Forward (a browser's, across the whole window), the screen's own title and
 /// buttons, and Search (whose suggestions run commands, 1.2). The tour, the first time, goes over all of it.
 struct MainShell: View {
-    /// (1.3.241) The window's tabs (Shell/AppTabs.swift): their bar under the toolbar, their pages over the screen.
-    @ObservedObject var tabs: AppTabs
     @EnvironmentObject private var engine: Engine
     @EnvironmentObject private var whereabouts: Whereabouts // (1.3.78: Back and Forward follow the window's moves)
     @ObservedObject private var tools = ToolsCenter.shared
@@ -39,7 +37,7 @@ struct MainShell: View {
         let touring = tour.step != nil || appearanceMode.on
         let silentUp = silent.shown && engine.nav.current.place == .dashboard && engine.nav.current.path.isEmpty
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(tabs: tabs)
+            Sidebar()
                 .environment(\.silentUp, silent.shown) // (1.3.192: quiet on every screen while Silent mode is on)
                 .id(appearance.revision) // (1.3.1: a colour worn, the sidebar drawn again in it — never the whole split view)
                 .tourSpot(.sidebar)
@@ -47,25 +45,8 @@ struct MainShell: View {
         } detail: {
             // (1.3.232) folded by its button (or a narrow window), the sidebar is a rail of its icons at the screen's left,
             // the screen keeping its width; the pointer on it opens the whole sidebar out over the screen (SidebarRail)
-            // (1.3.241) the tabs: their bar under the toolbar, clear of the sidebar (and of its rail, folded); the page of
-            // the tab in front over the screen, which stays as it was under it until Simpl's own screens are in front
-            ZStack {
-                let appFront = tabs.selected == nil
-                DetailStack()
-                    .id(appearance.revision)
-                    .opacity(appFront ? 1 : 0)
-                    .allowsHitTesting(appFront)
-                    .accessibilityHidden(!appFront)
-                AppTabPages(tabs: tabs)
-            }
-            .background { if !tabs.tabs.isEmpty { PageGround().ignoresSafeArea() } }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if !tabs.tabs.isEmpty {
-                    AppTabBar(tabs: tabs)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-            }
-            .modifier(TabWindowTitle(tabs: tabs))
+            DetailStack()
+                .id(appearance.revision)
                 .safeAreaInset(edge: .leading, spacing: 0) {
                     if columns == .detailOnly { Color.clear.frame(width: SidebarRail.width) }
                 }
@@ -77,8 +58,6 @@ struct MainShell: View {
                 }
         }
         .navigationSplitViewStyle(.balanced)
-        .focusedSceneObject(tabs) // (1.3.241: File ▸ Close Tab and View ▸ Show Next Tab reach this window's tabs)
-        .animation(.easeOut(duration: 0.2), value: tabs.tabs.isEmpty)
         .background {
             GeometryReader { g in
                 Color.clear
@@ -123,56 +102,34 @@ struct MainShell: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                // (1.3.241) a page's tab in front: its own Back and Forward; another tab's: none to go
-                if let page = tabs.currentBrowser {
-                    PageBackForward(browser: page)
-                } else {
-                    ControlGroup {
-                        Button {
-                            engine.goBack()
-                        } label: {
-                            Label("Back", systemImage: "chevron.left")
-                        }
-                        .disabled(!engine.nav.canGoBack || touring || tabs.selected != nil)
-                        .help("Back")
-                        Button {
-                            engine.goForward()
-                        } label: {
-                            Label("Forward", systemImage: "chevron.right")
-                        }
-                        .disabled(!engine.nav.canGoForward || touring || tabs.selected != nil)
-                        .help("Forward")
+                ControlGroup {
+                    Button {
+                        engine.goBack()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left")
                     }
-                    .controlGroupStyle(.navigation)
+                    .disabled(!engine.nav.canGoBack || touring)
+                    .help("Back")
+                    Button {
+                        engine.goForward()
+                    } label: {
+                        Label("Forward", systemImage: "chevron.right")
+                    }
+                    .disabled(!engine.nav.canGoForward || touring)
+                    .help("Forward")
                 }
+                .controlGroupStyle(.navigation)
             }
-            // (1.3.2) Refresh: everything asked of the school afresh, whatever screen this is (View ▸ Reload, ⌘R);
-            // (1.3.241) a page's tab in front: the page loaded again
+            // (1.3.2) Refresh: everything asked of the school afresh, whatever screen this is (View ▸ Reload, ⌘R)
             ToolbarItem(placement: .navigation) {
-                if let page = tabs.currentBrowser {
-                    Button {
-                        page.reload()
-                    } label: {
-                        Label("Reload Page", systemImage: "arrow.clockwise")
-                    }
-                    .help("Reload this page")
-                } else {
-                    Button {
-                        engine.refresh()
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                            .modifier(Turning(on: engine.refreshing))
-                    }
-                    .disabled(engine.phase != .native || touring || tabs.selected != nil)
-                    .help("Refresh (⌘R): everything read from \(engine.lmsName) again")
+                Button {
+                    engine.refresh()
+                } label: {
+                    Label("Refresh", systemImage: "arrow.clockwise")
+                        .modifier(Turning(on: engine.refreshing))
                 }
-            }
-            // (1.3.241) a page's tab in front: its ⋯ — Share, Copy Link, Open in Browser (AppTabs.swift)
-            if let page = tabs.currentBrowser {
-                ToolbarItem(placement: .primaryAction) {
-                    PageTabMenu(browser: page)
-                        .toolbarFit(fit, .own)
-                }
+                .disabled(engine.phase != .native || touring)
+                .help("Refresh (⌘R): everything read from \(engine.lmsName) again")
             }
             // (1.2) the tools pinned to the toolbar, on every screen: a press opens the tool's quick version in a popover;
             // a running focus timer shows its minutes here (mac/Simpl/Tools/PinnedTools.swift). (tools-6) The pins past
@@ -194,11 +151,7 @@ struct MainShell: View {
             }
         }
         // (1.3.79) another screen (its own toolbar buttons) or the sidebar shown or hidden: the pins' room measured afresh
-        .onChange(of: engine.nav.current) { _, _ in
-            fit.reset()
-            tabs.moved() // (1.3.241: a move of the window's own — the sidebar, a link, the search — shows Simpl's screens)
-        }
-        .onChange(of: tabs.selected) { _, _ in fit.reset() }
+        .onChange(of: engine.nav.current) { _, _ in fit.reset() }
         .onChange(of: columns) { _, now in
             if now != .detailOnly { rail.fold() }
             fit.reset()
@@ -411,8 +364,6 @@ struct WebFallback: View {
 // MARK: - The sidebar
 
 struct Sidebar: View {
-    /// (1.3.241) While a tab is in front, no row is chosen: a press on any — the screen's own too — shows Simpl's screens.
-    @ObservedObject var tabs: AppTabs
     @EnvironmentObject private var engine: Engine
     @EnvironmentObject private var whereabouts: Whereabouts // (1.3.78: its selection follows the window's moves)
     @Environment(\.openWindow) private var openWindow
@@ -438,13 +389,11 @@ struct Sidebar: View {
     ]
 
     private var selection: Binding<Place?> {
-        Binding(get: { tabs.selected == nil ? engine.nav.current.place : nil }, set: { p in
+        Binding(get: { engine.nav.current.place }, set: { p in
             // (the list says its selection again as its rows change — a course's sections arriving: the place showing,
             // said again, is not a new step, and must not take away what is pushed on it. 1.3.102: its row pressed
             // again does, as a click of its own — PressedAgain)
-            guard let p else { return }
-            tabs.showApp() // (1.3.241)
-            guard p != engine.nav.current.place else { return }
+            guard let p, p != engine.nav.current.place else { return }
             engine.go(p)
         })
     }

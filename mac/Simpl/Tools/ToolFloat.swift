@@ -394,8 +394,6 @@ struct PopupPins: View {
     @EnvironmentObject private var engine: Engine
     @ObservedObject private var tools = ToolsCenter.shared
     @ObservedObject private var focus = FocusTimer.shared
-    /// (1.3.241) In a tab the toolbar's own pins are in sight over it: none here.
-    @Environment(\.popup) private var popup
 
     /// What the pins leave the rest of the bar (the popup's name) at the least.
     private static let titleRoom: CGFloat = 240
@@ -405,7 +403,7 @@ struct PopupPins: View {
         // (never fewer than 1.3.78 showed: three at most, two and the pull-down past that)
         let least = total <= ToolsCenter.toolbarRoom ? total : ToolsCenter.toolbarRoom - 1
         let leaving = LeavingRoom(room: Self.titleRoom)
-        if total > 0 && !popup.inTab {
+        if total > 0 {
             // (the most pins that fit: all of them, else one fewer and the pull-down, and so on — the last when none fits)
             leaving {
                 ViewThatFits(in: .horizontal) {

@@ -150,7 +150,7 @@ final class GraphWebDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url, let host = url.host, !host.hasSuffix("desmos.com") {
-            Task { @MainActor in InApp.open(url) } // (1.3.241: in a tab of the window)
+            NSWorkspace.shared.open(url)
             decisionHandler(.cancel)
             return
         }
@@ -158,7 +158,7 @@ final class GraphWebDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = navigationAction.request.url { Task { @MainActor in InApp.open(url) } } // (1.3.241: in a tab)
+        if let url = navigationAction.request.url { NSWorkspace.shared.open(url) }
         return nil
     }
 }
@@ -198,10 +198,10 @@ private struct GraphPane: View {
                 ContentUnavailableView {
                     Label("Desmos could not load", systemImage: "wifi.exclamationmark")
                 } description: {
-                    Text("Check your connection, or open desmos.com in a tab instead.")
+                    Text("Check your connection, or open desmos.com in the browser instead.")
                 } actions: {
                     Button("Try Again") { web.reload() }
-                    Button("Open desmos.com") { InApp.open(GraphWeb.desmos, title: "Desmos") }
+                    Button("Open desmos.com") { NSWorkspace.shared.open(GraphWeb.desmos) }
                 }
             } else {
                 GraphWebView(web: web)
@@ -235,9 +235,9 @@ struct GraphTool: View {
                 .buttonStyle(.link)
                 .help("Start again with an empty graph")
                 Button {
-                    InApp.open(GraphWeb.desmos, title: "Desmos") // (1.3.241: in a tab of the window)
+                    NSWorkspace.shared.open(GraphWeb.desmos)
                 } label: {
-                    Label("Open desmos.com", systemImage: "globe")
+                    Label("Open in Browser", systemImage: "safari")
                 }
                 .buttonStyle(.link)
             }

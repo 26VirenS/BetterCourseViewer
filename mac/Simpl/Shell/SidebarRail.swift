@@ -33,7 +33,6 @@ final class RailHover: ObservableObject {
 /// width to the sidebar's, the rows fading in as it does.
 struct SidebarRailPanel: View {
     @ObservedObject var hover: RailHover
-    @EnvironmentObject private var engine: Engine
     @ObservedObject private var silent = SilentMode.shared
 
     var body: some View {
@@ -43,7 +42,7 @@ struct SidebarRailPanel: View {
                 .opacity(hover.open ? 0 : 1)
                 .allowsHitTesting(!hover.open)
             if hover.open {
-                Sidebar(tabs: engine.tabs) // (1.3.241: a row pressed shows Simpl's screens in front of a tab)
+                Sidebar()
                     .environment(\.silentUp, silent.shown)
                     .frame(width: SidebarRail.openWidth)
                     .transition(.opacity.animation(.easeOut(duration: 0.18).delay(0.06)))
@@ -124,7 +123,6 @@ struct SidebarRail: View {
     private func place(_ p: Place, _ symbol: String, _ name: String, count: Int = 0) -> some View {
         let on = engine.nav.current.place == p
         return Button {
-            engine.tabs.showApp() // (1.3.241)
             engine.go(p)
         } label: {
             Image(systemName: symbol)
@@ -152,7 +150,6 @@ struct SidebarRail: View {
         let on = engine.nav.current.place.ctx == ctx
         let fill = silent.shown ? Color.secondary : Color(hex: c.color)
         return Button {
-            engine.tabs.showApp() // (1.3.241)
             engine.go(.home(ctx))
         } label: {
             Circle()

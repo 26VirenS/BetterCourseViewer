@@ -205,7 +205,7 @@ struct SyncPopup: View {
 
     private func open(_ address: String?) {
         guard let address, let url = URL(string: address) else { return }
-        InApp.open(url, engine: engine) // (1.3.241: in a tab of the window)
+        NSWorkspace.shared.open(url)
     }
 
     private func appButton(_ title: String, symbol: String, _ act: @escaping () -> Void) -> some View {

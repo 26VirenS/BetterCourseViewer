@@ -23,7 +23,7 @@ struct RootView: View {
             EngineHost(engine: engine)
                 .allowsHitTesting(engine.phase != .native)
             if engine.phase == .native {
-                MainShell(tabs: engine.tabs)
+                MainShell()
                     .transition(.opacity)
             }
             if engine.phase == .starting {
@@ -97,12 +97,20 @@ struct EngineSheets: ViewModifier {
                 // (seen once it is up, the update's What's New with it: Help ▸ What's New has those notes)
                 MergedIntroSheet(onShown: { MergedIntro.markSeen(); MacWhatsNew.markSeen() }, open: { engine.go(.calendar) })
             }
-            // (1.3.241) a quiz, a Knewton Alta assignment, (1.3.199) a Macmillan Learning or ALEKS one: each in a tab of the
-            //  window now (Shell/AppTabs.swift, which holds updates off while one is open, as their sheet and popups did)
-            .onChange(of: engine.quiz?.id) { _, _ in followTabs() }
-            .onChange(of: engine.alta?.id) { _, _ in followTabs() }
-            .onChange(of: engine.lookTool?.id) { _, _ in followTabs() }
-            .onAppear { followTabs() }
+            .sheet(item: $engine.quiz) { q in
+                QuizScreen(launch: q)
+                    .environmentObject(engine)
+                    .modifier(UpdateHold(quiz: true)) // (1.2.19: nor while a quiz is open — 1.3.207: not even a forced or Critical one)
+            }
+            .floatingPopup("alta", title: "Knewton Alta", item: $engine.alta, layout: .large, engine: engine) { a in
+                AltaQuizScreen(launch: a, engine: engine)
+                    .modifier(UpdateHold(quiz: true)) // (nor while an Alta assignment is open — 1.3.211: as a quiz, since it can be a timed test: not even a forced or Critical update goes in over it)
+            }
+            // (1.3.199) Macmillan Learning and ALEKS, as Alta: a popup with the assignment's rail beside the tool's page
+            .floatingPopup("look", title: "Assignment", item: $engine.lookTool, layout: .large, engine: engine) { l in
+                LookQuizScreen(launch: l)
+                    .modifier(UpdateHold(quiz: true)) // (nor while one is open — 1.3.211: as a quiz, as Alta)
+            }
             .sheet(isPresented: $engine.setup) {
                 SetupScreen()
                     .environmentObject(engine)
@@ -110,16 +118,11 @@ struct EngineSheets: ViewModifier {
             .floatingPopup("compose", title: "New Message", isPresented: $engine.newMessage, engine: engine) {
                 ComposeSheet(draft: engine.composeDraft.flatMap { MessageDrafts.shared.draft($0) })
             }
-            // (1.3.241) an external tool, a page of the school's own, another site's link: in a tab of the window
             .onChange(of: engine.tool) { _, t in
                 guard let t else { return }
-                engine.tabs.open(t)
+                openWindow(id: "tool", value: t)
                 engine.tool = nil
             }
-    }
-
-    private func followTabs() {
-        engine.tabs.follow(quiz: engine.quiz != nil, alta: engine.alta != nil, look: engine.lookTool != nil)
     }
 }
 

@@ -457,7 +457,6 @@ struct AssignmentView: View {
                         .help(step.pending ? "Checking whether another attempt is left" : step.help)
                     }
                     // (1.3.228) a tool's step: beside it, a round glass button that opens the tool in the browser instead
-                    // (1.3.241: the tool's own page, in a tab of the window)
                     if opensInBrowser(d) {
                         Button { Task { await openInBrowser(d) } } label: {
                             Image(systemName: "globe")
@@ -468,8 +467,8 @@ struct AssignmentView: View {
                         .buttonBorderShape(.circle)
                         .controlSize(.extraLarge)
                         .tint(courseTint(d))
-                        .help("Open the tool's own page in a tab")
-                        .accessibilityLabel("Open the Tool's Page")
+                        .help("Open in your browser")
+                        .accessibilityLabel("Open in Browser")
                     }
                 }
                 .animation(Motion.snappy, value: steps.map(\.title))
@@ -936,12 +935,11 @@ struct AssignmentView: View {
 
     /// (1.3.228) The tool opened in the default browser: Canvas's one-time launch address (signs the tool in, no Canvas
     /// sign-in needed there); should Canvas give none, the assignment's own page, which launches it after a sign-in.
-    /// (1.3.241) In a tab of the window now, with the app's session.
     private func openInBrowser(_ d: AssignmentData) async {
         let a = try? await engine.call("toolLaunch", ["course": course, "assignment": id], as: LaunchAnswer.self)
         guard let u = a.flatMap({ URL(string: $0.url) }) ?? engine.absolute("/courses/\(course)/assignments/\(id)") else { return }
-        NSLog("[Simpl] tool's page opened in a tab (%@)", a?.sessionless == true ? "one-time launch" : "the assignment's page")
-        engine.openBrowser(u, title: d.title)
+        NSLog("[Simpl] tool opened in the browser (%@)", a?.sessionless == true ? "one-time launch" : "the assignment's page")
+        NSWorkspace.shared.open(u)
     }
 
     private func act(_ d: AssignmentData, _ step: NextStep? = nil) {
