@@ -2,7 +2,7 @@
  * nothing to press. From the first character what the page already holds answers at once — your
  * courses, a command whose name it starts, a sum worked out — and from the second, after a short
  * pause, all of Canvas: for each starred course its assignments, announcements, pages, discussions
- * and files, then people, then Wikipedia, each group under the box as its source answers. The first
+ * and files, then people, each group under the box as its source answers. The first
  * result is chosen as you type, so Enter is optional and a click is one press; the arrows walk them.
  * A row carries what can be done with it (an assignment: Submit, right here; a file: Download,
  * Convert; a course: Grades, Files). "/" starts a command (content/app/hub.js: /submit, /download,
@@ -12,8 +12,7 @@
  * in the shell — the Dashboard comes up with the box focused and whatever was typed meanwhile kept). On a phone the
  * same box sits under Today's title: the results take
  * the screen while there are any, every row's actions stay in view (nothing to hover), and the keyboard
- * goes once a row is chosen. The Wikipedia lookup goes through the background (background.js
- * 'wiki'), so the page's own rules never block it. The first time, a black screen points at the box
+ * goes once a row is chosen. The first time, a black screen points at the box
  * (welcome.js: "Search Everything."). On the desktop the box floats (2.98.54): the moment it has the
  * cursor it lifts out of the header to the middle of the window as a large pill over the page, a little
  * dimmed (the page stays sharp since 2.98.69) — Spotlight's way — and under it, before anything is typed, the four kinds to search in:
@@ -33,7 +32,7 @@
   const IC = BCV.IC;
   const store = BCV.store;
   const C = BCV.canvas;
-  const NET_MIN = 2; // characters before Canvas and Wikipedia are asked (what the page holds answers from the first)
+  const NET_MIN = 2; // characters before Canvas is asked (what the page holds answers from the first)
   const PAUSE = 280; // ms of quiet after the last keystroke before the network is asked
   const PER = 5; // results a group shows at most
   const CMDS = 3; // commands a plain search lists at most (the name typed starts theirs)
@@ -68,7 +67,7 @@
     { key: 'files', label: 'Files', hint: 'Course files and pages', icon: IC.folder, groups: ['Files', 'Pages'], title: 'Recents' },
     { key: 'actions', label: 'Actions', hint: 'Commands: /submit, /open, /todo, /dark…', icon: IC.bolt, groups: ['Commands'], title: 'Commands' },
   ];
-  const SPOT_W = 680, SPOT_MS = 470; // the pill's width at most; the float's length (app.css .46s)
+  const SPOT_W = 580, SPOT_MS = 470; // the pill's width at most (2.99.84: narrower, as Spotlight's); the float's length (app.css .46s; 2.99.90: back from 2.99.88's .3s, which was too fast)
   let spot = null; // afloat: { ov, pal, ghost, timer, onResize, folding }
   const afloat = () => !!spot && !spot.folding;
   const canFloat = () => !!ui && ui.root.isConnected && !BCV.phone?.active?.() && !document.getElementById('bcv-tour') && !document.getElementById('bcv-setup');
@@ -84,6 +83,8 @@
     if (!spot) return;
     const vw = innerWidth, vh = innerHeight, w = Math.min(SPOT_W, vw - 32);
     Object.assign(spot.pal.style, { left: `${Math.round((vw - w) / 2)}px`, top: `${Math.round(Math.min(vh * 0.18, 160))}px`, width: `${w}px` });
+    const box = ui?.root.querySelector('.bcv-omni__box');
+    if (box && U.squircleFit) U.squircleFit(box); // (its clip at the middle's size from the first frame, not one behind it)
   }
   // (2.99.4) The pill moves between the header's place and the middle by transform alone. Afloat, it is laid out at once at
   // the middle's size — its height, padding and words' size are the middle's from the first frame — and drawn where the
@@ -110,15 +111,28 @@
     for (const e of els) e.style.transition = '';
     return out;
   }
+  /** (2.99.90) The pill's outline as it is drawn: afloat, its own superellipse pill; drawn as the header's (scaled sx × sy), the
+   *  header's pill given in the afloat box's own units — so the outline morphs with the move (app.css: clip-path rides the
+   *  transform's curve) and lands as the header's pill exactly. Scaling the afloat outline instead squashed its ends, and
+   *  the header's own shape came back with a jump as the fold ended. */
+  function outline(box, home) {
+    if (!box.classList.contains('bcv-squircle') || !U.superPillPath) return;
+    if (!home) { box._bcvSq = ''; U.squircleFit(box); return; }
+    let i = 0;
+    const d = U.superPillPath(home.w, home.h).replace(/-?\d+(?:\.\d+)?/g, (v) => String(Math.round((i++ % 2 ? v / home.sy : v / home.sx) * 1000) / 1000));
+    box._bcvSq = 'home';
+    box.style.clipPath = `path('${d}')`;
+  }
   /** Draw the pill as the header's (its root's place on screen `at`), from its parts laid out afloat (`L`); `at` null: as itself. */
   function drawAs(at, L) {
     const p = pillParts();
     if (!p) return;
-    if (!at) { for (const e of [p.box, p.ic, p.input]) if (e) e.style.transform = ''; return; }
+    if (!at) { for (const e of [p.box, p.ic, p.input]) if (e) e.style.transform = ''; outline(p.box, null); return; }
     const H = spot.home, B = L.box;
     const hl = at.left + H.dx, ht = at.top + H.dy;
     const sx = H.w / B.width, sy = H.h / B.height;
     p.box.style.transform = `translate(${hl - B.left}px, ${ht - B.top}px) scale(${sx}, ${sy})`;
+    outline(p.box, { w: H.w, h: H.h, sx, sy });
     // a part (in the box, which is scaled sx × sy) drawn at the header's place: its own size, or for words `k` both ways
     const part = (e, Le, rel, k) => {
       if (!e || !Le || !rel) return;
@@ -161,6 +175,7 @@
     const p = pillParts(); // (home: drawn as itself again, nothing left moving it)
     if (p) for (const e of [p.box, p.ic, p.input]) if (e) { e.style.transition = 'none'; e.style.transform = ''; }
     if (s.ghost.isConnected && ui) s.ghost.replaceWith(ui.root); else { s.ghost.remove(); ui?.root.remove(); }
+    if (p) outline(p.box, null); // (home: its outline fitted to the header's size in the same frame, not the watcher's next)
     if (p) { void p.box.offsetWidth; for (const e of [p.box, p.ic, p.input]) if (e) e.style.transition = ''; }
     s.pal.remove(); s.ov.remove();
     spot = null;
@@ -290,20 +305,13 @@
         .map((r) => { const cid = Object.keys(r.common_courses || {})[0]; return { icon: IC.people, title: r.name, sub: 'Person', href: cid ? `/courses/${cid}/users/${r.id}` : `/users/${r.id}`, person: r }; });
     } catch { return []; }
   }
-  async function wikiHits(q) {
-    if (!ui?.wiki) return []; // (the Wikipedia switch in the box, off)
-    try {
-      const r = await Promise.resolve(BCV.api.runtime.sendMessage({ type: 'wiki', q }));
-      return r?.ok ? (r.hits || []).slice(0, PER).map((w) => ({ icon: IC.globe, title: w.title, sub: w.text || 'Wikipedia', url: w.url })) : [];
-    } catch { return []; }
-  }
-  // the groups in the order they are shown: what the page holds first, then a phrase read as one, then Canvas, then Wikipedia
-  const ORDER = ['Answer', 'Best match', 'Commands', 'Courses', 'Assignments', 'Announcements', 'Pages', 'Discussions', 'Files', 'People', 'Wikipedia'];
+  // the groups in the order they are shown: what the page holds first, then a phrase read as one, then Canvas
+  // (2.99.161: Wikipedia is no longer searched)
+  const ORDER = ['Answer', 'Best match', 'Commands', 'Courses', 'Assignments', 'Announcements', 'Pages', 'Discussions', 'Files', 'People'];
   const IX_KINDS = ['Assignments', 'Announcements', 'Pages', 'Discussions', 'Files'];
   const NET = [
     ...IX_KINDS.map((k) => [k, perCourse(k)]),
     ['People', (q) => peopleHits(q)],
-    ['Wikipedia', (q) => wikiHits(q)],
   ];
 
   // ---- the index (2.98.65) --------------------------------------------------------------------------
@@ -313,7 +321,7 @@
   // answered from memory at once instead of asking Canvas again, course by course and kind by kind, after
   // a pause. A kind not in yet is asked for the old way meanwhile, and painted from the index the moment it
   // lands; a course whose list could not be read (or whose files run past what is kept) is asked for that
-  // way too, alongside. People and Wikipedia are Canvas's and Wikipedia's to answer, after a short pause.
+  // way too, alongside. People are Canvas's to answer, after a short pause.
   const IX_TTL = 5 * 60 * 1000; // (taken again on the next focus after this)
   const PAUSE_IX = 140; // ms of quiet before the sources that are not kept here are asked, once the index answers the rest
   const LISTS = {
@@ -625,7 +633,11 @@
       const grow = h1 > was.h, cut = `${Math.round(Math.abs(h1 - was.h))}px`;
       if (!grow) panel.style.minHeight = `${Math.round(was.h)}px`;
       panel.style.overflowY = 'hidden';
-      const open = `inset(0px 0px 0px 0px round ${R})`, shut = `inset(0px 0px ${cut} 0px round ${R})`;
+      // (2.99.84: a panel drawn through continuous corners changes size through the same corners, at each height)
+      const sq = panel.classList.contains('bcv-squircle') && U.squirclePath;
+      const w1 = panel.offsetWidth, r1 = parseFloat(R) || 0;
+      const at = (hh) => `path('${U.squirclePath(w1, hh, r1)}')`;
+      const open = sq ? at(Math.max(h1, was.h)) : `inset(0px 0px 0px 0px round ${R})`, shut = sq ? at(Math.min(h1, was.h)) : `inset(0px 0px ${cut} 0px round ${R})`;
       const anim = panel.animate([{ clipPath: grow ? shut : open }, { clipPath: grow ? open : shut }], { duration: 260, easing: EASE });
       ui.hAnim = anim;
       if (shade) { // (its shadow grows and shrinks with it: scaled, it has nothing in it to stretch)
@@ -793,7 +805,7 @@
     try { ui.input.setSelectionRange(text.length, text.length); } catch { /* a search input in some browsers refuses: the caret is at the end anyway */ }
     run(text);
   }
-  /** What a row does: a command's argument runs the command; a command row runs or completes it; a Canvas item opens in place; a Wikipedia article in a new tab; an answer copies itself. */
+  /** What a row does: a command's argument runs the command; a command row runs or completes it; a Canvas item opens in place; a link elsewhere in a new tab; an answer copies itself. */
   function openItem(it, from = null) {
     if (!it || !ui) return;
     const { app } = ui;
@@ -874,34 +886,22 @@
     if (spot) settle(); // (a box built afresh while the last was afloat: the old box and its palette go)
     if (docked) { docked.remove(); docked = null; } // (one box at a time: the phone's Today builds its own, and the bar's is built again on the way back)
     const phone = !!BCV.phone?.active?.();
-    const input = h('input', { type: 'search', class: 'bcv-omni__in', id: 'bcv-omni', placeholder: phone ? 'Search, or type / for a command' : 'Search everything', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'go', spellcheck: 'false', 'aria-label': 'Search everything: courses, assignments, pages, files, people and Wikipedia — or type / for a command', 'aria-controls': 'bcv-omni-panel', 'aria-autocomplete': 'list' });
+    const input = h('input', { type: 'search', class: 'bcv-omni__in', id: 'bcv-omni', placeholder: phone ? 'Search, or type / for a command' : 'Search or type /', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'go', spellcheck: 'false', 'aria-label': 'Search everything: courses, assignments, pages, files and people — or type / for a command', 'aria-controls': 'bcv-omni-panel', 'aria-autocomplete': 'list' });
     const panel = h('div', { class: 'bcv-omni__panel', id: 'bcv-omni-panel', role: 'listbox', 'aria-label': 'Results' });
     panel.hidden = true;
-    // the Wikipedia switch, inside the box at its right where the "/" hint sits: shown while the box has
-    // the cursor (the hint goes as it comes), Wikipedia's articles among the results or not, kept in the settings
-    const wikiOn = app?.state?.settings?.search?.wikipedia !== false;
-    const wikiSw = U.switchEl(wikiOn, (next) => {
-      if (!ui) return;
-      ui.wiki = next;
-      BCV.settings?.update?.({ search: { wikipedia: next } }).catch(() => {});
-      if (app?.state?.settings) app.state.settings.search = { ...(app.state.settings.search || {}), wikipedia: next };
-      if (!ui.panel.hidden && ui.mode === 'plain' && ui.q.length >= NET_MIN) run(ui.input.value); // (the search on show, asked again with or without it)
-      else { ui.items = []; ui.groups = new Map(); ui.q = ''; } // (results kept from before: dropped, so a focus does not bring them back as they were)
-    }, 'Wikipedia results');
-    wikiSw.id = 'bcv-omni-wiki';
-    const wiki = h('span', { class: 'bcv-omni__wiki' }, [h('span', { class: 'bcv-omni__wikit', text: 'Wikipedia', onclick: () => wikiSw.click() }), wikiSw]);
-    wiki.addEventListener('pointerdown', (e) => e.preventDefault()); // (the press leaves the cursor in the box: Safari gives a pressed button no focus, and the switch is only there while the box has it)
     const chip = h('span', { class: 'bcv-omni__chip', id: 'bcv-omni-chip' }); // (the kind chosen, afloat)
     chip.hidden = true;
     const box = h('div', { class: 'bcv-omni__box', id: 'bcv-omni-box' }, [
       h('span', { class: 'bcv-omni__ic', 'aria-hidden': 'true' }, U.svg(IC.search, { size: 15, width: 2 })),
       chip,
       input,
-      wiki,
       h('kbd', { class: 'bcv-omni__key', text: '/', 'aria-hidden': 'true' }),
     ]);
     const root = h('div', { class: 'bcv-omni', id: 'bcv-omni-root' }, [box, panel]);
-    ui = { app, root, input, panel, chip, scope: null, fkind: null, walk: false, placeholder: input.placeholder, ariaLabel: input.getAttribute('aria-label'), wiki: wikiOn, seq: 0, q: '', raw: '', groups: new Map(), pending: 0, cursor: -1, items: [], timer: 0, mode: 'plain', cmd: null, arg: '', cs: null, reading: '' };
+    // (2.99.84) on a computer the pill is Spotlight's — its ends halves of a superellipse — and the panel's corners Apple's
+    // continuous ones; afloat, each with its rim drawn again along the clip (app.css .bcv-sqring)
+    if (!phone) { U.squircle?.(box, { pill: true, ring: true }); U.squircle?.(panel, { ring: true }); }
+    ui = { app, root, input, panel, chip, scope: null, fkind: null, walk: false, placeholder: input.placeholder, ariaLabel: input.getAttribute('aria-label'), seq: 0, q: '', raw: '', groups: new Map(), pending: 0, cursor: -1, items: [], timer: 0, mode: 'plain', cmd: null, arg: '', cs: null, reading: '' };
     // the highlight is measured from the chosen row; afloat, the rows are first drawn while the palette still eases from the
     // header's width to its own, so a change of the panel's width puts the highlight back on its row (its height is left
     // alone: it eases as the rows change, and the highlight glides on its own then)
@@ -944,17 +944,15 @@
     // (summoned from another screen: summon() lands the words typed on the way once the Dashboard's draw resolves)
     return root;
   }
-  /** The box in the widgets' bar, at its left (2.98.70): built once for the desktop shell and kept across screens (it lives
-   *  outside the app's root, beside the bar); built again after the phone's Today, or the Dashboard, had one of its own.
-   *  Each screen's draw asks. On the Dashboard (2.98.71) the box stands where it always did, in the header between the
-   *  title and the view switcher (dashboard.js builds it): the bar's is not shown there. */
-  function dock(app, route = null) {
+  /** The box in the widgets' bar (2.98.70): built once for the desktop shell and kept across screens (it lives outside the
+   *  app's root, beside the bar); built again after the phone's Today had one of its own. Each screen's draw asks.
+   *  (E33) The Dashboard too: the box no longer moves into its header there, so it — and ⋯ beside it — stand in one place
+   *  on every screen. */
+  function dock(app) {
     if (BCV.phone?.active?.()) return;
     let host = document.getElementById('bcv-topsearch');
     if (!host) { host = h('div', { id: 'bcv-topsearch', class: 'bcv-topsearch' }); document.body.append(host); }
-    const dash = route?.screen === 'dashboard';
-    host.hidden = dash; // (the Dashboard's own box takes over as its draw lands)
-    if (dash) return;
+    host.hidden = false;
     if (docked && ui?.root === docked && docked.isConnected) return; // (in the bar — or afloat from it)
     const root = field(app);
     host.replaceChildren(root);
@@ -971,6 +969,7 @@
     const r = app?.state?.route;
     if (!app || !r || !document.getElementById('bcv-app') || BCV.phone?.active?.()) return false;
     if (r.screen === 'native' || r.params?.get?.('bcv') === 'native' || app.state.quizOpen || document.documentElement.classList.contains('bcv-quiz')) return false;
+    if (document.documentElement.classList.contains('bcv-dash-silent')) return false; // (2.99.125: the Dashboard's Silent mode has no box, and keeps quiet)
     return !document.querySelector('.bcv-sheet-ov, .bcv-viewer-ov, #bcv-setup, .bcv-menu');
   };
   function summon() {

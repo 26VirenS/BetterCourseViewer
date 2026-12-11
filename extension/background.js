@@ -13,6 +13,9 @@ if (typeof importScripts === 'function' && !self.BCV?.devcode) {
 if (typeof importScripts === 'function' && !self.BCV?.ics) {
   importScripts('lib/ics.js'); // (2.99.107) the calendars a student links, read here
 }
+if (typeof importScripts === 'function' && !self.BCV?.calAccounts) {
+  importScripts('lib/calaccounts.js'); // (2.99.124) the calendar accounts signed in to in Calendar → Sync
+}
 if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
   importScripts('content/app/lazy-modules.js'); // the on-demand modules' files: what a page may ask to have loaded
 }
@@ -199,7 +202,34 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
    *  and never asked again. */
   const TOOL_SITES = 'tool:sites'; // origin -> 'yes' | 'no'
   async function allSites() {
+    try { const dev = (await api.storage.local.get('dev:allSites'))['dev:allSites']; if (typeof dev === 'boolean') return dev; } catch { /* the browser's word, then */ } // (the suites' stand-in for the browser's yes)
     try { return await api.permissions.contains({ origins: ['*://*/*'] }); } catch { return true; } // (a browser that cannot say has the bar everywhere it is allowed)
+  }
+  /** (2.99.141) Every site, asked for once (content/app/exttool.js's card, the popup's Allow on every site):
+   *  whether it is allowed, and whether the card has been shown — then never again. 'allsites:ask' is the
+   *  card up on a tab now, so the popup puts its button first and says the page sent it. */
+  const ALL_SEEN = 'allsites:coach';
+  const ALL_ASK = 'allsites:ask';
+  async function allSitesState() {
+    const all = await allSites();
+    const kept = await api.storage.local.get(ALL_SEEN).catch(() => ({}));
+    return { ok: true, all, seen: !!kept?.[ALL_SEEN] };
+  }
+  async function allSitesAsk(sender) {
+    await api.storage.local.set({ [ALL_ASK]: { tabId: sender?.tab?.id ?? null, at: Date.now() } }).catch(() => {});
+    return { ok: true };
+  }
+  async function allSitesSeen() {
+    await api.storage.local.set({ [ALL_SEEN]: 'seen' }).catch(() => {});
+    await api.storage.local.remove(ALL_ASK).catch(() => {});
+    return { ok: true };
+  }
+  /** Every site allowed (the popup's press, or the browser telling of it when the popup was closed by its
+   *  dialog): the bar's script registered everywhere, so a tool's tab has the bar on any site it goes to. */
+  async function allSitesAllowed() {
+    const ok = await registerBarScript('*://*/*');
+    await api.storage.local.remove(ALL_ASK).catch(() => {});
+    return { ok };
   }
   async function toolOriginOf(url) {
     try {
@@ -298,7 +328,8 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     'content/app/tools/ptable-data.js', 'content/app/tools/ptable.js',
     'content/app/tools/cite.js', 'content/app/tools/cards.js', 'content/app/tools/convert.js',
     'content/app/tools/need.js', 'content/app/tools/pdfs.js', 'content/app/tools/mark.js',
-    'content/app/tools/ocr.js',
+    'content/app/tools/ocr.js', 'content/app/tools/units.js', 'content/app/tools/words.js',
+    'content/app/tools/stats.js', 'content/app/tools/matrix.js', 'content/app/tools/chem.js', 'content/app/tools/moles.js',
   ];
   async function toolWidgets(sender) {
     const id = sender?.tab?.id;
@@ -431,7 +462,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       case 'devGet': return devGet();
       case 'devSet': return devSet(msg.settings);
       case 'devLog': return devLog(msg.clear);
-      case 'devSimUpdate': return devSimUpdate(msg.from);
+      case 'devSimUpdate': return devSimUpdate(msg.from, { reload: msg.reload !== false });
       case 'devStorage': { // every key kept, its size, and its value where it is small (op 'remove': one key taken away first)
         if (msg.op === 'remove' && msg.key) await api.storage.local.remove(String(msg.key));
         const all = await api.storage.local.get(null);
@@ -461,17 +492,6 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
   }
 
   // ---- one-shot messages --------------------------------------------------
-  /** Wikipedia's opensearch, for the Search everything box (content/app/search.js): the titles, a
-   *  line each, the links. From here rather than the page, so the page's own rules never block it.
-   *  (dev:wikiBase: the suites point it at the mock.) */
-  async function wiki(q) {
-    const base = (await api.storage.local.get('dev:wikiBase'))['dev:wikiBase'] || 'https://en.wikipedia.org';
-    const res = await fetch(`${base}/w/api.php?action=opensearch&format=json&origin=*&namespace=0&limit=6&search=${encodeURIComponent(String(q || ''))}`);
-    if (!res.ok) throw new Error(`Wikipedia ${res.status}`);
-    const data = JSON.parse((await res.text()).replace(/^while\(1\);/, ''));
-    const [, titles = [], descs = [], urls = []] = Array.isArray(data) ? data : [];
-    return { ok: true, hits: titles.map((t, i) => ({ title: t, text: descs[i] || '', url: urls[i] || `https://en.wikipedia.org/wiki/${encodeURIComponent(t)}` })) };
-  }
   /** A text file from an http(s) address, small enough for a widget (content/app/tools/widgets.js). */
   const FETCH_MAX = 300 * 1024;
   async function fetchText(url) {
@@ -516,6 +536,12 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       case 'openOptions':
         reply(openOptions());
         return true;
+      case 'appUpdates': // (2.99.158) the toolbar popup's Updates: what the Mac app last said of them (none elsewhere)
+        reply((async () => { if (!app.on) return { ok: true, app: false }; await syncApp(); const u = (await api.storage.local.get('app:update').catch(() => ({})))?.['app:update'] || null; return { ok: true, app: true, update: u }; })());
+        return true;
+      case 'checkAppUpdates': // (2.99.158) its Check for Updates: the app reads its feed, its window up
+        reply((async () => { if (!app.on) return { ok: false }; try { await app.native({ type: 'checkUpdates' }); return { ok: true }; } catch { return { ok: false }; } })());
+        return true;
       case 'registerDomain':
         reply(registerDomain(msg.origin));
         return true;
@@ -534,11 +560,23 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       case 'load': // one of the interface's own on-demand modules (content/app/lazy.js), into the page that asks
         reply(injectLazy(sender, msg.files));
         return true;
+      case 'community': // (2.99.106) Simpl Community from Appearance: its themes, a photo of one, or this one shared (content/app/appearance.js)
+        reply(community(msg));
+        return true;
+      case 'communityKit': // (2.99.106) Simpl Community's page: the theme code, to wear a theme added there (content/sniff.js)
+        reply(communityKit(sender));
+        return true;
+      case 'calAcct': // (2.99.124) the calendar accounts signed in to in Calendar → Sync: signed in and out, read and written (lib/calaccounts.js)
+        reply(BCV.calAccounts.rpc(msg));
+        return true;
       case 'cal': // (2.99.107) the calendars linked in Calendar → Sync: add, allow, remove, show or hide, read again (content/app/screens/calendar.js)
         reply(cal(msg));
         return true;
       case 'feed': // (2.99.110) Simpl's own calendar: made, sent (sealed) to simplcourses.com, or stopped (content/app/feed.js)
         reply(feed(msg));
+        return true;
+      case 'handin': // (2.99.135) Hand in from your phone: a request to its sealed relay on simplcourses.com (content/app/handin.js)
+        reply(handin(msg));
         return true;
       case 'canvasSeen': // the Chrome build's sniffer found Canvas on a site of the school's own
         reply(canvasSeen(sender, msg));
@@ -552,6 +590,18 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       case 'toolTab': // the bar asking whether this tab is a tool's
         reply(toolTab(sender));
         return true;
+      case 'allSitesState': // (2.99.141) the card before a tool's first opening: every site allowed yet, and has it been shown
+        reply(allSitesState());
+        return true;
+      case 'allSitesAsk': // (2.99.141) the card is up on this tab: the popup puts Allow on every site first
+        reply(allSitesAsk(sender));
+        return true;
+      case 'allSitesSeen': // (2.99.141) the card closed: never shown again
+        reply(allSitesSeen());
+        return true;
+      case 'allSitesAllowed': // (2.99.141) the popup: every site allowed from its press — the bar's script registered everywhere
+        reply(allSitesAllowed());
+        return true;
       case 'toolTabOf': // the popup asking about the tab it is over
         reply(toolTabOf(msg.tabId));
         return true;
@@ -563,9 +613,6 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
         return true;
       case 'toolWidgets': // the pinned tools, into the tool's own tab
         reply(toolWidgets(sender));
-        return true;
-      case 'wiki': // Search everything: a Wikipedia lookup
-        reply(wiki(msg.q));
         return true;
       case 'fetchBytes': // the file viewer: a file's bytes the page could not read itself
         reply(fetchBytes(msg.url, sender));
@@ -600,6 +647,49 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     if (!sender?.tab?.id || !api.scripting?.executeScript) throw new Error('Not available here');
     await api.scripting.executeScript({ target: { tabId: sender.tab.id, frameIds: [sender.frameId || 0] }, files: list });
     return { ok: true, files: list };
+  }
+  // (2.99.106) Simpl Community, asked from Appearance in a Canvas page and fetched here (a school's Canvas may not let its
+  // page reach other sites): the approved themes; one theme's photo, given back as its bytes (only the Community's own
+  // photos); or this theme shared — its theme as the site takes it and its photos — for the Community to look at.
+  // Nothing of the student's goes but what they share, and no cookie is sent. (dev:communityBase: the suites point it at the mock.)
+  const communityBase = async () => (await api.storage.local.get('dev:communityBase'))['dev:communityBase'] || 'https://simplcourses.com';
+  const toB64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+  const fromB64 = (b64) => { const s = atob(String(b64 || '')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  async function community(msg) {
+    const base = await communityBase();
+    const api_ = `${base}/api/community/`;
+    if (msg.what === 'themes') {
+      const r = await fetch(`${api_}themes`, { cache: 'no-store', credentials: 'omit' });
+      const body = await r.json().catch(() => ({}));
+      return r.ok ? { ok: true, themes: Array.isArray(body.themes) ? body.themes : [] } : { ok: false, off: r.status === 503, message: body.message || '' };
+    }
+    if (msg.what === 'photo') {
+      const url = String(msg.url || '');
+      const own = /^https:\/\/(www\.)?simplcourses\.com\/api\/community\/photo\/[a-z0-9]+\/[a-z]+$/.test(url) || (url.startsWith(`${api_}photo/`) && /\/photo\/[a-z0-9]+\/[a-z]+$/.test(url));
+      if (!own) throw new Error('Not a photo of the Community');
+      const r = await fetch(url, { credentials: 'omit' });
+      if (!r.ok) throw new Error('A photo of the theme could not be read.');
+      return { ok: true, type: r.headers.get('content-type') || 'image/jpeg', data: toB64(await r.arrayBuffer()) };
+    }
+    if (msg.what === 'share') {
+      const f = new FormData();
+      f.set('theme', JSON.stringify(msg.theme || {}));
+      for (const [key, p] of Object.entries(msg.photos || {})) f.set(`photo-${key}`, new Blob([fromB64(p.data)], { type: p.type || 'image/jpeg' }), `${key}.jpg`);
+      const r = await fetch(`${api_}submit`, { method: 'POST', body: f, credentials: 'omit' });
+      const body = await r.json().catch(() => ({}));
+      return r.ok && body.ok ? { ok: true, id: body.id } : { ok: false, message: body.message || 'That did not go through. Try again later.' };
+    }
+    throw new Error('Nothing here');
+  }
+  // (2.99.106) Simpl Community on simplcourses.com: the settings and the theme code put into that page alone, when an Add
+  // there asks for them (content/sniff.js) — the same files every Canvas page has, and nothing else, and only there.
+  async function communityKit(sender) {
+    let u = null;
+    try { u = new URL(sender?.url || sender?.tab?.url || ''); } catch { /* none */ }
+    if (!u || u.protocol !== 'https:' || !/^(www\.)?simplcourses\.com$/.test(u.hostname) || !/^\/community(\/|$)/.test(u.pathname)) throw new Error('Not here');
+    if (!sender?.tab?.id || !api.scripting?.executeScript) throw new Error('Not available here');
+    await api.scripting.executeScript({ target: { tabId: sender.tab.id, frameIds: [sender.frameId || 0] }, files: ['lib/settings.js', 'lib/theme.js'] });
+    return { ok: true };
   }
   // (2.99.107) The calendars a student links to Simpl — a Google, iCloud or Outlook calendar's private .ics address,
   // pasted in Calendar → Sync — read here, never by the page: a school's Canvas need not let its page reach them, and
@@ -722,6 +812,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
   }
   if (api.alarms?.onAlarm) api.alarms.onAlarm.addListener((a) => { if (a?.name === CAL_ALARM) calSync().catch(() => {}); });
   calArm();
+  BCV.calAccounts?.start(); // (2.99.124: nothing is being read as the background starts)
   // (2.99.110) Simpl's own calendar feed: the student's work, their own tasks and their plans, as one calendar named
   // Simpl in Apple Calendar, Google Calendar or Outlook — in place of Canvas's own feed. The page puts its events
   // together (content/app/feed.js) and hands them here; here they are written as an .ics (lib/ics.js write), sealed
@@ -793,6 +884,31 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
       return { ...feedPublic(next, site), sent: !next.error };
     }
     throw new Error('Nothing here');
+  }
+  // (2.99.135) Hand in from your phone (content/app/handin.js): the hand-in's requests to its relay on simplcourses.com
+  // (site/src/handin.js), sent from here — a school's Canvas need not let its page reach another site. Only the relay's
+  // own paths go, each with the token the page gives and no cookie; what goes and comes is sealed already, with a key
+  // that stays in the page and never comes here. (dev:handinBase: the suites point it at a relay of their own; a Canvas on
+  // this computer is only ever a test school, whose own /api/handin stands in, as for the calendar feed.)
+  const handinBase = async (host) => {
+    const dev = (await api.storage.local.get('dev:handinBase').catch(() => ({})))['dev:handinBase'];
+    return String(dev || (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(String(host || '')) ? `http://${host}` : 'https://simplcourses.com')).replace(/\/+$/, '');
+  };
+  const HANDIN_PATH = /^\/api\/handin\/[A-Za-z0-9_-]{22}(\/(offer|status|file\/[A-Za-z0-9_-]{11}(\/(0|[1-9]\d{0,3}))?))?$/;
+  async function handin(msg) {
+    const base = await handinBase(msg.host);
+    if (msg.op === 'base') return { ok: true, base };
+    const path = String(msg.path || ''), method = String(msg.method || 'GET').toUpperCase();
+    if (!HANDIN_PATH.test(path) || !['GET', 'PUT', 'POST', 'DELETE'].includes(method)) throw new Error('Not here');
+    const headers = { authorization: `Bearer ${String(msg.token || '')}` };
+    let body;
+    if (msg.json !== undefined && msg.json !== null) { headers['content-type'] = 'application/json'; body = JSON.stringify(msg.json); }
+    else if (typeof msg.bytes === 'string') { headers['content-type'] = 'application/octet-stream'; body = fromB64(msg.bytes); }
+    if (msg.chunks) headers['x-chunks'] = String(Number(msg.chunks) || 0);
+    let res;
+    try { res = await fetch(`${base}${path}`, { method, headers, body, credentials: 'omit', cache: 'no-store', redirect: 'error' }); } catch { return { ok: false, status: 0 }; }
+    if (/json/.test(res.headers.get('content-type') || '')) return { status: res.status, json: await res.json().catch(() => null) };
+    return { status: res.status, bytes: res.ok ? toB64(await res.arrayBuffer()) : '' };
   }
   // The interface's own on-demand modules (content/app/lazy.js): a page may ask for the files that
   // content/app/lazy-modules.js names, and nothing outside that list. The source manifest lists the
@@ -889,6 +1005,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     const origin = normalizeOrigin(rawOrigin);
     if (!origin) return { ok: false, message: 'That does not look like a valid URL.' };
     if (BCV.settings.builtInHost(new URL(origin).hostname)) return { ok: true, origin, builtIn: true }; // (this build runs there already: registered again, its scripts would run twice)
+    if (BCV.settings.toolHost(new URL(origin).hostname)) return { ok: false, message: 'That is a school tool’s site, not a Canvas one: Simpl’s bar goes over it when the tool is opened from Simpl.' }; // (2.99.116)
     if (!api.scripting?.registerContentScripts) {
       return { ok: false, message: 'This browser cannot add extra sites (scripting API unavailable).' };
     }
@@ -949,6 +1066,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     try { origin = new URL(sender?.tab?.url || sender?.url || msg?.origin).origin; } catch { return { ok: false }; }
     if (!/^https?:$/.test(new URL(origin).protocol)) return { ok: false };
     if (BCV.settings.builtInHost(new URL(origin).hostname)) return { ok: true, builtIn: true };
+    if (BCV.settings.toolHost(new URL(origin).hostname)) return { ok: true, tool: true }; // (2.99.116) a tool's site: never the interface
     const r = await registerDomain(origin);
     if (r && r.ok === false) return r;
     if (!msg?.signedIn || tabId == null) return { ok: true, origin, reloaded: false };
@@ -1066,6 +1184,8 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
    *  permission lands, the rest happens here: the site registered, then the setup over that tab
    *  (or the tab reloaded). The note expires, and the popup clears it itself when it survives. */
   async function continuePending(added) {
+    // (2.99.141) every site allowed, from the popup's Allow on every site: the bar everywhere
+    if ((added?.origins || []).some((o) => o === '*://*/*' || o === '<all_urls>')) await allSitesAllowed().catch(() => {});
     try {
       // the popup on a tool's tab asked for the tool's site (or for every site): the bar registered for it and put over the page
       const tp = (await api.storage.local.get('tool:pending'))?.['tool:pending'];
@@ -1140,6 +1260,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
         }
         return { again: true };
       }
+      if (r.appUpdate && typeof r.appUpdate === 'object') api.storage.local.set({ 'app:update': r.appUpdate }).catch(() => {}); // (2.99.158: the popup's Updates)
       if (r.revision !== app.revision) {
         if (r.settings && typeof r.settings === 'object') {
           const merged = await S.replace(r.settings);
@@ -1281,19 +1402,25 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
    *  steps it owes, the updated page not yet shown), then every Canvas tab loaded again and the
    *  updated page opened where this build has one — so the tour steps and the notes can be seen as
    *  someone updating from that version sees them. */
-  async function devSimUpdate(from) {
+  async function devSimUpdate(from, { reload = true } = {}) {
     const v = String(from || '').trim();
     const now = api.runtime.getManifest().version;
     if (!/^\d+\.\d+(\.\d+)?$/.test(v)) return { ok: false, message: 'A version looks like 2.98.12.' };
     if (!olderThan(v, now)) return { ok: false, message: `Pick a version before this one (${now}).` };
     try {
-      await api.storage.local.remove(['welcome:look5', 'welcome:report1', 'updated:shown']);
+      // (2.99.123) the To Do & Calendar intro's flag too: whatsnew.js owes it only to an update from before it came, so
+      // from a later version it stays away all the same
+      await api.storage.local.remove(['welcome:look5', 'welcome:report1', 'updated:shown', 'intro:merged']);
       await api.storage.local.set({ 'whatsnew:seen': v, 'whatsnew:from': v, [VERSION_KEY]: now });
     } catch (e) { return { ok: false, message: `The flags could not be written: ${e?.message || e}` }; }
-    reloadedFor = null; // (an update's reload is once per version a run; this one is asked for)
-    const r = await afterUpdate(v);
+    // (2.99.123) the tabs loaded again as an update loads them, or (off) left for the next Canvas page opened
+    let reloaded = 0;
+    if (reload) {
+      reloadedFor = null; // (an update's reload is once per version a run; this one is asked for)
+      reloaded = (await afterUpdate(v)).reloaded;
+    }
     const updatedPage = await openUpdated(v);
-    return { ok: true, from: v, to: now, reloaded: r.reloaded, updatedPage };
+    return { ok: true, from: v, to: now, reloaded, updatedPage };
   }
 
   // ---- lifecycle ----------------------------------------------------------

@@ -30,7 +30,8 @@ public static class WhatsNew
     {
         R("0.3.121", "2026-12-11",
             ("fixed", "Updates that stop halfway", "An update that can't finish puts Simpl back as it was, so it still loads your courses."),
-            ("improved", "Repairs itself", "If Simpl's own files are missing, it offers to download itself again and put them back.")),
+            ("improved", "Repairs itself", "If Simpl's own files are missing, it offers to download itself again and put them back."),
+            ("new", "Up to date with the web", "Course, assignment and quiz pages have everything new in Simpl on the web, up to 2.99.165.")),
         R("0.3.120", "2026-12-10",
             ("fixed", "GPA history kept safe", "Recording today's GPA never replaces the days before."),
             ("improved", "No training courses", "Setup leaves out courses with \"training\" in the name.")),

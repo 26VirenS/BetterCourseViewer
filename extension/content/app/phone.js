@@ -360,8 +360,8 @@
     };
     const begin = () => { for (const a of sheet.getAnimations()) a.cancel(); sheet.style.willChange = 'transform'; };
     const follow = (y, t) => {
-      const dt = t - g.lastT;
-      if (dt > 0) g.vy = 0.7 * g.vy + 0.3 * ((y - g.lastY) / dt) * 1000; // px/s, smoothed
+      g.hist.push({ y, t });
+      while (g.hist.length > 2 && t - g.hist[0].t > 150) g.hist.shift(); // (the last 150 ms of the finger's way)
       g.lastY = y; g.lastT = t;
       let dy = y - g.y0;
       if (dy < 0) {
@@ -399,10 +399,21 @@
         }, 90);
       }, ms);
     };
+    /** (2.99.131) How fast the finger was going as it let go, px/s: over its last 50 ms or more, the moves counted a frame
+     *  apart at least — a busy page hands over moves it held back all at once, a few milliseconds apart, and read one by
+     *  one a slow pull came out a throw (a sheet pulled down a little from nearly the full screen went, on a slow runner). */
+    const speed = (h) => {
+      if (h.length < 2) return 0;
+      const last = h[h.length - 1];
+      let i = h.length - 2;
+      while (i > 0 && last.t - h[i].t < 50) i--;
+      const span = Math.max(last.t - h[i].t, 16 * (h.length - 1 - i));
+      return span > 0 ? ((last.y - h[i].y) / span) * 1000 : 0;
+    };
     const release = () => {
       if (!g) return;
       const { dy = 0, grew } = g;
-      const vy = performance.now() - g.lastT > 80 ? 0 : g.vy || 0; // (a finger that stopped before letting go threw nothing)
+      const vy = performance.now() - g.lastT > 80 ? 0 : speed(g.hist); // (a finger that stopped before letting go threw nothing)
       g = null;
       const H = sheet.offsetHeight || 1;
       const large = sheet.classList.contains('is-large');
@@ -417,7 +428,7 @@
       if (dy > Math.min(110, H * 0.3) || vy > 700) { U.haptic?.('soft'); putAway(dy, vy); } else settle(dy);
     };
     const startAt = (x, y, target) => {
-      g = { x0: x, y0: y, lastY: y, lastT: performance.now(), vy: 0, dy: 0, mode: null, target, scroller: scrollerOf(target), grew: false };
+      g = { x0: x, y0: y, lastY: y, lastT: performance.now(), hist: [{ y, t: performance.now() }], dy: 0, mode: null, target, scroller: scrollerOf(target), grew: false };
     };
     const decide = (x, y) => {
       const dx = x - g.x0, dy = y - g.y0;
@@ -446,7 +457,7 @@
       if (e.pointerType === 'touch' || (e.button ?? 0) !== 0) return;
       if (!handle.contains(e.target) && !e.target.closest?.('.bcv-ph-sheet__head')) return;
       startAt(e.clientX, e.clientY, e.target);
-      g.mode = 'drag'; g.pointer = e.pointerId; g.lastT = e.timeStamp;
+      g.mode = 'drag'; g.pointer = e.pointerId; g.lastT = e.timeStamp; g.hist = [{ y: e.clientY, t: e.timeStamp }];
       begin();
       try { sheet.setPointerCapture(e.pointerId); } catch { /* fine */ }
     });
@@ -1163,7 +1174,9 @@
     const titleEl = bigTitle('Grades', { below: 'every course counts equally' });
     screen.append(titleEl, body);
     body.append(U.loading('rows', 4));
-    const [all, term, goalPref, hiddenPref, targetsPref, trackingPref, snapsPref, ownPref] = await Promise.all([store.courses().catch(() => null), store.currentTerm().catch(() => ''), store.pref('gpaGoal'), store.pref('gpaHidden'), store.pref('gradeTargets'), store.pref('gpaTracking'), store.pref('gpaSnapshots'), store.pref('gradeWeights')]);
+    const [all, term, goalPref, hiddenPref, targetsPref, trackingPref, snapsPref, ownPref] = await Promise.all([store.courses().catch(() => null), store.currentTerm().catch(() => ''), store.pref('gpaGoal'), store.pref('gpaHidden'), store.pref('gradeTargets'), store.pref('gpaTracking'), store.pref('gpaSnapshots'), store.pref('gradeWeights'), G.loadScales?.().catch(() => null)]);
+    // (2.99.140) each course's grading scale, where the student set one (its own, or theirs for every course), letters it
+    const scaleFor = (c) => (G.scaleOf ? G.scaleOf(c.id) : G.SCALE);
     // (2.98.59) a course's own weights, set on its Grades tab: its score here is worked out by them, not Canvas's
     const ownW = ownPref && typeof ownPref === 'object' ? ownPref : {};
     const ownFor = (c) => (ownW[c.id] && typeof ownW[c.id] === 'object' && Object.keys(ownW[c.id]).length ? ownW[c.id] : null);
@@ -1177,7 +1190,9 @@
     const currentAll = all.filter((c) => c.state === 'current');
     const starredAll = currentAll.filter((c) => c.favorite); // the one course list, chosen in setup
     const courseList = (starredAll.length ? starredAll : currentAll).filter((c) => !hidden.has(String(c.id)));
-    let goal = Number.isFinite(goalPref) ? goalPref : 4; // the same goal the setup starts from
+    // (E15) a goal never set (or set to 0) is none: the hero asks for one in neutral words rather than measure the term
+    // against a 4.00 nobody chose; the stepper starts from 4.00, the setup's own starting point
+    let goal = Number.isFinite(goalPref) && goalPref > 0 ? goalPref : null;
     const targets = targetsPref && typeof targetsPref === 'object' ? { ...targetsPref } : {};
     let whatIf = false; // nothing here is saved
     const whatIfVals = {};
@@ -1206,9 +1221,11 @@
       const tried = whatIf && Number.isFinite(whatIfVals[c.id]);
       const pct = tried ? whatIfVals[c.id] : base;
       const scored = pct !== null;
-      const letter = scored ? (tried || op !== null || !c.grade ? G.letterFor(pct)[0] : String(c.grade).replace(/-/g, '−')) : null;
-      const pts = scored ? (tried || op !== null ? G.letterFor(pct)[2] : G.pointsFor(c.grade, pct)) : null;
-      return { c, scored, pct, letter, pts, tried, ...gradedCount(c) };
+      const S = scaleFor(c);
+      const mine = tried || op !== null || !!G.hasScale?.(c.id); // (Simpl's letter from the scale, not Canvas's)
+      const letter = scored ? (mine || !c.grade ? G.letterFor(pct, S)[0] : String(c.grade).replace(/-/g, '−')) : null;
+      const pts = scored ? (mine ? G.letterFor(pct, S)[2] : G.pointsFor(c.grade, pct, S)) : null;
+      return { c, scored, pct, letter, pts, tried, S, ...gradedCount(c) };
     });
     const termGpaOf = (rows) => { const s = rows.filter((r) => r.scored); return s.length ? s.reduce((a, r) => a + r.pts, 0) / s.length : null; };
 
@@ -1220,26 +1237,31 @@
     const diffText = U.text('bcv-ph-hero__diff', '', 'span');
     const goalNote = U.text('bcv-ph-hero__goalnote', '', 'span');
     let rolled = false;
-    const saveGoal = () => store.setPref('gpaGoal', goal).catch(() => {});
+    const saveGoal = () => store.setPref('gpaGoal', goal ?? 0).catch(() => {});
+    const step = (by) => { goal = goal === null ? (by < 0 ? 3.95 : 4) : Math.max(0, Math.min(4, +(goal + by).toFixed(2))); if (goal === 0) goal = null; saveGoal(); paintHero(); };
+    const setGoal = h('button', { type: 'button', class: 'bcv-ph-hero__set', text: 'Set a goal', title: 'Aim for a term GPA: 4.00 to start, − and + to change it', onclick: () => step(0.05) });
     const hero = U.el('bcv-ph-hero', [
       U.el('bcv-ph-hero__line', [valueEl, U.text('bcv-ph-hero__k', 'term GPA', 'span'), U.el('bcv-ph-hero__goal', [
-        h('button', { type: 'button', class: 'bcv-ph-hero__step', text: '−', 'aria-label': 'Lower the goal', onclick: () => { goal = Math.max(0, +(goal - 0.05).toFixed(2)); saveGoal(); paintHero(); } }),
+        h('button', { type: 'button', class: 'bcv-ph-hero__step', text: '−', 'aria-label': 'Lower the goal', onclick: () => step(-0.05) }),
         goalVal,
-        h('button', { type: 'button', class: 'bcv-ph-hero__step', text: '+', 'aria-label': 'Raise the goal', onclick: () => { goal = Math.min(4, +(goal + 0.05).toFixed(2)); saveGoal(); paintHero(); } }),
+        h('button', { type: 'button', class: 'bcv-ph-hero__step', text: '+', 'aria-label': 'Raise the goal', onclick: () => step(0.05) }),
       ])]),
       U.el('bcv-ph-hero__bar', barFill),
-      U.el('bcv-ph-hero__foot', [diffIcon, diffText, goalNote]),
+      U.el('bcv-ph-hero__foot', [diffIcon, diffText, setGoal, goalNote]),
     ]);
     function paintHero() {
       const rows = rowsFor();
       const g = termGpaOf(rows);
       if (!rolled && g !== null) { U.roll(valueEl, g, { decimals: 2 }); rolled = true; } else valueEl.textContent = gpa2(g);
-      goalVal.textContent = gpa2(goal);
+      goalVal.textContent = goal === null ? '—' : gpa2(goal);
       barFill.style.width = `${g === null ? 0 : Math.round((g / 4) * 100)}%`;
-      const diff = g === null ? null : g - goal;
-      diffIcon.replaceChildren(U.svg(diff === null || diff >= 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6', { size: 13, stroke: '#fff', width: 2.4 }));
-      diffText.textContent = diff === null ? 'no score to compare yet' : diff >= 0 ? `+${gpa2(diff)} above goal` : `${gpa2(Math.abs(diff))} below goal`; // (below says it: no minus sign doubling it)
-      goalNote.textContent = `goal ${gpa2(goal)}${whatIf ? ' · what-if' : ''}`;
+      const diff = g === null || goal === null ? null : g - goal;
+      // (E15) the goal is said once, in the stepper: the line under the bar says only how far off it the term is
+      diffIcon.replaceChildren(U.svg(goal === null ? 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM12 11a1 1 0 100 2 1 1 0 000-2z' : diff === null || diff >= 0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6', { size: 13, stroke: '#fff', width: 2.4 }));
+      diffText.hidden = goal === null;
+      setGoal.hidden = goal !== null;
+      diffText.textContent = goal === null ? '' : diff === null ? 'no score to compare yet' : diff >= 0 ? `+${gpa2(diff)} above goal` : `${gpa2(Math.abs(diff))} below goal`; // (below says it: no minus sign doubling it)
+      goalNote.textContent = whatIf ? 'what-if' : '';
     }
 
     // ---- one card per course: a disclosure that opens the category rings, the breakdown and the target ----
@@ -1262,7 +1284,9 @@
     function card(r, i) {
       const c = r.c;
       const open = expanded === c.id;
-      const cats = gmFor(c).legend;
+      // (2.99.165) every group, as Canvas's own table lists them: the graded ones, then those with nothing graded yet
+      const gmc = gmFor(c);
+      const cats = [...(gmc.legend || []), ...(gmc.ungraded || []).map((u) => ({ id: u.id, label: u.name, weightText: u.weightText ? `${u.weightText} of grade` : '', value: 'ungraded', pct: null, color: null }))];
       const ring = h('span', { class: 'bcv-ph-ring' }, [ringSvg(r, entered ? null : Math.min(i * 70, 320)), ...(open ? catRings(cats) : [])]);
       const head = h('button', { type: 'button', class: 'bcv-ph-gcard__hd', 'aria-expanded': open ? 'true' : 'false', onclick: () => { expanded = open ? null : c.id; drawList(); } }, [
         ring,
@@ -1280,16 +1304,16 @@
       const el = h('div', { class: `bcv-ph-gcard ${open ? 'is-open' : ''}`, dataset: { course: c.id } }, head);
       if (open) {
         const curIdx = G.targetIndex(targets[c.id]);
-        const defIdx = r.scored ? G.SCALE.indexOf(G.letterFor(r.pct)) : -1;
-        const idx = curIdx >= 0 ? curIdx : defIdx;
+        const defIdx = r.scored ? r.S.indexOf(G.letterFor(r.pct, r.S)) : -1;
+        const idx = G.snapIdx ? G.snapIdx(r.S, curIdx >= 0 ? curIdx : defIdx) : curIdx >= 0 ? curIdx : defIdx;
         const more = U.el('bcv-ph-gcard__more', [
-          cats.length ? U.el('bcv-ph-cats', cats.slice(0, 4).map((ct) => U.el('bcv-ph-cat', [
-            h('span', { class: 'bcv-ph-cat__dot', style: { background: ct.color } }),
+          cats.length ? U.el('bcv-ph-cats', cats.map((ct) => U.el(`bcv-ph-cat${ct.pct === null ? ' bcv-ph-cat--none' : ''}`, [
+            h('span', { class: 'bcv-ph-cat__dot', style: ct.color ? { background: ct.color } : null }),
             U.el('bcv-ph-cat__body', [
               U.el('bcv-ph-cat__line', [U.text('bcv-ph-cat__name bcv-ellip', ct.label, 'span'), U.text('bcv-ph-cat__w', ct.weightText || '', 'span'), U.text('bcv-ph-cat__pct', ct.value, 'span')]),
               h('span', { class: 'bcv-ph-cat__bar' }, h('span', { class: 'bcv-work__fill--grow', style: { width: `${Math.max(0, Math.min(100, ct.pct ?? 0))}%`, background: ct.color } })),
             ]),
-          ]))) : U.text('bcv-ph-load__none', 'No graded groups yet.'),
+          ]))) : U.text('bcv-ph-load__none', 'No assignment groups.'),
           whatIf ? U.el('bcv-ph-whatif__row', [
             U.text('bcv-ph-whatif__k', 'What-if score', 'span'),
             h('input', { class: 'bcv-input bcv-ph-whatif__in', type: 'number', min: '0', max: '100', step: '0.1', inputmode: 'decimal', placeholder: r.scored ? String(r.pct) : '—', value: Number.isFinite(whatIfVals[c.id]) ? String(whatIfVals[c.id]) : '', 'aria-label': `What-if score for ${c.shortName || c.name}`, onchange: (e) => { const v = Number(e.target.value); if (e.target.value === '' || !Number.isFinite(v)) delete whatIfVals[c.id]; else whatIfVals[c.id] = Math.max(0, Math.min(100, v)); paintHero(); drawList(); } }),
@@ -1297,7 +1321,7 @@
           ]) : null,
           r.scored ? U.el('bcv-ph-target', [
             U.text('bcv-ph-target__k', 'Target', 'span'),
-            U.el('bcv-ph-target__seg', G.SCALE.map((s, k) => h('button', { type: 'button', class: `bcv-ph-target__btn ${k === idx ? 'is-on' : ''}`, text: s[0], onclick: () => { targets[c.id] = s[0].replace(/−/g, '-'); store.setPref('gradeTargets', targets); drawList(); } }))),
+            U.el('bcv-ph-target__seg', r.S.map((s, k) => (Number.isFinite(s[1]) ? h('button', { type: 'button', class: `bcv-ph-target__btn ${k === idx ? 'is-on' : ''}`, text: s[0], onclick: () => { targets[c.id] = s[0].replace(/−/g, '-'); store.setPref('gradeTargets', targets); drawList(); } }) : null)).filter(Boolean)),
           ]) : null,
         ]);
         el.append(more);
@@ -1514,8 +1538,6 @@
       }
       parts.push(calendarsRow());
       body.replaceChildren(...parts.filter(Boolean).map((p, i) => enter(p, i)));
-      const [s, e] = range();
-      const vis = events.filter((ev) => ev.date >= s && ev.date < e);
     }
     await load();
     return screen;
@@ -1559,7 +1581,6 @@
     b.append(U.loading('rows', 4));
     const [asg, anns] = await Promise.all([store.assignments(c.id).catch(() => null), store.announcements(c.id, { kind: shell.kind }).catch(() => null)]);
     if (!ctx.alive()) return b;
-    const now = new Date();
     const list = (asg || []).filter((a) => a.published !== false);
     // every piece of work still open — past due included, with its Missing flag, rather than dropped after a day
     const open = list.filter((a) => !submittedA(a) && !a.submission?.excused && !(a.submission_types || []).some((t) => ['none', 'on_paper', 'not_graded'].includes(t)))
@@ -1676,7 +1697,7 @@
   const phFacts = (pairs) => U.el('bcv-ph-facts', pairs.filter(([, v]) => v !== null && v !== undefined && v !== '')
     .map(([k, v]) => h('span', { class: 'bcv-ph-fact' }, [h('b', { text: `${k} ` }), String(v)])));
 
-  async function assignment(ctx, shell, { a, s, types, available, isTool, toolNewTab, toolLaunch, nativeSubmit, canvasOnly, attemptsLeft, status, posted, held, slot, fill }) {
+  async function assignment(ctx, shell, { a, s, types, available, isTool, toolNewTab, toolLaunch, launchTool, nativeSubmit, canvasOnly, attemptsLeft, status, posted, held, slot, fill }) {
     const { app } = ctx;
     const c = shell.course;
     const CS = BCV.screens.course;
@@ -1687,7 +1708,7 @@
     // and Canvas-only cases keep one big button
     const embeds = nativeSubmit && !isTool;
     const primary = isTool
-      ? { label: s.submitted_at || (s.attempt || 0) > 0 ? 'Continue assignment' : 'Start assignment', go: () => (BCV.exttool ? BCV.exttool.open({ title: a.name, url: toolLaunch, newTab: toolLaunch }) : window.open(toolLaunch, '_blank', 'noopener')) }
+      ? { label: s.submitted_at || (s.attempt || 0) > 0 ? 'Continue assignment' : 'Start assignment', go: () => (launchTool ? launchTool() : window.open(toolLaunch, '_blank', 'noopener')) }
       : canvasOnly ? { label: s.submitted_at ? 'Resubmit in Canvas' : 'Submit in Canvas', go: () => app.go(nativeHref(`${c.url}/assignments/${a.id}`)) } : null;
     const block = embeds ? await BCV.screens.submit.render(ctx, c, { embed: true, a, sub: s, back: { href: `${c.url}/assignments`, label: 'Assignments' }, title: 'Submit work', aside: () => rubricButton(a, s) }) : null;
     if (!ctx.alive()) return b;
@@ -1725,7 +1746,7 @@
       // Only where there is no chip to open: comments carry the attempt they belong to, and the sheet
       // is the one place that filters them. An unfiltered list beside it shows a first draft's
       // feedback as feedback on the final hand-in.
-      !posted && !held && !s.submitted_at && !s.excused && (s.submission_comments || []).length ? h('div', {}, [groupHead('Comments'), listCard(s.submission_comments.map((cm) => U.el('bcv-ph-comment', [U.el('bcv-ph-comment__head', [U.text('bcv-ph-comment__who', cm.author_name || cm.author?.display_name || 'Comment', 'span'), U.text('bcv-ph-comment__when', U.fmtAt(cm.created_at), 'span')]), U.text('bcv-ph-comment__body bcv-pretty', cm.comment || '')])))]) : null,
+      !posted && !held && !s.submitted_at && !s.excused && (s.submission_comments || []).length ? h('div', {}, [groupHead('Comments'), listCard(s.submission_comments.map((cm) => U.el('bcv-ph-comment', [U.el('bcv-ph-comment__head', [U.text('bcv-ph-comment__who', cm.author_name || cm.author?.display_name || 'Comment', 'span'), U.text('bcv-ph-comment__when', U.fmtAt(cm.created_at), 'span')]), U.commentBody(cm, 'bcv-ph-comment__body bcv-pretty')])))]) : null,
       block,
       // the assignments either side, last: where to go once this one is read or handed in
       (() => { const el = slot('bcv-ph-navslot'); fill(el, ({ nav }) => BCV.screens.courseDetail.navRow(app, c, nav, 'bcv-ph-nav')); return el; })(),

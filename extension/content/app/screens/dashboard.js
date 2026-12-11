@@ -13,7 +13,7 @@
   let arrived = false;
   const arrivedBefore = () => { if (arrived) return true; try { return sessionStorage.getItem(ARRIVED) === '1'; } catch { return false; } };
   const markArrived = () => { arrived = true; try { sessionStorage.setItem(ARRIVED, '1'); } catch { /* (private window: this page's memory is enough) */ } };
-  let byHover = false; // (set while a counter's box is being opened by a hover; openSheet reads it once)
+  const SILENT_MORE = 4; // (what comes after the next: so many lines under it)
 
   /** The counters' own lists — shared by the Dashboard and the phone's Today (2.98.36), so the two
    *  never count differently: what is due today, tomorrow and in the next 7 days (and what of each is already
@@ -194,16 +194,17 @@
     const t = (r) => (r.at ? r.at.getTime() : Infinity);
     return [...rows.filter((r) => r.band).sort((x, y) => t(x) - t(y)), ...rows.filter((r) => !r.band).sort((x, y) => t(x) - t(y))];
   }
-  /** Windows `n` to a w × hgt space: four across while they fit, more across (and smaller) when they do not. */
-  function skyFit(n, w, hgt) {
-    const g = 3;
-    let best = { cols: 4, s: 0 };
-    for (const cols of [4, 3, 5, 6, 7, 8]) {
-      const rows = Math.max(1, Math.ceil(n / cols));
-      const s = Math.min(6.5, (w - (cols - 1) * g) / cols, (hgt - (rows - 1) * g) / rows);
-      if (s > best.s + 0.01) best = { cols, s };
-    }
-    return { cols: best.cols, s: Math.max(2, Math.floor(best.s * 2) / 2), g };
+  /** (2.99.68) Windows to a tower w wide and hgt tall: four across, always, at the size four across leaves — and only as many
+   *  rows as the tower has floors for; the rest are not drawn (they were squeezed in, more across and smaller, until then).
+   *  `up`, `down`: how many count and how many do not; those that count take the floors first. */
+  function skyFit(up, down, w, hgt) {
+    const g = 3, cols = 4;
+    const s = Math.max(2, Math.floor(Math.min(6.5, (w - (cols - 1) * g) / cols) * 2) / 2);
+    const floors = (h) => Math.max(0, Math.floor((h + g) / (s + g)));
+    const total = floors(hgt);
+    const upRows = Math.min(Math.ceil(up / cols), total);
+    const downRows = Math.min(Math.ceil(down / cols), Math.max(0, floors(hgt - (upRows ? upRows * (s + g) + 6 : 0))));
+    return { cols, s, g, up: Math.min(up, upRows * cols), down: Math.min(down, downRows * cols) };
   }
 
   const ACTIVITY_ICON = { Announcement: IC.bell, DiscussionTopic: IC.disc, Conversation: IC.mail, Message: IC.doc, Submission: IC.chart, Conference: IC.people, Collaboration: IC.people, AssessmentRequest: IC.people, WebConference: IC.people };
@@ -213,17 +214,40 @@
     const { app } = ctx;
     const dark = app.isDark();
     const screen = U.el('bcv-screen');
-    const segWrap = h('div', { class: 'bcv-ml-auto' });
+    const segWrap = h('div', { class: 'bcv-dash__views' });
     const body = U.el('bcv-body');
+    // (2.99.41) the Mac's head: a greeting with the student's first name, today's date under it, and the views with
+    // New Task on a row of their own beneath (the name lands from the account, kept for the hour, a moment later)
+    const today = new Date();
+    const part = today.getHours() < 12 ? 'morning' : today.getHours() < 17 ? 'afternoon' : 'evening';
+    const hello = h('h1', { class: 'bcv-h1 bcv-dash__hello', text: `Good ${part}` });
+    store.me().then((me) => { const first = String(me?.shortName || me?.name || '').trim().split(/\s+/)[0]; if (first && first !== 'Account') hello.textContent = `Good ${part}, ${first}`; }).catch(() => {});
+    BCV.plan?.ready(); // (2.99.107) the plans, for the pills on the rows (they paint when it lands)
+    const newTask = U.btn('New Task', { kind: 'xs', icon: IC.plus, cls: 'bcv-dash__new', title: 'Add a task of your own to To Do', onClick: () => { BCV.todoAddNext = true; app.go('/#todo'); } });
+    // (2.99.125) Silent mode (silentBlock, below): the desktop's alone — the phone has Today, and the apps draw their own.
+    // (2.99.127) Silent is the whole app's now (app.js setSilent: the other screens in black and white); here it is read
+    // from there, so a redraw starts in it rather than flashing the bar and the cards back first
+    const desk = !BCV.phone?.active?.() && !self.BCVBridge?.native;
+    let silent = desk && !!app.state.silent;
+    const silentBtn = desk ? U.btn('Silent', { kind: 'xs', icon: IC.moon, cls: 'bcv-dash__silent', title: 'Silent mode: only what comes next, in large type on black', onClick: () => setSilent(true) }) : null;
+    const paintSilent = () => {
+      document.documentElement.classList.toggle('bcv-dash-silent', silent); // (the bar goes up out of view: app.css)
+      screen.classList.toggle('bcv-screen--silent', silent);
+    };
+    paintSilent();
     screen.append(
-      U.el('bcv-head', U.el('bcv-head__in', U.el('bcv-head__row', [h('h1', { class: 'bcv-h1', text: 'Dashboard' }), BCV.search?.field?.(app) || null, segWrap]))),
+      U.el('bcv-head bcv-head--hello', U.el('bcv-head__in', [
+        U.el('bcv-head__row', [U.el('bcv-dash__title', [hello, U.text('bcv-dash__date', `${U.DAYS_LONG[today.getDay()]}, ${U.MONTHS_LONG[today.getMonth()]} ${today.getDate()}`, 'div')])]), // (E33: the search box is the top bar's here too)
+        U.el('bcv-dash__bar', [segWrap, silentBtn, newTask].filter(Boolean)),
+      ])),
       body,
     );
-    body.append(U.loading('rows', 6)); // list-row skeletons hold the place until the planner lands
+    if (!silent) body.append(U.loading('rows', 6)); // list-row skeletons hold the place until the planner lands (silent: black, and nothing)
 
     let view = 'list';
-    // the views the setup (or Settings) asked for; with one, there is nothing to switch between
-    const ALL_VIEWS = [['cards', 'Cards'], ['list', 'List'], ['activity', 'Recent activity']];
+    // the views the setup (or Settings) asked for; with one, there is nothing to switch between. (2.99.132: the List or
+    // Recent activity — the courses as cards are gone; a Cards kept from before opens the List)
+    const ALL_VIEWS = [['list', 'List'], ['activity', 'Recent activity']];
     let views = ALL_VIEWS;
     let hideDone = false; // the list without what is already done; kept per site, like To Do's
     const draw = () => {
@@ -277,6 +301,8 @@
     // the view saved on the Canvas profile, unless it is one that was switched off here
     view = views.some(([k]) => k === savedView) ? savedView : views[0][0];
     hideDone = !!hidePref;
+    silent = desk && !!app.state.silent;
+    paintSilent();
     // Unread: the announcement's own read state when we know it, else the stream's flag; either
     // way an item opened from here loses its dot. The activity rows on screen are kept here so
     // that a feed landing after they were drawn settles their dots in place.
@@ -455,6 +481,7 @@
       };
       if (W !== Wf) Promise.all([W.overdueP, W.gradedP]).then((r) => show(r, false));
       Promise.all([Wf.overdueP, Wf.gradedP]).then((r) => show(r, true));
+      for (const c of cards) U.squircle?.(c); // (2.99.80, a beta: Apple's continuous corners on the counters)
       return U.el('bcv-stats', cards);
     }
     let statIndex = 0;
@@ -468,32 +495,31 @@
       const i = statIndex++;
       if (!entered && /^\d+$/.test(value)) U.roll(valueEl, Number(value), { seed: i * 2.3 }); // the counter scrambles briefly, then lands on the real count
       const slot = STAT_SLOT[lbl] || null;
-      const pic = slot ? BCV.theme.picOf(app.state?.themeImages, app.state?.themeImages?.cards?.[slot]) : null; // { sharp, blur } (lib/theme.js assets)
+      const pic = slot ? BCV.theme.picAt(app.state?.themeImages, slot) : null; // { sharp, blur } (lib/theme.js assets)
+      const tint = slot ? app.tintOf?.(slot) : null; // (2.99.118: a colour of its own, from Appearance)
       // the label and the number share the top row (the number on the right, large); the note and the chevron sit below
-      const btn = h('button', { type: 'button', class: `bcv-card bcv-stat ${pic ? 'bcv-stat--pic' : ''} ${pic?.ink ? 'has-ink' : ''} ${pic?.scene ? 'is-scene' : ''}`, dataset: slot ? { stat: slot } : {}, style: pic ? { ...(pic.ink ? { '--bcv-pic-ink': BCV.theme.picCss(pic.ink), '--bcv-pic-ink-blur': BCV.theme.picCss(pic.inkBlur) } : { '--bcv-pic': BCV.theme.picCss(pic.sharp) }), '--bcv-veil': BCV.theme.veilBase(app.state?.settings?.appearance?.theme?.accent || '', app.state?.themeImages?.tones?.[slot], 0.4), ...BCV.theme.placeVars(BCV.theme.placeOf(app.state?.themeImages, slot)) } : null, onclick: (e) => onOpen(e.currentTarget) }, [
+      const btn = h('button', { type: 'button', class: `bcv-card bcv-stat ${pic ? 'bcv-stat--pic' : ''} ${pic?.ink ? 'has-ink' : ''} ${pic?.scene ? 'is-scene' : ''} ${pic?.plain ? 'bcv-stat--plain' : ''} ${tint ? 'bcv-stat--tint' : ''}`, dataset: slot ? { stat: slot } : {}, style: pic || tint ? { ...(tint ? { '--bcv-stat-tone': tint, '--bcv-accent': tint } : {}), ...(pic ? { ...(pic.ink ? { '--bcv-pic-ink': BCV.theme.picCss(pic.ink), '--bcv-pic-ink-blur': BCV.theme.picCss(pic.inkBlur) } : { '--bcv-pic': BCV.theme.picCss(pic.sharp) }), '--bcv-veil': BCV.theme.veilBase(tint || app.state?.settings?.appearance?.theme?.accent || '', app.state?.themeImages?.tones?.[slot], 0.4), ...BCV.theme.placeVars(BCV.theme.placeOf(app.state?.themeImages, slot)) } : {}) } : null, onclick: (e) => onOpen(e.currentTarget) }, [
         ...(pic ? [h('span', { class: 'bcv-stat__pic', 'aria-hidden': 'true' }), h('span', { class: 'bcv-stat__pic bcv-stat__pic--blur', 'aria-hidden': 'true' }), h('span', { class: 'bcv-stat__pic bcv-stat__pic--veil', 'aria-hidden': 'true' })] : []),
         U.el('bcv-stat__head', [U.svg(icon, { size: 14, stroke: color, width: 1.9 }), shortLabel(U.text('bcv-label bcv-label--inline', lbl, 'span'), lbl), valueEl]),
         U.el('bcv-stat__noterow', [U.text('bcv-stat__note', note, 'span'), U.svg(IC.chevron, { size: 13, stroke: 'var(--bcv-ink3)', width: 2, cls: 'bcv-stat__chev' })]),
       ]);
-      // (2.98.97) a moment's rest on a counter opens its box too, as a press does (U.hoverOpens: a mouse only, never while
-      // another box or a tour is up); the box so opened folds again when the pointer leaves it, unless it is taken up
-      U.hoverOpens(btn, (b) => { byHover = true; try { onOpen(b); } finally { byHover = false; } });
+      // (2.99.69: a press opens it, as on the Mac — no longer a moment's rest on it too)
       return U.enter(btn, 0); // no stagger: the six land together
     }
 
     /** The detail sheet behind a counter (2.98.45): the counter itself grows, where it stands, into a
-     *  taller box holding its list — the page dimmed and blurred away from it, more the further off, as
-     *  the tour does it — and a row pressed widens the box to the right for its preview (a pane a little
-     *  smaller than the page's own), the box sliding left when the window has no room there, the list
-     *  kept at its left. Closing folds it back into the counter. With no counter to grow out of it opens
-     *  in the middle, as before. */
+     *  taller box holding its list, and folds back into it closing. (2.99.69) As the Mac app's: the box floats over
+     *  the page — no dim, no blur, the page left as it is — as tall as its list (up to what the window has room
+     *  for), on the Mac's own spring (motion.js morph); a press anywhere outside it folds it back and still does what
+     *  it does (on another counter, that one grows as this one folds). With no counter to grow out of it opens in the
+     *  middle, as before. */
     function openSheet(def, from = null) {
-      const prev = document.querySelector('.bcv-sheet-ov');
+      const prev = document.querySelector('.bcv-sheet-ov:not(.is-folding)') || document.querySelector('.bcv-sheet-ov');
       if (prev?.bcvReopen && prev.bcvCard === from && prev.classList.contains('is-folding')) { prev.bcvReopen(); return; } // (pressed again as it folds: it opens again from where it is)
-      if (prev) { clearTimeout(prev._bcvFoldT); prev.remove(); }
+      if (prev?.bcvFold && !prev.classList.contains('is-folding')) prev.bcvFold(); // (another counter's box folds back as this one grows)
+      else if (prev && !prev.bcvFold) { clearTimeout(prev._bcvFoldT); prev.remove(); } // (a counter's box already folding finishes)
       const card = from && from.getBoundingClientRect && from.isConnected ? from : null;
-      const hover = byHover && !!card;
-      const ov = U.el(`bcv-sheet-ov${card ? ' bcv-sheet-ov--card is-far' : ''}`, null, { role: 'dialog', 'aria-label': def.label }); // (is-far: the dim and blur start out wide, to close in on the box)
+      const ov = U.el(`bcv-sheet-ov${card ? ' bcv-sheet-ov--card bcv-sheet-ov--float is-far' : ''}`, null, { role: 'dialog', 'aria-label': def.label });
       let folding = false;
       let lastPt = null; // (where the pointer was last seen over the box's layer)
       ov.addEventListener('pointermove', (e) => { lastPt = { x: e.clientX, y: e.clientY }; }, { passive: true });
@@ -502,6 +528,8 @@
         if (!card) { BCV.ui.dismiss(ov); return; }
         if (folding || !ov.isConnected) return;
         folding = true;
+        document.removeEventListener('pointerdown', outside, true);
+        if (sheet.classList.contains('has-pv')) BCV.preview?.close({ gently: true }); // (its preview card goes first)
         U.hoverCool(card, lastPt); // (a pointer still over the counter as the box folds into it does not open it again until it has left)
         ov.classList.add('is-folding', 'is-far'); // (the focus lets go outward as the box folds)
         box.fold(); // (from wherever it is drawn — mid-growth too — back into the counter, its words back to the counter's)
@@ -511,9 +539,19 @@
       // pressed again as it folds: the fold is called off and it opens again from where it has got to (never cut off
       // for a new box to grow from nothing, nor the counter left showing through it by the fold's timer)
       ov.bcvCard = card;
+      ov.bcvFold = card ? close : null;
+      // (2.99.69, the Mac's) a press anywhere but the box (and its preview card, a menu or a toast over it) folds it back;
+      // the press goes on to what it was on — the box's layer lets everything else through (app.css .bcv-sheet-ov--float)
+      const outside = (e) => {
+        if (!ov.isConnected) { document.removeEventListener('pointerdown', outside, true); return; }
+        if (folding || ov.contains(e.target) || e.target.closest?.('.bcv-pv, .bcv-menu, .bcv-toast, .bcv-sheet-ov:not(.bcv-sheet-ov--float)')) return;
+        close();
+      };
+      if (card) document.addEventListener('pointerdown', outside, true);
       ov.bcvReopen = () => {
         clearTimeout(ov._bcvFoldT);
         folding = false;
+        document.addEventListener('pointerdown', outside, true);
         ov.classList.remove('is-folding', 'is-far');
         card.classList.add('is-lifted');
         box.reopen();
@@ -522,17 +560,19 @@
       ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
       ov.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (card && sheet.classList.contains('is-split')) { BCV.preview?.close(); ov.focus(); return; } // (the preview first, then the box)
+        if (card && sheet.classList.contains('has-pv')) { BCV.preview?.close(); ov.focus(); return; } // (the preview first, then the box)
         close();
       });
       const sheet = U.el(`bcv-sheet ${card ? 'bcv-sheet--card bcv-sheet--stat is-at-card' : 'bcv-sheet--steady'}`, [
-        U.el('bcv-sheet__head', [
-          h('span', { class: 'bcv-sheet__tile' }, U.svg(def.icon, { size: 19, stroke: def.color, width: 1.9 })),
-          U.el('bcv-sheet__titles', [
-            U.el('bcv-sheet__line', [U.text('bcv-sheet__value', def.value, 'span'), U.text('bcv-sheet__label', def.label, 'span')]),
-            U.text('bcv-sheet__note bcv-pretty', def.note),
+        // (2.99.37, the Mac's box) what it counts on a line of its own — its glyph, its name, the ✕ — then the number,
+        // large, with what it means beside it
+        U.el('bcv-sheet__head bcv-sheet__head--big', [
+          U.el('bcv-sheet__top', [
+            h('span', { class: 'bcv-sheet__tile' }, U.svg(def.icon, { size: 19, stroke: def.color, width: 1.9 })),
+            U.text('bcv-sheet__label', def.label, 'span'),
+            h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 15, stroke: 'var(--bcv-ink3)', width: 2.2 })),
           ]),
-          h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 13, stroke: 'var(--bcv-ink2)', width: 2.3 })),
+          U.el('bcv-sheet__line', [U.text('bcv-sheet__value', def.value, 'span'), U.text('bcv-sheet__note bcv-pretty', def.note, 'span')]),
         ]),
         // (2.98.28) the list in two: what wants attention (not done, unread) under its own label, then —
         // quieter, set back in grey but still a press away — what else there is from the same span
@@ -544,12 +584,40 @@
         ]),
         card ? null : U.el('bcv-sheet__pvhint', [U.svg(IC.doc, { size: 22, stroke: 'var(--bcv-ink3)', width: 1.7 }), U.text('bcv-sheet__pvhint-t', 'Press an item to preview it here', 'span')]),
       ]);
+      // (2.99.72: its glass tinted by the counter's colour, as the Mac's panel — 2.99.77: under a colour of your own, the
+      // counter's shade of it)
+      const tone = card && document.documentElement.classList.contains('bcv-themed') ? getComputedStyle(card).getPropertyValue('--bcv-stat-tone').trim() : '';
+      if (card && (tone || def.color)) sheet.style.setProperty('--bcv-stat-tint', tone || def.color);
       ov.append(sheet);
-      if (card) ov.append(U.el('bcv-card-blur', null, { 'aria-hidden': 'true' })); // (the page blurred round the box: a layer of its own, after the box, which stays the overlay's first child)
+      // (2.99.37) a press in the box away from its rows puts its preview card away, the box staying
+      sheet.addEventListener('pointerdown', (e) => { if (sheet.classList.contains('has-pv') && !e.target.closest('.bcv-sheet__row, .bcv-sheet__qrow, .bcv-sheet__x')) BCV.preview?.close({ gently: true }); });
       // where the box goes: the counter's own corner, as wide as a list wants (the list and the preview
-      // side by side once a row is pressed), 430px tall (2.98.50: a third shorter than it was) or as
+      // side by side once a row is pressed) — (2.99.69) 440px as the Mac's panel is — and as tall as what it holds, or as
       // tall as the window allows, pushed back inside the window
-      const M = 16, LIST_W = 380, PV_W = 500, H_MAX = 430;
+      const M = 16, LIST_W = 440, PV_W = 500;
+      /** How tall the box stands at width w with nothing holding it in: its header and its list — (2.99.76) no more than
+       *  two and a half of its rows, the half row cut through saying the list scrolls on. Measured in the page (the layer
+       *  put in, unseen, for the moment it takes when it is not in yet). */
+      function naturalHeight(w) {
+        const away = !ov.isConnected;
+        if (away) { ov.style.visibility = 'hidden'; document.body.append(ov); }
+        const list = sheet.querySelector('.bcv-sheet__list');
+        const keep = [sheet.style.width, sheet.style.height, list?.style.maxHeight, list?.style.overflow];
+        sheet.style.width = `${Math.round(w)}px`;
+        sheet.style.height = 'auto';
+        if (list) Object.assign(list.style, { maxHeight: 'none', overflow: 'visible' });
+        const at = sheet.getBoundingClientRect();
+        let hgt = Math.ceil(at.height);
+        const rows = list ? [...list.querySelectorAll(':scope > .bcv-sheet__row, :scope > .bcv-sheet__item, .bcv-sheet__recent > .bcv-sheet__qrow')] : [];
+        if (rows.length > 2) {
+          const third = rows[2].getBoundingClientRect();
+          hgt = Math.min(hgt, Math.ceil(third.top + third.height / 2 - at.top + (at.bottom - list.getBoundingClientRect().bottom)));
+        }
+        [sheet.style.width, sheet.style.height] = keep;
+        if (list) Object.assign(list.style, { maxHeight: keep[2], overflow: keep[3] });
+        if (away) { ov.remove(); ov.style.visibility = ''; }
+        return hgt;
+      }
       /** Where in its row the counter stands: the box hangs from its top-left corner (the left of the row), its top
        *  centre (the middle) or its top-right corner (the right) — growing away from the row's edge, and on the right
        *  its preview opening on the left of the list (2.98.82). */
@@ -568,7 +636,10 @@
         const split = sheet.classList.contains('is-split');
         const narrow = split && room < listW + 360; // (no room for both: the preview takes the box)
         const w = split ? (narrow ? room : Math.min(listW + PV_W, room)) : listW;
-        const hgt = Math.max(Math.min(H_MAX, vh - 2 * M), Math.min(r.height, vh - 2 * M));
+        // (2.99.69, the Mac's) as tall as its list, down to the window's foot from the counter's top — pushed up only where
+        // that leaves it shorter than 430px (a short window), never shorter than the counter
+        const nat = naturalHeight(listW);
+        const hgt = Math.max(Math.min(nat, vh - r.top - M), Math.min(nat, 430, vh - 2 * M), Math.min(r.height, vh - 2 * M));
         const side = sideOf();
         const x = Math.max(M, Math.min(side === 'end' ? r.right - w : side === 'mid' ? r.left + r.width / 2 - w / 2 : r.left, vw - M - w));
         const y = Math.max(M, Math.min(r.top, vh - M - hgt));
@@ -581,10 +652,12 @@
       /** A row, and — where the item can be cleared (the Overdue list) — an X beside it: the item goes
        *  one press at a time, the header counts down with it, and a failure leaves the row and says so. */
       function rowFor(i, quiet = false) {
-        const row = h('a', { class: quiet ? 'bcv-sheet__qrow' : 'bcv-sheet__row', href: i.url, onclick: (e) => { e.preventDefault(); if (!BCV.preview?.open(i.url, { host: ov.firstElementChild })) { close(); app.go(i.url); } } }, [
-          h('span', { class: 'bcv-sheet__dot', style: { background: i.color } }),
-          U.el('bcv-sheet__body', [U.text('bcv-sheet__title bcv-pretty', i.title), U.text('bcv-sheet__meta', i.meta)]),
-          h('span', { class: 'bcv-sheet__course bcv-ellip', style: { background: i.tint, color: i.color, '--bcv-course': i.color }, text: i.course }),
+        // (2.99.37, the Mac's rows) the course's colour as a bar down the row's edge, its title, the course and the facts
+        // under it in grey, a chevron at the end; pressed, it stays lit while its preview card is up
+        const row = h('a', { class: quiet ? 'bcv-sheet__qrow' : 'bcv-sheet__row', href: i.url, onclick: (e) => { e.preventDefault(); if (!BCV.preview?.open(i.url, { host: ov.firstElementChild, anchor: e.currentTarget, course: i.course !== '—' ? i.course : null, color: i.color })) { close(); app.go(i.url); } } }, [
+          h('span', { class: 'bcv-sheet__bar', style: { background: i.color } }),
+          U.el('bcv-sheet__body', [U.text('bcv-sheet__title bcv-pretty', i.title), U.el('bcv-sheet__meta', [i.course && i.course !== '—' ? U.text('bcv-sheet__course', `${i.course} · `, 'span') : null, i.meta])]),
+          U.svg(IC.chevron, { size: 13, stroke: 'var(--bcv-ink3)', width: 2.2, cls: 'bcv-sheet__chev' }),
         ]);
         if (!i.clear || quiet) return row;
         const x = U.iconbtn(IC.close, { size: 24, title: 'Clear', onClick: async (e) => {
@@ -607,6 +680,7 @@
             ov.querySelector('.bcv-sheet__value').textContent = def.value;
             ov.querySelector('.bcv-sheet__note').textContent = def.note;
             if (list && !list.querySelector('.bcv-sheet__row')) { const lead = list.querySelector(':scope > .bcv-sheet__sec'); const e = U.empty(def.empty || 'Nothing here.'); if (lead) lead.after(e); else list.prepend(e); }
+            if (!folding) box?.relayout(); // (2.99.69: the box takes the height of what is left in it)
             ov.focus(); // the press took the focus with it; Escape still closes the sheet
           }, 220);
         } });
@@ -638,8 +712,7 @@
         addEventListener('resize', onResize);
       } else U.morphFrom(sheet, from);
       ov.tabIndex = -1;
-      ov.focus();
-      if (hover) U.hoverHold(ov, sheet, close, () => folding); // (opened by a hover: it folds again once the pointer has been off it a moment, unless it was taken up)
+      ov.focus({ preventScroll: true });
     }
 
     // ---- workload ------------------------------------------------------------------
@@ -717,8 +790,9 @@
           const rows = skyWindows(data.byCourse.find((b) => b.c.id === x.c.id)?.list, data.weights.get(x.c.id));
           // (2.98.91) what counts from the top floor down; what does not, in grey, on the floors at the street — one size of
           // window for both, fitted to the tower with room between the two
-          const up = rows.filter((r) => !r.free), down = rows.filter((r) => r.free);
-          const f = skyFit(rows.length, TW - 10, x.th - 7 - (down.length ? 7 : 0) - (up.length && down.length ? 6 : 0));
+          const allUp = rows.filter((r) => !r.free), allDown = rows.filter((r) => r.free);
+          const f = skyFit(allUp.length, allDown.length, TW - 10, x.th - 7 - (allDown.length ? 7 : 0));
+          const up = allUp.slice(0, f.up), down = allDown.slice(0, f.down); // (2.99.68: four across; the rest hidden)
           for (const g of [x.wins, x.low]) {
             g.style.gridTemplateColumns = `repeat(${f.cols}, ${f.s}px)`;
             g.style.gridAutoRows = `${f.s}px`;
@@ -775,99 +849,6 @@
       return card;
     }
 
-    // ---- cards view ------------------------------------------------------------------
-    function cardsBlock() {
-      if (!favs.length) return U.emptyCard('No courses on your dashboard yet. Star some under Courses.');
-      const grid = U.el('bcv-cards');
-      const first = !entered;
-      favs.forEach((c, i) => {
-        const todayN = dueToday.filter((it) => it.courseId === c.id).length;
-        const next = dueItems.filter((it) => it.courseId === c.id && !it.submitted && it.date >= todayStart).sort((a, b) => a.date - b.date)[0];
-        const badgeEl = todayN ? U.badge(`${todayN} due today`, 'red', 'bcv-badge--sm') : (next ? U.badge(`${next.title} ${U.whenShort(next.date)}`, '', 'bcv-badge--sm') : U.badge('Nothing due', '', 'bcv-badge--sm'));
-        badgeEl.classList.add('bcv-ml-auto', 'bcv-ellip');
-        badgeEl.style.maxWidth = '55%';
-        const quick = quickLinks(c);
-        const progress = U.el('bcv-ccard__progress');
-        const card = h('div', { class: 'bcv-ccard', role: 'link', tabindex: '0', onclick: () => app.go(c.url), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) app.go(c.url); } }, [
-          h('div', { class: 'bcv-ccard__hero', style: c.image ? { background: `${c.color} url(${JSON.stringify(c.image)}) center/cover` } : { background: c.color } },
-            h('button', { type: 'button', class: 'bcv-ccard__more', title: 'Course options', onclick: (e) => { e.stopPropagation(); courseMenu(e.currentTarget, c); } }, U.svg(IC.dots, { size: 13, stroke: '#fff', width: 2 }))),
-          U.el('bcv-ccard__body', [
-            // the code, the term and who teaches it (Canvas's card subtitle is only "Enrolled as: Student"); the current score beside the quick links
-            h('div', {}, [h('div', { class: 'bcv-ccard__code bcv-ellip', text: c.shortName || c.name, style: { color: c.palette.text } }), U.text('bcv-ccard__section bcv-ellip', [c.code && c.code !== c.name ? c.code : null, c.cardTerm || c.term, c.teachers?.[0]].filter(Boolean).join(' · ') || c.sections[0] || '')]),
-            progress,
-            U.el('bcv-ccard__foot', [...quick, c.score !== null && c.score !== undefined ? U.badge(`${store.fmtPts(c.score)}%${c.grade ? ` · ${c.grade}` : ''}`, 'green', 'bcv-badge--sm bcv-ccard__grade') : null, badgeEl]),
-          ]),
-        ]);
-        grid.append(first ? U.enter(card) : card); // the cards float in beneath the workload, once, all on the same beat
-        store.progress(c.id).then(({ done, total }) => {
-          if (!total) return;
-          progress.append(
-            U.el('bcv-bar', h('div', { class: `bcv-bar__fill ${first && Date.now() - t0 < 2500 ? 'bcv-work__fill--grow' : ''}`, style: { width: `${Math.round((done / total) * 100)}%`, background: c.color } })),
-            U.text('bcv-bar__note', `${done} of ${total} items submitted`),
-          );
-        });
-      });
-      return grid;
-    }
-    function quickLinks(c) {
-      const defs = [['announcements', IC.bell, '/announcements', 'Announcements'], ['assignments', IC.doc, '/assignments', 'Assignments'], ['discussions', IC.disc, '/discussion_topics', 'Discussions'], ['files', IC.folder, '/files', 'Files']];
-      const links = (c.links || []).filter((l) => !l.hidden);
-      const pick = links.length ? links.slice(0, 4).map((l) => ({ icon: iconForLink(l), href: l.path, title: l.label })) : defs.map(([, icon, seg, title]) => ({ icon, href: `${c.url}${seg}`, title }));
-      return pick.map((l) => h('button', { type: 'button', class: 'bcv-ccard__quick', title: l.title, onclick: (e) => { e.stopPropagation(); app.go(l.href); } }, U.svg(l.icon, { size: 14, stroke: 'var(--bcv-ink3)', width: 1.8 })));
-    }
-    function iconForLink(l) {
-      const s = `${l.css_class || ''} ${l.icon || ''} ${l.label || ''}`.toLowerCase();
-      if (s.includes('announce')) return IC.bell;
-      if (s.includes('assign')) return IC.doc;
-      if (s.includes('discuss')) return IC.disc;
-      if (s.includes('file') || s.includes('folder')) return IC.folder;
-      if (s.includes('grade')) return IC.chart;
-      if (s.includes('module')) return IC.modules;
-      if (s.includes('quiz')) return IC.bolt;
-      if (s.includes('people') || s.includes('user')) return IC.people;
-      return IC.page;
-    }
-    function courseMenu(anchor, c) {
-      U.menu(anchor, [
-        // deferred so the click that picked this item does not close the palette it opens
-        { label: 'Change colour', onSelect: () => setTimeout(() => U.colorMenu(anchor, c.color, (hex) => recolor(c, hex)), 0) },
-        { label: c.favorite ? 'Remove from dashboard' : 'Add to dashboard', onSelect: () => toggleDashboard(c) },
-        { label: 'Announcements', onSelect: () => app.go(`${c.url}/announcements`) },
-        { label: 'Grades', onSelect: () => app.go(`${c.url}/grades`) },
-        { label: 'Files', onSelect: () => app.go(`${c.url}/files`) },
-      ]);
-    }
-    function applyColor(c, hex) {
-      c.color = hex;
-      c.palette = U.palette(hex, dark);
-      const cm = courseMap.get(c.id);
-      if (cm && cm !== c) { cm.color = hex; cm.palette = c.palette; }
-    }
-    /** Optimistic: recolour now, tell Canvas, roll back if it refuses. */
-    function recolor(c, hex) {
-      const prev = c.color;
-      applyColor(c, hex);
-      renderBody();
-      store.setColor(c.id, hex).then(() => app.loadShellData({ force: true })).catch((e) => {
-        applyColor(c, prev);
-        renderBody();
-        U.toast(`Could not change the colour: ${e.message}`, { error: true });
-      });
-    }
-    /** Optimistic: the card moves now, Canvas is told in the background. */
-    function toggleDashboard(c) {
-      const on = !c.favorite;
-      const i = favs.indexOf(c);
-      if (!on && i >= 0) favs.splice(i, 1);
-      else if (on && i < 0) favs.push(c);
-      c.favorite = on;
-      renderBody();
-      store.setFavorite(c.id, on).then(() => app.loadShellData({ force: true })).catch((e) => {
-        U.toast(`Could not update favourites: ${e.message}`, { error: true });
-        render(ctx).then((el) => { if (ctx.alive()) app.main().replaceChildren(el); });
-      });
-    }
-
     // ---- list view -----------------------------------------------------------------------
     function listBlock() {
       if (!planner) return U.emptyCard('Your planner could not be loaded.');
@@ -879,11 +860,16 @@
       const doneOf = (it) => !!(it.complete || it.submitted);
       const doneN = upcoming.filter(doneOf).length;
       const kept = hideDone ? upcoming.filter((it) => !doneOf(it)) : upcoming;
-      const tools = doneN || hideDone ? U.el('bcv-dash__tools', U.btn(hideDone ? `Show completed${doneN ? ` · ${doneN}` : ''}` : 'Hide completed', {
-        kind: 'xs', icon: IC.check, cls: `bcv-dash__done ${hideDone ? 'is-on' : ''}`,
-        title: hideDone ? 'Completed and submitted items are hidden' : 'Hide completed and submitted items',
-        onClick: () => { hideDone = !hideDone; store.setPref('dashHideDone', hideDone); renderBody(); },
-      })) : null;
+      // (2.99.41) the Mac's "Coming up" head: the title, how many are left and done, and Hide Completed at its right
+      const tools = U.el('bcv-dash__tools bcv-dash__coming', [
+        U.h2('Coming up', 'bcv-h2--19'),
+        U.text('bcv-dash__count', `${upcoming.length - doneN} to do${doneN ? ` · ${doneN} done` : ''}`, 'span'),
+        doneN || hideDone ? U.btn(hideDone ? `Show completed${doneN ? ` · ${doneN}` : ''}` : 'Hide completed', {
+          kind: 'xs', icon: IC.check, cls: `bcv-dash__done ${hideDone ? 'is-on' : ''}`,
+          title: hideDone ? 'Completed and submitted items are hidden' : 'Hide completed and submitted items',
+          onClick: () => { hideDone = !hideDone; store.setPref('dashHideDone', hideDone); renderBody(); },
+        }) : null,
+      ].filter(Boolean));
       if (!kept.length) return U.el('bcv-col', [tools, U.emptyCard('Everything coming up is done.')].filter(Boolean), { style: { gap: '12px' } });
       const days = new Map();
       for (const it of kept) {
@@ -937,7 +923,7 @@
         U.el('bcv-row__body', [
           // the course and the kind, then where the work stands (Missing, Late, Graded, Feedback, New) in the same words as To Do
           // (a task of your own: the course it was given, or just "My task" — never "My task · My task")
-          h('div', { class: 'bcv-row__over bcv-row__over--flags' }, [h('span', { text: it.custom ? (it.course ? `${it.course.shortName || it.courseName} · My task` : 'My task') : `${it.courseName} · ${it.kind}${it.isDue ? '' : ' · to-do date'}` }), ...store.workFlags(it).map((st) => U.statusBadge(st))]),
+          h('div', { class: 'bcv-row__over bcv-row__over--flags' }, [h('span', { text: it.custom ? (it.course ? `${it.course.shortName || it.courseName} · My task` : 'My task') : `${it.courseName} · ${it.kind}${it.isDue ? '' : ' · to-do date'}` }), ...store.workFlags(it).map((st) => U.statusBadge(st)), BCV.plan?.pill(it)]),
           U.text('bcv-row__title bcv-ellip', it.title),
         ]),
         U.el('bcv-row__right', [
@@ -947,6 +933,7 @@
         U.chev(),
       ], { mod: 'bcv-row--p14', href: it.url });
       paint(isDone());
+      BCV.plan?.attach(rowEl, it); // (2.99.107) pulled to the right, it is planned (content/app/plan.js)
       return rowEl;
     }
 
@@ -980,7 +967,7 @@
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new-tab clicks stay native
           e.preventDefault();
           // reading it beside the list counts as opening it, so the unread dot clears either way
-          const looked = BCV.preview?.open(url);
+          const looked = BCV.preview?.open(url, { anchor: rowEl });
           store.markStreamSeen(a.id).catch(() => {}).then(() => { if (!looked) app.go(url); });
           if (looked) dot.style.background = 'transparent';
         });
@@ -1009,20 +996,138 @@
       return '/';
     }
 
+    // ---- (2.99.125) Silent mode -------------------------------------------------------------------
+    // The Dashboard with nothing on it but what comes next: black, the next piece of work (or event, or task of the
+    // student's own) in large type with when it is and its course, and the few after it under it. No head, no counters,
+    // no cards; the bar across the top goes up out of view (app.css html.bcv-dash-silent) and the sidebar stays. Kept per site,
+    // like Hide completed; Exit Silent Mode, at the top right, puts everything back. (2.99.127) Silent is the whole app's
+    // (app.js setSilent): the other screens stay in it, in black and white, until it is left, here or in the account's menu.
+    function setSilent(on) {
+      silent = on;
+      app.setSilent(on, { redraw: false });
+      paintSilent();
+      renderBody();
+      scrollTo(0, 0);
+      // (the button pressed is gone with what it was in: the keyboard lands on the one that goes back)
+      screen.querySelector(on ? '.bcv-silent__exit' : '.bcv-dash__silent')?.focus({ preventScroll: true });
+    }
+    // (2.99.126) struck out here: still shown, struck through, while Silent stays up (to put back with a press); gone
+    // the next time it is drawn afresh
+    const struckHere = new Set();
+    /** What is still ahead, soonest first: not done (or struck out here), not handed in, not dismissed, in the courses on
+     *  the Dashboard. */
+    const silentAhead = (at) => (planner || []).filter((it) => it.date && it.date >= at && (!it.complete || struckHere.has(it.id)) && !it.submitted && !it.graded && !it.excused && !it.dismissed && it.type !== 'announcement' && inSel(it)).sort(byDate);
+    /** (2.99.126) An item's words as a press that strikes it out — marked done on Canvas's planner, as the circle on a
+     *  list's row does — a line drawn through them and the whole of it dimmed; pressed again, put back. */
+    function strikeWords(cls, it) {
+      const btn = h('button', { type: 'button', class: 'bcv-silent__strike', dataset: { focusKey: `s:${it.id}` } }, [h('span', { class: cls }, [h('span', { class: 'bcv-silent__words', text: it.title })])]);
+      const paint = (on) => {
+        btn.closest('.bcv-silent__item')?.classList.toggle('is-struck', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.title = on ? 'Done: press to put it back' : 'Press to strike it out';
+        btn.setAttribute('aria-label', `${on ? 'Done' : 'Mark done'}: ${it.title}`);
+      };
+      btn.addEventListener('click', async () => {
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        struckHere.add(it.id);
+        paint(on);
+        try {
+          await store.setComplete(it, on);
+          app.refreshCounts();
+        } catch (err) {
+          paint(!!it.complete);
+          U.toast(`Could not update it: ${err.message}`, { error: true });
+        }
+      });
+      paint(!!it.complete); // (its item, not built yet, is given its class by the one building it)
+      return btn;
+    }
+    /** "Open", beside the words: the item itself (shown while the pointer is on the item, or the keyboard is). */
+    const openLink = (it) => (it.url ? h('a', { class: 'bcv-silent__open', href: it.url, title: `Open ${it.title}`, 'aria-label': `Open ${it.title}`, dataset: { focusKey: `o:${it.id}` }, text: 'Open' }) : null);
+    /** "Today", "Tomorrow", "Friday" (within the week), else "November 3" (or the short forms: "Fri", "Nov 3"). */
+    const silentDay = (d, at, short = false) => {
+      const n = U.dayDiff(d, at);
+      if (n === 0) return 'Today';
+      if (n === 1) return 'Tomorrow';
+      if (n < 7) return (short ? U.DAYS : U.DAYS_LONG)[d.getDay()];
+      return short ? U.fmtShort(d) : `${U.MONTHS_LONG[d.getMonth()]} ${d.getDate()}`;
+    };
+    /** The next one's line: how soon, in words that count down within the day ("Due in 4 h 40 min"; an event "Starts…",
+     *  a task of the student's own just "In…"), then the day and time when that is not already said, and its course. */
+    function silentWords(it, at) {
+      const left = it.date - at;
+      const mins = Math.floor((left % 3600000) / 60000);
+      const soon = left < 60 * 60000 ? `in ${U.plural(Math.max(1, Math.round(left / 60000)), 'minute')}`
+        : left < 24 * 3600000 ? `in ${Math.floor(left / 3600000)} h${mins ? ` ${mins} min` : ''}`
+          : '';
+      const day = `${silentDay(it.date, at)} at ${U.fmtTime(it.date)}`;
+      const verb = it.isDue ? 'Due' : it.type === 'calendar_event' ? 'Starts' : '';
+      const lead = verb ? `${verb} ${soon || day.replace(/^(Today|Tomorrow)/, (w) => w.toLowerCase())}` : soon ? `I${soon.slice(1)}` : day;
+      const course = it.custom ? (it.course ? `${it.course.shortName || it.courseName} · Your task` : 'Your task') : it.course?.shortName || it.courseName || '';
+      return { lead, rest: [soon ? day : null, course].filter(Boolean) };
+    }
+    function silentBlock(enter) {
+      const at = new Date();
+      const [next, ...rest] = silentAhead(at);
+      let n = 0;
+      const piece = (el) => { el.classList.add('bcv-silent__piece'); el.style.setProperty('--bcv-i', n++); return el; };
+      const kids = [];
+      if (!planner) kids.push(piece(U.text('bcv-silent__title bcv-silent__title--quiet', 'Your planner could not be loaded.')));
+      else if (!next) kids.push(piece(U.text('bcv-silent__label', 'Next')), piece(U.text('bcv-silent__title', 'Nothing coming up.')), piece(U.text('bcv-silent__when', 'Nothing is due in the next three weeks.')));
+      else {
+        const w = silentWords(next, at);
+        kids.push(
+          piece(U.text('bcv-silent__label', 'Next')),
+          h('div', { class: `bcv-silent__item bcv-silent__next${next.complete ? ' is-struck' : ''}` }, [
+            piece(strikeWords('bcv-silent__title', next)),
+            piece(h('div', { class: 'bcv-silent__when' }, [h('span', { class: 'bcv-silent__soon', text: w.lead }), ...w.rest.map((t) => h('span', { text: ` · ${t}` })), openLink(next)].filter(Boolean))),
+          ]),
+        );
+        const more = rest.slice(0, SILENT_MORE);
+        if (more.length) {
+          kids.push(piece(h('div', { class: 'bcv-silent__then' }, [
+            U.text('bcv-silent__label', 'Then'),
+            ...more.map((it) => h('div', { class: `bcv-silent__item bcv-silent__row${it.complete ? ' is-struck' : ''}` }, [
+              strikeWords('bcv-silent__rowt', it),
+              U.text('bcv-silent__roww', `${silentDay(it.date, at, true)}, ${U.fmtTime(it.date)}`, 'span'),
+              openLink(it),
+            ].filter(Boolean))),
+          ])));
+        }
+      }
+      const exit = h('button', { type: 'button', class: 'bcv-silent__exit', title: 'Back to the whole Dashboard', dataset: { focusKey: 'exit' }, onclick: () => setSilent(false) }, [U.svg(IC.moon, { size: 13, stroke: 'currentColor', width: 2 }), h('span', { text: 'Exit Silent Mode' })]);
+      return U.el(`bcv-silent${enter && !U.isStill() ? ' is-entering' : ''}`, [exit, U.el('bcv-silent__in', kids)], { role: 'region', 'aria-label': 'Silent mode: what comes next' });
+    }
+    // the words count down: drawn again each half minute while it is up, when they say something else (the next one past,
+    // "in 5 min" now "in 4 min"), the keyboard kept where it was
+    const silentTick = setInterval(() => {
+      if (!ctx.alive()) { clearInterval(silentTick); return; }
+      if (!silent || document.hidden) return;
+      const cur = body.querySelector('.bcv-silent');
+      const fresh = silentBlock(false);
+      if (cur && cur.textContent === fresh.textContent) return;
+      const key = cur?.contains(document.activeElement) ? document.activeElement.dataset?.focusKey : null;
+      body.replaceChildren(fresh);
+      if (key) fresh.querySelector(`[data-focus-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    }, 30000);
+
     let bodyGen = 0; // (the activity view lands after a wait: a view switched to meanwhile is not painted over)
     async function renderBody() {
       const gen = ++bodyGen;
+      if (silent) { body.replaceChildren(silentBlock(true)); return; }
       const stats = statsBlock();
       const work = workloadBlock();
       const sky = skylineBlock();
       let viewEl;
-      if (view === 'cards') viewEl = cardsBlock();
-      else if (view === 'activity') viewEl = await activityBlock();
+      if (view === 'activity') viewEl = await activityBlock();
       else viewEl = listBlock();
       if (!ctx.alive() || gen !== bodyGen) return;
       // (2.98.90) the grades skyline at the workload's left, the two side by side (stacked when narrow)
       const pair = sky || work ? U.el('bcv-dash-pair', [sky, work].filter(Boolean)) : null;
-      body.replaceChildren(...[stats, pair, viewEl].filter(Boolean));
+      // (2.99.48) as the Mac lays it out: the view straight under the counters, the grades and the workload in a column of
+      // their own beside it on a wide page (app.css), under it on a narrow one
+      if (pair) pair.classList.add('bcv-dash-rail');
+      body.replaceChildren(...[stats, U.el('bcv-dash-cols', [U.el('bcv-dash-view', [viewEl]), pair].filter(Boolean))].filter(Boolean));
       if (!entered) markArrived();
       entered = true;
     }

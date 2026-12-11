@@ -190,9 +190,45 @@
    *  up from the figure shown (92.5 is 93; null without one) for a figure of whole percents. */
   const scoreFigures = (v) => { const has = v !== null && v !== undefined && Number.isFinite(Number(v)); return { scoreText: has ? pctFmt(v) : '–', scoreWhole: has ? wholeOf(v) : null }; };
   const byDate = (a, b) => a.date - b.date;
+  // ---- the selected courses (iPhone 1.9: the iPhone's own) ------------------------------------------------------------
+  // On the iPhone the courses chosen (its setup, Choose Courses) are kept by the app itself ('selectedCourses'), and every
+  // screen — Today, Courses, Grades and the GPA — shows those, whatever Canvas's favourites say: Canvas calls every course
+  // a favourite when none is starred (and starring them one at a time from there starred them all), so a choice kept only
+  // there could come back as every course. Before any was kept: the courses the iPhone's setup gave a target to (it gives
+  // one to each course it is told counts), where those are some of the current courses rather than all of them; else
+  // Canvas's favourites, as before. (The Mac app, which runs this page too, keeps Canvas's favourites as its choice.)
+  const iPhoneApp = () => /\bMobile\/15E148\b/.test(navigator.userAgent || '');
+  async function ownSelection(age = NO_AGE) {
+    if (!iPhoneApp()) return null;
+    const [all, kept] = await Promise.all([store.courses(age).catch(() => []), store.pref('selectedCourses')]);
+    const current = (all || []).filter((c) => c.state === 'current').map((c) => String(c.id));
+    const cur = new Set(current);
+    if (Array.isArray(kept)) {
+      const ids = kept.map(String).filter((id) => cur.has(id));
+      return ids.length ? ids : null; // (none of them current — a new term: Canvas's favourites, until chosen again)
+    }
+    const [targetsPref, done] = await Promise.all([store.pref('gradeTargets'), setupDone()]);
+    if (!done) return null;
+    const aimed = Object.keys(targetsPref && typeof targetsPref === 'object' ? targetsPref : {}).filter((id) => cur.has(id));
+    if (!aimed.length || aimed.length >= current.length) return null;
+    await store.setPref('selectedCourses', aimed).catch(() => {});
+    return aimed;
+  }
   async function selection(age = NO_AGE) {
-    const favs = await store.favorites(age).catch(() => []);
-    return { list: favs, ids: new Set(favs.map((c) => String(c.id))) };
+    const [favs, own] = await Promise.all([store.favorites(age).catch(() => []), ownSelection(age).catch(() => null)]);
+    if (!own) return { list: favs, ids: new Set(favs.map((c) => String(c.id))) };
+    const all = await store.courses(age).catch(() => []);
+    const favBy = new Map((favs || []).map((c) => [String(c.id), c]));
+    const allBy = new Map((all || []).map((c) => [String(c.id), c]));
+    const want = new Set(own);
+    // in the dashboard's order (Canvas's favourites, its cards) where it has them; the rest after, in the order chosen
+    const order = [...(favs || []).map((c) => String(c.id)).filter((id) => want.has(id)), ...own.filter((id) => !favBy.has(id))];
+    const list = order.map((id) => {
+      if (favBy.has(id)) return favBy.get(id);
+      const c = allBy.get(id);
+      return c ? { ...c, shortName: c.name, subtitle: (c.sections || [])[0] || '', cardTerm: c.term, links: [] } : null;
+    }).filter(Boolean);
+    return { list, ids: new Set(list.map((c) => String(c.id))) };
   }
   const inSelection = (sel, it) => !!it.custom || !it.courseId || sel.ids.has(String(it.courseId));
   const flagOf = (it) => { const f = store.workFlags(it)[0]; return f ? { word: f.word, kind: f.kind || '' } : null; };
@@ -212,11 +248,14 @@
   const meOf = (me) => (me ? { name: me.name || '', email: me.email || me.loginId || '', pronouns: me.pronouns || '', initials: U.initials(me.name || '') || '', avatar: me.avatar && !/avatar-50|no_pic|dotted_pic/.test(me.avatar) ? me.avatar : null } : null);
 
   async function snapshot({ age = NO_AGE } = {}) {
-    const [me, notifs, unread, done] = await Promise.all([store.me().catch(() => null), store.notifUnread(age).catch(() => null), store.unreadCount(age).catch(() => null), setupDone()]);
+    const [me, notifs, unread, done, week, sel] = await Promise.all([store.me().catch(() => null), store.notifUnread(age).catch(() => null), store.unreadCount(age).catch(() => null), setupDone(),
+      store.todoWindow(age).catch(() => null), selection(age).catch(() => null)]);
+    // (Mac 1.3.170) To Do's count, on To Do & Calendar's row: what is open over the next seven days in the courses shown
+    const todoOpen = week && sel ? week.filter((it) => !it.complete && !it.dismissed && !it.submitted && !it.excused && inSelection(sel, it)).length : null;
     // (Mac 1.3.8) the school's logo, as the web's sidebar finds it (app.js schoolLogo): a square mark, or a wide one on its colour
     const lg = (() => { try { return app()?.schoolLogo?.() || null; } catch { return null; } })();
     const logo = lg?.url ? { url: absUrl(lg.url), square: !!lg.square, bg: lg.bg || null } : null;
-    return { me: meOf(me), notifUnread: notifs || 0, inboxUnread: unread || 0, dark: !!app()?.isDark?.(), site: app()?.siteName?.() || location.hostname, host: location.host, version: self.BCV_VERSION || '', setupDone: done, lms: BCV.lms?.kind || 'canvas', logo };
+    return { me: meOf(me), notifUnread: notifs || 0, inboxUnread: unread || 0, todoOpen, dark: !!app()?.isDark?.(), site: app()?.siteName?.() || location.hostname, host: location.host, version: self.BCV_VERSION || '', setupDone: done, lms: BCV.lms?.kind || 'canvas', logo };
   }
 
   // ---- Simpl's own settings, in the app's Settings (1.4.3) ------------------------------------------------------
@@ -325,11 +364,19 @@
   async function setupInfo() {
     const [all, favs, targetsPref, goal, tracking, done] = await Promise.all([store.courses({ force: true }), store.favorites({ force: true }).catch(() => []), store.pref('gradeTargets'), store.pref('gpaGoal'), store.pref('gpaTracking'), setupDone()]);
     const favIds = new Set((favs || []).map((c) => String(c.id)));
+    const own = await ownSelection().catch(() => null); // (iPhone 1.9: the iPhone's own choice, ticked as it is)
+    const ownIds = own ? new Set(own) : null;
     const targets = targetsPref && typeof targetsPref === 'object' ? targetsPref : {};
+    // (2.99.164) the courses chosen before, anywhere: Simpl keeps a choice as the student's Canvas favourites, exactly, so
+    // favourites that leave some current course out are a choice made already (in Simpl on another computer, or an
+    // install of this app before) — a first run here starts from them, and nothing picks them over. Favourites that are
+    // every current course are Canvas's own default: nothing chosen yet
     const current = (all || []).filter((c) => c.state === 'current');
-    // (2.99.164) a training course ("Canvas Student Training") is never ticked for the student: the default leaves it out,
-    // unless every course is one
+    // (2.99.164) a training course is never ticked for the student (nor left out of a choice by it): the default leaves it
+    // out, unless every course is one
     const training = (c) => !!store.isTraining?.(c) && !current.every((x) => store.isTraining(x));
+    const pool = current.filter((c) => !training(c));
+    const chosenBefore = !done && !ownIds && pool.some((c) => favIds.has(String(c.id))) && pool.some((c) => !favIds.has(String(c.id)));
     const courses = current.map((c) => {
       const code = c.code || c.name || 'Course';
       // (2.99.33) one name a course: `label` is the name the sidebar will show (its nickname, else its name), `sub` what
@@ -341,8 +388,13 @@
         label, sub: [otherName(label, c.originalName, c.code), c.term, (c.teachers || [])[0]].filter(Boolean).join(' · '),
         // (2.99.33) a first run starts with every current course ticked — what the sidebar shows when nothing is chosen, so
         // the setup can be left as it stands — and run again, from today's choice
-        on: done ? (!!c.favorite || favIds.has(String(c.id))) : !training(c),
+        on: ownIds ? ownIds.has(String(c.id)) : done ? (!!c.favorite || favIds.has(String(c.id))) : chosenBefore ? favIds.has(String(c.id)) : !training(c),
         target: letterFmt(aimOf(targets[c.id])),
+        // (2.99.164) what an app's own judge of which courses count (the iPhone's Apple Intelligence) goes by: its term,
+        // the student's role in it, its teacher, and whether it has a grade yet; `fresh`: nothing chosen before, here or
+        // anywhere — only then may it pick
+        term: c.term || '', role: c.role || 'Student', teacher: (c.teachers || [])[0] || '', graded: c.score !== null && c.score !== undefined || !!c.grade,
+        fresh: !ownIds && !done && !chosenBefore,
       };
     });
     const g = Number.isFinite(Number(goal)) && goal !== null ? Number(goal) : 4;
@@ -363,10 +415,10 @@
       store.setPref('gpaTracking', tracking ? (before && typeof before === 'object' ? before : { priorGpa: null, priorCourses: 0, since: new Date().toISOString().slice(0, 10) }) : null),
       store.setPref('gradeTargets', targets),
     ]);
-    for (const c of all) {
-      const was = !!c.favorite || favs.has(String(c.id));
-      if (was !== on.has(String(c.id))) await store.setFavorite(c.id, on.has(String(c.id))).catch(() => {});
-    }
+    // (2.99.152) exactly the courses ticked (one star at a time, from none starred, left every course starred)
+    const was = all.filter((c) => !!c.favorite || favs.has(String(c.id))).map((c) => String(c.id));
+    if (was.length !== on.size || was.some((id) => !on.has(id))) await store.setFavorites([...on]).catch(() => {});
+    if (on.size) await store.setPref('selectedCourses', [...on]).catch(() => {}); // (iPhone 1.9: the app's own choice)
     for (const [id, name] of Object.entries(nicknames || {})) {
       const c = all.find((x) => String(x.id) === String(id));
       if (c && String(name).trim() !== (c.nickname || '')) await store.setNickname(c.id, String(name).trim()).catch(() => {});
@@ -376,6 +428,38 @@
     await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true, 'welcome:search': true, ...(installed ? { 'whatsnew:seen': installed } : {}) });
     gradeCache.clear();
     return { ok: true, courses: on.size };
+  }
+
+  // ---- the selected courses, chosen on their own (iPhone 1.9: Settings, and the Courses tab) -----------------------------
+  /** Every current course, ticked where it is selected (a Canvas favourite; every one, where none is starred yet — what the
+   *  app shows then), each named as the app shows it. */
+  async function courseChoices() {
+    const [all, favs] = await Promise.all([store.courses({ force: true }), store.favorites({ force: true }).catch(() => [])]);
+    const current = (all || []).filter((c) => c.state === 'current');
+    const favIds = new Set((favs || []).map((c) => String(c.id)));
+    const own = await ownSelection().catch(() => null);
+    const ownIds = own ? new Set(own) : null;
+    const starred = current.some((c) => !!c.favorite || favIds.has(String(c.id)));
+    const courses = current.map((c) => {
+      const code = c.code || c.name || 'Course';
+      const label = c.nickname || c.name || code;
+      return {
+        id: String(c.id), label, sub: [otherName(label, c.originalName, c.code), c.term, (c.teachers || [])[0]].filter(Boolean).join(' · '),
+        color: c.color || GRAY, on: ownIds ? ownIds.has(String(c.id)) : starred ? (!!c.favorite || favIds.has(String(c.id))) : true,
+      };
+    });
+    return { courses };
+  }
+  /** The courses chosen, selected exactly (Canvas's favourites, the current courses' alone); the setup counts as done. */
+  async function chooseCourses({ courses: chosen = [] } = {}) {
+    const ids = (Array.isArray(chosen) ? chosen : []).map(String);
+    if (!ids.length) return { error: 'Choose at least one course.' };
+    await store.setPref('selectedCourses', ids); // (the app's own choice, first: what every screen shows)
+    await store.setFavorites(ids).catch(() => {}); // (and Canvas's favourites, so its dashboard shows the same)
+    await store.setPref('setupDone', true).catch(() => {});
+    await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true }).catch(() => {});
+    gradeCache.clear();
+    return { ok: true, courses: ids.length };
   }
 
   // Today: the six counters, the list for the day, the week's load per course — phone.js today()'s numbers
@@ -422,7 +506,7 @@
     const readRecently = feed ? feed.filter((a) => a.read_state !== 'unread' && inSelFeed(a) && U.parse(a.posted_at) >= readSince).sort((x, y) => U.parse(y.posted_at) - U.parse(x.posted_at)) : [];
     const weekAll = live.filter((it) => it.isDue && it.date >= weekStart && it.date < weekEnd && (it.points === null || it.points > 0));
     const dayLine = (d) => `${U.DAYS_LONG[d.getDay()]}, ${U.MONTHS_LONG[d.getMonth()]} ${d.getDate()}`;
-    const state = { W, Wf, now, todayStart, weekStart, dueToday, dueNext, dueTomorrow, unread, readRecently, dayLine, sel, counts: null, since };
+    const state = { W, Wf, now, todayStart, weekStart, dueToday, dueNext, dueTomorrow, unread, readRecently, dayLine, sel, open, counts: null, since };
     todayState = state;
     const list = dueToday.length ? dueToday : upcoming.slice(0, 6);
     const latest = dueToday.length ? dueToday[dueToday.length - 1].date : null;
@@ -588,6 +672,28 @@
     return { ok: true, overdue: left, overdueNote: overdueNote(left) };
   }
   const overdueNote = (n) => (n ? `${n} not submitted` : 'Nothing overdue');
+
+  // ---- the widgets (iPhone 1.9) ---------------------------------------------------------------------------------------
+  /** What the Home Screen and Lock Screen widgets show, made while the app is open and kept by it for them: the open work
+   *  due over the next two weeks in the selected courses, soonest first — each with its due time in milliseconds, so a
+   *  widget moves on by itself as the day goes — what is overdue, and the term GPA with each course's score, as Grades
+   *  shows them. */
+  async function widgetFeed({ age = NO_AGE } = {}) {
+    const now = new Date();
+    const end = U.addDays(U.startOfDay(now), 15);
+    const [st, gr] = await Promise.all([stateFor(age), grades({ age }).catch(() => null)]);
+    const counts = await todayCounts({ kept: false, age }).catch(() => null);
+    const work = (st?.open || []).filter((it) => it.isDue && it.date && !it.excused && it.date >= now && it.date < end).sort(byDate).slice(0, 16).map((it) => ({
+      id: String(it.id), title: it.title || 'Untitled', course: it.course?.shortName || it.courseName || '',
+      color: it.custom && !it.course ? TASK : (it.course?.color || GRAY), dueMs: it.date.getTime(),
+      kind: it.custom ? 'My task' : (it.kind || ''), url: it.url ? absUrl(it.url) : null,
+    }));
+    const courses = (gr?.rows || []).map((r) => ({ id: r.id, code: r.code, color: r.color, pct: r.pct, pctText: r.pctText, letter: r.letter, url: absUrl(r.url) }));
+    return {
+      madeMs: now.getTime(), site: app()?.siteName?.() || location.hostname, base: location.origin, work, overdue: Number.isFinite(counts?.overdue) ? counts.overdue : null,
+      gpa: gr && Number.isFinite(gr.gpaShown) ? gr.gpaShown : null, gpaText: gr?.gpaText || '–', goal: gr && Number.isFinite(gr.goal) ? gr.goal : null, goalText: gr?.goalText || '', goalLine: gr?.goalLine || '', courses,
+    };
+  }
 
   // ---- the Mac's Dashboard (Simpl for Mac 1.2) ------------------------------------------------------------------------
   // What the web Dashboard shows beyond Today's counters, by its rules (screens/dashboard.js): the courses as cards, the
@@ -913,15 +1019,15 @@
     return out;
   }
 
-  // (2.99.110) `side`: To Do beside the Calendar's week — by date, open work only, whatever To Do itself is set to
-  // (2.99.112) `panel`: To Do in To Do & Calendar's panel — To Do's own grouping and Show completed, the work dismissed this
-  // week among what is completed (each such row `dismissed`, to restore), and how many were (`dismissed`)
-  async function todo({ group = null, showDone = null, side = false, panel = false, age = NO_AGE } = {}) {
-    if (!side && group && ['date', 'priority', 'course'].includes(group)) await store.setPref('todoGroup', group);
-    if (!side && showDone !== null && showDone !== undefined) await store.setPref('todoShowDone', !!showDone);
-    let g = side ? 'date' : await store.pref('todoGroup', 'date');
+  // (Mac 1.3.170, the web's 2.99.112) `panel`: To Do beside the calendar in To Do & Calendar — To Do's own grouping and
+  // Show completed, which there shows what was dismissed too (to be restored), each row saying when it is due ("Due Fri
+  // 11:59 PM", "Was due …") and whether it was dismissed
+  async function todo({ group = null, showDone = null, panel = false, age = NO_AGE } = {}) {
+    if (group && ['date', 'priority', 'course'].includes(group)) await store.setPref('todoGroup', group);
+    if (showDone !== null && showDone !== undefined) await store.setPref('todoShowDone', !!showDone);
+    let g = await store.pref('todoGroup', 'date');
     if (!['date', 'priority', 'course'].includes(g)) g = 'date';
-    const done = side ? false : !!(await store.pref('todoShowDone', false));
+    const done = !!(await store.pref('todoShowDone', false));
     const [priPref, repPref] = await Promise.all([store.pref('todoPriority', {}), store.pref('todoRepeat', {})]);
     const pri = priPref && typeof priPref === 'object' ? priPref : {};
     const rep = repPref && typeof repPref === 'object' ? repPref : {};
@@ -941,13 +1047,17 @@
     const openN = all.filter(isOpen).length;
     const real = new Set(all.filter((i) => !i.custom).map((i) => i.courseId)).size;
     const seriesN = (it) => { const s = repeatOf(it)?.series; return s ? list.filter((x) => x.custom && x.id !== it.id && rep[x.id]?.series === s).length : 0; };
+    // (Mac 1.3.170) beside the calendar, a row's due words as the web's panel writes them ("Due Fri 11:59 PM", "Was due …";
+    // a task of your own its day alone) and whether it was dismissed
+    const lateOf = (it) => !!it.date && it.date < now && !!it.isDue && !isDone(it) && !it.dismissed;
+    const dueOf = (it) => (it.date ? `${it.custom ? '' : lateOf(it) ? 'Was due ' : 'Due '}${BCV.plan?.whenWords(it.date.getTime()) || U.fmtDow(it.date)}` : '');
     const row = (it, withCourse = true) => ({
       ...workRow(it), sub: withCourse ? `${courseOf(it)} · ${metaOf(it)}` : metaOf(it), courseName: courseOf(it), meta: metaOf(it), when: rowWhen(it.date),
       pri: priOf(it), priShort: priOf(it) ? PRI[priOf(it)][1] : '', type: it.type || '', series: seriesN(it),
-      ...(panel ? { dismissed: !!it.dismissed } : {}),
+      ...(panel ? { dueText: dueOf(it), late: lateOf(it), dismissed: !!it.dismissed } : {}),
     });
-    const gone = panel ? list.filter((it) => it.dismissed && !it.custom && inSelection(sel, it)) : [];
-    const shown = [...all.filter((it) => done || isOpen(it)), ...(done ? gone : [])];
+    // (Mac 1.3.170) beside the calendar Show completed shows what was dismissed too, "Done and dismissed, this week"
+    const shown = [...all.filter((it) => done || isOpen(it)), ...(panel && done ? list.filter((it) => it.dismissed && inSelection(sel, it)) : [])];
     const sections = [];
     const block = (title, rows, withCourse = true) => { if (rows.length) sections.push({ title, note: U.plural(rows.length, 'item'), rows: rows.map((it) => row(it, withCourse)) }); };
     if (g === 'priority') for (const lv of [3, 2, 1, 0]) block(lv ? `${PRI[lv][0]} priority` : 'Unprioritised', shown.filter((it) => priOf(it) === lv).sort(byDate));
@@ -969,11 +1079,19 @@
     }
     // (2.99.33) what is left and what is late, for the progress card's big figure ("17 left", "1 overdue" in red)
     const overdueN = all.filter((it) => isOpen(it) && !it.custom && it.isDue && it.date && it.date < now).length;
+    // (Mac 1.3.170) the panel's small summary: the most pressing number, as the web's (todo.js summary) — overdue (red),
+    // else due today, else still to do, else all done
+    const openAll = all.filter(isOpen);
+    const overN = openAll.filter((it) => it.date && U.dayDiff(it.date, now) < 0).length;
+    const todayN = openAll.filter((it) => it.date && U.dayDiff(it.date, now) === 0).length;
+    const [sumText, sumTone] = overN ? [`${overN} overdue`, 'over'] : todayN ? [`${todayN} due today`, ''] : openAll.length ? [`${openAll.length} to do`, ''] : ['All done', 'done'];
     return {
       sub: `${openN} open across ${U.plural(real, 'course')}${all.some((i) => i.custom) ? ' · with your own tasks' : ''}`,
       pct: all.length ? roundHalfUp((doneN / all.length) * 100, 0) : 0, done: doneN, total: all.length,
       left: openN, overdue: overdueN, leftText: `${openN} left`, doneText: `${doneN} of ${all.length} done`, overdueText: overdueN ? `${overdueN} overdue` : '',
-      group: g, showDone: done, sections, ...(panel ? { dismissed: gone.length } : {}),
+      group: g, showDone: done, sections, sumText, sumTone, dismissedN: list.filter((it) => it.dismissed && inSelection(sel, it)).length,
+      // (Windows 0.3.x) To Do & Calendar's panel there reads how much Canvas work was dismissed as `dismissed`
+      ...(panel ? { dismissed: list.filter((it) => it.dismissed && !it.custom && inSelection(sel, it)).length } : {}),
       empty: done ? 'Nothing in the next seven days.' : 'Nothing to do in the next seven days.',
       courses: sel.list.map((c) => ({ id: String(c.id), name: c.shortName || c.name, color: c.color || GRAY })),
       repeats: store.REPEATS.map((x) => ({ key: x.key, label: x.label })),
@@ -986,8 +1104,7 @@
     app()?.refreshCounts?.();
     return { ok: true, done: !!(it.complete || it.submitted) };
   }
-  /** (2.99.112) A piece of Canvas work taken off To Do (dismissed on the planner: not done, only off the list), or put back
-   *  on it (To Do & Calendar's panel, its row's menu). */
+  /** (Mac 1.3.170) Off To Do and not done (Canvas's planner keeps it dismissed), and back again, as the web's panel row's ⋯. */
   async function todoDismiss({ id } = {}) {
     await store.dismiss(itemOf(id));
     app()?.refreshCounts?.();
@@ -1051,12 +1168,15 @@
     const ownFor = (c) => (ownW[c.id] && typeof ownW[c.id] === 'object' && Object.keys(ownW[c.id]).length ? ownW[c.id] : null);
     const hidden = new Set(Array.isArray(hiddenPref) ? hiddenPref.map(String) : []);
     const currentAll = all.filter((c) => c.state === 'current');
-    const starred = currentAll.filter((c) => c.favorite);
+    // (iPhone 1.9) the courses selected, as Today and Courses have them (selection: the iPhone's own choice) — not Canvas's
+    // stars, which say none (so every course) once none is starred. (The Mac: Canvas's stars, as before.)
+    const sel = iPhoneApp() ? await selection(age).catch(() => null) : null;
+    const starred = sel ? currentAll.filter((c) => sel.ids.has(String(c.id))) : currentAll.filter((c) => c.favorite);
     const list = (starred.length ? starred : currentAll).filter((c) => !hidden.has(String(c.id)));
     const goal = Number.isFinite(goalPref) ? goalPref : 4;
     const targets = targetsPref && typeof targetsPref === 'object' ? targetsPref : {};
     const groups = new Map();
-    // (Windows 0.3.115: and each course's own grading scheme in Canvas, where it has one)
+    // (2.99.158: and each course's own grading scheme in Canvas, where it has one — its letters follow it)
     await Promise.all([...list.map(async (c) => groups.set(c.id, await store.assignmentGroups(c.id, age).catch(() => null))), G.loadSchemes?.(list)]);
     const gm = new Map();
     const gmFor = (c) => { if (!gm.has(c.id)) gm.set(c.id, store.gradeModel(groups.get(c.id) || [], c, {}, false, false, [], { ownWeights: ownFor(c) })); return gm.get(c.id); };
@@ -1068,7 +1188,7 @@
       const counted = gradedOf(groups.get(c.id));
       const ti = G.targetIndex(targets[c.id]);
       const S = G.scaleOf ? G.scaleOf(c.id) : G.SCALE;
-      const ownScale = !!G.hasScale?.(c.id);
+      const ownScale = !!G.hasScale?.(c.id); // (a scale of the student's letters the score: the course's, or theirs for every course)
       const label = c.shortName || c.name;
       return {
         id: String(c.id), code: label, name: c.nickname ? c.originalName : (c.code && c.code !== c.name ? c.code : c.name), altName: otherName(label, c.nickname ? c.originalName : '', c.code, c.name), teacher: (c.teachers || [])[0] || '', color: c.color || GRAY, url: `/courses/${c.id}/grades`,
@@ -1079,9 +1199,11 @@
         points: scored ? (op !== null || ownScale ? G.letterFor(roundHalfUp(pct, 1), S)[2] : G.pointsFor(c.grade, roundHalfUp(pct, 1))) : null,
         // (2.99.33) one graded count, the course's own Grades page's too (courseGrades): `gradedText` says it in words
         graded: counted.graded, total: counted.total, gradedText: counted.text, own: op !== null,
-        target: ti >= 0 ? G.SCALE[ti][0] : null,
-        scale: S.filter(([, min]) => min <= 100).map(([letter, min, points]) => ({ letter, min, points })), ownScale,
-        scaleFrom: G.scaleSource?.(c.id) ?? null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(c.id)] : null, scaleBack: G.scaleBackOf?.(c.id) ?? null, // (Windows 0.3.115)
+        // (2.99.140) a letter taken off the scale is left out of it, and a target on one aims at the next letter kept
+        target: ti >= 0 ? G.SCALE[G.snapIdx ? G.snapIdx(S, ti) : ti][0] : null,
+        scale: keptSteps(S), ownScale: G.ownScaleOf ? G.ownScaleOf(c.id) : ownScale,
+        // (2.99.158) where the scale comes from ('own', 'course', 'usual', 'standard') and that in words
+        scaleFrom: G.scaleSource ? G.scaleSource(c.id) : null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(c.id)] : null, scaleBack: G.scaleBackOf ? G.scaleBackOf(c.id) : null,
         cats: (gmFor(c).legend || []).slice(0, 4).map((ct) => ({ label: ct.label, weight: ct.weightText || '', value: ct.value, pct: ct.pct ?? null, color: ct.color })),
       };
     });
@@ -1117,7 +1239,7 @@
     const snaps = kept.filter((x) => x && x.date && Number.isFinite(x.gpa));
     return {
       term: term || '', gpa, goal, ...gpaWords(gpa, goal), gpaNote: gpaNoteOf(rows),
-      scale: G.SCALE.map(([letter, min, points]) => ({ letter, min, points })),
+      scale: keptSteps(G.scaleOf ? G.scaleOf(null) : G.SCALE), // (2.99.140: the student's scale for every course, where set)
       rows,
       items: gi.map(({ c, g, band, pct }) => ({ course: c.shortName || c.name, color: c.color || GRAY, name: g.name, band, pct, pctText: pctFmt(pct), score: `${store.fmtPts(g.earned)}/${store.fmtPts(g.possible)}`, url: g.url || null })),
       counts,
@@ -1165,22 +1287,26 @@
       none.length ? `${and(none)} ${none.length === 1 ? 'has' : 'have'} no grade yet.` : '',
     ].filter(Boolean).join(' ');
   }
+  /** (2.99.140) A course's scale's steps for the apps: the letters kept, each with its cutoff and points. */
+  const keptSteps = (S) => S.filter(([, min]) => Number.isFinite(min)).map(([letter, min, points]) => ({ letter, min, points }));
   /** (2.99.27) A course's grading scale, as its instructor set it: { letter: min% } from A+ down to D (F is 0), or null for
-   *  the standard scale again. Cutoffs must fall letter by letter. */
+   *  the standard scale again. Cutoffs must fall letter by letter. (2.99.140) A letter left out (or null) is off the
+   *  scale: the apps send the letters the scale they were given has, and the web's bar can take letters off. */
   async function setScale({ id, scale = null } = {}) {
     const G = BCV.screens.gpa;
     if (!G?.setScale || id === null || id === undefined) return { ok: false };
     if (scale && typeof scale === 'object') {
       const map = {};
-      let last = Infinity;
       for (const [l] of G.SCALE) {
         const k = String(l).replace(/−/g, '-').toUpperCase();
         if (k === 'F') continue;
-        const v = Number(scale[k] ?? scale[l]);
-        if (!Number.isFinite(v) || v < 0 || v > 100 || v >= last) throw new Error(`${l} needs a cutoff from 0 to 100, lower than the letter above it.`);
-        last = v;
+        const raw = scale[k] ?? scale[l];
+        const v = raw === null || raw === undefined || raw === '' ? null : Number(raw);
+        if (v !== null && !Number.isFinite(v)) throw new Error(`${l} needs a cutoff from 0 to 100, lower than the letter above it.`);
         map[k] = v;
       }
+      const bad = G.scaleError ? G.scaleError(map) : '';
+      if (bad) throw new Error(bad);
       await G.setScale(String(id), map);
     } else {
       await G.setScale(String(id), null);
@@ -1608,10 +1734,11 @@
     for (const el of root.querySelectorAll('*')) {
       for (const at of [...el.attributes]) {
         const n = at.name.toLowerCase();
-        if (n.startsWith('on')) { el.removeAttribute(at.name); continue; }
+        if (n.startsWith('on') || n === 'srcdoc') { el.removeAttribute(at.name); continue; } // (srcdoc: a frame's page inline, script and all)
         if (n === 'href' || n === 'src' || n === 'data-src' || n === 'poster') {
           const v = at.value.trim();
-          if (/^javascript:/i.test(v)) { el.removeAttribute(at.name); continue; }
+          // (as the browser reads an address — tabs and newlines in it ignored — or "java&#9;script:" is made whole below, as javascript:)
+          if (/^javascript:/i.test(v.replace(/[\u0000-\u0020]/g, ''))) { el.removeAttribute(at.name); continue; }
           if (v && !/^(data:|mailto:|tel:|#)/i.test(v)) { const a = absUrl(v); if (a) el.setAttribute(n === 'data-src' ? 'src' : at.name, a); }
         }
       }
@@ -1859,8 +1986,8 @@
     const types = a.submission_types || [];
     const st = store.workStatus(a, sub);
     const held = sub.workflow_state === 'graded' && sub.posted_at === null;
-    // (Windows 0.3.109, Mac 1.3.215) More Details: the group it counts toward (asked for on its own, never long waited on)
-    // and whether the course weighs its groups, for the rows courseDetail.extraFacts says
+    // (2.99.138, Mac 1.3.215, Windows 0.3.109) More Details: the group it counts toward (asked for on its own, never long
+    // waited on) and whether the course weighs its groups, for the rows courseDetail.extraFacts says
     const later = (p, ms) => Promise.race([p.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);
     const [group, courseRow] = a.assignment_group_id ? await Promise.all([later(store.assignmentGroup(cid, a.assignment_group_id, age), 2500), later(store.course(cid, age), 2500)]) : [null, null];
     const extras = (() => { try { return BCV.screens?.courseDetail?.extraFacts?.(a, sub, { group, weighted: !!courseRow?.weighted, course: cid }) || []; } catch { return []; } })();
@@ -1942,8 +2069,8 @@
       canvasUrl: `/courses/${cid}/assignments/${aid}?bcv=native`,
       comments: (sub.submission_comments || []).map((cm) => ({ id: String(cm.id), author: cm.author_name || cm.author?.display_name || 'Someone', avatar: cm.author?.avatar_image_url || null, when: whenText(cm.created_at), text: String(cm.comment || '').trim() || (cm.media_comment ? 'Media comment' : ''), /* (trimmed: Canvas keeps the blank lines round a comment) */ attempt: cm.attempt || null, attachments: (cm.attachments || []).map((x) => ({ name: x.display_name || x.filename || 'Attachment', url: absUrl(x.url) })).filter((x) => x.url) })),
       rubric, rubricTitle: a.rubric_settings?.title || 'Rubric', rubricScore: R?.rubricScore && a.rubric?.length && !held ? R.rubricScore(a.rubric, assess)?.text || '' : '',
-      // (Windows 0.3.109) the More Details card's rows under the facts: { kind, label, value, url } (url: a path on the
-      // school's site, or another site's address)
+      // (2.99.138) the More Details panel's rows under the facts: { kind, label, value, url } (url: a Canvas path or another
+      // site's address; the apps open it as they open canvasUrl)
       extras,
     };
   }
@@ -2327,6 +2454,15 @@
     return Q;
   }
   const isSurvey = (quiz) => /survey/.test(quiz.quiz_type || '');
+  // (2.99.155) One at a time with no going back: Canvas's API will neither start such an attempt nor take its answers
+  // ("that type of quizzes is not supported yet"), so it runs wholly through Canvas's own page — begun as its Take
+  // button begins it, each answer going up with Next as its form sends it, handed in with its own Submit.
+  const sealedQuiz = (Q) => !!Q.paged && !!Q.quiz.cant_go_back;
+  /** The answers to the question(s) Canvas's page shows now, in its form's own fields. */
+  const pageAnswers = (Q) => Object.assign({}, ...(Q.page?.questions || []).map((shown) => {
+    const q = Q.questions.find((x) => String(x.id) === String(shown.id)) || shown;
+    return BCV.quizPage.answerFields(q, q.answer);
+  }));
   const finishedSub = (s) => !!s && (s.workflow_state === 'complete' || s.workflow_state === 'pending_review');
   const latestFinished = (Q) => [...Q.subs, ...(Q.done && finishedSub(Q.done) ? [Q.done] : [])].filter(finishedSub).sort((a, b) => (Number(b.attempt) || 0) - (Number(a.attempt) || 0))[0] || null;
   /** Why an attempt's results are kept back (a sentence), or null when Canvas shows them (the web screen's rule). */
@@ -2393,7 +2529,8 @@
     const lockdown = !!quiz.require_lockdown_browser;
     const rules = [
       noBack ? ['lock.fill', 'orange', 'Each question is sealed once you leave it: an answer cannot be changed and you cannot go back.'] : null,
-      survey ? ['checkmark.circle.fill', 'green', 'A survey has no right answers. Your responses save as you go, and you can leave and come back.'] : ['checkmark.circle.fill', 'green', 'Answers save as you pick them. You can leave and come back.'],
+      noBack ? ['checkmark.circle.fill', 'green', `${survey ? 'A survey has no right answers. ' : ''}Each answer is saved as you go on to the next question.`]
+        : survey ? ['checkmark.circle.fill', 'green', 'A survey has no right answers. Your responses save as you go, and you can leave and come back.'] : ['checkmark.circle.fill', 'green', 'Answers save as you pick them. You can leave and come back.'],
       quiz.anonymous_submissions ? ['person.2.fill', 'gray', 'Your responses are anonymous.'] : null,
       timed ? ['timer', 'orange', `Time limit: ${quiz.time_limit} minutes. The clock starts when you begin and keeps running if you leave.`] : null,
       quiz.one_question_at_a_time ? ['rectangle.portrait', 'gray', noBack ? 'One question at a time, with no going back.' : 'One question at a time.'] : null,
@@ -2574,7 +2711,7 @@
       const full = shown.get(String(e.id));
       if (full) return L.tidy({ ...full, position: k + 1 });
       const old = known.get(String(e.id));
-      if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged };
+      if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged || (sealedQuiz(Q) && !!old.flagged) }; // (a sealed quiz's flag is this screen's own)
       return { id: String(e.id), position: k + 1, question_name: e.name, question_type: e.textOnly ? 'text_only_question' : 'unknown_question', question_text: '', answers: [], answer: null, answered: !!e.answered, flagged: !!e.flagged, loaded: false };
     });
     const at = Q.questions.findIndex((q) => String(q.id) === String(pg.questions[0].id));
@@ -2620,8 +2757,19 @@
     if (typed) Q.code = typed;
     const needsCode = !!(Q.quiz.access_code || Q.quiz.has_access_code || Q.needsCode);
     if (needsCode && !codeOf(Q)) return { needsCode: true, refused: 'Enter the access code first.' };
+    let firstPage = null;
     try {
-      Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+      try {
+        Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+      } catch (e) {
+        if (!/not supported yet/i.test(String(e?.message || ''))) throw e;
+        // (2.99.155) begun the way Canvas's own Take button begins it, then the attempt it opened read back
+        const me = await store.me().catch(() => null);
+        firstPage = await BCV.quizPage.startPage(Q.url, { accessCode: codeOf(Q), userId: me?.id });
+        if (!firstPage.ok) throw BCV.quizPage.notShown(firstPage);
+        Q.sub = await store.quizApi.start(Q.cid, Q.qid, codeOf(Q));
+        Q.paged = true;
+      }
     } catch (e) {
       const msg = String(e?.message || '');
       if (codeRefused(e)) { Q.needsCode = true; return { needsCode: true, refused: codeOf(Q) ? 'That access code was refused. Check it with your instructor.' : 'This quiz needs an access code. Enter it, then begin.' }; }
@@ -2631,7 +2779,8 @@
     if (codeOf(Q)) rememberCode(Q.qid, codeOf(Q));
     Q.questions = [];
     Q.page = null;
-    await readQuestions(L, Q);
+    if (firstPage) foldPage(L, Q, firstPage);
+    else await readQuestions(L, Q);
     return { attempt: attemptOut(L, Q) };
   }
   /** The attempt as it stands (the screen opened again on an attempt in progress). */
@@ -2661,6 +2810,7 @@
   }
   async function saveQuizAnswer(Q, q, answer) {
     q.answer = answer;
+    if (sealedQuiz(Q)) return; // (held here: it goes up with Next, as Canvas's page sends it)
     await inTurn(Q, () => store.quizApi.answer(Q.sub, q.id, answer, codeOf(Q)));
   }
   const counted = (L, Q) => ({ answered: Q.questions.filter(L.isAnswered).length, total: Q.questions.length });
@@ -2683,7 +2833,7 @@
     const { Q } = await openAttempt(course, id);
     const q = Q.questions.find((x) => String(x.id) === String(question));
     if (!q) throw new Error('That question is not in this attempt.');
-    await inTurn(Q, () => store.quizApi.flag(Q.sub, q.id, !!on, codeOf(Q)));
+    if (!sealedQuiz(Q)) await inTurn(Q, () => store.quizApi.flag(Q.sub, q.id, !!on, codeOf(Q))); // (a sealed question is never come back to)
     q.flagged = !!on;
     return { ok: true, flagged: q.flagged };
   }
@@ -2713,6 +2863,7 @@
     await settledQuiz(Q);
     const f = Q.page?.form || {};
     const fields = { attempt: f.attempt ?? Q.sub.attempt, validation_token: f.validationToken || Q.sub.validation_token, last_question_id: f.lastQuestionId || Q.questions[Q.idx]?.id || null };
+    if (sealedQuiz(Q) && move === 'next' && f.nextAction) Object.assign(fields, pageAnswers(Q)); // (2.99.155: the answer goes up with the move)
     const prevId = Q.questions[Q.idx - 1]?.id || null;
     const pg = move === 'next' && f.nextAction ? await BCV.quizPage.advance(f.nextAction, fields)
       : move === 'prev' && f.prevAction ? await BCV.quizPage.advance(f.prevAction, fields)
@@ -2725,6 +2876,17 @@
     if (Q.paged) return null;
     const list = await store.quizApi.questions(Q.sub).catch(() => null);
     return list ? new Map(list.map((q) => [String(q.id), L.tidy({ ...q }).answer])) : null;
+  }
+  /** (2.99.155) A sealed attempt handed in the way Canvas's page hands it in — its form posted to Submit, the last
+   *  question's answer with it — then read back as Canvas keeps it. */
+  async function handInPage(Q) {
+    const f = Q.page?.form || {};
+    if (!f.submitAction) throw new Error('Canvas’s page gave no way to submit this attempt.');
+    await BCV.quizPage.advance(f.submitAction, { attempt: f.attempt ?? Q.sub.attempt, validation_token: f.validationToken || Q.sub.validation_token, ...pageAnswers(Q) });
+    const subs = await store.quizSubmissions(Q.cid, Q.qid, { force: true }).catch(() => []);
+    const done = (subs || []).find((s) => String(s.id) === String(Q.sub.id) && finishedSub(s));
+    if (!done) throw new Error('Canvas did not take the attempt. Open the quiz in Canvas to check it.');
+    return done;
   }
   /** Hand the attempt in. First every answer given here is on Canvas: one it does not hold is sent again, and one that
    *  will not stay comes back (missing, by number) for the student to decide — `force` hands it in all the same. */
@@ -2742,7 +2904,7 @@
         if (missing.length) return { ok: false, missing: missing.map((q) => Q.questions.indexOf(q) + 1) };
       }
     }
-    const done = await store.quizApi.complete(Q.cid, Q.qid, Q.sub, codeOf(Q));
+    const done = sealedQuiz(Q) ? await handInPage(Q) : await store.quizApi.complete(Q.cid, Q.qid, Q.sub, codeOf(Q));
     const answeredNow = counted(L, Q);
     const survey = isSurvey(Q.quiz), gradedSurvey = Q.quiz.quiz_type === 'graded_survey';
     Q.done = done || { ...Q.sub, workflow_state: 'complete', finished_at: new Date().toISOString() };
@@ -2905,14 +3067,19 @@
     if (on && canvasTotal !== null) {
       const base = store.gradeModel(entry.groups, entry.c, {}, true, false, [], { ownWeights: entry.own }).total;
       const gap = base !== null && base !== undefined ? roundHalfUp(Math.abs(roundHalfUp(base, 1) - canvasTotal), 1) : 0; // (from the figures as written: 100 and 92.4 differ by 7.6)
-      if (gap > 0) estimateNote = `Simpl’s own estimate differs from ${lms}’s total by ${store.fmtPts(gap)} ${pointsWord(gap)}.`;
       if (!typed) { total = canvasTotal; fromCanvas = true; note = `${lms}’s total. Try a score to see where it would land.`; }
-      else if (base !== null && base !== undefined && total !== null) { total = Math.max(0, roundHalfUp(canvasTotal + (total - Number(base)), 1)); note = `${lms}’s total, moved by the scores you tried.`; }
+      else if (BCV.lms?.d2l) {
+        // (Brightspace: its total, moved by what the scores tried change in Simpl's reading)
+        if (base !== null && base !== undefined && total !== null) { total = Math.max(0, roundHalfUp(canvasTotal + (total - Number(base)), 1)); note = `${lms}’s total, moved by the scores you tried.`; }
+      } else note = `Worked out the way ${lms}’s own What-If works it out.`; // (2.99.154: Canvas's calculation itself, never a shift of its total)
+      if (gap > 0) estimateNote = BCV.lms?.d2l
+        ? `Simpl’s own estimate differs from ${lms}’s total by ${store.fmtPts(gap)} ${pointsWord(gap)}.`
+        : `Before any score is tried, this works out ${store.fmtPts(gap)} ${pointsWord(gap)} from ${lms}’s total.`;
     } else if (!on && !entry.own && canvasTotal !== null) {
       note = `${lms}’s total, ${m.weighted ? 'weighted across the groups with graded work' : 'from graded work only'}.`; // (the letter is the big one beside it: not said again)
     }
     await G.loadScales?.();
-    await G.loadSchemes?.([entry.c]); // (Windows 0.3.115: the course's own scheme in Canvas, where it has one)
+    await G.loadSchemes?.([entry.c]); // (2.99.158: the course's own scheme in Canvas, where it has one)
     const S = G.scaleOf ? G.scaleOf(entry.c.id) : G.SCALE; // (2.99.27) the course's own grading scale, where entered
     const ownScale = !!G.hasScale?.(entry.c.id);
     const canvasLetter = (!on || fromCanvas) && entry.c.grade && !entry.own && !ownScale ? letterFmt(entry.c.grade) : null;
@@ -2945,7 +3112,8 @@
     return {
       id: key, code: entry.short, name: entry.c.name, altName: otherName(entry.short, entry.c.name, entry.c.code), color: entry.c.color || GRAY,
       total, totalText: total === null ? '–' : pctFmt(total), letter, note, estimateNote, final: (m.center?.final || '').replace(/ · ([A-F])-(?= )/, ' · $1−'), whatIf: on, weighted: !!m.weighted,
-      target: entry.target ? letterFmt(entry.target) : null, scale: S.filter(([, min]) => min <= 100).map(([l, min, points]) => ({ letter: l, min, points })), ownScale, scaleFrom: G.scaleSource?.(entry.c.id) ?? null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(entry.c.id)] : null, scaleBack: G.scaleBackOf?.(entry.c.id) ?? null,
+      target: entry.target ? letterFmt(entry.target) : null, scale: keptSteps(S), ownScale: G.ownScaleOf ? G.ownScaleOf(entry.c.id) : ownScale,
+      scaleFrom: G.scaleSource ? G.scaleSource(entry.c.id) : null, scaleWords: G.scaleSource && G.SOURCE_WORDS ? G.SOURCE_WORDS[G.scaleSource(entry.c.id)] : null, scaleBack: G.scaleBackOf ? G.scaleBackOf(entry.c.id) : null, // (2.99.158)
       groups, rows, gpa, gpaIf, gpaText: gpaFmt(gpa), gpaIfText: gpaFmt(gpaIf),
       // (2.99.33) the Grades overview's own count (grades → gradedOf), so the two screens agree
       graded: counted.graded, totalItems: counted.total, gradedText: counted.text,
@@ -3107,10 +3275,33 @@
       scope: sc,
       rows: (list || []).map((cv) => {
         const others = (cv.participants || []).filter((p) => String(p.id) !== mine).map((p) => p.name).filter(Boolean);
-        return { id: String(cv.id), subject: cv.subject || '(No subject)', who: others.slice(0, 3).join(', ') + (others.length > 3 ? ` +${others.length - 3}` : '') || 'Me', preview: String(cv.last_message || '').slice(0, 200), when: sentText(cv.last_message_at || cv.last_authored_message_at), unread: cv.workflow_state === 'unread', starred: !!cv.starred, count: cv.message_count || 1, context: cv.context_name || '', attachment: (cv.properties || []).includes('attachments') };
+        return { id: String(cv.id), subject: cv.subject || '(No subject)', who: others.slice(0, 3).join(', ') + (others.length > 3 ? ` +${others.length - 3}` : '') || 'Me', preview: splitQuote(cv.last_message).body.slice(0, 200), when: sentText(cv.last_message_at || cv.last_authored_message_at), unread: cv.workflow_state === 'unread', starred: !!cv.starred, count: cv.message_count || 1, context: cv.context_name || '', attachment: (cv.properties || []).includes('attachments') };
       }),
       empty: sc === 'unread' ? 'No unread messages.' : sc === 'sent' ? 'Nothing sent yet.' : 'No messages.',
     };
+  }
+  /** (2.99.164) A message's own words and, apart, what it quotes under them: a reply written in a mail app carries the
+   *  whole message it answers ("On Mon, Dec 8 … wrote:" and its "> " lines, Outlook's "From: … Sent: …" block, a
+   *  "Original Message" rule), which made every reply as long as the thread. A message that is all quote keeps it. */
+  function splitQuote(text) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    const at = (i) => lines[i] || '';
+    const starts = (i) => {
+      const l = at(i);
+      if (/^\s*On\b.{0,240}\bwrote:\s*$/i.test(l)) return true; // On Mon, Dec 8, 2026 at 3:12 PM Sam <…> wrote:
+      if (/^\s*On\b/i.test(l) && /\bwrote:\s*$/i.test(at(i + 1)) && (l + at(i + 1)).length < 300) return true; // (wrapped over two lines)
+      if (/^\s*-{2,}\s*(Original|Forwarded) Message\s*-{2,}\s*$/i.test(l)) return true;
+      if (/^\s*_{8,}\s*$/.test(l) && /^\s*From:\s/i.test(at(i + 1))) return true; // Outlook's rule over its block
+      if (/^\s*From:\s.+/i.test(l) && lines.slice(i + 1, i + 5).some((x) => /^\s*(Sent|Date):\s/i.test(x))) return true;
+      return /^\s*>/.test(l) && lines.slice(i).every((x) => !x.trim() || /^\s*>/.test(x)); // "> " lines to the end
+    };
+    for (let i = 1; i < lines.length; i++) {
+      if (!starts(i)) continue;
+      const own = lines.slice(0, i).join('\n').trim();
+      if (!own || own.split('\n').every((x) => !x.trim() || /^\s*>/.test(x))) break; // (all quote: kept whole)
+      return { body: own, quoted: lines.slice(i).join('\n').trim() || null };
+    }
+    return { body: lines.join('\n').trim(), quoted: null };
   }
   /** One conversation, its messages oldest first; read once opened. (2.99.35) An app's live check of it (an age) reads it
    *  without Canvas marking it read (a plain read does) and marks it read only while the student is at the window
@@ -3124,7 +3315,7 @@
     const people = new Map((cv.participants || []).map((p) => [String(p.id), p]));
     const msgs = [...(cv.messages || [])].reverse().map((mm) => {
       const p = people.get(String(mm.author_id)) || {};
-      return { id: String(mm.id), author: p.name || 'Someone', avatar: p.avatar_url && !/avatar-50|no_pic|dotted_pic/.test(p.avatar_url) ? p.avatar_url : null, mine: String(mm.author_id) === mine, when: whenText(mm.created_at), body: String(mm.body || '').trim() || (mm.media_comment ? 'Media message' : ''), attachments: (mm.attachments || []).map((x) => ({ name: x.display_name || x.filename || 'Attachment', url: absUrl(x.url) })).filter((x) => x.url) };
+      return { id: String(mm.id), author: p.name || 'Someone', avatar: p.avatar_url && !/avatar-50|no_pic|dotted_pic/.test(p.avatar_url) ? p.avatar_url : null, mine: String(mm.author_id) === mine, when: whenText(mm.created_at), ...((q) => ({ body: q.body || (mm.media_comment ? 'Media message' : ''), quoted: q.quoted }))(splitQuote(mm.body)), attachments: (mm.attachments || []).map((x) => ({ name: x.display_name || x.filename || 'Attachment', url: absUrl(x.url) })).filter((x) => x.url) };
     });
     return { id: String(id), subject: cv.subject || '(No subject)', context: cv.context_name || '', people: (cv.participants || []).filter((p) => String(p.id) !== mine).map((p) => p.name).join(', '), starred: !!cv.starred, messages: msgs };
   }
@@ -3144,11 +3335,27 @@
     return { id: String(id), name: file.name, size: file.size, sizeText: sizeText(file.size) };
   }
   async function star({ id, on = true } = {}) { await store.setStarred(String(id), !!on); return { ok: true }; }
+  // (2.99.155) A person found says what they are in the courses you share and those courses by the names the app gives
+  // them: "Teacher · Writing 10", "Student · Writing 10 and Spark 10" — Canvas sends each shared course's kinds of
+  // enrolment ("StudentEnrollment", once a section), which the apps showed as they came. With a course chosen, the role
+  // alone; a course, section or group found, how many people it reaches.
+  const ROLE_WORDS = [['TeacherEnrollment', 'Teacher'], ['TaEnrollment', 'TA'], ['DesignerEnrollment', 'Designer'], ['StudentEnrollment', 'Student'], ['ObserverEnrollment', 'Observer']];
   async function recipients({ q = '', context = null } = {}) {
     const term = String(q || '').trim();
     if (term.length < 2 && !context) return { rows: [] };
-    const list = await store.searchRecipients(term, context || null);
-    return { rows: (list || []).map((r) => ({ id: String(r.id), name: r.name || 'Someone', sub: r.user_count ? U.plural(r.user_count, 'person', 'people') : Object.values(r.common_courses || {}).flat().join(', ') })) };
+    const [list, all, favs] = await Promise.all([store.searchRecipients(term, context || null), store.courses().catch(() => []), store.favorites().catch(() => [])]);
+    const nameOf = new Map((all || []).map((c) => [String(c.id), c.nickname || c.name || c.code]));
+    for (const f of favs || []) if (f.shortName) nameOf.set(String(f.id), f.shortName);
+    const sub = (r) => {
+      if (r.user_count) return U.plural(r.user_count, 'person', 'people');
+      const shared = Object.entries(r.common_courses || {});
+      const kinds = new Set(shared.flatMap(([, ks]) => (Array.isArray(ks) ? ks : [])));
+      const role = ROLE_WORDS.find(([k]) => kinds.has(k))?.[1] || '';
+      const names = context ? [] : shared.map(([id]) => nameOf.get(String(id))).filter(Boolean);
+      const where = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(' and ');
+      return [role, where].filter(Boolean).join(' · ');
+    };
+    return { rows: (list || []).map((r) => ({ id: String(r.id), name: r.name || 'Someone', sub: sub(r) })) };
   }
   async function composeContexts() {
     const favs = await store.favorites().catch(() => []);
@@ -3185,13 +3392,13 @@
   const feedOn = async () => feedOut(await BCV.feed.turnOn());
   const feedOff = async () => feedOut(await BCV.feed.turnOff());
   const feedSend = async () => feedOut(await BCV.feed.publish({ force: true }));
-  // (Mac 1.3.184, Windows 0.3.81) Simpl's own calendar's events, for the app to write into a calendar account's Simpl
-  // calendar (CalendarAccounts): the same events the private link's calendar holds
+  // (Mac 1.3.184) Simpl's own calendar's events, for the app to write into a calendar account's Simpl calendar
+  // (CalendarAccounts.swift): the same events the private link's calendar holds
   const feedEvents = async () => ({ events: await BCV.feed.events() });
   async function calSync() {
     const [linked, simpl] = await Promise.all([BCV.plan.linked(), feedState()]);
-    // (Mac 1.3.184, Windows 0.3.81: a calendar account's calendars are the app's own to list, in Sync's accounts — only
-    //  those linked by their address here)
+    // (Mac 1.3.184: a calendar account's calendars are the app's own to list, in Sync's accounts — only those linked by
+    //  their address here)
     const byAddress = linked.links.filter((l) => l.source !== 'account');
     if (byAddress.length) askCal({ op: 'sync' }); // (what was read more than half an hour ago, read again: the answer follows in storage)
     return {
@@ -3257,20 +3464,21 @@
     const task = (k) => { const m = BCV.plan.get(k); return { id: k, title: m.title, course: m.course || '', color: m.color || GRAY, due: m.due || null, dueWords: m.due ? `Due ${U.fmtDow(new Date(m.due))}` : '', url: m.url || null }; };
     return {
       id: ids[0], name: p.name || '', title: p.title, course: p.course || '', color: p.color || '#0a84ff', tint: p.tint || null,
-      at: p.at, mins: p.mins, allDay: !!p.allDay, repeat: p.repeat || '', alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '',
+      at: p.at, mins: p.mins, allDay: !!p.allDay, repeat: p.repeat || '', until: p.until || null, alert: Number.isFinite(p.alert) ? p.alert : null, notes: p.notes || '',
       due: p.due || null, dueWords: p.due ? `${U.fmtDow(new Date(p.due))} · ${U.fmtTime(new Date(p.due))}` : '', url: p.url || null,
       tasks: ids.length > 1 ? ids.map(task) : [],
       repeats: BCV.plan.REPEATS.map(([key, label]) => ({ key, label })), alerts: BCV.plan.ALERTS.map(([minutes, label]) => ({ minutes, label })), tints: PLAN_TINTS,
     };
   }
-  /** Edit's Done (and a block's foot pulled: `mins` alone): { name, at, mins, allDay, repeat, alert, notes, tint }, one left
+  /** Edit's Done (and a block's foot pulled: `mins` alone): { name, at, mins, allDay, repeat, until, alert, notes, tint }, one left
    *  empty taken off, its group changed with it. `occurs`, the time of the block it was opened on: one of a repeating plan's
    *  given another day moves the series by as much. */
   async function planEdit({ id, occurs = null, ...f } = {}) {
     const p = BCV.plan.get(String(id));
     if (!p) return { error: 'That plan is not there any more.' };
     const fields = {};
-    for (const k of ['name', 'mins', 'allDay', 'repeat', 'alert', 'notes', 'tint']) if (k in f) fields[k] = typeof f[k] === 'string' ? f[k].trim() : f[k];
+    for (const k of ['name', 'mins', 'allDay', 'repeat', 'until', 'alert', 'notes', 'tint']) if (k in f) fields[k] = typeof f[k] === 'string' ? f[k].trim() : f[k];
+    if (fields.until && !/^\d{4}-\d{2}-\d{2}$/.test(fields.until)) return { error: 'That End Repeat day could not be read.' }; // (2.99.158)
     if ('alert' in fields && !Number.isFinite(fields.alert)) fields.alert = null;
     if ('repeat' in fields && fields.repeat && !BCV.plan.REPEATS.some(([k]) => k === fields.repeat)) return { error: 'That repeat is not one Simpl knows.' };
     if ('tint' in fields && fields.tint && !/^#[0-9a-f]{6}$/i.test(fields.tint)) return { error: 'That colour could not be read.' };
@@ -3301,16 +3509,15 @@
   }
   /** (Mac 1.3.170, the web's 2.99.112) A piece of work let go on a day of the month or the agenda: planned at that day's
    *  first free time (plan.js slotOn) for as long as it would take; a day already over is refused. */
-  /** (2.99.112) A piece of work let go on a day of the apps' month or agenda (To Do & Calendar): planned at that day's first
-   *  free time (plan.js slotOn) — for as long as it was planned before, else as long as its kind takes — and when, said. */
   async function planDay({ id, day, mins } = {}) {
     const it = workOf(id);
     const d = Date.parse(day);
     if (!it || !d) return { error: 'That day could not be planned.' };
     const m = [30, 60, 90, 120].includes(Number(mins)) ? Number(mins) : BCV.plan.get(String(id))?.mins || BCV.plan.lengthFor(it);
-    const at = await BCV.plan.slotOn(it, d, m);
+    let at;
+    try { at = await BCV.plan.slotOn(it, d, m); } catch (e) { return { error: e?.message || 'That day could not be planned.' }; }
     await BCV.plan.put(it, at, m);
-    return { ok: true, at: new Date(at).toISOString(), words: BCV.plan.whenWords(at), plan: planInfo(id) };
+    return { ok: true, at: new Date(at).toISOString(), words: `Planned ${BCV.plan.whenWords(at)}`, plan: planInfo(id) };
   }
   /** What the Calendar lays over Canvas's own between two days: the linked calendars' events (only the calendars shown) and
    *  the plans, shaped as its events are; and the Canvas events that are plans sent there (drawn as the plan instead). */
@@ -3359,9 +3566,9 @@
     return { on: BCV.quietColors };
   }
 
-  const CALLS = { quietColors, calSync, feedState, feedOn, feedOff, feedSend, feedEvents, calLink, calShow, calUnlink, calRefresh, planSlots, planPut, planMove, planClear, planDay, planDetail, planEdit, planJoin, todoDismiss, todoRestore, todoCount, setScale, convertInfo, convertFile, snapshot, today, todayCounts, todaySheet, clearOverdue, dashCourses, dashList, dashSilent, dashActivity, dashSeen, dashSkyline, courses, allCourses, coursesProgress, setNickname, setColor, todo, reminders, watchInfo, complete, setPriority, deleteTask, addTask, grades, setGoal, setTarget, calendar, setCalendars, calView, appointments, reserveAppointment, cancelReservation, notifications, notifMark, search, searchLocal, searchWarm, searchRecent, appearance, whatsNew, whatsNewSeen, refresh,
+  const CALLS = { todoCount, quietColors, calSync, feedState, feedOn, feedOff, feedSend, feedEvents, calLink, calShow, calUnlink, calRefresh, planSlots, planPut, planMove, planClear, planDay, planDetail, planEdit, planJoin, setScale, convertInfo, convertFile, snapshot, today, todayCounts, todaySheet, clearOverdue, dashCourses, dashList, dashSilent, dashActivity, dashSeen, dashSkyline, courses, allCourses, coursesProgress, setNickname, setColor, todo, todoDismiss, todoRestore, reminders, watchInfo, complete, setPriority, deleteTask, addTask, grades, setGoal, setTarget, calendar, setCalendars, calView, appointments, reserveAppointment, cancelReservation, notifications, notifMark, search, searchLocal, searchWarm, searchRecent, appearance, whatsNew, whatsNewSeen, refresh,
     home, announcements, discussions, topic, reply, modules, markDone, assignments, assignment, submit, commentOn, pages, page, files, fileInfo, people, quizzes, syllabus, courseGrades, groups, inbox, conversation, sendReply, star, recipients, composeContexts, sendMessage, messageUpload,
-    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
+    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, courseChoices, chooseCourses, widgetFeed, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
   // (Mac 1.2) Grade needed: a course's score now (by the student's own weights where set, as the Grades screen) and each
   // piece of work not yet graded with its share of the final grade — tools/need.js pieces(), for the Mac's own tool
   async function gradeNeeded({ id, age = NO_AGE } = {}) {

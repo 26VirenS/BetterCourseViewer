@@ -18,6 +18,14 @@
     </button>
   </header>
 
+  <section class="card card--all" id="allsites-card" hidden>
+    <div class="card__title">Allow on every site</div>
+    <p class="muted small card__asked" id="allsites-asked" hidden>The Canvas page sent you here.</p>
+    <p class="muted">Course tools (Knewton Alta, McGraw Hill, Macmillan…) open on their own sites. Allowed everywhere, Simpl’s bar follows them there: Back to Canvas and your pinned tools.</p>
+    <button class="btn btn--primary btn--wide" id="allow-all">Allow on every site</button>
+    <p class="muted small" id="allsites-msg"></p>
+  </section>
+
   <section class="card card--setup" id="setup-card" hidden>
     <div class="card__title">Set it up first</div>
     <p class="muted">Two short steps over your Canvas page: your courses and your grades, then a short welcome.</p>
@@ -43,9 +51,11 @@
     <p class="muted small" id="enable-msg"></p>
   </section>
 
-  <section class="section">
+  <!-- (2.99.158) a small Settings: the switches used most, then Updates -->
+  <div class="kicker">Settings</div>
+  <section class="section" id="quick">
     <label class="row switchrow">
-      <span class="row__label"><strong>Simpl Courses look</strong><span class="muted small">The new interface, on every page. Off is stock Canvas on every page — the same as the lock on the switch at the top right of a page, which can also turn it off for one page.</span></span>
+      <span class="row__label"><strong>Simpl look</strong><span class="muted small">Off shows stock Canvas.</span></span>
       <span class="switch"><input type="checkbox" id="skin"><span class="switch__track"><span class="switch__knob"></span></span></span>
     </label>
     <label class="row">
@@ -56,6 +66,31 @@
         <option value="on">Dark</option>
       </select>
     </label>
+    <label class="row">
+      <span class="row__label">Course pages</span>
+      <select id="sidebar" class="select" title="Where a course's sections are">
+        <option value="one">In the sidebar</option>
+        <option value="two">Beside the page</option>
+      </select>
+    </label>
+    <label class="row switchrow">
+      <span class="row__label"><strong>Refresh when back</strong><span class="muted small">A page left 3 minutes reloads.</span></span>
+      <span class="switch"><input type="checkbox" id="awayRefresh"><span class="switch__track"><span class="switch__knob"></span></span></span>
+    </label>
+  </section>
+
+  <div class="kicker">Updates</div>
+  <section class="section upd" id="updates">
+    <div class="upd__row">
+      <div class="upd__text">
+        <div class="upd__title"><span id="upd-title">Simpl Courses</span> <span class="chip" id="upd-beta" hidden>Beta</span></div>
+        <div class="muted small upd__sub" id="upd-sub"></div>
+      </div>
+    </div>
+    <div class="btns upd__btns">
+      <button class="btn" id="whats-new">What’s New</button>
+      <button class="btn btn--primary" id="check-upd" hidden>Check for Updates</button>
+    </div>
   </section>
 
   <footer class="foot">
@@ -64,7 +99,7 @@
       <span id="version" class="muted" title="Simpl Courses version"></span>
       <span class="foot__links">
         <a href="#" id="foot-setup" title="Courses, grades and the welcome">Guided setup</a>
-        <a href="#" id="foot-settings">Settings</a>
+        <a href="#" id="foot-settings">All Settings</a>
       </span>
     </div>
   </footer>

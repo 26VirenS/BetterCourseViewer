@@ -7,7 +7,6 @@
   const U = BCV.ui;
   const IC = BCV.IC;
   /** How a quiz is restricted, in words: an access code, an IP filter, Respondus LockDown Browser. */
-  const restrictions = (q) => [q.has_access_code || q.access_code ? 'Access code' : null, q.ip_filter ? 'Allowed networks only' : null, q.require_lockdown_browser ? 'LockDown Browser' : null].filter(Boolean);
   const hasGrade = (a) => { const s = a?.submission || {}; return s.workflow_state === 'graded' && s.score !== null && s.score !== undefined && s.posted_at !== null; }; // (marked and posted: a held mark is not yours to see yet)
   const store = BCV.store;
   const CS = () => BCV.screens.course;
@@ -148,28 +147,40 @@
     }
     page();
   };
-  /** (2.98.64) The chip opens its box on a hover too, where there is a mouse (U.hoverOpens: after a
-   *  moment's rest on it, not again under a pointer that has not moved since the box folded back into
-   *  it). A press still opens at once. */
-  const hoverOpens = U.hoverOpens;
   /** (2.99.13) A box that grows out of what opened it (U.cardBox): the mark's card from a grade, the hand-in panel from the
    *  assignment's big pill. `make(api)` fills it — { cls, kids, measure(), glide?: [[box's word, button's word]] } — and
    *  can call api.swap(make2) to turn it into something else in place (the card's Submit again), api.relayout() when what
    *  it holds changes height, api.close() to fold it back. `anchor` is where it grows from: 'right' (hung from a chip's
    *  corner at the end of a row), 'left' (from a button's start), or 'center' (out of the button's middle, every way). */
-  function growBox(ctx, from, { label = '', W = 400, H = 560, anchor = 'right', hover = false, onClosed = null, vars = null, within = null } = {}, make) {
+  function growBox(ctx, from, { label = '', W = 400, H = 560, anchor = 'right', hover = false, onClosed = null, vars = null, within = null, room = null } = {}, make) {
     const prev = document.querySelector('.bcv-sheet-ov');
     if (prev?.bcvReopen && prev.bcvCard === from && prev.classList.contains('is-folding')) { prev.bcvReopen(); return prev.bcvApi; } // (pressed again as it folds: it opens again from where it is)
-    if (prev) { clearTimeout(prev._bcvFoldT); prev.remove(); }
+    if (prev) { clearTimeout(prev._bcvFoldT); prev._bcvUnroom?.(); prev.remove(); }
     const ov = U.el('bcv-sheet-ov bcv-sheet-ov--card is-far', null, { role: 'dialog', 'aria-label': label }); // (is-far: the dim and blur start out wide, to close in on the box)
     let folding = false;
     let box = null; // (U.cardBox: the box laid out once where it goes, drawn through a clip that grows out of the button)
     let width = W, boxH = H; // (as tall as its content wants, up to H: measured once built)
     const M = 16;
+    // (2.99.137) `room`: the row the button stands in. The box hangs from the button — its top the button's, as wide as the
+    // row (320 at least, W at most) and on its middle — and what stands under the row moves down by as much as the box
+    // reaches past it (app.css .bcv-roomy, on the box's own spring), back up as it folds: the button grows into the panel
+    // in its own place, the due date and the rest still in view under it. (2.99.136 stood it apart, to the left of the
+    // rail, over the instructions, the button's place left empty.)
+    let roomPx = 0;
+    const makeRoom = (px) => { roomPx = Math.max(0, Math.round(px)); room.classList.add('bcv-roomy'); room.style.setProperty('--bcv-room', `${roomPx}px`); };
+    const unRoom = () => { if (room?.isConnected) room.style.setProperty('--bcv-room', '0px'); };
+    ov._bcvUnroom = unRoom;
     function geometry(back) {
       const r = from.getBoundingClientRect();
       if (back) return { x: r.left, y: r.top, w: r.width, h: r.height };
       const vw = innerWidth, vh = innerHeight, w = Math.min(width, vw - 2 * M), hgt = Math.min(boxH, vh - 2 * M);
+      const rr = room?.isConnected ? room.getBoundingClientRect() : null;
+      if (rr && rr.width) {
+        const w2 = Math.min(vw - 2 * M, Math.max(320, Math.min(width, rr.width)));
+        const g = { x: Math.max(M, Math.min(rr.left + rr.width / 2 - w2 / 2, vw - M - w2)), y: Math.max(M, Math.min(r.top, vh - M - hgt)), w: w2, h: hgt };
+        if (ov.isConnected && !folding) makeRoom(g.y + g.h - rr.bottom); // (laid out before the layer is in the page, to be measured: no room made for that)
+        return g;
+      }
       const x = anchor === 'center' ? r.left + r.width / 2 - w / 2 : anchor === 'left' ? r.left : r.right - w;
       const y = anchor === 'center' ? r.top + r.height / 2 - hgt / 2 : r.top; // (centre: the box's middle on the button's, growing out of it every way)
       // (2.99.15) `within`: kept inside the page's own card (over the assignment, not the course's rail beside it)
@@ -193,6 +204,7 @@
       U.hoverCool(from, lastPt); // (a pointer still over the button as the box folds into it does not open it again until it has left)
       ov.classList.add('is-folding', 'is-far'); // (the focus lets go outward as the box folds)
       box.fold(); // (from wherever it is drawn — mid-growth too — back into the button, its word back to the button's)
+      unRoom(); // (what stands under the button moves back up with it)
       from.setAttribute?.('aria-expanded', 'false');
       clearTimeout(ov._bcvFoldT);
       ov._bcvFoldT = setTimeout(() => { ov.remove(); from.classList.remove('bcv-grow-src'); onClosed?.(); }, U.reducedMotion() ? 0 : 560);
@@ -212,6 +224,7 @@
       ov.classList.remove('is-folding', 'is-far');
       document.addEventListener('keydown', onKey);
       box.reopen();
+      if (room?.isConnected && roomPx) makeRoom(roomPx);
       from.classList.add('bcv-grow-src');
       from.setAttribute?.('aria-expanded', 'true');
       ov.focus();
@@ -258,7 +271,7 @@
     content = make(api);
     if (content.cls) sheet.classList.add(...content.cls.split(/\s+/).filter(Boolean));
     sheet.append(...content.kids.filter(Boolean));
-    ov.append(sheet, U.el('bcv-card-blur', null, { 'aria-hidden': 'true' })); // (the page blurred round the box: a layer of its own)
+    ov.append(sheet); // (2.99.97: the page round the box left as it is: no blur)
     // the box wears the button's own look while it is the button's size — its fill, edge and corners — and a copy of the
     // button's words sits over its header, so the first frame is the button exactly, and the last frame of the fold too;
     // the copy fades as the box grows (the box's own words fade in), all but the one word that glides, left out of the copy
@@ -506,7 +519,7 @@
     if (!nav || (!nav.prev && !nav.next)) return null;
     const one = (x, dir) => (x ? h('button', { type: 'button', class: `bcv-asg__navbtn bcv-asg__navbtn--${dir}`, title: `${dir === 'prev' ? 'Previous' : 'Next'}: ${x.name}`, onclick: () => app.go(x.href) }, [
       dir === 'prev' ? U.svg('M15 6l-6 6 6 6', { size: 13, stroke: 'currentColor', width: 2.4 }) : null,
-      h('span', { class: 'bcv-ellip', text: x.name }),
+      h('span', { class: 'bcv-ellip', text: dir === 'prev' ? 'Previous' : 'Next' }), // (2.99.52: just the word, the item's name on hover)
       dir === 'next' ? U.svg('M9 6l6 6-6 6', { size: 13, stroke: 'currentColor', width: 2.4 }) : null,
     ]) : null);
     return U.el('bcv-asg__nav', [one(nav.prev, 'prev'), one(nav.next, 'next')].filter(Boolean));
@@ -518,8 +531,22 @@
     const itemId = route.params?.get?.('module_item_id') || null;
     const viaModules = !!itemId || /^\s*Modules\s*$/.test(backEl.textContent || '');
     const slot = h('span', { class: 'bcv-asg__navslot', hidden: '' });
+    // (2.99.52) on the desktop the pill sits in the bar across the top, beside the search box and across from the widgets
+    // (as the Mac's Previous / Next sit in its toolbar), and goes as the item is left; on the phone, in the item's own row
+    const inBar = !BCV.phone?.active?.();
     store.itemNeighbours(c.id, type, assetId, { viaModules, itemId, kind, courseUrl: c.url })
-      .then((nav) => { if (!ctx.alive() || !slot.parentNode) return; const el = navPill(app, nav); if (el) slot.replaceWith(el); else slot.remove(); })
+      .then((nav) => {
+        if (!ctx.alive() || !slot.parentNode) return;
+        const el = navPill(app, nav);
+        if (el && inBar) {
+          slot.remove();
+          let host = document.getElementById('bcv-topsearch');
+          if (!host) { host = h('div', { id: 'bcv-topsearch', class: 'bcv-topsearch' }); document.body.append(host); }
+          host.querySelectorAll('.bcv-asg__nav').forEach((x) => x.remove());
+          el.classList.add('bcv-asg__nav--bar');
+          host.append(el); // (taken away as the next screen is drawn: app.js)
+        } else if (el) slot.replaceWith(el); else slot.remove();
+      })
       .catch(() => slot.remove());
     return U.el('bcv-asg__top bcv-item__top', [backEl, h('span', { class: 'bcv-asg__spring' }), slot]);
   }
@@ -535,6 +562,12 @@
     if (!ctx.alive()) return b;
     if (!a) return main.replaceChildren(U.errorBox('This assignment could not be loaded.')) || b;
     const s = sub || a.submission || {};
+    // (2.99.83) a classic quiz's assignment opens as the quiz itself: its own page, as a quiz is what was asked for
+    // (?asg=1 still shows the assignment's)
+    if ((a.submission_types || []).includes('online_quiz') && a.quiz_id && route.params.get('asg') !== '1') {
+      app.go(`${c.url}/quizzes/${a.quiz_id}`, { replace: true });
+      return b;
+    }
     // The item's place in its modules (Mark as done) and among the course's assignments (Previous /
     // Next) are asked for now and drawn when they land: the page never waits for them. The course's
     // assignment list is the slow one — every assignment with its submission — and behind a
@@ -557,7 +590,8 @@
     const toolLaunch = toolAttrs.url ? `${c.url}/external_tools/retrieve?assignment_id=${a.id}&display=borderless&url=${encodeURIComponent(toolAttrs.url)}` : `${c.url}/assignments/${a.id}`;
     let startPoll = () => {};
     /** The tool, full screen over the page (a new tab only where there is no popup to be had); the grade is looked for once it is open. */
-    const launchTool = (from = null) => { if (BCV.exttool) { BCV.exttool.open({ title: a.name, url: toolLaunch, newTab: toolLaunch, from }); startPoll(); } else window.open(toolLaunch, '_blank', 'noopener'); };
+    // (2.99.152) by the assignment's own launch, which carries the link its instructor set up (exttool.openAssignment)
+    const launchTool = (from = null) => { if (BCV.exttool) { BCV.exttool.openAssignment({ courseId: c.id, assignmentId: a.id, title: a.name, from }); startPoll(); } else window.open(toolLaunch, '_blank', 'noopener'); };
     const available = a.unlock_at && a.lock_at ? `${U.fmtAt(a.unlock_at)} – ${U.fmtAt(a.lock_at)}` : a.unlock_at ? `from ${U.fmtAt(a.unlock_at)}` : a.lock_at ? `until ${U.fmtAt(a.lock_at)}` : null;
     // Our own submission flow handles uploads, text entries and URLs (plus the tools Canvas
     // lists for handing work in); media recordings and annotations stay on Canvas's page.
@@ -571,9 +605,8 @@
     const postedOf = (x) => gradedOf(x) && x.posted_at !== null;
     const heldOf = (x) => gradedOf(x) && x.posted_at === null;
     const status = statusOf(s), posted = postedOf(s), held = heldOf(s);
-    const feedback = (s.submission_comments || []).length || Object.keys(s.rubric_assessment || {}).length;
     // the phone draws the item page its own way (the iPhone mockup)
-    if (BCV.phone?.active()) return BCV.phone.assignment(ctx, shell, { a, s, types, available, isTool, toolNewTab, toolLaunch, nativeSubmit, canvasOnly, attemptsLeft, status, posted, held, slot, fill });
+    if (BCV.phone?.active()) return BCV.phone.assignment(ctx, shell, { a, s, types, available, isTool, toolNewTab, toolLaunch, launchTool, nativeSubmit, canvasOnly, attemptsLeft, status, posted, held, slot, fill });
     // (2.99.13) The assignment page, to the mockup: the way back and the assignments either side on one row; the title and
     // one pill saying where the work stands; the facts in boxes (due, points, how it is handed in, the rubric); then the
     // one big pill — Submit assignment, which grows into the hand-in panel; once marked, the grade, which grows into the
@@ -622,14 +655,16 @@
       if (due && due < Date.now()) return { text: `${x.missing ? 'Missing' : 'Past due'} · ${lockAt ? `open until ${shortAt(lockAt)}` : `was due ${shortAt(due)}`}`, tone: x.missing ? 'red' : 'orange', icon: WARN };
       return { text: due ? `Open · due ${longAt(due)}` : 'Open · no due date', tone: 'blue', icon: CLOCK };
     }
-    const statusEl = (x) => { const st = standingOf(x); return h('div', { class: `bcv-asg__status is-${st.tone}` }, [U.svg(st.icon, { size: 14, stroke: 'currentColor', width: 2.2 }), U.text('bcv-asg__statustext', st.text, 'span')]); };
+    // (2.99.53) the word alone, as the Mac's chip says it (the when is in Your Work and the facts)
+    const statusEl = (x) => { const st = standingOf(x); return h('div', { class: `bcv-asg__status is-${st.tone}`, title: st.text }, [U.text('bcv-asg__statustext', st.text.split(' · ')[0], 'span')]); };
 
-    const GRADING = { points: 'Graded', pass_fail: 'Complete or incomplete', letter_grade: 'Letter grade', gpa_scale: 'GPA scale', percent: 'Percentage', not_graded: 'Not graded' };
+    // (2.99.50) each fact led by its own tile, as the Mac's details are (Due, Points, Handed in as)
+    const FACT_ICON = { Due: IC.cal, Points: IC.star, Available: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2', 'Handed In As': 'M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4', Attempts: 'M4 12a8 8 0 108-8 8 8 0 00-5.7 2.3L4 8.6M4 4v4.6h4.6', 'Submit as': 'M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4', Rubric: IC.check };
     const fact = (k, v, sub, extra = {}) => h(extra.onclick ? 'button' : 'div', { class: `bcv-asg__fact ${extra.cls || ''}`, type: extra.onclick ? 'button' : null, onclick: extra.onclick || null, title: extra.title || null }, [
+      FACT_ICON[k] ? h('span', { class: 'bcv-asg__facttile', 'aria-hidden': 'true' }, U.svg(FACT_ICON[k], { size: 15, stroke: 'currentColor', width: 2 })) : null,
       U.el('bcv-asg__facttext', [U.text('bcv-asg__factk', k, 'span'), U.text('bcv-asg__factv bcv-ellip', v, 'span'), sub ? U.text('bcv-asg__factsub bcv-ellip', sub, 'span') : null]),
       extra.side || null,
     ]);
-    const dueSub = lockAt && due && lockAt > due ? `Late until ${U.fmtShort(lockAt)}` : lockAt && due && +lockAt === +due ? 'Closes when due' : unlockAt && unlockAt > Date.now() ? `Opens ${U.fmtShort(unlockAt)}` : lockAt && !due ? `Closes ${U.fmtShort(lockAt)}` : due ? 'No late cutoff' : 'Hand in any time';
     const rubricFact = () => {
       if (!a.rubric?.length) return null;
       const ringSlot = h('span', { class: 'bcv-asg__factring', 'aria-hidden': 'true' });
@@ -638,17 +673,20 @@
       const worth = a.rubric.reduce((n, cr) => n + (Number(cr.points) || 0), 0);
       return fact('Rubric', U.plural(a.rubric.length, 'criterion', 'criteria'), worth ? `${store.fmtPts(worth)} pts` : null, { cls: 'bcv-asg__fact--rubric', onclick: () => CS().openRubric(a, s), title: 'How it is marked', side: ringSlot });
     };
-    const factsEl = (x) => U.el(`bcv-asg__facts ${a.rubric?.length ? 'is-four' : ''}`, [
-      fact('Due', due ? shortAt(due) : 'No due date', dueSub),
-      fact('Points', a.points_possible !== null && a.points_possible !== undefined ? store.fmtPts(a.points_possible) : '—', a.omit_from_final_grade ? 'Doesn’t count toward your grade' : (GRADING[a.grading_type] || 'Graded')),
-      fact('Submit as', howWord, handsIn && !typeList.some((t) => t === 'on_paper' || t === 'none') ? attemptsWord(x) : null),
-      rubricFact(),
+    // (2.99.53) the Mac's facts, one to a line: Due, Points, Available, Handed In As, Attempts
+    const macAt = (d) => `${U.fmtShort(d)} at ${U.fmtTime(d)}`;
+    const availWord = [unlockAt ? `Opens ${macAt(unlockAt)}` : null, lockAt ? `Closes ${macAt(lockAt)}` : null].filter(Boolean).join(' · ');
+    const factsEl = (x) => U.el('bcv-asg__facts', [
+      fact('Due', due ? macAt(due) : 'No due date', null),
+      a.points_possible !== null && a.points_possible !== undefined ? fact('Points', `${store.fmtPts(a.points_possible)} pts`, null) : null,
+      availWord ? fact('Available', availWord, null) : null,
+      fact('Handed In As', howWord, null),
+      handsIn && !typeList.some((t) => t === 'on_paper' || t === 'none') ? fact('Attempts', attemptsWord(x), null) : null,
     ]);
 
     // ---- the one big pill ----------------------------------------------------------------------------------------
     const ICONS = { up: 'M12 19V5M6 11l6-6 6 6', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3', tick: 'M20 6L9 17l-5-5', x: 'M6 6l12 12M18 6L6 18', play: 'M8 5v14l11-7z', out: 'M9 6h9v9M18 6L7 17' };
     let current = s; // (the submission as the page knows it: a tool's grade landing, a hand-in sent, redraws from it)
-    let opened = null; // (the box open off the pill, if any)
     const openHand = (pill, api = null) => {
       if (!handScreen) return;
       const content = (bx) => {
@@ -658,15 +696,10 @@
         return { cls: 'bcv-hand', kids: [handScreen], measure: () => handScreen.scrollHeight + 2, after: () => setTimeout(() => (handScreen.querySelector('.bcv-sb__tab.is-active, .bcv-sb__tab, .bcv-sb__drop, .bcv-sb__ta') || handScreen).focus?.({ preventScroll: true }), 60) };
       };
       if (api) { api.swap(content, { W: 400 }); return; }
-      opened = growBox(ctx, pill, { label: `${a.name}: hand in`, W: 380, H: 600, anchor: 'center', within: pill.closest('.bcv-asg__card'), onClosed: afterClose, vars: courseVars(c) }, content);
+      growBox(ctx, pill, { label: `${a.name}: hand in`, W: 400, H: 600, anchor: 'center', within: pill.closest('.bcv-asg__card'), room: pill.closest('.bcv-asg__stepbtns'), onClosed: afterClose, vars: courseVars(c) }, content); // (2.99.137: hung from the button in its own place, what is under it moving down to make room)
     };
     let sentOff = false;
     const afterClose = () => { if (sentOff && ctx.alive()) app.go(`${c.url}/assignments/${a.id}`, { confirmed: true }); }; // (handed in: the page redraws, Submitted)
-    const openCard = (pill, { hover = false } = {}) => {
-      const run = () => { opened = openMarkBox(ctx, c, a, current, pill, { anchor: 'center', within: pill.closest('.bcv-asg__card'), hover, onClosed: afterClose, again: canAgain(current) ? (bx) => openHand(pill, bx) : null }); };
-      const need = [BCV.screens.feedback?.card ? null : BCV.lazy?.load?.('submit'), a.rubric?.length && !BCV.rubricRing ? BCV.lazy?.load?.('rubric')?.catch(() => null) : null].filter(Boolean);
-      if (!need.length) run(); else Promise.all(need).then(() => { if (pill.isConnected) run(); }).catch(() => { if (!hover) app.go(`${c.url}/assignments/${a.id}?bcv=feedback`); });
-    };
     /** (2.99.16) How the class did, as a box plot beside the grade: the whiskers from the lowest mark to the highest, the
      *  box the middle half (lower to upper quartile), a tick at the median, a ring at the mean, and a dot for this student
      *  in their grade's tone. The numbers are there on a hover (or the arrow keys): the mark nearest the pointer lights
@@ -747,7 +780,7 @@
       const comments = (x.submission_comments || []).length;
       if (postedOf(x)) {
         const letter = a.grading_type && a.grading_type !== 'points' && x.grade !== null && x.grade !== undefined ? String(x.grade) : null;
-        main = pill('graded', '', null, { cls: `is-${toneOf(p)}`, title: 'Your grade: feedback, attempts and comments', onClick: openCard, kids: [
+        main = pill('graded', '', null, { cls: `is-${toneOf(p)}`, title: 'Your grade: feedback, attempts and comments', onClick: (el) => openFeedback(current, el), kids: [
           U.svg(ICONS.tick, { size: 15, stroke: 'currentColor', width: 2.5 }),
           h('span', { class: 'bcv-asg__score', 'data-glide': 'score', text: store.fmtPts(x.score) }),
           h('span', { class: 'bcv-asg__of', text: `/ ${a.points_possible ?? '—'}` }),
@@ -756,7 +789,7 @@
         aside = note(x.late ? `Late${x.points_deducted ? ` · −${store.fmtPts(x.points_deducted)} pts` : ''}` : null, comments ? U.plural(comments, 'comment') : null, classPlot(a.score_statistics, x.score, a.points_possible, toneOf(p)));
       } else if (heldOf(x) || x.submitted_at || x.excused) {
         const word = x.excused ? 'Excused' : heldOf(x) ? 'Submitted' : x.late ? 'Submitted late' : 'Submitted';
-        main = pill('done', word, ICONS.tick, { cls: x.excused ? 'is-grey' : '', title: 'What you handed in, and comments', onClick: x.submitted_at || heldOf(x) ? openCard : null, off: !(x.submitted_at || heldOf(x)) });
+        main = pill('done', word, ICONS.tick, { cls: x.excused ? 'is-grey' : '', title: 'What you handed in, and comments', onClick: x.submitted_at || heldOf(x) ? (el) => openFeedback(current, el) : null, off: !(x.submitted_at || heldOf(x)) });
         aside = note(againLink, heldOf(x) ? 'Grade not released yet' : x.submitted_at ? longAt(D0(x.submitted_at)) : null, comments ? U.plural(comments, 'comment') : null);
       } else if (closedNow() && handsIn) {
         main = pill('off', `Closed ${U.fmtShort(lockAt)}`, ICONS.x, { off: true, title: `Closed ${U.fmtAt(lockAt)}: nothing can be handed in now` });
@@ -776,8 +809,7 @@
         main = pill('go', 'Submit in Canvas', ICONS.out, { onClick: () => app.go(nativeHref(`${c.url}/assignments/${a.id}`)) });
         aside = note('Media and annotations are handed in on Canvas’s own page');
       }
-      // the mark (or what was handed in) opens on a moment's rest of the pointer too, as the chip it replaced did (U.hoverOpens)
-      if (main && (main.classList.contains('is-graded') || (main.classList.contains('is-done') && !main.disabled))) hoverOpens(main, (el) => openCard(el, { hover: true }));
+      // (2.99.52) no card on a hover any more: the grade, or what was handed in, opens the Feedback sheet when pressed
       const row = U.el('bcv-asg__action', [main, aside, ...extras]);
       return row;
     }
@@ -786,18 +818,357 @@
     const backEl = h('button', { type: 'button', class: 'bcv-linkbtn bcv-detail__back bcv-asg__back', title: back.label, onclick: () => { app.markBack?.(); app.go(back.href); } }, [U.svg('M15 5l-7 7 7 7', { size: 15, stroke: 'currentColor', width: 2.4 }), h('span', { class: 'bcv-detail__backlabel bcv-ellip', text: back.label })]);
     const top = itemTop(ctx, c, backEl, 'Assignment', a.id);
     const titleEl = h('h1', { class: 'bcv-detail__title bcv-asg__title bcv-pretty', text: a.name });
-    let statusNow = statusEl(s), factsNow = factsEl(s), actionNow = actionEl(s);
-    const headEl = U.el('bcv-detail__head bcv-asg__head', [titleEl, statusNow]);
+    // (2.99.50) The Mac's assignment page: over the title its kind, its course and where it stands as chips; then the
+    // instructions and the comments down the left, and down the right the one big action, the grade (its ring, the
+    // score, how the class did) and the details — Due, Points, Handed in as, the rubric — each led by its tile.
+    const kindOf = isTool ? ['Tool', IC.tool] : typeList.includes('online_quiz') ? ['Quiz', IC.bolt] : typeList.includes('discussion_topic') ? ['Discussion', IC.disc] : ['Assignment', IC.doc];
+    const kindChip = h('span', { class: 'bcv-asg__kind' }, [h('span', { class: 'bcv-asg__kindtile', 'aria-hidden': 'true' }, U.svg(kindOf[1], { size: 14, stroke: 'currentColor', width: 2 })), h('span', { text: kindOf[0] })]);
+    const courseChip = h('span', { class: 'bcv-asg__coursechip bcv-ellip', text: c.shortName || c.name || '' });
+    let statusNow = statusEl(s);
+    const chipsEl = U.el('bcv-asg__chips', [kindChip, courseChip, statusNow]);
+    const headEl = U.el('bcv-detail__head bcv-asg__head', [chipsEl, titleEl, a.rubric?.length && !postedOf(s) ? U.el('bcv-asg__headrubric', [rubricFact()]) : null].filter(Boolean));
+    const section = (title, extra, body) => U.el('bcv-asg__section', [U.el('bcv-asg__sectionhead', [h('h2', { class: 'bcv-asg__h2', text: title }), extra || null]), body]);
     const desc = a.description && htmlToText(a.description, 40).trim() ? CS().prose(a.description, { cls: 'bcv-asg__prose' }) : (isTool ? null : U.text('bcv-asg__quiet', 'No instructions were given.'));
-    const page = U.el('bcv-asg', [top, headEl, factsNow, actionNow, desc].filter(Boolean), { style: { '--bcv-cc': c.color || 'var(--bcv-blue)', '--bcv-cc-ink': c.palette?.text || c.color || 'var(--bcv-blue)' } });
-    /** Drawn again from a fresher submission (a tool's grade landing): the pill, the status and the facts, in place. */
+    const instructions = desc ? section('Instructions', null, U.el('bcv-asg__panel', [desc])) : null;
+
+    // the comments on the submission, and one to add (the thread the teacher's feedback comes back on)
+    const commentsBody = U.el('bcv-asg__panel bcv-asg__comments');
+    const commentCount = h('span', { class: 'bcv-asg__count', text: (s.submission_comments || []).length ? String((s.submission_comments || []).length) : '' });
+    const drawComments = (x) => {
+      const list = (x.submission_comments || []).slice().sort((p, q) => String(p.created_at).localeCompare(String(q.created_at)));
+      commentCount.textContent = list.length ? String(list.length) : '';
+      if (!list.length) { commentsBody.replaceChildren(h('div', { class: 'bcv-asg__nocomments' }, [U.svg(IC.disc, { size: 15, stroke: 'currentColor', width: 2 }), h('span', { text: 'No comments yet.' })])); return; }
+      // (2.99.53) as the Mac's: the photo, the name, the attempt it was left on, the when at the right; the words under them
+      commentsBody.replaceChildren(...list.map((cm) => U.el('bcv-asg__comment', [
+        U.avatar(cm.author?.avatar_image_url || cm.avatar_path || null, cm.author_name || cm.author?.display_name || '', 34),
+        U.el('bcv-asg__commentbody', [
+          U.el('bcv-asg__commenthead', [U.text('bcv-asg__commentwho', cm.author_name || cm.author?.display_name || 'Someone', 'span'), cm.attempt ? U.text('bcv-asg__commentatt', `Attempt ${cm.attempt}`, 'span') : null, cm.created_at ? U.text('bcv-asg__commentwhen', U.fmtAt(cm.created_at), 'span') : null]),
+          U.commentBody(cm, 'bcv-asg__commenttext'), // (2.99.139: its links working, a rich comment's and an address typed in a plain one)
+        ]),
+      ])));
+    };
+    drawComments(s);
+    const composer = U.el('bcv-asg__composer', [], { hidden: '' });
+    const addBtn = h('button', { type: 'button', class: 'bcv-asg__addcomment' }, [U.svg(IC.disc, { size: 14, stroke: 'currentColor', width: 2 }), h('span', { text: 'Add a Comment' })]);
+    addBtn.onclick = () => {
+      if (!composer.hidden) { composer.querySelector('textarea')?.focus(); return; }
+      const box = h('textarea', { class: 'bcv-textarea bcv-asg__composerbox', rows: 3, placeholder: 'Write a comment for your teacher…' });
+      const send = h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary', text: 'Send' });
+      const cancel = h('button', { type: 'button', class: 'bcv-btn', text: 'Cancel', onclick: () => { composer.hidden = true; composer.replaceChildren(); } });
+      send.onclick = async () => {
+        if (!box.value.trim()) { box.focus(); return; }
+        send.disabled = true; send.textContent = 'Sending…';
+        try {
+          // (pinned to the latest attempt: the history's highest, the submission's own number when it has none)
+          const latest = Math.max(Number(current.attempt) || 0, ...(current.submission_history || []).map((h0) => Number(h0.attempt) || 0));
+          await store.commentOnSubmission(c.id, a.id, box.value, latest || null);
+          const fresh = await store.submission(c.id, route.arg, { force: true }).catch(() => null);
+          if (!ctx.alive()) return;
+          if (fresh) { current = fresh; drawComments(fresh); }
+          composer.hidden = true; composer.replaceChildren();
+        } catch (e) { send.disabled = false; send.textContent = 'Send'; U.toast?.(e?.message || 'The comment could not be sent.'); }
+      };
+      composer.replaceChildren(box, U.el('bcv-asg__composerrow', [cancel, send]));
+      composer.hidden = false;
+      box.focus();
+    };
+    const comments = section('Comments', U.el('bcv-asg__headtools', [commentCount, addBtn]), U.el('bcv-asg__commentwrap', [composer, commentsBody]));
+
+    // (2.99.51) what was handed in, as the Mac's Your Work: when, then each file (Preview opens it in the viewer), the
+    // text written or the web address given
+    const workBody = U.el('bcv-asg__panel bcv-asg__work');
+    const workSection = section('Your Work', null, workBody);
+    const drawWork = (x) => {
+      const files = x.attachments || [];
+      const parts = [];
+      // (2.99.53) the when as the Mac says it; (2.99.115) a filled circle with a tick — the scalloped seal read as a badge
+      if (x.submitted_at) parts.push(h('div', { class: `bcv-asg__worksent${x.late ? ' is-late' : ''}` }, [h('span', { class: 'bcv-asg__seal', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' }), h('span', { text: `Submitted ${macAt(D0(x.submitted_at))}${x.late ? ' · late' : ''}` })]));
+      for (const f of files) parts.push(h('div', { class: 'bcv-asg__workfile' }, [
+        h('span', { class: 'bcv-asg__workicon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 32 40" width="26" height="32"><path d="M3 3a3 3 0 013-3h14l9 9v28a3 3 0 01-3 3H6a3 3 0 01-3-3z" fill="#f2f2f7"/><path d="M20 0v6a3 3 0 003 3h6" fill="#d1d1d6"/><path d="M9 17h14M9 21h14M9 25h10" stroke="#aeaeb2" stroke-width="1.6" stroke-linecap="round"/></svg>' }),
+        U.text('bcv-asg__workname bcv-ellip', f.display_name || f.filename || 'File', 'span'),
+        h('button', { type: 'button', class: 'bcv-asg__workprev' }, [U.svg('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', { size: 14, stroke: 'currentColor', width: 2 }), h('span', { text: 'Preview' })]),
+      ]));
+      if (x.body && htmlToText(x.body, 40).trim()) parts.push(U.el('bcv-asg__worktext', [CS().prose(x.body, { cls: 'bcv-asg__prose' })]));
+      if (x.url && x.submission_type === 'online_url') parts.push(h('a', { class: 'bcv-asg__worklink bcv-ellip', href: x.url, target: '_blank', rel: 'noopener', text: x.url }));
+      workBody.replaceChildren(...parts);
+      // each Preview to its own file
+      [...workBody.querySelectorAll('.bcv-asg__workprev')].forEach((b, i) => { b.onclick = () => BCV.viewer?.open(files[i], { canvas: true, from: b }); });
+      workSection.hidden = !parts.length;
+    };
+    drawWork(s);
+
+    // (2.99.51) See Feedback, as the Mac's: a sheet over the page, the work handed in on the left (Canvas's own preview of
+    // the file, or the text written), the comments on the right
+    function openFeedback(x, from) {
+      // (2.99.58) a quiz's feedback is the quiz's own: its answers, marked (screens/quiz.js), never the sheet of what was
+      // handed in, which for a quiz holds only Canvas's line about it ("user: …, quiz: …, score: …")
+      if (typeList.includes('online_quiz') && a.quiz_id) { app.go(`${c.url}/quizzes/${a.quiz_id}?bcv=feedback`); return; }
+      const files = x.attachments || [];
+      let at = 0;
+      const doc = U.el('bcv-fbs__doc');
+      const drawDoc = () => {
+        const f = files[at];
+        if (f && f.preview_url) doc.replaceChildren(h('iframe', { class: 'bcv-fbs__frame', src: f.preview_url, title: f.display_name || 'Your file', allow: 'fullscreen' }));
+        else if (f) doc.replaceChildren(U.el('bcv-fbs__nodoc', [U.text('bcv-fbs__nodoctext', 'This file has no preview here.', 'div'), h('button', { type: 'button', class: 'bcv-btn', text: 'Open the file', onclick: () => BCV.viewer?.open(f, { canvas: true }) })]));
+        else if (x.body) doc.replaceChildren(U.el('bcv-fbs__text', [CS().prose(x.body, { cls: 'bcv-asg__prose' })]));
+        else doc.replaceChildren(U.el('bcv-fbs__nodoc', [U.text('bcv-fbs__nodoctext', x.submitted_at ? 'Nothing to preview for this hand-in.' : 'Nothing was handed in.', 'div')]));
+      };
+      drawDoc();
+      const tabs = files.length > 1 ? U.el('bcv-fbs__tabs', files.map((f, i) => h('button', { type: 'button', class: `bcv-fbs__tab${i === at ? ' is-on' : ''}`, text: f.display_name || `File ${i + 1}`, onclick: (e) => { at = i; drawDoc(); e.currentTarget.parentNode.querySelectorAll('.bcv-fbs__tab').forEach((t, k) => t.classList.toggle('is-on', k === i)); } }))) : null;
+      const list = (x.submission_comments || []).slice().sort((p, q) => String(p.created_at).localeCompare(String(q.created_at)));
+      const side = U.el('bcv-fbs__side', [
+        U.el('bcv-fbs__sidehead', [h('h3', { class: 'bcv-fbs__sidetitle', text: 'Comments' }), list.length ? U.text('bcv-fbs__count', String(list.length), 'span') : null]),
+        list.length ? U.el('bcv-fbs__comments', list.map((cm) => U.el('bcv-fbs__comment', [
+          U.el('bcv-fbs__commenthead', [U.text('bcv-fbs__who', cm.author_name || cm.author?.display_name || 'Someone', 'span'), cm.attempt ? U.text('bcv-fbs__attempt', `Attempt ${cm.attempt}`, 'span') : null]),
+          cm.created_at ? U.text('bcv-fbs__when', U.fmtAt(cm.created_at), 'div') : null,
+          U.commentBody(cm, 'bcv-fbs__said'),
+        ]))) : U.text('bcv-fbs__none', 'No comments yet.', 'div'),
+      ]);
+      const close = () => { ov.classList.add('is-closing'); document.removeEventListener('keydown', onKey, true); setTimeout(() => ov.remove(), 180); from?.focus?.({ preventScroll: true }); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+      const sheet = U.el('bcv-fbs', [
+        U.el('bcv-fbs__head', [
+          h('span', { class: 'bcv-fbs__tile', 'aria-hidden': 'true' }, U.svg(IC.disc, { size: 16, stroke: 'currentColor', width: 2.1 })),
+          U.el('bcv-fbs__titles', [U.text('bcv-fbs__title', 'Feedback', 'div'), U.text('bcv-fbs__sub bcv-ellip', a.name, 'div')]),
+          h('button', { type: 'button', class: 'bcv-fbs__close', text: 'Close', onclick: close }),
+        ]),
+        U.el('bcv-fbs__body', [U.el('bcv-fbs__left', [tabs, doc]), side]),
+      ], { role: 'dialog', 'aria-modal': 'true', 'aria-label': `Feedback: ${a.name}` });
+      const ov = U.el('bcv-fbs-ov', [sheet], { style: courseVars(c) });
+      ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+      document.addEventListener('keydown', onKey, true);
+      (document.getElementById('bcv-app') || document.body).append(ov);
+      sheet.querySelector('.bcv-fbs__close').focus({ preventScroll: true });
+    }
+
+    // the right-hand side: the big action, the grade, the details
+    const LETTERS = [[97, 'A+'], [93, 'A'], [90, 'A-'], [87, 'B+'], [83, 'B'], [80, 'B-'], [77, 'C+'], [73, 'C'], [70, 'C-'], [67, 'D+'], [60, 'D'], [0, 'F']];
+    const letterOf = (x, p) => (a.grading_type === 'letter_grade' && x.grade ? String(x.grade) : p === null ? '' : LETTERS.find(([m]) => p >= m)[1]);
+    function gradeRing(x) {
+      const p = pct(x), tone = toneOf(p), f = Math.max(0, Math.min(1, (Number(x.score) || 0) / Math.max(1, Number(a.points_possible) || 1)));
+      const R = 34, L = 2 * Math.PI * R;
+      const ring = h('span', { class: `bcv-asg__ring is-${tone}`, 'aria-hidden': 'true' });
+      const NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+      const svg = el('svg', { viewBox: '0 0 80 80', width: '80', height: '80' });
+      svg.append(el('circle', { cx: '40', cy: '40', r: String(R), class: 'bcv-asg__ringtrack' }), el('circle', { cx: '40', cy: '40', r: String(R), class: 'bcv-asg__ringarc', 'stroke-dasharray': `${(L * f).toFixed(2)} ${L.toFixed(2)}`, transform: 'rotate(-90 40 40)' }));
+      ring.append(svg);
+      ring.append(h('span', { class: 'bcv-asg__ringletter', text: letterOf(x, p) }));
+      return ring;
+    }
+    function classLine() {
+      const st = a.score_statistics;
+      if (!st || st.mean === undefined || st.mean === null) return null;
+      const bits = [`Class mean ${store.fmtPts(Math.round(st.mean * 10) / 10)}`, st.max !== undefined ? `high ${store.fmtPts(st.max)}` : null, st.min !== undefined ? `low ${store.fmtPts(st.min)}` : null].filter(Boolean);
+      return h('div', { class: 'bcv-asg__classline' }, [U.svg(IC.people, { size: 14, stroke: 'currentColor', width: 2 }), h('span', { text: bits.join(' · ') })]);
+    }
+    // (2.99.53) The Mac's right column: what to do next, as wide as the column — Hand In (or Open Tool, Take Quiz, Open
+    // Discussion) lit in the course's colour; handed in and it may be handed in again, what was handed in beside it (See
+    // Feedback once it is marked, View Submission till then); with nothing to do here, why, and See Feedback — then the
+    // grade, then the facts.
+    const TRAY_UP = 'M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4';
+    const DOC_LOOK = 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h4M14 3l5 5M14 3v5h5M16 13a3 3 0 100 6 3 3 0 000-6zM18.2 18.2L21 21';
+    const hasWork = (x) => !!(x.submitted_at || postedOf(x) || (x.attachments || []).length || x.body || x.url);
+    function whyOf(x) {
+      if (closedNow() && handsIn) return `Closed ${U.fmtAt(lockAt)}: nothing can be handed in now.`;
+      if (lockedNow() && handsIn) return unlockAt && unlockAt > Date.now() ? `Opens ${macAt(unlockAt)}.` : (a.lock_explanation ? htmlToText(a.lock_explanation, 160) : 'Locked.');
+      if (nativeSubmit && !isTool && a.can_submit === false) return 'Submissions are closed.';
+      if (nativeSubmit && !isTool && !leftOf(x)) return `No attempts left: this assignment allows ${U.plural(allowed, 'attempt')}.`;
+      if (!handsIn) return typeList.includes('on_paper') ? 'Handed in on paper.' : 'Nothing is handed in for this one.';
+      return '';
+    }
+    // (2.99.55) a quiz taken, as the Mac's assignment page has it: Continue Quiz while an attempt is under way; else See
+    // Feedback where its results show, and New Attempt beside it while one is left — straight into the attempt, no intro
+    // between. Read from the quiz once the page is up (until then: its feedback, and New Attempt while the assignment's
+    // own count leaves one).
+    const quizKind = typeList.includes('online_quiz') && !!a.quiz_id;
+    let quizNow = null;
+    const quizTaken = (x) => !!(x.submitted_at || gradedOf(x));
+    function quizSteps(x) {
+      if (!quizKind || !quizTaken(x)) return null;
+      // (2.99.58) an attempt under way: Continue Quiz — the smaller of two, beside See Feedback, while an earlier attempt's
+      // feedback can be seen
+      if (quizNow?.underWay) return quizNow.feedback
+        ? [{ title: 'Continue Quiz', short: 'Continue', icon: IC.bolt, go: 'quizgo' }, { title: 'See Feedback', short: 'Feedback', icon: IC.disc, go: 'quizfb' }]
+        : [{ title: 'Continue Quiz', icon: IC.bolt, go: 'quizgo' }];
+      const out = [];
+      if (quizNow ? quizNow.feedback : true) out.push({ title: 'See Feedback', short: 'Feedback', icon: IC.disc, go: 'quizfb' });
+      if (quizNow ? quizNow.canStart : leftOf(x)) out.push({ title: 'New Attempt', short: 'Retake', icon: IC.bolt, go: 'quizgo' });
+      return out.length ? out : null;
+    }
+    function stepsOf(x) {
+      const quizzed = quizSteps(x);
+      if (quizzed) return quizzed;
+      const one = (() => {
+        if (canAgain(x)) return x.submitted_at || used(x) > 0 ? { title: 'Hand In Again', short: 'Hand In', icon: TRAY_UP, go: 'hand' } : { title: 'Hand In', icon: TRAY_UP, go: 'hand' };
+        if (isTool && !lockedNow()) return { title: 'Open Tool', icon: IC.tool, go: 'tool' };
+        if (typeList.includes('online_quiz') && a.quiz_id) return { title: 'Take Quiz', icon: IC.bolt, go: 'quiz' };
+        if (typeList.includes('discussion_topic') && a.discussion_topic?.id) return { title: 'Open Discussion', icon: IC.disc, go: 'disc' };
+        if (canvasOnly && !closedNow() && !lockedNow()) return { title: `Hand In on ${BCV.lms.name}`, short: 'Hand In', icon: 'M9 6h9v9M18 6L7 17', go: 'canvas' };
+        return null;
+      })();
+      if (one && (one.go === 'hand' || one.go === 'canvas') && hasWork(x)) {
+        const marked = postedOf(x) || (x.submission_comments || []).length;
+        return [marked ? { title: 'See Feedback', short: 'Feedback', icon: IC.disc, go: 'look' } : { title: 'View Submission', short: 'Submission', icon: DOC_LOOK, go: 'look' }, one];
+      }
+      return one ? [one] : [];
+    }
+    const doStep = (step, el) => {
+      if (step.go === 'hand') openHand(el);
+      else if (step.go === 'look') openFeedback(current, el);
+      else if (step.go === 'tool') launchTool(el);
+      else if (step.go === 'quiz') app.go(`${c.url}/quizzes/${a.quiz_id}`);
+      else if (step.go === 'quizgo') app.go(`${c.url}/quizzes/${a.quiz_id}?bcv=take&begin=1`);
+      else if (step.go === 'quizfb') app.go(`${c.url}/quizzes/${a.quiz_id}?bcv=feedback`);
+      else if (step.go === 'disc') app.go(`${c.url}/discussion_topics/${a.discussion_topic.id}`);
+      else if (step.go === 'canvas') app.go(nativeHref(`${c.url}/assignments/${a.id}`));
+    };
+    function stepsEl(x) {
+      const steps = stepsOf(x);
+      const why = whyOf(x);
+      if (!steps.length) {
+        if (!why && !hasWork(x)) return null;
+        return U.el('bcv-asg__panel bcv-asg__whycard', [
+          why ? h('div', { class: 'bcv-asg__why' }, [U.svg('M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01', { size: 15, stroke: 'currentColor', width: 2 }), h('span', { text: why })]) : null,
+          hasWork(x) ? h('button', { type: 'button', class: 'bcv-asg__step bcv-asg__seefb bcv-asg__pill is-done', title: 'Your work, with your teacher\'s marks and comments', 'aria-haspopup': 'dialog', onclick: (e) => openFeedback(current, e.currentTarget) }, [U.svg(IC.disc, { size: 16, stroke: 'currentColor', width: 2 }), h('span', { 'data-glide': 'word', text: 'See Feedback' })]) : null,
+        ].filter(Boolean));
+      }
+      const two = steps.length > 1;
+      const btns = steps.map((st, i) => {
+        const lit = i === steps.length - 1;
+        const legacy = st.go === 'look' ? 'bcv-asg__pill is-done' : st.go === 'tool' ? 'bcv-asg__pill is-go bcv-detail__tool' : 'bcv-asg__pill is-go';
+        return h('button', { type: 'button', class: `bcv-asg__step ${lit ? 'is-lit' : ''} ${legacy}`, title: st.title, 'aria-haspopup': st.go === 'hand' || st.go === 'look' ? 'dialog' : null, 'aria-expanded': st.go === 'hand' ? 'false' : null, onclick: (e) => doStep(st, e.currentTarget) }, [
+          U.svg(st.icon, { size: 17, stroke: 'currentColor', width: 2.1 }), h('span', { 'data-glide': 'word', text: two && st.short ? st.short : st.title }),
+        ]);
+      });
+      const drops = steps.some((st) => st.go === 'hand') && (typeList.includes('online_upload') || typeList.includes('online_url'));
+      return U.el('bcv-asg__steps', [
+        U.el('bcv-asg__stepbtns', btns),
+        drops ? U.text('bcv-asg__drophint', typeList.includes('online_upload') ? 'Or drop files on this page.' : 'Or drop a link on this page.', 'div') : null,
+        why ? h('div', { class: 'bcv-asg__why' }, [U.svg('M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01', { size: 15, stroke: 'currentColor', width: 2 }), h('span', { text: why })]) : null,
+      ].filter(Boolean));
+    }
+    function railEl(x) {
+      const parts = [stepsEl(x)];
+      if (postedOf(x)) parts.push(U.el('bcv-asg__panel bcv-asg__gradep', [h('div', { class: 'bcv-asg__panelk', text: 'Grade' }), U.el('bcv-asg__graderow', [gradeRing(x), actionEl(x)]), classLine(), a.rubric?.length ? rubricFact() : null].filter(Boolean)));
+      else if (heldOf(x)) parts.push(U.el('bcv-asg__panel bcv-asg__held', [h('div', { class: 'bcv-asg__why' }, [U.svg('M3 3l18 18M10.6 5.1A10 10 0 0122 12s-1 2.2-3.2 4.2M6.4 6.4C3.8 8.1 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3', { size: 15, stroke: 'currentColor', width: 2 }), h('span', { text: 'Graded, but your teacher has not released the grade yet.' })])]));
+      parts.push(standardsSlot());
+      // (a module's Mark as done, and a quiz's Open quiz, kept under the steps till there is a grade card to hold them)
+      if (!postedOf(x)) {
+        const done = slot('bcv-detail__doneslot');
+        fill(done, ({ modItem }) => doneButton(ctx, c, a, modItem, { primary: !handsIn }));
+        parts.push(U.el('bcv-asg__action bcv-asg__extras', [a.quiz_id && !typeList.includes('online_quiz') ? U.btn('Open quiz', { icon: IC.bolt, onClick: () => app.go(`${c.url}/quizzes/${a.quiz_id}`) }) : null, done].filter(Boolean)));
+      }
+      parts.push(factsEl(x));
+      parts.push(moreEl(x));
+      return U.el('bcv-asg__rail', parts.filter(Boolean));
+    }
+    // (2.99.151) In a course graded on standards, the standards this work was marked against — an exam's, above all — each
+    // with the level it gave and its score, under the grade; asked for with the page, drawn in when it lands (most work
+    // has none, and then nothing is drawn)
+    const stdAsk = store.standardsOf(c.id, a.id).catch(() => []);
+    function standardsSlot() {
+      const el = h('span', { class: 'bcv-asg__stdslot', hidden: '' });
+      stdAsk.then((got) => {
+        if (!ctx.alive() || !el.parentNode) return;
+        const G = BCV.screens.grades;
+        if (!got.length || !G?.stdLevel) { el.remove(); return; }
+        const met = got.filter((x) => x.result.met).length;
+        el.replaceWith(U.el('bcv-asg__panel bcv-asg__stdp', [
+          U.el('bcv-asg__stdhead', [h('div', { class: 'bcv-asg__panelk', text: 'Standards' }), U.text('bcv-asg__stdsum', `${met} of ${got.length} met`, 'span')]),
+          ...got.map(({ standard: sd, result: r }) => U.el('bcv-asg__std', [
+            U.text('bcv-std__name bcv-pretty', sd.title, 'span'),
+            U.el('bcv-asg__stdrow', [G.stdLevel(r.level, r.met), stdNote(sd, r), G.stdScore(sd, r.score)]),
+          ], { dataset: { std: sd.id } })),
+        ]));
+      });
+      return el;
+    }
+    /** Where the student stands on the standard over all the work that marked it, when that is not what this work gave. */
+    const stdNote = (sd, r) => (sd.level && sd.level.description !== r.level?.description ? U.text('bcv-asg__stdnow', `now ${sd.level.description}`, 'span') : null);
+    // (2.99.138) More Details, under the facts: what Canvas says of the assignment that the page shows nowhere else
+    // (extraFacts). The group it counts toward is asked for with the page and joins the panel when it lands; everything
+    // else is drawn at once. A row with somewhere to go is a link: Canvas's own page for this one, or the embed's address.
+    const MORE_ICON = {
+      group: 'M21 12A9 9 0 1112 3v9z', grading: 'M20 6L9 17l-5-5', team: 'M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6M22 19v-1a4 4 0 00-3-3.87M16 4.13a3 3 0 010 5.75',
+      peer: 'M7 7h11l-3-3M17 17H6l3 3', files: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5', lockdown: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
+      similarity: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.35-4.35', anonymous: 'M3 3l18 18M10.6 5.1A10 10 0 0122 12s-1 2.2-3.2 4.2M6.4 6.4C3.8 8.1 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3',
+      moderated: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4', period: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2', annotate: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+      tool: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3',
+      link: 'M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1', embed: 'M8 8l-4 4 4 4M16 8l4 4-4 4', media: 'M8 5v14l11-7z',
+    };
+    const MORE_INFO = 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01';
+    const moreAsk = a.assignment_group_id ? Promise.all([store.assignmentGroup(c.id, a.assignment_group_id).catch(() => null), store.course(c.id).catch(() => null)]).then(([group, course]) => ({ group, weighted: !!course?.weighted })).catch(() => null) : Promise.resolve(null);
+    let moreGot = null;
+    const moreRow = (r) => {
+      const away = !!r.url && /^https?:/i.test(r.url); // (another site's address: a tab of its own; Canvas's page for this one: here)
+      const kids = [
+        h('span', { class: 'bcv-asg__facttile', 'aria-hidden': 'true' }, U.svg(MORE_ICON[r.kind] || MORE_INFO, { size: 15, stroke: 'currentColor', width: 2 })),
+        U.el('bcv-asg__facttext', [U.text('bcv-asg__factk', r.label, 'span'), U.text('bcv-asg__factv', r.value, 'span')]),
+        r.url ? h('span', { class: 'bcv-asg__moreout', 'aria-hidden': 'true' }, U.svg(away ? 'M9 6h9v9M18 6L7 17' : 'M9 6l6 6-6 6', { size: 13, stroke: 'currentColor', width: 2.2 })) : null,
+      ];
+      if (!r.url) return h('div', { class: 'bcv-asg__morerow', dataset: { kind: r.kind } }, kids);
+      return h('a', { class: 'bcv-asg__morerow is-link', href: r.url, dataset: { kind: r.kind }, target: away ? '_blank' : null, rel: away ? 'noopener noreferrer' : null, title: away ? r.url : `${r.label}: open on ${BCV.lms?.name || 'Canvas'}`,
+        onclick: away ? null : (e) => { e.preventDefault(); app.go(r.url, { confirmed: true }); } }, kids);
+    };
+    function moreEl(x) {
+      const rowsOf = (got) => extraFacts(a, x, { ...(got || {}), course: c.id });
+      const draw = (rows) => (rows.length ? U.el('bcv-asg__more', [h('div', { class: 'bcv-asg__morehead', role: 'heading', 'aria-level': '3', text: 'More Details' }), ...rows.map(moreRow)]) : null);
+      if (moreGot) return draw(rowsOf(moreGot));
+      const first = rowsOf(null);
+      const el = draw(first) || slot('bcv-asg__moreslot');
+      moreAsk.then((got) => {
+        moreGot = got || { group: null };
+        const rows = rowsOf(got);
+        if (!ctx.alive() || !el.parentNode || JSON.stringify(rows) === JSON.stringify(first)) return;
+        const made = draw(rows);
+        if (made) { made.classList.add('is-arriving'); el.replaceWith(made); } else el.remove();
+      });
+      return el;
+    }
+    // (2.99.53) files dropped on the page, as on the Mac's: the hand-in opens with them in
+    const takeDrop = (files) => {
+      const pill = page.querySelector('.bcv-asg__step.is-go:not(.bcv-detail__tool)');
+      if (!pill || !files?.length) return;
+      openHand(pill);
+      const put = (n = 0) => {
+        let input = handScreen?.querySelector('input[type=file]');
+        if (!input) { const tab = handScreen?.querySelector('.bcv-sb__tab[data-tab="file"]'); if (tab && !tab.classList.contains('is-active')) tab.click(); input = handScreen?.querySelector('input[type=file]'); }
+        if (!input) { if (n < 20) setTimeout(() => put(n + 1), 60); return; }
+        try { const dt = new DataTransfer(); for (const f of files) dt.items.add(f); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true })); } catch { /* the panel is open: they can be chosen there */ }
+      };
+      setTimeout(put, 80);
+    };
+    let railNow = railEl(s);
+    const left = U.el('bcv-asg__left', [workSection, comments, instructions]); // (2.99.51: the work and what was said, then what was asked)
+    const colsEl = U.el('bcv-asg__cols', [railNow, left]); // (the grade read before the instructions; drawn on the right when wide)
+    const page = U.el('bcv-asg', [top, headEl, colsEl].filter(Boolean), { style: { '--bcv-cc': c.color || 'var(--bcv-blue)', '--bcv-cc-ink': c.palette?.text || c.color || 'var(--bcv-blue)' } });
+    /** Drawn again from a fresher submission (a tool's grade landing): the status, the action, the grade and the facts, in place. */
     const repaint = (x) => {
       current = x;
-      const st2 = statusEl(x), f2 = factsEl(x), a2 = actionEl(x);
-      statusNow.replaceWith(st2); factsNow.replaceWith(f2); actionNow.replaceWith(a2);
-      statusNow = st2; factsNow = f2; actionNow = a2;
+      const st2 = statusEl(x), r2 = railEl(x);
+      statusNow.replaceWith(st2); railNow.replaceWith(r2);
+      statusNow = st2; railNow = r2;
+      drawComments(x);
+      drawWork(x);
     };
-    main.replaceChildren(U.card(page, 'bcv-card--22 bcv-asg__card')); // (the page's one card holds everything: the way back to the instructions)
+    if (quizKind) {
+      Promise.all([store.quiz(c.id, a.quiz_id), store.quizSubmissions(c.id, a.quiz_id)]).then(([q, subs]) => {
+        if (!q || !ctx.alive()) return;
+        const limit = store.quizAttemptLimit(q, subs || []);
+        const underWay = (subs || []).some((x) => x.workflow_state === 'untaken');
+        const finishedN = (subs || []).filter((x) => x.workflow_state === 'complete' || x.workflow_state === 'pending_review').length;
+        const survey = /survey/.test(q.quiz_type || '');
+        const held = current.posted_at === null && !!(current.submitted_at || gradedOf(current));
+        const hidden = q.hide_results === 'always' || (q.hide_results === 'until_after_last_attempt' && limit.allowed !== null && limit.left > 0) || held;
+        quizNow = { underWay, canStart: !q.locked_for_user && !q.require_lockdown_browser && (limit.left === null || limit.left > 0 || underWay), feedback: (finishedN > 0 || quizTaken(current)) && !survey && !hidden };
+        repaint(current);
+      }).catch(() => {});
+    }
+    page.addEventListener('dragover', (e) => { if (canAgain(current) && typeList.includes('online_upload') && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); page.classList.add('is-dropping'); } });
+    page.addEventListener('dragleave', (e) => { if (!page.contains(e.relatedTarget)) page.classList.remove('is-dropping'); });
+    page.addEventListener('drop', (e) => { page.classList.remove('is-dropping'); if (e.target.closest?.('.bcv-sb__drop')) return; if (!canAgain(current) || !e.dataTransfer?.files?.length) return; e.preventDefault(); takeDrop([...e.dataTransfer.files]); });
+    main.replaceChildren(U.card(page, 'bcv-card--22 bcv-asg__card'));
     // opened to hand in (a To Do row's Submit, ?bcv=submit): the panel grows out of the pill once the page is up
     if (handScreen && route.params.get('bcv') === 'submit' && canAgain(s)) {
       const go = (n = 0) => { const pill = page.querySelector('.bcv-asg__pill.is-go, .bcv-asg__again'); if (pill?.isConnected && pill.getBoundingClientRect().width) { if (pill.classList.contains('bcv-asg__again')) openHand(page.querySelector('.bcv-asg__pill')); else openHand(pill); } else if (n < 40 && ctx.alive()) setTimeout(() => go(n + 1), 50); };
@@ -836,7 +1207,62 @@
     return b;
   };
 
-  D.discussion = async (ctx, shell, { announcement = false }) => {
+  /** "Today at 11:33 AM", "Yesterday at 9:05 AM", else "Oct 20 at 11:33 AM": when a post went up, as the Mac says it. */
+  const postedWhen = (v) => {
+    const d = U.parse(v);
+    if (!d) return '';
+    const diff = U.dayDiff(d);
+    return diff === 0 ? `Today at ${U.fmtTime(d)}` : diff === -1 ? `Yesterday at ${U.fmtTime(d)}` : U.fmtAtUpper(d);
+  };
+
+  /**
+   * (2.99.101) An announcement as the Mac's page has it (TopicView.swift), on the desktop: the title on the course's
+   * colour, "Announcement · <course>" under it; the post in a card — who wrote it, the course and when, its words and
+   * files; then Replies, each in reading order, or "No replies." A reply is written in a box that comes under the
+   * post when Reply is pressed (beside Replies, or on a reply). One column at a reading width: no facts beside it.
+   */
+  function announcementPage({ ctx, c, t, b, main, side, kind, entries, view, replyBox, replyTitle, cancelReply, post, replyToEntry, setComposer }) {
+    side.remove();
+    const course = c.shortName || c.name || '';
+    const who = t.author?.display_name || t.user_name || '';
+    const byLine = [course, postedWhen(t.posted_at || t.delayed_post_at)].filter(Boolean).join(' · ');
+    const canReply = !t.locked;
+    const composer = canReply ? U.el('bcv-reply bcv-ann__composer', [replyTitle, replyBox, h('div', { class: 'bcv-ann__composerbtns' }, [
+      h('button', { type: 'button', class: 'bcv-btn', text: 'Cancel', onclick: () => { replyBox.value = ''; replyToEntry(null); composer.hidden = true; } }), cancelReply, post])]) : null;
+    if (composer) { composer.hidden = true; setComposer(composer); }
+    const count = t.discussion_subentry_count ?? (view ? entries.length : 0);
+    const note = (icon, text) => h('div', { class: 'bcv-asg__nocomments bcv-ann__note' }, [U.svg(icon, { size: 15, stroke: 'currentColor', width: 2 }), h('span', { text })]);
+    const repliesBody = t.locked && !entries.length ? note(IC.lock, 'Replies are closed.')
+      : t.require_initial_post && !entries.length ? note(IC.disc, 'Reply to see what others wrote.')
+      : entries.length ? h('div', { class: 'bcv-ann__entries' }, entries) : note(IC.disc, 'No replies.');
+    // (the way back's row is hidden on the desktop, its Previous / Next pill going up into the bar across the top)
+    const top = itemTop(ctx, c, backTo(ctx.app, `${c.url}/announcements`, 'Announcements'), 'Announcement', t.id, { kind });
+    main.replaceChildren(top, U.el('bcv-ann', [
+      U.el('bcv-ann__head', [
+        U.el('bcv-ann__titlerow', [h('span', { class: 'bcv-ann__dot', style: { background: c.color }, 'aria-hidden': 'true' }), h('h1', { class: 'bcv-ann__title bcv-detail__title bcv-pretty', text: t.title })]),
+        U.text('bcv-ann__sub', ['Announcement', course].filter(Boolean).join(' · ')),
+      ]),
+      U.el('bcv-asg__panel bcv-ann__post', [
+        U.el('bcv-ann__by', [
+          who ? U.avatar(t.author?.avatar_image_url, who, 42) : h('span', { class: 'bcv-ann__tile', style: { background: c.color }, 'aria-hidden': 'true' }, U.svg(IC.bell, { size: 20, stroke: '#fff', width: 2 })),
+          h('div', { class: 'bcv-ann__bytext' }, [U.text('bcv-ann__who', who || course), byLine ? U.text('bcv-ann__when', who ? byLine : postedWhen(t.posted_at || t.delayed_post_at)) : null]),
+        ]),
+        t.message ? CS().prose(t.message, { cls: 'bcv-ann__prose' }) : null,
+        (t.attachments || []).length ? U.el('bcv-chips', t.attachments.map((att) => h('a', { class: 'bcv-chip', href: att.url, target: '_blank', rel: 'noopener', text: att.display_name }))) : null,
+      ]),
+      composer,
+      U.el('bcv-asg__section bcv-ann__replies', [
+        U.el('bcv-asg__sectionhead', [
+          h('h2', { class: 'bcv-asg__h2' }, ['Replies', count ? h('span', { class: 'bcv-asg__count bcv-ann__count', text: ` ${count}` }) : null]),
+          canReply ? h('button', { type: 'button', class: 'bcv-linkbtn bcv-ann__reply', onclick: () => replyToEntry(null) }, [U.svg('M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11', { size: 15, stroke: 'currentColor', width: 2 }), 'Reply']) : null,
+        ]),
+        U.el('bcv-asg__panel', [repliesBody]),
+      ]),
+    ]));
+    return b;
+  }
+
+  D.discussion = async (ctx, shell, { announcement: asAnnouncement = false }) => {
     const { app, route } = ctx;
     const c = shell.course;
     const b = cols();
@@ -847,6 +1273,9 @@
     const [t, view] = await Promise.all([store.discussion(c.id, route.arg, K).catch(() => null), store.discussionView(c.id, route.arg, K).catch(() => null)]);
     if (!ctx.alive()) return b;
     if (!t) return main.replaceChildren(U.errorBox('This discussion could not be loaded.')) || b;
+    // (2.99.101) an announcement opened at its discussion_topics address (Canvas's own links, the Dashboard's) is one
+    // all the same: Canvas says so of the topic
+    const announcement = asAnnouncement || t.is_announcement === true;
     app.nameHere?.(t.title); // the next screen's Back names this thread
     store.markTopicRead(c.id, t.id, K);
     shell.reader = { title: t.title, html: t.message || '' };
@@ -856,6 +1285,14 @@
     const replyTitle = U.text('bcv-reply__title', 'Reply');
     // a reply aimed at one post can be aimed at the thread again (the button shows while one is)
     const cancelReply = h('button', { type: 'button', class: 'bcv-btn', text: 'Cancel reply-to', hidden: true, onclick: () => { replyTo = null; replyTitle.textContent = 'Reply'; cancelReply.hidden = true; replyBox.focus(); } });
+    let composer = null; // (the reply box's row: always shown on a discussion; an announcement's comes when Reply is pressed)
+    const replyToEntry = (e, name) => {
+      replyTo = e ? { id: e.id, name } : null;
+      replyTitle.textContent = e ? `Reply to ${name}` : 'Reply';
+      cancelReply.hidden = !e;
+      if (composer?.hidden) composer.hidden = false;
+      replyBox.focus();
+    };
     const post = U.btn('Post reply', { kind: 'primary', icon: IC.send, iconColor: '#fff', onClick: async () => {
       const text = replyBox.value.trim();
       if (!text) return;
@@ -884,12 +1321,16 @@
           U.el('bcv-entry__head', [U.text('bcv-entry__author', author?.display_name || 'Deleted user', 'span'), U.text('bcv-entry__date', U.fmtAtUpper(e.created_at), 'span'), e.deleted ? U.badge('Deleted', '', 'bcv-badge--xs') : null]),
           e.deleted || (!e.message && files.length) ? null : CS().prose(e.message || '', { cls: 'bcv-prose--14 bcv-entry__msg' }),
           files.length ? U.el('bcv-chips', files.map((att) => h('a', { class: 'bcv-chip', href: att.url, target: '_blank', rel: 'noopener', text: att.display_name || att.filename || 'Attachment' }))) : null,
-          t.locked || e.deleted ? null : U.el('bcv-entry__actions', h('button', { type: 'button', class: 'bcv-entry__action', text: 'Reply', onclick: () => { replyTo = { id: e.id, name: author?.display_name || 'this post' }; replyTitle.textContent = `Reply to ${replyTo.name}`; cancelReply.hidden = false; replyBox.focus(); } })),
+          t.locked || e.deleted ? null : U.el('bcv-entry__actions', h('button', { type: 'button', class: 'bcv-entry__action', text: 'Reply', onclick: () => replyToEntry(e, author?.display_name || 'this post') })),
         ]),
       ]);
     };
     const flatten = (entries, depth = 0) => entries.flatMap((e) => [entryEl(e, depth), ...flatten(e.replies || [], depth + 1)]);
     const entries = view ? flatten(view.view || []) : [];
+    // (2.99.101) a discussion is just the discussion on the desktop, as an assignment is: no section header over it and no
+    // row of its own for the way back — Back, Forward and Previous / Next are in the bar across the top (app.css)
+    main.classList.add('bcv-thread');
+    if (announcement && !BCV.phone?.active?.()) return announcementPage({ ctx, c, t, b, main, side, kind: shell.kind, entries, view, replyBox, replyTitle, cancelReply, post, replyToEntry, setComposer: (el) => { composer = el; } });
     main.replaceChildren(
       itemTop(ctx, c, backTo(app, announcement ? `${c.url}/announcements` : `${c.url}/discussion_topics`, announcement ? 'Announcements' : 'Discussions'), announcement ? 'Announcement' : 'Discussion', t.id, { kind: shell.kind }),
       U.card([
@@ -959,80 +1400,6 @@
     return b;
   };
 
-  D.quiz = async (ctx, shell) => {
-    const { app, route } = ctx;
-    const c = shell.course;
-    const b = cols();
-    const main = mainCol(), side = sideCol();
-    b.append(main, side);
-    main.append(U.loading());
-    const [q, subs] = await Promise.all([store.quiz(c.id, route.arg).catch(() => null), store.quizSubmissions(c.id, route.arg).catch(() => [])]);
-    // Canvas keeps one quiz submission per student — the one in play — so the attempts before it are
-    // not in that list at all. Every finished attempt is in the assignment submission's history.
-    const asub = q?.assignment_id ? await store.submission(c.id, q.assignment_id).catch(() => null) : null;
-    // a grade not posted yet (Canvas: "Your quiz has been muted") keeps the results back: no score, no feedback (quiz.js heldBack)
-    const held = !!asub && asub.posted_at === null && !!(asub.submitted_at || asub.workflow_state === 'graded' || asub.workflow_state === 'pending_review');
-    if (!ctx.alive()) return b;
-    if (!q) return main.replaceChildren(U.errorBox('This quiz could not be loaded.')) || b;
-    shell.reader = { title: q.title, html: q.description || '' };
-    app.nameHere?.(q.title);
-    const TYPE = { assignment: 'Graded quiz', practice_quiz: 'Practice quiz', graded_survey: 'Graded survey', survey: 'Survey' };
-    // attempts used/allowed from Canvas's own count on the submission; the Take button goes away at the limit
-    const limit = store.quizAttemptLimit(q, subs);
-    const open = (subs || []).some((s) => s.workflow_state === 'untaken');
-    const noneLeft = limit.allowed !== null && limit.left <= 0 && !open;
-    const finished = (subs || []).filter((s) => s.workflow_state === 'complete' || s.workflow_state === 'pending_review');
-    const latest = finished.slice().sort((a, b) => (Number(b.attempt) || 0) - (Number(a.attempt) || 0))[0] || null;
-    const feedbackHref = (s) => `${c.url}/quizzes/${q.id}?bcv=feedback&sub=${encodeURIComponent(s.id)}`;
-    // an earlier attempt has no quiz submission of its own to name, so it is asked for by its number
-    const feedbackAt = (n) => `${c.url}/quizzes/${q.id}?bcv=feedback&attempt=${n}`;
-    const takeHref = `${c.url}/quizzes/${q.id}?bcv=take`; // every quiz is taken here, one question at a time included
-    /** Every attempt: the finished ones from the history, and the one in play from the live submission. */
-    function attemptList() {
-      const hist = (asub?.submission_history || []).filter((x) => Number(x.attempt) > 0);
-      const done = hist.length
-        ? hist.map((x) => ({ n: Number(x.attempt), score: x.score, at: x.submitted_at || x.graded_at, href: feedbackAt(Number(x.attempt)), live: false }))
-        : finished.map((s) => ({ n: Number(s.attempt) || 0, score: s.score, at: s.finished_at, href: feedbackHref(s), live: false }));
-      const inPlay = (subs || []).find((s) => s.workflow_state === 'untaken');
-      // the open attempt carries the best score so far, which is an earlier attempt's: it shows none
-      if (inPlay) done.push({ n: Number(inPlay.attempt) || done.length + 1, score: null, at: null, href: takeHref, live: true });
-      return done.sort((x, y) => x.n - y.n).filter((x, i, all) => i === all.findIndex((z) => z.n === x.n));
-    }
-    const attempts = attemptList();
-    const attemptRows = attempts.map((x) => U.row([
-      U.tile(IC.bolt, { color: '#7d7bef', tint: 'rgba(88,86,214,.16)' }),
-      U.el('bcv-row__body', [U.text('bcv-row__title bcv-row__title--145', `Attempt ${x.n}`), U.text('bcv-row__sub', x.live ? 'In progress' : (x.at ? `Finished ${U.fmtAt(x.at)}` : 'Finished'))]),
-      U.badge(!x.live && !held && x.score !== null && x.score !== undefined ? `${store.fmtPts(x.score)} / ${q.points_possible}` : '—', x.live || held ? '' : 'green'),
-      // a finished attempt opens its own feedback; the one in play resumes
-    ], { mod: 'bcv-row--p12', href: x.href }));
-    /** What the header says about attempts, with the one being taken counted as taken. */
-    function attemptsLine() {
-      const inPlay = attempts.find((x) => x.live);
-      const used = attempts.length; // the open one is one of them
-      if (limit.allowed === null) return `${used} used · unlimited`;
-      return inPlay ? `${used} of ${limit.allowed} used · attempt ${inPlay.n} in progress` : `${used} of ${limit.allowed} used`;
-    }
-    main.replaceChildren(
-      itemTop(ctx, c, backTo(app, `${c.url}/quizzes`, 'Quizzes'), 'Quiz', q.id),
-      U.card(U.el('bcv-detail', [
-        h('h2', { class: 'bcv-detail__title bcv-pretty', text: q.title }),
-        meta([['Due', q.due_at ? U.fmtAt(q.due_at) : 'No due date'], ['Points', q.points_possible ?? '—'], ['Questions', q.question_count ?? '—'], ['Time limit', q.time_limit ? `${q.time_limit} minutes` : 'None'], ['Attempts', attemptsLine()], ['Type', TYPE[q.quiz_type] || q.quiz_type], ...(restrictions(q).length ? [['Restrictions', restrictions(q).join(' · ')]] : []), ['Available until', q.lock_at ? U.fmtAt(q.lock_at) : null]]),
-        U.el('bcv-detail__actions', [
-          q.locked_for_user ? U.badge(q.lock_explanation ? htmlToText(q.lock_explanation, 120) : 'Locked', 'orange')
-            : noneLeft ? U.badge(`No attempts left · ${U.plural(limit.allowed, 'attempt')} allowed`, 'orange')
-              : U.btn(open ? (/survey/.test(q.quiz_type || '') ? 'Continue survey' : 'Resume attempt') : (/survey/.test(q.quiz_type || '') ? 'Take the survey' : 'Take the quiz'), { kind: 'primary', icon: IC.bolt, iconColor: '#fff', onClick: () => app.go(takeHref) }),
-          latest && held && !/survey/.test(q.quiz_type || '') ? U.badge('Results not released yet', '')
-            : latest && q.hide_results !== 'always' && !/survey/.test(q.quiz_type || '') ? U.btn('See feedback', { kind: noneLeft && !q.locked_for_user ? 'primary' : '', icon: IC.check, iconColor: noneLeft && !q.locked_for_user ? '#fff' : undefined, onClick: () => app.go(feedbackHref(latest)) }) : null,
-          q.locked_for_user ? null : U.btn('Open in Canvas', { icon: IC.external, onClick: () => app.go(nativeHref(`${c.url}/quizzes/${q.id}`)) }),
-        ]),
-        q.cant_go_back ? U.text('bcv-hint bcv-pretty', 'This quiz seals each question once you leave it: an answer cannot be changed and you cannot go back.') : null,
-        q.description ? CS().prose(q.description) : U.text('bcv-hint', 'No instructions.'),
-      ]), 'bcv-card--22'),
-    );
-    side.append(h('div', {}, [U.label('Attempts'), attemptRows.length ? U.card(attemptRows, 'bcv-card--list') : U.emptyCard('No attempts yet.')]));
-    return b;
-  };
-
   D.syllabus = async (ctx, shell) => {
     const { app } = ctx;
     const c = shell.course;
@@ -1057,9 +1424,11 @@
 
   D.openMark = openMark;
   D.attemptsFact = attemptsFact; // the phone draws the same five facts, from the same fields
-  D.extraFacts = extraFacts; // (Windows 0.3.109) the More Details card's rows: the engine hands them to the app (native-app.js assignment → extras)
+  D.extraFacts = extraFacts; // (2.99.138) the More Details panel's rows: the engine hands the Mac and Windows the same
   D.doneButton = doneButton;
   D.navRow = navRow;
 
+  // (2.99.55) the row along an item's top — the way back, Previous / Next — for the quiz's intro too (screens/quiz.js)
+  D.itemTop = (ctx, c, type, assetId, backHref, backLabel) => itemTop(ctx, c, backTo(ctx.app, backHref, backLabel), type, assetId);
   BCV.screens.courseDetail = D;
 })();

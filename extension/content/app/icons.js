@@ -22,6 +22,7 @@
     sheet: 'M4.6 7.4A2.4 2.4 0 017 5h10a2.4 2.4 0 012.4 2.4v9.2A2.4 2.4 0 0117 19H7a2.4 2.4 0 01-2.4-2.4zM4.6 10.2h14.8M10.4 10.2V19',
     page: 'M6.4 5.6A2.6 2.6 0 019 3h4.4l4.2 4.2v11.2A2.6 2.6 0 0115 21H9a2.6 2.6 0 01-2.6-2.6zM9.7 9.8h4.6M9.7 13.4h4.6M9.7 17h3',
     clock: 'M20 12a8 8 0 11-16 0 8 8 0 0116 0zM12 7.6V12l2.9 1.8',
+    repeat: 'M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3', // (2.99.113: a plan that repeats)
     bell: 'M18.1 16.3c-.8-.9-1.2-1.6-1.2-4.3 0-2.6-1.3-4.6-3.4-5.3a1.6 1.6 0 00-3 0C8.4 7.4 7.1 9.4 7.1 12c0 2.7-.4 3.4-1.2 4.3-.4.4-.1 1.1.4 1.1h11.4c.5 0 .8-.7.4-1.1zM10.1 19.2a2.2 2.2 0 003.8 0',
     stream: 'M4.6 6.8h14.8M4.6 12h9.6M4.6 17.2h12.4',
     sun: 'M12 7.3a4.7 4.7 0 100 9.4 4.7 4.7 0 000-9.4zM12 3.3v1.3M12 19.4v1.3M4.6 12H3.3M20.7 12h-1.3M6.9 6.9L6 6M18 18l-.9-.9M17.1 6.9L18 6M6 18l.9-.9',
@@ -32,6 +33,11 @@
     chevron: 'M9 6l6 6-6 6',
     back: 'M15 6l-6 6 6 6',
     close: 'M6 6l12 12M18 6L6 18',
+    // (2.99.37) the preview card's facts and its Close, as the Mac's draws them
+    hash: 'M9.6 4.5L8 19.5M16 4.5l-1.6 15M5 9.2h14.5M4.5 14.8H19',
+    xcircle: 'M20 12a8 8 0 11-16 0 8 8 0 0116 0zM9.4 9.4l5.2 5.2M14.6 9.4l-5.2 5.2',
+    okcircle: 'M20 12a8 8 0 11-16 0 8 8 0 0116 0zM8.6 12.3l2.3 2.3 4.6-4.9',
+    person: 'M12 11.6a3.4 3.4 0 100-6.8 3.4 3.4 0 000 6.8zM5.4 19.4c.9-3.1 3.5-5 6.6-5s5.7 1.9 6.6 5',
     dots: 'M12 6h.01M12 12h.01M12 18h.01',
     compose: 'M4 20h4l11-11-4-4L4 16zM14 5l4 4',
     download: 'M12 4v11M8 11l4 4 4-4M5 19h14',
@@ -44,6 +50,8 @@
     link: 'M10 14a3.5 3.5 0 005 0l4-4a3.5 3.5 0 00-5-5l-1 1M14 10a3.5 3.5 0 00-5 0l-4 4a3.5 3.5 0 005 5l1-1',
     modules: 'M4 6h16M4 12h16M4 18h16M4 6h.01M4 12h.01M4 18h.01',
     external: 'M14 4h6v6M20 4l-9 9M19 14v5H5V5h5',
+    expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', // (2.99.152) the file viewer's Full Screen
+    shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
     plus: 'M12 5v14M5 12h14',
     reply: 'M9 7L4 12l5 5M4 12h11a5 5 0 015 5v2',
     copy: 'M9 9h11v11H9zM5 15V4h11',
@@ -63,7 +71,8 @@
     task: 'M9 11l3 3 5-6M5 5h14v14H5z',
     // the Tools mockup: the sidebar row, the five tools and their popups
     tool: 'M14.5 3.5a5 5 0 0 0-6 6l-5 5V20h4l5-5a5 5 0 0 0 6-6l-3 3-3-3z',
-    timer: 'M12 7.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 11v3.5l2.5 1.5M9.5 3.5h5M12 3.5v4',
+    // (2.99.115) the dial a little smaller and higher, so the whole sits on the pill's middle line beside the others (it hung low)
+    timer: 'M12 7a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM12 10.5v3l2.2 1.4M9.5 3.5h5M12 3.5V7',
     graph: 'M4 20V4M4 20h16M7.5 16.5c2-8 4.5-9 6-4.5s3 5 4.5 1',
     calc: 'M7 3.5h10a1.5 1.5 0 011.5 1.5v14a1.5 1.5 0 01-1.5 1.5H7A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5zM8.5 6.5h7v3.5h-7zM8.7 13.2h.1M12 13.2h.1M15.3 13.2h.1M8.7 16.6h.1M12 16.6h.1M15.3 16.6h.1',
     table: 'M4 5.5h4.5v4.5H4zM9.75 5.5h4.5v4.5h-4.5zM15.5 5.5H20v4.5h-4.5zM4 11.5h4.5V16H4zM9.75 11.5h4.5V16h-4.5zM15.5 11.5H20V16h-4.5zM7 19h10',
@@ -82,5 +91,9 @@
     merge: 'M7 3.5h7l4 4v13H7zM14 3.5v4h4M4.5 13h2M9 13h2M13.5 13h2M18 13h1.5', // (a page with a cut line across it)
     marker: 'M5 15l8.5-8.5 4 4L9 19H5zM12 8.5l4 4M3 21h9',
     scan: 'M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8.5 9h7M12 9v7',
+    ruler: 'M3.5 15.5l12-12 5 5-12 12zM7 12l2 2M10 9l1.5 1.5M13 6l2 2', // (2.99.79: the unit converter)
+    words: 'M4 6h16M4 10h10M4 14h16M4 18h8M17 17.5l1.5 1.5 3-3', // (2.99.79: the word counter — lines of text, ticked)
+    scale: 'M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z', // (2.99.82: the equation balancer)
+    flask: 'M9.5 3h5M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9', // (2.99.82: molar mass & stoichiometry)
   };
 })();

@@ -37,6 +37,70 @@
   const el = (cls, children, attrs = {}) => h('div', { class: cls, ...attrs }, children);
   const text = (cls, str, tag = 'div') => h(tag, { class: cls, text: str });
 
+  // (2.99.139) A submission comment's words, its links working. A comment written in SpeedGrader's rich editor comes as HTML
+  // (store.js richComments: `comment_html`) and is drawn from a short list of what a comment holds — paragraphs, breaks,
+  // emphasis, lists, quotes, code, pictures and links — every attribute dropped but a link's address and a picture's,
+  // each checked (http, https, mailto; never script). A plain comment keeps its line breaks, and an address written in it
+  // is a link, as Canvas's own page makes it. Another site's link opens a tab of its own.
+  const COMMENT_KEEP = new Set(['P', 'BR', 'A', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP', 'CODE', 'PRE', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'IMG']);
+  const COMMENT_DROP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'SVG', 'MATH', 'HEAD', 'TITLE', 'META', 'LINK']);
+  const commentHref = (v, img = false) => {
+    const raw = String(v || '').trim();
+    if (!raw || /^javascript:/i.test(raw.replace(/[\u0000-\u0020]/g, ''))) return null;
+    try { const u = new URL(raw, location.origin); return (img ? /^https?:$/ : /^(https?|mailto):$/).test(u.protocol) ? u.href : null; } catch { return null; }
+  };
+  const commentLink = (href, kids) => {
+    const away = /^https?:/i.test(href) && !href.startsWith(`${location.origin}/`);
+    const a = h('a', { class: 'bcv-commentlink', href, target: away ? '_blank' : null, rel: away ? 'noopener noreferrer' : null }, kids);
+    return a;
+  };
+  const URL_IN_TEXT = /\bhttps?:\/\/[^\s<>"]+/gi;
+  /** A plain comment's words, each web address in them made a link (a full stop or bracket after it left outside). */
+  function linkedWords(str) {
+    const out = [];
+    let at = 0;
+    for (const m of String(str).matchAll(URL_IN_TEXT)) {
+      let url = m[0];
+      const trail = /[.,;:!?'")\]}]+$/.exec(url);
+      if (trail && !(trail[0].includes(')') && url.includes('('))) url = url.slice(0, -trail[0].length);
+      const href = commentHref(url);
+      if (!href) continue;
+      if (m.index > at) out.push(document.createTextNode(str.slice(at, m.index)));
+      out.push(commentLink(href, [document.createTextNode(url)]));
+      at = m.index + url.length;
+    }
+    if (at < str.length) out.push(document.createTextNode(str.slice(at)));
+    return out;
+  }
+  /** A rich comment's HTML, rebuilt from what a comment may hold (an element not on the list gives up its words alone). */
+  function commentNodes(html) {
+    const doc = new DOMParser().parseFromString(String(html), 'text/html');
+    const walk = (n) => {
+      if (n.nodeType === 3) return [document.createTextNode(n.nodeValue)];
+      if (n.nodeType !== 1 || COMMENT_DROP.has(n.tagName)) return [];
+      const kids = [...n.childNodes].flatMap(walk);
+      const tag = n.tagName;
+      if (tag === 'A') { const href = commentHref(n.getAttribute('href')); return href ? [commentLink(href, kids)] : kids; }
+      if (tag === 'IMG') { const src = commentHref(n.getAttribute('src'), true); return src ? [h('img', { class: 'bcv-commentimg', src, alt: n.getAttribute('alt') || '', loading: 'lazy' })] : []; }
+      if (/^H[1-6]$/.test(tag)) return [h('p', { class: 'bcv-commenthead' }, kids)];
+      if (tag === 'DIV') return [h('p', {}, kids)];
+      if (!COMMENT_KEEP.has(tag)) return kids;
+      return [h(tag.toLowerCase(), {}, kids)];
+    };
+    return [...doc.body.childNodes].flatMap(walk);
+  }
+  /** A submission comment's body, as `cls` (a div): rich, its HTML drawn safely; plain, its words with their addresses linked. */
+  function commentBody(cm, cls) {
+    const html = cm?.comment_html;
+    if (html) {
+      try {
+        const kids = commentNodes(html);
+        if (kids.length) return h('div', { class: `${cls} bcv-comment is-rich` }, kids);
+      } catch { /* drawn as words below */ }
+    }
+    return h('div', { class: `${cls} bcv-comment` }, linkedWords(String(cm?.comment || '').trim()));
+  }
+
   function tile(icon, { color = 'var(--bcv-ink3)', tint = 'var(--bcv-fill2)', size = 30, iconSize = 15, width = 1.8, cls = '' } = {}) {
     const mod = size === 32 ? ' bcv-tile--32' : size === 28 ? ' bcv-tile--28' : '';
     return h('span', { class: `bcv-tile${mod} ${cls}`, style: { background: tint } }, svg(icon, { size: iconSize, stroke: color, width }));
@@ -218,11 +282,34 @@
     return el(`bcv-skel ${kind === 'cards' ? 'bcv-skel--cards' : kind === 'inset' ? 'bcv-skel--inset' : ''}`, items, { 'aria-hidden': 'true', role: 'presentation' });
   }
   /** A block saying something could not be loaded, with its error code (lib/errors.js) at its end —
-   *  drawn from data-code (app.css), so the words stay the words; the code is kept for a report. */
-  const errorBox = (str, err = null) => {
-    const box = el('bcv-error', str);
+   *  drawn from data-code (app.css), so the words stay the words; the code is kept for a report.
+   *  (E10) Never a dead end: under the words, Try Again (the screen asked for afresh, as its tab
+   *  pressed again asks — or `retry`, the caller's own) and Open in Canvas (this address on
+   *  Canvas's own page); `retry: false` / `canvas: false` leave either out (a panel over a screen,
+   *  which drawing the screen again would close). role=alert: a screen reader says it at once. */
+  const errorBox = (str, err = null, { retry, canvas = true } = {}) => {
+    const box = el('bcv-error', el('bcv-error__text', str), { role: 'alert' });
     const c = BCV.errors?.codeFor?.(err);
     if (c) { box.dataset.code = c; BCV.errors.note(c); }
+    const acts = [];
+    if (retry !== false) {
+      const again = typeof retry === 'function' ? retry : () => { BCV.canvas?.clearAll?.(); return BCV.app?.render?.({ quiet: true }); };
+      const b = h('button', { type: 'button', class: 'bcv-error__btn', text: 'Try Again' });
+      b.onclick = async () => {
+        if (b.disabled) return;
+        b.disabled = true;
+        b.textContent = 'Trying…';
+        try { await again(); } catch { /* (what went wrong is drawn by the screen) */ }
+        if (b.isConnected) { b.disabled = false; b.textContent = 'Try Again'; }
+      };
+      acts.push(b);
+    }
+    const route = BCV.app?.state?.route;
+    if (canvas && route?.screen !== 'native' && route?.params?.get?.('bcv') !== 'native') {
+      const here = location.pathname + location.search;
+      acts.push(h('a', { class: 'bcv-error__btn bcv-error__btn--plain', href: `${here}${here.includes('?') ? '&' : '?'}bcv=native`, text: `Open in ${BCV.lms?.name || 'Canvas'}` }));
+    }
+    if (acts.length) box.append(el('bcv-error__acts', acts));
     return box;
   };
   const hint = (str, mod = '') => h('p', { class: `bcv-hint ${mod}`, text: str });
@@ -414,6 +501,14 @@
     }
     return webMenu(at, items);
   }
+  /** (2.99.122) A menu opened from inside a sheet — a plan's editor floating over the calendar — goes over that sheet:
+   *  a menu sits under sheets (--bcv-z-menu), so there its items were hidden by the sheet and could not be pressed. */
+  function overSheet(m, at) {
+    const ov = at?.closest?.('.bcv-sheet-ov');
+    if (!ov) return;
+    const z = parseInt(getComputedStyle(ov).zIndex, 10);
+    if (Number.isFinite(z)) m.style.zIndex = String(z + 1);
+  }
   function webMenu(at, items) {
     closeMenus();
     const m = el('bcv-menu', items.map((it) => h('button', {
@@ -430,6 +525,7 @@
         it.sub ? h('span', { class: 'bcv-menu__sub', text: it.sub }) : null,
       ]),
     ])));
+    overSheet(m, at);
     overlayRoot().append(m);
     anchor(m, at, { side: 'below' }); // (under its button, or above it when the room is above; on screen either way)
     setTimeout(() => document.addEventListener('click', closeMenus, { once: true }), 0);
@@ -583,7 +679,6 @@
     const c = ov.classList;
     if (c.contains('bcv-sheet-ov')) return document.documentElement.classList.contains('bcv-phone') ? 'down' : 'shrink';
     if (c.contains('bcv-toast')) return 'toast';
-    if (c.contains('bcv-quicknav')) return 'left';
     if (c.contains('bcv-menu') || c.contains('bcv-picker__list')) return 'pop'; // (back toward the edge it grew from: ui.anchor's origin)
     return 'fade';
   }
@@ -635,14 +730,17 @@
 
   /** Canvas's own course colour palette (the picker on its dashboard cards), plus a custom colour. */
   const COURSE_COLORS = [['#BD3C14', 'Brick'], ['#FF2717', 'Red'], ['#E71F63', 'Magenta'], ['#8F3E97', 'Purple'], ['#65499D', 'Deep purple'], ['#4554A4', 'Indigo'], ['#1770AB', 'Blue'], ['#0B9BE3', 'Light blue'], ['#06A3B7', 'Cyan'], ['#009688', 'Teal'], ['#009606', 'Green'], ['#8D9900', 'Olive'], ['#D97900', 'Pumpkin'], ['#FD5D10', 'Orange'], ['#F06291', 'Pink']];
-  function colorMenu(anchor, current, onPick) {
+  /** (2.99.118) `title`: what it colours ("Course colour" by default); `reset`: { label, onPick } — a first swatch that
+   *  puts back the colour it had of its own (a card's or the sidebar's: the theme's), marked while nothing else is. */
+  function colorMenu(at, current, onPick, { title = 'Course colour', reset = null } = {}) {
     closeMenus();
     const cur = String(current || '').toLowerCase();
     const custom = h('input', { type: 'color', class: 'bcv-swatch__input', value: /^#[0-9a-f]{6}$/i.test(cur) ? cur : '#8e8e93', 'aria-label': 'Custom colour' });
     custom.addEventListener('change', () => { closeMenus(); onPick(custom.value.toUpperCase()); });
     const m = el('bcv-menu bcv-menu--colors', [
-      text('bcv-menu__title', 'Course colour'),
+      text('bcv-menu__title', title),
       el('bcv-swatches', [
+        reset ? h('button', { type: 'button', class: `bcv-swatch bcv-swatch--reset ${!cur ? 'is-current' : ''}`, title: reset.label, 'aria-label': reset.label, dataset: { color: '' }, onclick: () => { closeMenus(); reset.onPick(); } }, !cur ? svg('M20 6L9 17l-5-5', { size: 12, stroke: '#fff', width: 2.6 }) : null) : null,
         ...COURSE_COLORS.map(([hex, name]) => h('button', {
           type: 'button', class: `bcv-swatch ${hex.toLowerCase() === cur ? 'is-current' : ''}`, title: name, 'aria-label': name, dataset: { color: hex }, style: { background: hex },
           onclick: () => { closeMenus(); onPick(hex); },
@@ -651,11 +749,14 @@
       ]),
     ]);
     m.addEventListener('click', (e) => e.stopPropagation());
-    const r = anchor.getBoundingClientRect();
-    const left = Math.max(8, Math.min(r.left, window.innerWidth - 230));
-    // (it grows out of the dot that opened it, not from its own middle: bcv-pop scales from the origin)
-    Object.assign(m.style, { position: 'fixed', top: `${r.bottom + 6}px`, left: `${left}px`, transformOrigin: `${Math.round(r.left + r.width / 2 - left)}px top` });
+    const r = at.getBoundingClientRect();
+    overSheet(m, at);
     overlayRoot().append(m);
+    // (2.99.150) under the dot that opened it — or over it when there is no room under it, as every other menu: a course
+    // low in the sidebar had its colours cut off at the window's foot. It grows out of the dot, not its own middle.
+    anchor(m, r, { side: 'below', gap: 6 });
+    const left = parseFloat(m.style.left) || 0;
+    m.style.transformOrigin = `${Math.round(r.left + r.width / 2 - left)}px ${(parseFloat(m.style.top) || 0) < r.top ? 'bottom' : 'top'}`;
     setTimeout(() => document.addEventListener('click', closeMenus, { once: true }), 0);
     return m;
   }
@@ -913,6 +1014,157 @@
     node.style.setProperty('--bcv-delay', `${Math.min((i || 0) * step, 420)}ms`);
     if (dur !== 380) node.style.setProperty('--bcv-dur', `${dur}ms`);
     return node;
+  }
+
+  /** (2.99.80) Apple's continuous corner: the element drawn through a clip whose corners are the squircle iOS and macOS
+   *  use — a corner that eases into its straight edges rather than meeting them at a circle's end — after Figma's
+   *  reconstruction of it (corner smoothing 0.6 matches Apple's), at the element's own border radius. Kept to its size as
+   *  it changes. */
+  function squirclePath(w, h, r, smoothing = 0.6, ox = 0, oy = 0) {
+    const budget = Math.min(w, h) / 2;
+    r = Math.min(r, budget);
+    if (!(r > 0) || !(w > 0) || !(h > 0)) return '';
+    let p = (1 + smoothing) * r;
+    if (p > budget) { smoothing = Math.max(0, Math.min(smoothing, budget / r - 1)); p = Math.min(p, budget); }
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const arcMeasure = 90 * (1 - smoothing);
+    const arc = Math.sin(rad(arcMeasure / 2)) * r * Math.SQRT2;
+    const alpha = (90 - arcMeasure) / 2;
+    const p3p4 = r * Math.tan(rad(alpha / 2));
+    const beta = 45 * smoothing;
+    const c = p3p4 * Math.cos(rad(beta));
+    const d = c * Math.tan(rad(beta));
+    const b = (p - arc - c - d) / 3;
+    const a = 2 * b;
+    const n = (v) => (Math.round(v * 1000) / 1000).toString();
+    const ab = a + b, abc = a + b + c, bc = b + c;
+    // (ox, oy: the path drawn that far in — a ring's inner edge)
+    return [
+      `M ${n(ox + w - p)} ${n(oy)}`,
+      `c ${n(a)} 0 ${n(ab)} 0 ${n(abc)} ${n(d)}`, `a ${n(r)} ${n(r)} 0 0 1 ${n(arc)} ${n(arc)}`, `c ${n(d)} ${n(c)} ${n(d)} ${n(bc)} ${n(d)} ${n(abc)}`,
+      `L ${n(ox + w)} ${n(oy + h - p)}`,
+      `c 0 ${n(a)} 0 ${n(ab)} ${n(-d)} ${n(abc)}`, `a ${n(r)} ${n(r)} 0 0 1 ${n(-arc)} ${n(arc)}`, `c ${n(-c)} ${n(d)} ${n(-bc)} ${n(d)} ${n(-abc)} ${n(d)}`,
+      `L ${n(ox + p)} ${n(oy + h)}`,
+      `c ${n(-a)} 0 ${n(-ab)} 0 ${n(-abc)} ${n(-d)}`, `a ${n(r)} ${n(r)} 0 0 1 ${n(-arc)} ${n(-arc)}`, `c ${n(-d)} ${n(-c)} ${n(-d)} ${n(-bc)} ${n(-d)} ${n(-abc)}`,
+      `L ${n(ox)} ${n(oy + p)}`,
+      `c 0 ${n(-a)} 0 ${n(-ab)} ${n(d)} ${n(-abc)}`, `a ${n(r)} ${n(r)} 0 0 1 ${n(arc)} ${n(-arc)}`, `c ${n(c)} ${n(-d)} ${n(bc)} ${n(-d)} ${n(abc)} ${n(-d)}`,
+      'Z',
+    ].join(' ');
+  }
+  /** (2.99.84) A pill as Spotlight's field draws one: each end half a superellipse (|x/a|⁴ + |y/b|⁴ = 1) reaching in two
+   *  thirds of the height, so the ends ease into the straight edges with no jump in curvature where a stadium's half-circles
+   *  meet them. Drawn `ox, oy` in for a ring's inner edge. */
+  function superPillPath(w, h, ox = 0, oy = 0) {
+    if (!(w > 0) || !(h > 0)) return '';
+    const b = h / 2, a = Math.min(h * 0.66, w / 2), N = 24;
+    const n = (v) => (Math.round(v * 1000) / 1000).toString();
+    const cy = oy + b, left = ox + a, right = ox + w - a;
+    const pt = (cx, t) => { const c = Math.cos(t), sn = Math.sin(t); return `${n(cx + a * Math.sign(c) * Math.abs(c) ** 0.5)} ${n(cy + b * Math.sign(sn) * Math.abs(sn) ** 0.5)}`; };
+    const out = [`M ${n(left)} ${n(oy)}`, `L ${n(right)} ${n(oy)}`];
+    for (let i = 1; i <= N; i++) out.push(`L ${pt(right, -Math.PI / 2 + (Math.PI * i) / N)}`);
+    out.push(`L ${n(left)} ${n(oy + h)}`);
+    for (let i = 1; i <= N; i++) out.push(`L ${pt(left, Math.PI / 2 + (Math.PI * i) / N)}`);
+    out.push('Z');
+    return out.join(' ');
+  }
+  let squircleWatch = null;
+  /** Fit an element's clip (and its ring's, where it has one) to its size now — at once, where a layout change must not
+   *  wait a frame for the watcher. */
+  function squircleFit(el) {
+    const o = el._bcvSqOpt || {};
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const key = `${w}x${h}x${r}`;
+    if (el._bcvSq === key) return;
+    el._bcvSq = key;
+    const d = o.pill ? superPillPath(w, h) : squirclePath(w, h, r);
+    el.style.clipPath = d ? `path('${d}')` : '';
+    el.classList.toggle('bcv-squircle', !!d);
+    // (a ring a pixel wide along the edge — the rim a border draws, which the clip would cut at the corners — as a picture
+    //  for the background (--bcv-sq-ring): a background stays with the element's box while its content scrolls)
+    if (o.ring) {
+      const inner = o.pill ? superPillPath(w - 2, h - 2, 1, 1) : squirclePath(w - 2, h - 2, Math.max(0, r - 1), 0.6, 1, 1);
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='.42' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.1'/><stop offset='.22' stop-color='#fff' stop-opacity='.03'/><stop offset='.48' stop-color='#fff' stop-opacity='.008'/><stop offset='.74' stop-color='#fff' stop-opacity='.015'/><stop offset='1' stop-color='#fff' stop-opacity='.06'/></linearGradient></defs><path fill='url(#g)' fill-rule='evenodd' d='${d} ${inner}'/></svg>`;
+      el.style.setProperty('--bcv-sq-ring', d ? `url("data:image/svg+xml,${encodeURIComponent(svg)}")` : 'none');
+    }
+  }
+  /** Draw an element through Apple's continuous corners, kept to its size; `pill`: Spotlight's superellipse pill instead;
+   *  `ring`: its edge drawn again along the clip (class bcv-sqring). */
+  function squircle(el, { pill = false, ring = false } = {}) {
+    if (!el || typeof ResizeObserver === 'undefined') return el;
+    el._bcvSqOpt = { pill, ring };
+    el._bcvSq = '';
+    if (ring) el.classList.add('bcv-sqring');
+    if (!squircleWatch) squircleWatch = new ResizeObserver((entries) => { for (const e of entries) squircleFit(e.target); });
+    squircleWatch.observe(el);
+    return el;
+  }
+
+  /** (2.99.86) Every rounded rectangle of the app with Apple's continuous corners. Where the browser draws corner shapes
+   *  itself (CSS corner-shape) a class asks for them, and borders, shadows and focus rings follow the corner; elsewhere
+   *  (Safari) the element is drawn through a squircle clip (squircle above) — save where a clip would cut what shows
+   *  outside it: a deep shadow (a popup, a menu), a fixed or sticky surface, or a clip of its own. Circles stay circles;
+   *  a pill's ends become halves of a superellipse. Watched as the app draws: each element looked at once. */
+  const CORNERS = (() => { try { return CSS.supports('corner-shape', 'superellipse(1.5)'); } catch { return false; } })();
+  const seenSq = new WeakSet();
+  let sqQueue = [], sqTimer = 0, sqWatch = null;
+  // (2.99.90) not the tools in the bar either: each widget's panel grows out of its pin, inside the bar's capsule — a clip on
+  // the capsule (Safari's way) cut the panel off, and the pins looked as if they did not open
+  const SQ_SKIP = 'svg, svg *, img, video, canvas, iframe, math, math *, .bcv-prose *, .bcv-squircle, .bcv-nosq, .bcv-nosq *, #bcv-tray, #bcv-tray *';
+  function squircleOne(el) {
+    if (seenSq.has(el) || !el.isConnected) return;
+    if (el.matches(SQ_SKIP)) { seenSq.add(el); return; }
+    const w = el.offsetWidth, hh = el.offsetHeight;
+    if (!w || !hh) return; // (not laid out yet: looked at again when it next changes)
+    seenSq.add(el);
+    const cs = getComputedStyle(el);
+    if (cs.display === 'inline') return;
+    const r = parseFloat(cs.borderTopLeftRadius) || 0;
+    if (r < 4) return;
+    // (a corner rounded on one side only — a group's first row, a tab — keeps its own shape)
+    if (cs.borderTopRightRadius !== cs.borderTopLeftRadius || cs.borderBottomLeftRadius !== cs.borderTopLeftRadius || cs.borderBottomRightRadius !== cs.borderTopLeftRadius) return;
+    const round = Math.min(w, hh) / 2;
+    if (Math.abs(w - hh) <= 1 && r >= round - 0.5) return; // (a circle stays a circle)
+    if (CORNERS) { el.classList.add('bcv-sqc'); return; } // (the element's own radius kept: what lays itself out by it still can)
+    if (cs.clipPath && cs.clipPath !== 'none') return;
+    if (cs.position === 'fixed' || cs.position === 'sticky') return;
+    const deep = /(\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px/g;
+    let m, shadow = 0;
+    const outer = cs.boxShadow.split(/,(?![^(]*\))/).filter((s) => !/inset/.test(s)).join(',');
+    while ((m = deep.exec(outer))) shadow = Math.max(shadow, parseFloat(m[3]) + Math.abs(parseFloat(m[2])));
+    if (shadow > 6) return;
+    squircle(el, { pill: r >= hh / 2 - 0.5 && w > hh });
+  }
+  // (looked at a little at a time, when the page is idle — never a long run of style reads in the middle of a motion)
+  let sqPending = [];
+  const sqIdle = self.requestIdleCallback ? (f) => self.requestIdleCallback(f, { timeout: 600 }) : (f) => setTimeout(() => f({ timeRemaining: () => 6, didTimeout: false }), 80);
+  function squircleSweep(deadline) {
+    sqTimer = 0;
+    // (nothing looked at while something moves: a style read mid-transition can hold up its frames)
+    if (document.getAnimations?.().some((a) => a.playState === 'running')) { sqTimer = setTimeout(() => { sqTimer = sqIdle(squircleSweep); }, 300); return; }
+    for (const root of sqQueue.splice(0)) {
+      if (!root.isConnected) continue;
+      sqPending.push(root, ...root.querySelectorAll('[class]'));
+    }
+    let i = 0;
+    while (i < sqPending.length && (deadline.timeRemaining() > 2 || (deadline.didTimeout && i < 40))) squircleOne(sqPending[i++]);
+    sqPending = sqPending.slice(i);
+    if (sqPending.length) sqTimer = sqIdle(squircleSweep);
+  }
+  const squircleSoon = (root) => {
+    sqQueue.push(root);
+    if (!sqTimer) sqTimer = sqIdle(squircleSweep);
+  };
+  /** Start watching: the app's root and what is drawn over it (sheets, menus, previews, the search afloat). */
+  function squircleAll() {
+    if (sqWatch || typeof MutationObserver === 'undefined') return;
+    document.documentElement.classList.toggle('bcv-sq-css', CORNERS);
+    sqWatch = new MutationObserver((records) => {
+      for (const rec of records) for (const n of rec.addedNodes) if (n.nodeType === 1 && (n.id?.startsWith('bcv') || String(n.className?.baseVal ?? n.className ?? '').includes('bcv'))) squircleSoon(n);
+    });
+    sqWatch.observe(document.body, { childList: true, subtree: true });
+    const app = document.getElementById('bcv-app');
+    if (app) squircleSoon(app);
   }
 
   const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
@@ -1267,6 +1519,43 @@
     return letter[0];
   }
   /** An item's letter, a small tag in the band's colour (an empty one keeps the column when there is none). */
+  /** (2.99.147) A course's campus tools folded a press away rather than listed at length: a More row (or, with `head`,
+   *  the group's own heading) with how many and a chevron, and under it the rows, drawn open or shut — opened, they
+   *  unfold (their height from nothing, on the house ease-out), and stay open for that course while the page lives,
+   *  in the sidebar and the course's own menu alike. Shut, they are out of the tab order. Returns [the row, the fold]. */
+  const moreOpen = new Set();
+  function moreFold(key, rows, { cls = '', color = null, head = null, open = false } = {}) {
+    if (open) moreOpen.add(key);
+    const isOpen = () => moreOpen.has(key);
+    const box = el(`bcv-more ${isOpen() ? 'is-open' : ''}`, [el('bcv-more__in', rows)]);
+    const chev = svg('M9 6l6 6-6 6', { size: 12, stroke: 'currentColor', width: 2.4 });
+    const btn = h('button', { type: 'button', class: `${cls} bcv-more__btn ${head ? 'bcv-more__btn--head' : ''} ${isOpen() ? 'is-open' : ''}`, 'aria-expanded': String(isOpen()), title: isOpen() ? 'Show fewer' : `Show ${rows.length} more` }, [
+      head ? null : h('span', { class: 'bcv-ctab__ic', style: color ? { color } : null }, svg('M5 12h.01M12 12h.01M19 12h.01', { size: 17, stroke: 'currentColor', width: 3 })),
+      h('span', { class: `bcv-ellip ${head ? 'bcv-rail__title' : ''}`, text: head || 'More' }),
+      h('span', { class: 'bcv-more__n', text: String(rows.length) }),
+      h('span', { class: 'bcv-more__chev' }, chev),
+    ]);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const now = !isOpen();
+      if (now) moreOpen.add(key); else moreOpen.delete(key);
+      // every copy of this course's fold on the page (the sidebar's and the course menu's) together
+      for (const [b2, x] of folds.get(key) || []) {
+        if (!b2.isConnected) continue;
+        b2.classList.toggle('is-open', now);
+        b2.setAttribute('aria-expanded', String(now));
+        b2.title = now ? 'Show fewer' : `Show ${rows.length} more`;
+        x.classList.toggle('is-open', now);
+      }
+    });
+    if (!folds.has(key)) folds.set(key, []);
+    const list = folds.get(key).filter(([b2]) => b2.isConnected);
+    list.push([btn, box]);
+    folds.set(key, list);
+    return [btn, box];
+  }
+  const folds = new Map();
+
   function bandChip(band, title = null) {
     return h('span', { class: `bcv-bandchip ${band ? `bcv-band--${band}` : 'is-empty'}`, text: band || '', title: band ? title : null, 'aria-hidden': band ? null : 'true' });
   }
@@ -1353,6 +1642,48 @@
     ]);
   }
   /** The X on a what-if assignment's row: it goes, and the grade with it (the row's own press is not a press on this). */
+  /** (2.99.142) A what-if score's field that keeps the caret in the person's hands. A change redraws the list —
+   *  the total, the rings, every row — and before, that redraw came under the very press (or Tab) that ended the
+   *  edit: the field it went to was replaced as it was being focused, and the caret went nowhere, so a second score
+   *  could not be typed without pressing its field again ("what-if doesn't even work"). Now the figure is taken at
+   *  once and the redraw waits for that press to finish (and for its click, which must not land on a row and open
+   *  it); then the field the caret went to is found again in the new list by its data-wf, and the caret put back
+   *  there, its figure selected. Tab and Shift-Tab go from score to score, not to the next row's link; Enter ends the
+   *  edit. `take(figure)` keeps it; `redraw(nextId)` draws the list again with the caret to go back into field
+   *  `nextId` (null: nowhere); `scope()` is what holds the fields. */
+  let pressing = false;
+  if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', () => { pressing = true; }, true);
+    for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { pressing = false; }, true);
+  }
+  function whatIfField(input, { take, redraw, scope = () => document }) {
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); return; }
+      if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+      const all = [...(scope() || document).querySelectorAll('.bcv-whatif__input')];
+      const next = all[all.indexOf(input) + (e.shiftKey ? -1 : 1)];
+      if (!next) return; // (past the last or the first: the page's own order)
+      e.preventDefault();
+      next.focus();
+    });
+    input.addEventListener('change', () => {
+      take(input.value.replace(/[^0-9.]/g, ''));
+      const go = () => setTimeout(() => {
+        const a = document.activeElement;
+        const next = a && a !== input && a.classList?.contains('bcv-whatif__input') ? a : null;
+        // (whatever was typed into that field before the redraw — a quick hand after a Tab — goes with it, the caret too)
+        const carry = next ? { v: next.value, s: next.selectionStart, e: next.selectionEnd } : null;
+        redraw(next ? next.dataset.wf ?? null : null);
+        if (!carry || next.dataset.wf == null) return;
+        const n = (scope() || document).querySelector(`.bcv-whatif__input[data-wf="${CSS.escape(next.dataset.wf)}"]`);
+        if (!n || n === next || n.value === carry.v) return;
+        n.value = carry.v;
+        try { n.setSelectionRange(carry.s, carry.e); } catch { /* the caret where it lands */ }
+      }, 0);
+      if (pressing) document.addEventListener('pointerup', go, { once: true, capture: true }); else go();
+    });
+  }
   const whatIfRemove = (name, onRemove) => h('button', {
     type: 'button', class: 'bcv-wfadd__rm', 'aria-label': `Remove ${name}`, title: 'Remove this what-if assignment',
     onclick: (e) => { e.preventDefault(); e.stopPropagation(); onRemove(); },
@@ -1479,11 +1810,11 @@
     const left = b.left + l, top = b.top + t, right = b.right - r, bottom = b.bottom - bt;
     return { left, top, right, bottom, width: right - left, height: bottom - top };
   }
-  const gentleEase = () => {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--bcv-spring-gentle').trim();
+  const gentleEase = (at = document.documentElement) => {
+    const v = getComputedStyle(at).getPropertyValue('--bcv-spring-gentle').trim();
     return v && (!/^linear\(/.test(v) || CSS.supports('animation-timing-function', v)) ? v : 'cubic-bezier(.32,.72,0,1)';
   };
-  const gentleMs = () => { const v = getComputedStyle(document.documentElement).getPropertyValue('--bcv-t-gentle').trim(), n = parseFloat(v); return Number.isFinite(n) ? (/ms$/.test(v) ? n : n * 1000) : 460; }; // (motion.js writes ms, the stylesheet's fallback s)
+  const gentleMs = (at = document.documentElement) => { const v = getComputedStyle(at).getPropertyValue('--bcv-t-gentle').trim(), n = parseFloat(v); return Number.isFinite(n) ? (/ms$/.test(v) ? n : n * 1000) : 460; }; // (motion.js writes ms, the stylesheet's fallback s)
   /** The motion of a box (`sheet`, position: fixed, in the overlay `ov`) that opens out of `card`. `geometry()` says
    *  where it goes ({ x, y, w, h }). Call with the sheet already in the overlay, before the overlay is in the page. */
   function cardBox({ ov, sheet, card, geometry, cardRadius = null }) {
@@ -1574,22 +1905,7 @@
       const at = kids.map((k) => k.getBoundingClientRect());
       const now = geometry();
       if (before && Math.abs(now.x - before.x) < 1 && Math.abs(now.y - before.y) < 1 && Math.abs(now.w - before.w) < 1 && Math.abs(now.h - before.h) < 1) return;
-      // (2.99.20) the page round the box goes with it: the dim by its scale and place, which glide; the blur's clear hole
-      // (never animated: Safari drops a blur whose mask moves) by a new blur layer, its hole where the box lands, faded in
-      // over the old one fading out — opacity alone, as the box glides. Before, both jumped to the new size at once.
-      const hole = (o) => ['--bcv-mx', '--bcv-my', '--bcv-mr'].map((k) => o.style.getPropertyValue(k));
-      const holeWas = hole(ov);
-      layout({ keepDim: true });
-      const blurWas = [...ov.querySelectorAll(':scope > .bcv-card-blur')].pop();
-      if (blurWas && !reducedMotion() && !document.documentElement.classList.contains('bcv-noblur') && holeWas.join() !== hole(ov).join()) {
-        ['--bcv-mx', '--bcv-my', '--bcv-mr'].forEach((k, i) => blurWas.style.setProperty(k, holeWas[i])); // (the old layer keeps the old hole)
-        const blurNow = el('bcv-card-blur', null, { 'aria-hidden': 'true' });
-        blurWas.after(blurNow);
-        const ms = gentleMs();
-        blurNow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' }); // (no fill: once in, the stylesheet's own fold takes it out)
-        const out = blurWas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease', fill: 'forwards' });
-        out.finished.then(() => blurWas.remove(), () => blurWas.remove());
-      }
+      layout({ keepDim: true }); // (2.99.97: nothing round the box blurred, so no blur to carry to its new place)
       still([sheet, shadow], () => {
         sheet.style.clipPath = clipAs(was, BOX_R);
         shadowAs(was);
@@ -1599,7 +1915,7 @@
       shadowAs(null);
       aim(boxRect(), false);
       if (reducedMotion()) return;
-      const easing = gentleEase(), duration = gentleMs();
+      const easing = gentleEase(ov), duration = gentleMs(ov); // (the box's own spring: a counter's is the Mac's, app.css .bcv-sheet-ov--float)
       kids.forEach((k, i) => {
         const r = k.getBoundingClientRect(), dx = at[i].left - r.left, dy = at[i].top - r.top;
         if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) k.animate([{ translate: `${pxs(dx)} ${pxs(dy)}` }, { translate: '0px 0px' }], { duration, easing });
@@ -1628,13 +1944,122 @@
     return { start, open, relayout, fold, reopen, layout };
   }
 
+  /* (2.99.157) Safari's blur behind a popup, kept drawn — and the popup made solid where it cannot be. Safari often draws
+   * a popup's backdrop-filter as nothing at all — the page sharp through a faint tint — while the popup's entrance
+   * animation is held at its last frame (fill both: the menus' bcv-pop, the sheets' bcv-morph, a scrim's fade) or its
+   * blur was first drawn mid-animation, and keeps it so until something repaints it. So once a popup has come in: every
+   * held entrance on it and above it is handed to its plain style (commitStyles) and let go, and its blur is taken off
+   * for a frame and put back, which has Safari draw it afresh. Then the failsafe: a popup whose blur still reads as off,
+   * or that sits under something that cuts what it blurs (an ancestor's opacity, filter, mask, clip or blend), is drawn
+   * solid (.bcv-glass-solid: its own colour, opaque). A browser drawing no backdrop-filter at all has the whole look
+   * solid (html.bcv-noblur). Safari only (Chrome's own no-blur case is content/early.js's); a test can turn it on
+   * anywhere with localStorage bcv:glassguard = on. */
+  const glassGuard = (() => {
+    const POPS = '.bcv-sheet, .bcv-menu, .bcv-picker__list, .bcv-toast, .bcv-omni__panel, .bcv-pv--card, .bcv-pv--sheet, .bcv-ap-ed, .bcv-ap-ed-tip, .bcv-sheet-ov--pop, .bcv-evpop';
+    const CUT_PROPS = /^(opacity|filter|clipPath|clip-path|maskImage|mask|webkitMask|mixBlendMode)$/;
+    const html = document.documentElement;
+    let started = false;
+    const isSafari = () => { const ua = navigator.userAgent || ''; return /AppleWebKit/.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox)\//.test(ua); };
+    const wanted = () => { try { if (localStorage.getItem('bcv:glassguard') === 'on') return true; } catch { /* storage shut */ } return isSafari(); };
+    const blurOf = (cs) => cs.backdropFilter || cs.webkitBackdropFilter || cs.getPropertyValue('-webkit-backdrop-filter') || 'none';
+    const glassy = (el) => el instanceof Element && blurOf(getComputedStyle(el)) !== 'none';
+    const up = (el) => el.parentElement || (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
+    /** Entrances held at their last frame, let go: an entrance ends where the element's own style is, so letting it go
+     *  changes nothing seen — and where it would (a last frame that is not its own style), what it held is kept inline. */
+    function letGo(el) {
+      for (const a of el.getAnimations?.() || []) {
+        if (a.playState !== 'finished') continue;
+        const fill = a.effect?.getComputedTiming?.().fill || '';
+        if (!/forwards|both/.test(fill)) continue;
+        const props = [...new Set((a.effect?.getKeyframes?.() || []).flatMap((k) => Object.keys(k)).filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)))]
+          .map((k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
+        const held = getComputedStyle(el);
+        const was = props.map((k) => [k, held.getPropertyValue(k)]);
+        try { a.cancel(); } catch { continue; }
+        const now = getComputedStyle(el);
+        for (const [k, v] of was) if (now.getPropertyValue(k) !== v) el.style.setProperty(k, v);
+      }
+    }
+    /** What above the popup cuts the page out of its blur (the first such ancestor's reason), or null. */
+    function cut(el) {
+      for (let a = up(el); a && a !== document.body && a !== html; a = up(a)) {
+        const t = getComputedStyle(a);
+        if (parseFloat(t.opacity) < 1) return `opacity ${t.opacity}`;
+        if (t.filter !== 'none') return 'filter';
+        if (t.clipPath !== 'none') return 'clip-path';
+        if ((t.maskImage || t.webkitMaskImage || 'none') !== 'none') return 'mask';
+        if (t.mixBlendMode !== 'normal') return 'blend';
+        if ((a.getAnimations?.() || []).some((x) => x.playState === 'running' && (x.effect?.getKeyframes?.() || []).some((k) => Object.keys(k).some((p) => CUT_PROPS.test(p))))) return null; // (still coming in: asked again once it has)
+      }
+      return null;
+    }
+    /** The failsafe: drawn solid, in its own colour made opaque (the card's where it has none of its own). */
+    function solid(el, why) {
+      if (el.classList.contains('bcv-glass-solid')) return;
+      const bg = getComputedStyle(el).backgroundColor;
+      const m = /rgba?\(([^)]+)\)/.exec(bg || '');
+      const parts = m ? m[1].split(/[\s,/]+/).filter(Boolean).map(Number) : null;
+      if (parts && parts.length >= 3 && (parts.length < 4 || parts[3] > 0.05)) el.style.setProperty('--bcv-glass-solid', `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})`);
+      el.classList.add('bcv-glass-solid');
+      el.dataset.bcvSolid = why;
+    }
+    /** One popup, once it has come in: its held entrances (and those above it) let go, its blur redrawn, and the
+     *  failsafe asked. */
+    async function check(el) {
+      if (!el?.isConnected || html.classList.contains('bcv-noblur') || el.dataset.bcvGlass) return;
+      el.dataset.bcvGlass = '1';
+      const running = [el, ...(() => { const out = []; for (let a = up(el); a && a !== document.body; a = up(a)) out.push(a); return out; })()]
+        .flatMap((x) => x.getAnimations?.() || []).filter((a) => a.playState === 'running');
+      if (running.length) await Promise.race([Promise.allSettled(running.map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]);
+      if (!el.isConnected) return;
+      for (let a = el; a && a !== document.body; a = up(a)) letGo(a);
+      // Safari draws no blur behind a scroller (overflow auto or scroll): one with nothing to scroll is let show all of
+      // itself, and one that does scroll goes solid below
+      let scrolls = null;
+      if (isSafari()) {
+        const o = getComputedStyle(el);
+        if (/auto|scroll/.test(`${o.overflowX} ${o.overflowY}`)) {
+          if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) el.style.overflow = 'visible';
+          else scrolls = 'scrolls (Safari draws no blur behind a scroller)';
+        }
+      }
+      // the blur off for a frame and on again: Safari draws it afresh
+      el.style.setProperty('-webkit-backdrop-filter', 'none');
+      void el.offsetHeight;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      el.style.removeProperty('-webkit-backdrop-filter');
+      if (!el.isConnected) return;
+      const cs = getComputedStyle(el);
+      const why = blurOf(cs) === 'none' ? 'no blur drawn' : scrolls || cut(el);
+      if (why) solid(el, why);
+      el.dataset.bcvGlass = why ? 'solid' : 'ok'; // (seen through: what the test waits on)
+    }
+    function scan(node) {
+      if (!(node instanceof Element)) return;
+      const found = node.matches(POPS) ? [node] : [];
+      found.push(...node.querySelectorAll(POPS));
+      for (const el of found) if (glassy(el)) check(el); // (a popup solid by design — none of its own blur — is left as it is)
+    }
+    function start() {
+      if (started || !wanted()) return;
+      started = true;
+      // a browser that draws no backdrop-filter at all: the whole look solid
+      try { if (!CSS.supports('backdrop-filter', 'blur(1px)') && !CSS.supports('-webkit-backdrop-filter', 'blur(1px)')) { html.classList.add('bcv-noblur'); return; } } catch { /* asked no further */ }
+      new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) scan(n); }).observe(document.body, { childList: true, subtree: true });
+      scan(document.body);
+    }
+    return { start, check, cut, isSafari };
+  })();
+
   BCV.ui = {
-    groupPicker, groupAttrs, BANDS, gradeBand, bandChip, bandSlider, whatIfAdder, whatIfRemove,
+    groupPicker, groupAttrs, BANDS, gradeBand, bandChip, moreFold, bandSlider, whatIfAdder, whatIfRemove, whatIfField,
     svg, star, chev, el, text, tile, dot, card, row, label, h2, groupHead, badge, statusBadge, seg, segSlide, search, switchEl, btn, iconbtn, pill, placeDot, haptic,
+    squircle, squirclePath, squircleFit, superPillPath, squircleAll,
     empty, emptyCard, loading, errorBox, hint, avatar, toast, menu, closeMenus, picker, colorMenu, COURSE_COLORS, fmtDay, datePop, dateField, promptSheet, askSheet,
     DAY, startOfDay, addDays, sameDay, dayDiff, startOfWeek, parse, MONTHS, MONTHS_LONG, DAYS, DAYS_LONG,
     fmtTime, fmtHour, fmtShort, fmtLong, fmtDateComma, fmtAt, fmtAtUpper, fmtBy, dayTitle, dayNamed, fmtDow, fmtRecent, whenShort, plural,
     hexToRgb, rgba, palette, quiet, FALLBACK_COLORS, initials, enter, still, isStill, roll, morphFrom, reducedMotion, flipList, drawCheck, collapsible, dpr, onDprChange, dismiss, recall,
-    afterMotion, onGone, watchLayout, anchor, keepOnScreen, boundsOf, hoverOpens, hoverCool, hoverHold, cardBox,
+    afterMotion, onGone, watchLayout, anchor, keepOnScreen, boundsOf, hoverOpens, hoverCool, hoverHold, cardBox, commentBody,
+    glassGuard,
   };
 })();

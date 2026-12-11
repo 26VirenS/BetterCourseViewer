@@ -79,13 +79,31 @@
     }
     for (const [id, p] of Object.entries(BCV.plan?.all() || {})) {
       const a = Date.parse(p.at);
-      if (!a || a < from.getTime() || a > to.getTime()) continue;
+      if (!a || a > to.getTime() || (a < from.getTime() && !p.repeat)) continue; // (a repeating one, begun before, still runs)
+      // (2.99.114) a group is one event, the group's first plan's: the work of each of them in it
+      if (p.group && p.group !== id && BCV.plan.get(p.group)) continue;
+      const group = p.group ? BCV.plan.groupOf(id).map((k) => BCV.plan.get(k)).filter(Boolean) : null;
+      // (2.99.113) a plan as the student set it in Edit: its own name, a whole day, a repeat, an alert, their notes
+      const day = new Date(a);
       out.push({
         uid: `plan-${String(id).replace(/[^A-Za-z0-9_.-]/g, '-')}@simplcourses.com`,
-        title: `Work on ${p.title}`,
-        start: a, end: a + (p.mins || 60) * MIN,
+        title: p.name || `Work on ${group && group.length > 1 ? group.map((g) => g.title).join(' + ') : p.title}`,
+        ...(p.allDay ? { allDay: true, day: `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`, days: 1 } : { start: a, end: a + (p.mins || 60) * MIN }),
         url: abs(p.url),
-        description: [[p.course, `${BCV.plan.lenWord(p.mins || 60)} set aside`].filter(Boolean).join(' · '), p.due ? `Due ${when(Date.parse(p.due))}` : '', abs(p.url), 'Planned in Simpl'].filter(Boolean).join('\n'),
+        rrule: (() => {
+          const base = { day: 'FREQ=DAILY', week: 'FREQ=WEEKLY', '2week': 'FREQ=WEEKLY;INTERVAL=2', month: 'FREQ=MONTHLY' }[p.repeat] || '';
+          // (2.99.158) End Repeat: its last day — a whole day's as a date, a timed one's as the end of that day in UTC
+          const m = base && /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.until || '');
+          if (!m) return base;
+          if (p.allDay) return `${base};UNTIL=${m[1]}${m[2]}${m[3]}`;
+          const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
+          const z = (n) => String(n).padStart(2, '0');
+          return `${base};UNTIL=${end.getUTCFullYear()}${z(end.getUTCMonth() + 1)}${z(end.getUTCDate())}T${z(end.getUTCHours())}${z(end.getUTCMinutes())}${z(end.getUTCSeconds())}Z`;
+        })(),
+        alarm: Number.isFinite(p.alert) ? p.alert : null,
+        description: group && group.length > 1
+          ? [p.notes || '', ...group.map((g) => [g.title, g.course, g.due ? `due ${when(Date.parse(g.due))}` : ''].filter(Boolean).join(' · ')), p.allDay ? '' : `${BCV.plan.lenWord(p.mins || 60)} set aside`, 'Planned in Simpl'].filter(Boolean).join('\n')
+          : [p.notes || '', [p.course, p.allDay ? '' : `${BCV.plan.lenWord(p.mins || 60)} set aside`].filter(Boolean).join(' · '), p.due ? `Due ${when(Date.parse(p.due))}` : '', abs(p.url), 'Planned in Simpl'].filter(Boolean).join('\n'),
       });
     }
     out.sort((x, y) => (x.start ?? Date.parse(x.day)) - (y.start ?? Date.parse(y.day)) || x.uid.localeCompare(y.uid));
@@ -119,6 +137,21 @@
   async function turnOff() { return told(await ask('off')); }
   const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
+  // (2.99.124) The calendar accounts signed in to in Sync (lib/calaccounts.js), read and written by the background: what
+  // Simpl's own calendar holds handed over when one of them writes it there (only this page can read Canvas). `id`: that
+  // account alone; `stale`: only those not read in that long. Never in the apps: they sign in to calendars themselves.
+  const ACCOUNTS_EVERY = 15 * MIN;
+  async function syncAccounts({ id = null, stale = 0 } = {}) {
+    if (self.BCVBridge?.native) return null;
+    let accts = [];
+    try { accts = (await api.storage.local.get('cal:accounts'))['cal:accounts'] || []; } catch { return null; }
+    const due = accts.filter((a) => !a.signedOut && (!id || a.id === id) && (!stale || !a.synced || Date.now() - a.synced >= stale));
+    if (!due.length) return null;
+    let list = null;
+    if (due.some((a) => a.push !== false)) { try { list = await events(); } catch { list = null; } } // (Canvas did not answer: read, not written)
+    return Promise.resolve(api.runtime.sendMessage({ type: 'calAcct', op: 'sync', id, stale, events: list })).catch(() => null);
+  }
+
   // ---- kept up to date while a page is open ---------------------------------------------------------------------
   let planTimer = null;
   function start() {
@@ -127,8 +160,11 @@
     setTimeout(() => { BCV.plan?.retireSending?.().catch(() => {}); publish().catch(() => {}); }, FIRST);
     setInterval(() => { if (document.visibilityState === 'visible') publish().catch(() => {}); }, EVERY);
     BCV.plan?.onChange?.(() => { dirty = true; clearTimeout(planTimer); planTimer = setTimeout(() => publish().catch(() => {}), AFTER_PLAN); });
+    // (2.99.124) the accounts: soon after a page opens, then every fifteen minutes (another tab open does it once between them)
+    setTimeout(() => syncAccounts({ stale: ACCOUNTS_EVERY - MIN }).catch(() => {}), FIRST + 4000);
+    setInterval(() => { if (document.visibilityState === 'visible') syncAccounts({ stale: ACCOUNTS_EVERY - MIN }).catch(() => {}); }, ACCOUNTS_EVERY);
   }
 
-  BCV.feed = { state, publish, turnOn, turnOff, onChange, links, events, start };
+  BCV.feed = { state, publish, turnOn, turnOff, onChange, links, events, start, syncAccounts };
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
 })();

@@ -9,6 +9,7 @@
 (function () {
   const P = {
     sparkle: 'M12 3l1.9 4.1L18 9l-4.1 1.9L12 15l-1.9-4.1L6 9l4.1-1.9z',
+    phone: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
     layers: 'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
     toggle: 'M3 12a5 5 0 015-5h8a5 5 0 010 10H8a5 5 0 01-5-5zM16 9.5v5',
     check: 'M20 6L9 17l-5-5',
@@ -23,8 +24,481 @@
     clock: 'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2',
     tool: 'M14.5 3.5a5 5 0 0 0-6 6l-5 5V20h4l5-5a5 5 0 0 0 6-6l-3 3-3-3z',
     pin: 'M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6',
+    cal: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
+    lock: 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',
+    slider: 'M4 8h16M4 16h16M9 5v6M15 13v6',
+    expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.165', date: '2026-12-10', notes: [
+      { kind: 'fixed', title: 'Every Grade Group', body: 'Grades lists every assignment group, graded or not.', icon: P.list },
+    ] },
+    { version: '2.99.164', date: '2026-12-10', notes: [
+      { kind: 'improved', title: 'No Training Courses', body: 'Select all leaves out courses with “training” in the name.', icon: P.list },
+    ] },
+    { version: '2.99.163', date: '2026-12-09', notes: [
+      { kind: 'fixed', title: 'Solid Previews', body: 'Previews in Safari no longer show the page through.', icon: P.check },
+    ] },
+    { version: '2.99.162', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Cleaner Course Bar', body: 'Grades’ course bar shows names and scores, no rings.', icon: P.list },
+    ] },
+    { version: '2.99.161', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Search, Simpler', body: 'Search shows your courses alone; Wikipedia is gone.', icon: P.list },
+    ] },
+    { version: '2.99.160', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Sidebar Rail', body: 'Your courses show as colour dots when the sidebar folds.', icon: P.expand },
+      { kind: 'fixed', title: 'Clearer Popups', body: 'Popups in Safari no longer show the page through them.', icon: P.check },
+    ] },
+    { version: '2.99.159', date: '2026-12-09', notes: [
+      { kind: 'improved', title: 'Inbox, Like the App', body: 'Mailboxes up top; the conversation fills the right side.', icon: P.layers },
+      { kind: 'new', title: 'End Repeat', body: 'A repeating plan can stop on a day you pick.', icon: P.clock },
+      { kind: 'new', title: 'Toolbar Menu', body: 'Quick settings and updates from the Simpl button.', icon: P.toggle },
+      { kind: 'fixed', title: 'Letters Match Canvas', body: 'A course’s letter follows Canvas’s own scale.', icon: P.check },
+      { kind: 'improved', title: 'No Page Headers', body: 'The top bar names each page; more room for what’s on it.', icon: P.layers },
+    ] },
+    { version: '2.99.158', date: '2026-12-09', notes: [
+      { kind: 'new', title: 'Sidebar Rail', body: 'Collapse the sidebar to icons; point at it to open it.', icon: P.expand },
+      { kind: 'improved', title: 'Grades, All in View', body: 'Each course’s grades show right under the course bar.', icon: P.layers },
+      { kind: 'new', title: 'Grading Scales', body: 'Your course’s own scale is used; set the cutoffs yourself.', icon: P.slider },
+      { kind: 'improved', title: 'On/Off Switch', body: 'Power to turn on; a timer ring for how long it is off.', icon: P.toggle },
+    ] },
+    { version: '2.99.157', date: '2026-12-08', notes: [
+      { kind: 'improved', title: 'Grades, Simpler', body: 'Your courses sit in one bar; pick one to see it all.', icon: P.layers },
+    ] },
+    { version: '2.99.156', date: '2026-12-08', notes: [
+      { kind: 'fixed', title: 'Quiz Answers Fixed', body: 'Feedback shows equations and number answers as Canvas does.', icon: P.check },
+    ] },
+    { version: '2.99.155', date: '2026-12-07', notes: [
+      { kind: 'fixed', title: 'No-Going-Back Quizzes', body: 'Quizzes and surveys that lock each question now open.', icon: P.check },
+    ] },
+    { version: '2.99.154', date: '2026-12-05', notes: [
+      { kind: 'fixed', title: 'What-If Like Canvas', body: 'What-If works out your grade exactly as Canvas does.', icon: P.check },
+    ] },
+    { version: '2.99.153', date: '2026-11-22', notes: [
+      { kind: 'fixed', title: 'Math in Quiz Answers', body: 'Answers that are equations or numbers show as they should.', icon: P.check },
+    ] },
+    { version: '2.99.152', date: '2026-11-22', notes: [
+      { kind: 'new', title: 'Retakes in Targets', body: 'Count standards you can retake toward your target grade.', icon: P.steps },
+      { kind: 'new', title: 'Full-Screen Files', body: 'View any file full screen, then Esc to come back.', icon: P.expand },
+      { kind: 'fixed', title: 'Tools Open Right', body: 'Open Tool goes to the exact reading or activity.', icon: P.tool },
+    ] },
+    { version: '2.99.151', date: '2026-11-17', notes: [
+      { kind: 'new', title: 'Standards-Based Grades', body: 'See your level on each standard, and what each exam gave.', icon: P.steps },
+    ] },
+    { version: '2.99.150', date: '2026-11-16', notes: [
+      { kind: 'improved', title: 'A Tour to Read', body: 'Read each step, then Next or Back. Skip it any time.', icon: P.steps },
+      { kind: 'fixed', title: 'Color Picker Fits', body: 'A course’s color picker stays on screen.', icon: P.check },
+    ] },
+    { version: '2.99.149', date: '2026-11-16', notes: [
+      { kind: 'fixed', title: 'Fill-in Blanks Work', body: 'Type into each blank right where the sentence has it.', icon: P.pen },
+      { kind: 'fixed', title: 'Exact Quiz Points', body: 'Quarter points show as 0.25, the way Canvas has them.', icon: P.check },
+    ] },
+    { version: '2.99.148', date: '2026-11-15', notes: [
+      { kind: 'improved', title: 'Simpler Switch', body: 'Green is a tick alone; the pill says just how long.', icon: P.toggle },
+    ] },
+    { version: '2.99.147', date: '2026-11-15', notes: [
+      { kind: 'improved', title: 'Easier On/Off Switch', body: 'Opens sideways; − and + set how long Simpl stays off.', icon: P.toggle },
+      { kind: 'improved', title: 'Tidier Course Menu', body: 'Campus tools fold under More until you need them.', icon: P.list },
+      { kind: 'improved', title: 'Report a Bug Is Back', body: 'In the top bar again, beside the power button.', icon: P.check },
+      { kind: 'fixed', title: 'Timer Lined Up', body: 'The focus timer sits level with your other tools.', icon: P.clock },
+    ] },
+    { version: '2.99.146', date: '2026-11-15', notes: [
+      { kind: 'improved', title: 'Out of Beta', body: 'Everything from the recent betas, now for everyone.', icon: P.check },
+    ] },
+    { version: '2.99.145', date: '2026-11-15', notes: [
+      { kind: 'improved', title: 'Redesigned Grades Page', body: 'Your total and letter up top; groups in two columns.', icon: P.layers },
+      { kind: 'fixed', title: 'Steadier What-If', body: 'What-If starts from your real total, not a jump.', icon: P.check },
+      { kind: 'new', title: 'Class Range Marks', body: 'A mark shows where each score sits in the class.', icon: P.steps },
+    ] },
+    { version: '2.99.144', date: '2026-11-15', notes: [
+      { kind: 'improved', title: 'Clearer Grade Cards', body: 'Your total in one card; every group listed once.', icon: P.layers },
+    ] },
+    { version: '2.99.143', date: '2026-11-14', notes: [
+      { kind: 'improved', title: 'Wider Course Grades', body: 'Categories side by side on a wide window, as on the Mac.', icon: P.layers },
+    ] },
+    { version: '2.99.142', date: '2026-11-14', notes: [
+      { kind: 'fixed', title: 'What-If Scores', body: 'Type a score, then Tab or click to the next: it sticks.', icon: P.check },
+    ] },
+    { version: '2.99.141', date: '2026-11-13', notes: [
+      { kind: 'new', title: 'Allow on Every Site', body: 'A tool’s first opening shows how to allow Simpl everywhere.', icon: P.pin },
+    ] },
+    { version: '2.99.140', date: '2026-11-10', notes: [
+      { kind: 'new', title: 'Your Grading Scale', body: 'Slide letter cutoffs on a bar, or remove letters.', icon: P.slider },
+    ] },
+    { version: '2.99.139', date: '2026-11-05', notes: [
+      { kind: 'fixed', title: 'Links in Comments', body: 'Linked words in a teacher’s comment now open the link.', icon: P.check },
+    ] },
+    { version: '2.99.138', date: '2026-11-03', notes: [
+      { kind: 'new', title: 'More Details', body: 'Extra assignment info sits in a panel under the due date.', icon: P.layers },
+    ] },
+    { version: '2.99.137', date: '2026-11-02', notes: [
+      { kind: 'fixed', title: 'Hand In Grows in Place', body: 'It opens from its button; the due date slides down.', icon: P.clip },
+    ] },
+    { version: '2.99.136', date: '2026-11-01', notes: [
+      { kind: 'improved', title: 'Due Date Stays in View', body: 'Handing in no longer covers the title or due date.', icon: P.clip },
+      { kind: 'improved', title: 'Never a Dead End', body: 'Errors offer Try Again and Open in Canvas.', icon: P.arrows },
+      { kind: 'improved', title: 'Search Stays Put', body: 'The search box sits in the top bar on every screen.', icon: P.pin },
+      { kind: 'improved', title: 'One Way to Write Time', body: 'Every time reads like 11:59 PM, in your own clock.', icon: P.clock },
+    ] },
+    { version: '2.99.135', date: '2026-11-01', notes: [
+      { kind: 'new', title: 'Send From Your Phone', body: 'Photos and files from your phone land in your hand-in.', icon: P.phone },
+      { kind: 'fixed', title: 'Grades Match Canvas', body: 'Dropped scores and weighted totals add up as Canvas does.', icon: P.check },
+    ] },
+    { version: '2.99.134', date: '2026-11-01', notes: [
+      { kind: 'fixed', title: 'No False Warning', body: 'Simpl no longer says Safari is running an old copy.', icon: P.check },
+    ] },
+    { version: '2.99.133', date: '2026-11-01', notes: [
+      { kind: 'improved', title: 'Any Version, Any Time', body: 'Developer: roll the Mac app back to any version.', icon: P.check },
+    ] },
+    { version: '2.99.132', date: '2026-10-30', notes: [
+      { kind: 'improved', title: 'Two Dashboard Views', body: 'The List or Recent activity: the course cards are gone.', icon: P.list },
+      { kind: 'new', title: 'This Way to the Look', body: 'After setup, an arrow points to the Appearance bar.', icon: P.sparkle },
+    ] },
+    { version: '2.99.131', date: '2026-10-30', notes: [
+      { kind: 'fixed', title: 'Steadier Sheets', body: 'On a phone, a gentle pull no longer closes a sheet.', icon: P.check },
+    ] },
+    { version: '2.99.130', date: '2026-10-30', notes: [
+      { kind: 'new', title: 'A Better Tour', body: 'A short, hands-on tour of what Simpl can do.', icon: P.sparkle },
+      { kind: 'improved', title: 'Unplan in the Month', body: 'Drag a plan in the month back onto To Do to unplan it.', icon: P.cal },
+    ] },
+    { version: '2.99.129', date: '2026-10-29', notes: [
+      { kind: 'improved', title: "This Week's Betas", body: 'Everything from the betas since 2.99.104, for everyone.', icon: P.sparkle },
+    ] },
+    { version: '2.99.128', date: '2026-10-29', notes: [
+      { kind: 'improved', title: 'Quiet Colour', body: 'Silent mode keeps colour where it means something.', icon: P.eye },
+    ] },
+    { version: '2.99.127', date: '2026-10-29', notes: [
+      { kind: 'improved', title: 'Silent Everywhere', body: 'Silent mode stays on across the app, in black and white.', icon: P.eye },
+    ] },
+    { version: '2.99.126', date: '2026-10-28', notes: [
+      { kind: 'new', title: 'Strike It Out', body: 'In Silent mode, press a task to strike it out.', icon: P.check },
+      { kind: 'improved', title: 'A Quiet Sidebar', body: 'Silent mode turns the sidebar black and words only.', icon: P.eye },
+    ] },
+    { version: '2.99.125', date: '2026-10-28', notes: [
+      { kind: 'new', title: 'Silent Mode', body: 'A black, quiet Dashboard: only what comes next.', icon: P.eye },
+    ] },
+    { version: '2.99.124', date: '2026-10-28', notes: [
+      { kind: 'new', title: 'Calendar Accounts', body: 'Sign in to iCloud Calendar right from Sync.', icon: P.cal },
+    ] },
+    { version: '2.99.123', date: '2026-10-28', notes: [
+      { kind: 'improved', title: 'Simulate an Update', body: 'Developer tools replay an update from any older version.', icon: P.arrows },
+    ] },
+    { version: '2.99.122', date: '2026-10-27', notes: [
+      { kind: 'fixed', title: 'Course Colours Show', body: 'Course names keep their colours over a sidebar photo.', icon: P.check },
+      { kind: 'fixed', title: 'Plan Menus on Top', body: "The Repeat and Alert menus open over a plan's editor.", icon: P.check },
+    ] },
+    { version: '2.99.121', date: '2026-10-27', notes: [
+      { kind: 'fixed', title: 'Word Counter Fixed', body: "The Word Counter's text box is ready to type in at once.", icon: P.check },
+    ] },
+    { version: '2.99.120', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'To Do Meets Calendar', body: 'Your tasks and your week, together in one tab.', icon: P.cal },
+    ] },
+    { version: '2.99.119', date: '2026-10-26', notes: [
+      { kind: 'improved', title: 'Photo Options First', body: 'Click a card or the sidebar for its options, then Upload.', icon: P.pic },
+    ] },
+    { version: '2.99.118', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'Colour Each Card', body: 'Give any card or the sidebar a colour of its own.', icon: P.pic },
+    ] },
+    { version: '2.99.117', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'Click a Card to Upload', body: 'In Appearance, click any card or the sidebar for a photo.', icon: P.pic },
+      { kind: 'improved', title: 'Controls Round Photos', body: "Zoom, Ink and Done sit around the photo you're placing.", icon: P.pic },
+    ] },
+    { version: '2.99.116', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'School Tools Built In', body: "Simpl's bar works on Alta, McGraw Hill and more.", icon: P.tool },
+    ] },
+    { version: '2.99.115', date: '2026-10-26', notes: [
+      { kind: 'improved', title: "Agenda's Own Month", body: 'In Agenda, pick its days on the month on the left.', icon: P.cal },
+      { kind: 'improved', title: 'A Plain Tick', body: 'Handed-in work shows a simple tick, not a badge.', icon: P.check },
+      { kind: 'improved', title: 'One Copy at a Time', body: 'Opening a pinned tool in full folds its small copy.', icon: P.pin },
+    ] },
+    { version: '2.99.114', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'Group Your Tasks', body: 'Drop a task onto a plan to work on them together.', icon: P.layers },
+      { kind: 'new', title: 'Back to To Do', body: 'Drag a plan or a grouped task onto To Do to unplan it.', icon: P.arrows },
+    ] },
+    { version: '2.99.113', date: '2026-10-26', notes: [
+      { kind: 'new', title: 'Plans Are Events', body: 'Edit a plan: its name, time, repeat, alert and notes.', icon: P.cal },
+      { kind: 'improved', title: 'Beside the Item', body: 'Popups on the calendar open next to what you pressed.', icon: P.layers },
+      { kind: 'new', title: 'Pull to Lengthen', body: 'Pull a plan’s bottom edge to make it longer.', icon: P.arrows },
+    ] },
+    { version: '2.99.112', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'To Do & Calendar', body: 'To Do and the calendar are now one tab.', icon: P.cal },
+      { kind: 'new', title: 'Pinch the Week', body: 'Pinch the hours to see more or less of the day.', icon: P.arrows },
+      { kind: 'improved', title: 'Five or Seven Days', body: 'Press Week again to show 5 or 7 days.', icon: P.cal },
+      { kind: 'improved', title: 'Peek Past the Hours', body: 'Events above or below the view wait at its edge.', icon: P.eye },
+      { kind: 'improved', title: 'The Page Holds Still', body: 'Only the calendar and To Do scroll.', icon: P.layers },
+    ] },
+    { version: '2.99.111', date: '2026-10-25', notes: [
+      { kind: 'fixed', title: 'Frosted Popups', body: 'Popups blur the page behind them in Chrome again.', icon: P.layers },
+    ] },
+    { version: '2.99.110', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'Plan From To Do', body: 'Drag work from To Do beside the week onto a time.', icon: P.cal },
+      { kind: 'new', title: 'Your Simpl Calendar', body: 'Your work and plans in Apple, Google or Outlook.', icon: P.cal },
+      { kind: 'improved', title: 'Sealed and Private', body: 'Only your private link can open your Simpl calendar.', icon: P.lock },
+    ] },
+    { version: '2.99.109', date: '2026-10-25', notes: [
+      { kind: 'improved', title: 'Week by the Hour', body: 'The week shows each event at its time, with a line for now.', icon: P.cal },
+      { kind: 'new', title: 'Drag Plans to Move', body: 'On the week, drag a plan to another time or day.', icon: P.clock },
+      { kind: 'improved', title: 'Calmer Time Picker', body: 'Plan times are grouped by day, the day said once.', icon: P.clock },
+    ] },
+    { version: '2.99.108', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'Place Your Photo', body: 'A photo opens on its card: drag, zoom and set it there.', icon: P.pic },
+      { kind: 'improved', title: 'Solid Photo Borders', body: 'Words on a photo with Ink off have a solid white edge.', icon: P.pic },
+    ] },
+    { version: '2.99.107', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'Calendar Sync', body: 'Your work in Apple, Google or Outlook, and theirs in Simpl.', icon: P.cal },
+      { kind: 'new', title: 'Pull to Plan', body: 'Pull work to the right to plan a free time for it.', icon: P.clock },
+    ] },
+    { version: '2.99.106', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'Simpl Community', body: 'Put on themes students made, or share yours, in Appearance.', icon: P.sparkle },
+    ] },
+    { version: '2.99.105', date: '2026-10-25', notes: [
+      { kind: 'new', title: 'Photos Without Ink', body: 'Ink off shows a photo as it is, its words bordered in white.', icon: P.pic },
+    ] },
+    { version: '2.99.104', date: '2026-10-23', notes: [
+      { kind: 'improved', title: 'Quiet Updates', body: 'The Safari app updates in the background, out of sight.', icon: P.sparkle },
+    ] },
+    { version: '2.99.103', date: '2026-10-23', notes: [
+      { kind: 'improved', title: "This week's betas", body: 'Everything from the betas since 2.99.92, for everyone.', icon: P.sparkle },
+    ] },
+    { version: '2.99.102', date: '2026-10-23', notes: [
+      { kind: 'improved', title: 'Pick the Assignment', body: '/open on a tool now lists its assignments to choose from.', icon: P.tool || P.check },
+    ] },
+    { version: '2.99.101', date: '2026-10-22', notes: [
+      { kind: 'improved', title: 'Cleaner Announcements', body: 'Announcements open as on the Mac; no extra headers.', icon: P.bell || P.check },
+    ] },
+    { version: '2.99.100', date: '2026-10-22', notes: [
+      { kind: 'improved', title: 'Blur Behind Rubric', body: 'The page behind the rubric is blurred again.', icon: P.eye },
+    ] },
+    { version: '2.99.99', date: '2026-10-22', notes: [
+      { kind: 'fixed', title: 'Rubric Dims Fully', body: 'The dim behind the rubric now reaches the bottom.', icon: P.check },
+    ] },
+    { version: '2.99.98', date: '2026-10-22', notes: [
+      { kind: 'fixed', title: 'Apps Stay in Simpl', body: 'The apps no longer switch to the school\'s own pages.', icon: P.check },
+    ] },
+    { version: '2.99.97', date: '2026-10-22', notes: [
+      { kind: 'improved', title: 'No Dim Behind Popups', body: 'Popups no longer darken or blur the page behind them.', icon: P.eye },
+    ] },
+    { version: '2.99.96', date: '2026-10-22', notes: [
+      { kind: 'new', title: 'Hand In from Phone', body: 'Scan a code to hand in with your phone’s camera.', icon: P.phone },
+    ] },
+    { version: '2.99.95', date: '2026-10-22', notes: [
+      { kind: 'new', title: 'Appointments in apps', body: 'The Mac and Windows apps can reserve office hours too.', icon: P.clock },
+    ] },
+    { version: '2.99.94', date: '2026-10-22', notes: [
+      { kind: 'improved', title: 'Quiz page for everyone', body: 'The new quiz page, out of beta.', icon: P.sparkle },
+    ] },
+    { version: '2.99.93', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Cleaner quiz page', body: 'Laid out like an assignment: Begin and details on the right.', icon: P.layers },
+    ] },
+    { version: '2.99.92', date: '2026-10-21', notes: [
+      { kind: 'improved', title: "This week's betas", body: 'Everything from the betas since 2.99.68, for everyone.', icon: P.sparkle },
+    ] },
+    { version: '2.99.91', date: '2026-10-21', notes: [
+      { kind: 'fixed', title: 'Apps quick again', body: 'The Mac and iPhone apps run at full speed again.', icon: P.check },
+    ] },
+    { version: '2.99.90', date: '2026-10-21', notes: [
+      { kind: 'fixed', title: 'Pinned tools open', body: 'In Safari a pinned tool\'s panel shows again.', icon: P.pin },
+      { kind: 'fixed', title: 'Smooth search return', body: 'Search keeps its pill shape on the way back.', icon: P.check },
+      { kind: 'improved', title: 'Calmer search glide', body: 'Search moves at its earlier, gentler pace.', icon: P.sparkle },
+    ] },
+    { version: '2.99.89', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Courses always listed', body: 'Your courses stay on the sidebar; the hover menu is gone.', icon: P.list },
+    ] },
+    { version: '2.99.88', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Snappier search', body: 'Search opens and grows with a quick ease-out.', icon: P.sparkle },
+    ] },
+    { version: '2.99.87', date: '2026-10-21', notes: [
+      { kind: 'fixed', title: 'Tidier quiz page', body: 'One title, with Canvas page and the timer beside it.', icon: P.check },
+    ] },
+    { version: '2.99.86', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Rounder corners', body: "Cards, buttons and boxes use Apple's continuous corners.", icon: P.check },
+    ] },
+    { version: '2.99.85', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Hex code in the wheel', body: "The colour's code sits in the middle, where Done was.", icon: P.check },
+    ] },
+    { version: '2.99.84', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Spotlight-style search', body: "Search is Spotlight's shape now, and a little narrower.", icon: P.check },
+    ] },
+    { version: '2.99.83', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Quizzes open the quiz', body: "A quiz's assignment opens the quiz's own page.", icon: P.check },
+      { kind: 'improved', title: 'Quiz page, not a popup', body: 'A quiz opens as a page in the app, not over it.', icon: P.check },
+    ] },
+    { version: '2.99.82', date: '2026-10-21', notes: [
+      { kind: 'new', title: 'Equation Balancer', body: 'Balances any chemical equation as you type.', icon: P.check },
+      { kind: 'new', title: 'Molar Mass & Moles', body: 'Molar mass, conversions, yields and formulas.', icon: P.check },
+    ] },
+    { version: '2.99.81', date: '2026-10-21', notes: [
+      { kind: 'new', title: 'Statistics', body: 'Describe data, regression, z and t-tests.', icon: P.check },
+      { kind: 'new', title: 'Matrix Calculator', body: 'Determinant, inverse, RREF and eigenvalues.', icon: P.check },
+    ] },
+    { version: '2.99.80', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Squircle Counters', body: 'The counters have Apple’s smooth corners.', icon: P.check },
+    ] },
+    { version: '2.99.79', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Tools in Sections', body: 'Study, Math & science, Files and Chemistry.', icon: P.check },
+      { kind: 'improved', title: 'Pin With a Press', body: 'Every tool has a pin at its corner.', icon: P.check },
+      { kind: 'new', title: 'Unit Converter', body: 'Lengths, weights, temperatures and more.', icon: P.check },
+      { kind: 'new', title: 'Word Counter', body: 'Words, characters, reading time.', icon: P.check },
+    ] },
+    { version: '2.99.78', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Two Quiz Layouts', body: 'Side by side, or scroll every question in the middle.', icon: P.check },
+      { kind: 'improved', title: 'Review Side by Side', body: 'Your answers on the left, Submit on the right.', icon: P.check },
+      { kind: 'fixed', title: 'Formulas in Review', body: 'A formula no longer shows its code beside it.', icon: P.check },
+    ] },
+    { version: '2.99.77', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Colour Wheel Is Back', body: 'Any colour in Appearance opens the round picker.', icon: P.check },
+      { kind: 'improved', title: 'Counters in Your Hue', body: 'With a theme colour, the counters are its shades.', icon: P.check },
+      { kind: 'improved', title: 'Find Appointment', body: 'The button keeps its name on smaller windows.', icon: P.check },
+      { kind: 'improved', title: 'Agenda Range Beside', body: 'The range picker sits beside the agenda.', icon: P.check },
+    ] },
+    { version: '2.99.76', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Wider Sidebar', body: 'The sidebar has a little more room.', icon: P.check },
+      { kind: 'improved', title: 'Shorter Counter Boxes', body: 'A box shows two and a half items, then scrolls.', icon: P.check },
+      { kind: 'improved', title: 'Even Previews', body: 'Every preview is one compact size.', icon: P.check },
+      { kind: 'improved', title: 'Clearer Selection', body: 'The chosen tab in a switch stands out in dark.', icon: P.check },
+    ] },
+    { version: '2.99.75', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Clearer First Page', body: 'The page after install says Open your courses page.', icon: P.steps },
+    ] },
+    { version: '2.99.74', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Appearance in Setup', body: 'Setup ends over your Dashboard, then picks your sidebar.', icon: P.check },
+      { kind: 'new', title: 'Sidebar in Appearance', body: 'Choose one sidebar or two, with a live preview.', icon: P.check },
+    ] },
+    { version: '2.99.73', date: '2026-10-21', notes: [
+      { kind: 'fixed', title: 'Tools in Popups Fixed', body: 'Tools sit by a popup\'s buttons, never over what it shows.', icon: P.check },
+    ] },
+    { version: '2.99.72', date: '2026-10-21', notes: [
+      { kind: 'improved', title: 'Counter Boxes Polished', body: 'Tinted like the Mac, smoother open, tools stay put.', icon: P.check },
+      { kind: 'improved', title: 'Tools in Popups', body: 'Pinned tools sit in a popup\'s head, by its buttons.', icon: P.check },
+    ] },
+    { version: '2.99.71', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Submit as ZIP', body: 'Two or more files: Submit as ZIP sits beside Submit.', icon: P.check },
+    ] },
+    { version: '2.99.70', date: '2026-10-20', notes: [
+      { kind: 'new', title: 'Hand In as a .zip', body: 'Hand in a folder, or several files, as one .zip.', icon: P.check },
+    ] },
+    { version: '2.99.69', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Mac-Style Counters', body: 'Counter boxes float, fit their list and fold as on Mac.', icon: P.check },
+    ] },
+    { version: '2.99.68', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Tidier Skyline', body: 'Four windows across each tower; the rest hide.', icon: P.check },
+    ] },
+    { version: '2.99.67', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Quiz Intro Popup', body: "A quiz's intro opens as a large popup, as on Mac.", icon: P.check },
+    ] },
+    { version: '2.99.66', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Previews as Popups', body: 'Previews open as a card by the item, not a side panel.', icon: P.check },
+    ] },
+    { version: '2.99.65', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Simpl in White', body: 'The Simpl name up top is one solid color.', icon: P.check },
+    ] },
+    { version: '2.99.64', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Simpl Up Top', body: 'The sidebar now opens with the Simpl logo and name.', icon: P.check },
+    ] },
+    { version: '2.99.63', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'The Real Logo', body: 'The icon is now drawn from the official artwork.', icon: P.check },
+    ] },
+    { version: '2.99.62', date: '2026-10-20', notes: [
+      { kind: 'improved', title: 'Courses in Color', body: 'Courses sit under All Courses, named in their color.', icon: P.check },
+    ] },
+    { version: '2.99.61', date: '2026-10-20', notes: [
+      { kind: 'new', title: 'A New Look', body: 'Simpl has a new icon: a bold S with a blue dot.', icon: P.check },
+    ] },
+    { version: '2.99.60', date: '2026-10-19', notes: [
+      { kind: 'new', title: 'Appearance on the Page', body: 'Theme and photos right on your Dashboard, as on Mac.', icon: P.check },
+      { kind: 'improved', title: 'All Courses Is Back', body: 'All Courses sits up top, your courses under it.', icon: P.check },
+    ] },
+    { version: '2.99.59', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Smoother Sidebar', body: "A course's sections slide open and shut.", icon: P.check },
+      { kind: 'improved', title: 'Tools Over Popups', body: 'Pinned tools move aside while a popup is open.', icon: P.pin },
+    ] },
+    { version: '2.99.58', date: '2026-10-19', notes: [
+      { kind: 'fixed', title: 'Quiz Feedback', body: "A quiz's See Feedback opens its marked answers.", icon: P.check },
+    ] },
+    { version: '2.99.57', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Sidebar Tidies Up', body: "Leaving a course folds its sections away.", icon: P.check },
+    ] },
+    { version: '2.99.56', date: '2026-10-19', notes: [
+      { kind: 'fixed', title: 'Quiz Page Fixed', body: "A quiz's intro opens on the quiz's own page.", icon: P.check },
+    ] },
+    { version: '2.99.55', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Quizzes Like the Mac', body: 'A quiz opens on its intro; New Attempt starts it.', icon: P.check },
+    ] },
+    { version: '2.99.54', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Widgets Open on Click', body: 'A pinned tool opens under its pin, as on the Mac.', icon: P.pin },
+    ] },
+    { version: '2.99.53', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Laid Out Like the Mac', body: 'The top bar, sidebar and assignments match the Mac.', icon: P.layers },
+    ] },
+    { version: '2.99.52', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'Back and Forward', body: 'In the top bar, with Previous and Next; no popup.', icon: P.layers },
+    ] },
+    { version: '2.99.51', date: '2026-10-19', notes: [
+      { kind: 'improved', title: 'See Feedback', body: 'Your work beside the comments; Your Work comes first.', icon: P.layers },
+    ] },
+    { version: '2.99.50', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Mac-style assignments', body: 'Grade ring, details and comments laid out as on Mac.', icon: P.layers },
+    ] },
+    { version: '2.99.49', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Tidier header', body: 'The search box sits under the views; long names fit.', icon: P.layers },
+    ] },
+    { version: '2.99.48', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Wide Dashboard', body: 'Six counters in a row, grades and workload beside the list.', icon: P.layers },
+    ] },
+    { version: '2.99.47', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Mac-style Inbox', body: 'One list of conversations, each with its sender\u2019s picture.', icon: P.list },
+    ] },
+    { version: '2.99.46', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Course card shortcuts', body: 'Grades, Work, Modules, Files and News on each course card.', icon: P.layers },
+    ] },
+    { version: '2.99.45', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Notification icons', body: 'Each alert led by its kind\u2019s coloured tile, as on the Mac.', icon: P.sparkle },
+    ] },
+    { version: '2.99.44', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Mac-style calendar', body: 'One ruled month, items by course bars, a missing count.', icon: P.layers },
+    ] },
+    { version: '2.99.43', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'To Do summary', body: 'A ring of what is done and what is overdue, as on the Mac.', icon: P.check },
+    ] },
+    { version: '2.99.42', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Mac-style course pages', body: 'Section titles, assignment rows and Home announcements.', icon: P.layers },
+    ] },
+    { version: '2.99.41', date: '2026-10-18', notes: [
+      { kind: 'improved', title: 'Dashboard like the Mac', body: 'A greeting, coloured counters and Coming up, as on the Mac.', icon: P.layers },
+    ] },
+    { version: '2.99.40', date: '2026-10-18', notes: [
+      { kind: 'new', title: 'GeoGebra Calculator', body: 'The Calculator is GeoGebra: graphs, CAS, 3D and more.', icon: P.tool },
+    ] },
+    { version: '2.99.39', date: '2026-10-17', notes: [
+      { kind: 'new', title: 'One sidebar', body: 'A course opens its sections under it, as in the Mac app.', icon: P.list },
+    ] },
+    { version: '2.99.38', date: '2026-10-17', notes: [
+      { kind: 'new', title: 'Beta updates', body: 'The Mac app can get new versions early, as betas.', icon: P.arrows },
+    ] },
+    { version: '2.99.37', date: '2026-10-17', notes: [
+      { kind: 'improved', title: 'Cards like the Mac app', body: 'A counter\u2019s list and previews look as they do on the Mac.', icon: P.list },
+    ] },
+    { version: '2.99.36', date: '2026-10-17', notes: [
+      { kind: 'improved', title: 'Grades by category', body: 'A course\u2019s grades are listed under each of its categories.', icon: P.list },
+    ] },
+    { version: '2.99.35', date: '2026-10-15', notes: [
+      { kind: 'improved', title: 'Always up to date', body: 'The Mac app now always installs updates by itself.', icon: P.arrows },
+      { kind: 'improved', title: 'Earlier versions stay', body: 'In the Mac app, a version put back stays until a newer one.', icon: P.pin },
+    ] },
+    { version: '2.99.34', date: '2026-10-14', notes: [
+      { kind: 'fixed', title: 'No Canvas banners', body: "Canvas's own notices no longer cover Simpl.", icon: P.eye },
+      { kind: 'improved', title: 'Tools by provider', body: 'External tools grouped by their site, like Macmillan.', icon: P.layers },
+    ] },
+    { version: '2.99.33', date: '2026-10-14', notes: [
+      { kind: 'improved', title: 'Screens open at once', body: 'Pages are read ahead, so most open with no wait.', icon: P.sparkle },
+      { kind: 'improved', title: 'Smoother page changes', body: 'One smooth move from one screen to the next.', icon: P.arrows },
+    ] },
+    { version: '2.99.32', date: '2026-10-12', notes: [
+      { kind: 'improved', title: 'Smoother exits', body: 'Sets, pins, dropdowns and widgets leave, not vanish.', icon: P.arrows },
+      { kind: 'improved', title: 'Sections slide open', body: 'Idle courses, quiz options and scales slide, not jump.', icon: P.layers },
+      { kind: 'improved', title: 'Flashcards tick', body: 'A finished round draws its tick, as a quiz does.', icon: P.check },
+      { kind: 'fixed', title: 'Files in replies', body: 'A reply that is a file shows the file.', icon: P.clip },
+    ] },
     { version: '2.99.31', date: '2026-10-10', notes: [
       { kind: 'fixed', title: 'Finished quizzes', body: 'A Brightspace quiz you finished shows as done.', icon: P.check },
       { kind: 'fixed', title: 'Brightspace To Do', body: 'To Do lists your Brightspace work again.', icon: P.list },

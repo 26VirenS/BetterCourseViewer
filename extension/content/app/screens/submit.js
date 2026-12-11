@@ -40,6 +40,70 @@
   const textToHtml = (t) => t.trim().split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
   let seq = 0;
 
+  // ---- a .zip (2.99.70) -----------------------------------------------------------------------------------------
+  // Files handed in as one .zip: a folder chosen or dropped, or several files put together. Each entry deflated where the
+  // browser can (CompressionStream) and that is smaller, else stored; names in UTF-8.
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = ~0; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  async function deflated(u8) {
+    if (typeof CompressionStream === 'undefined') return null;
+    try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch { return null; }
+  }
+  /** [{ path, file }] → a .zip Blob. */
+  async function makeZip(items) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let offset = 0;
+    for (const it of items) {
+      const raw = new Uint8Array(await it.file.arrayBuffer()), name = enc.encode(it.path), crc = crc32(raw);
+      const z = await deflated(raw), packed = !!z && z.length < raw.length, data = packed ? z : raw;
+      const lh = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20], [6, 0x0800], [8, packed ? 8 : 0], [10, time], [12, date], [14, crc, 4], [18, data.length, 4], [22, raw.length, 4], [26, name.length]].forEach(([at, v, n]) => (n === 4 ? lh.setUint32(at, v, true) : lh.setUint16(at, v, true)));
+      const ch = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x0800], [10, packed ? 8 : 0], [12, time], [14, date], [16, crc, 4], [20, data.length, 4], [24, raw.length, 4], [28, name.length], [42, offset, 4]].forEach(([at, v, n]) => (n === 4 ? ch.setUint32(at, v, true) : ch.setUint16(at, v, true)));
+      parts.push(lh.buffer, name, data);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, x) => n + x.byteLength, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [8, items.length], [10, items.length], [12, size, 4], [16, offset, 4]].forEach(([at, v, n]) => (n === 4 ? end.setUint32(at, v, true) : end.setUint16(at, v, true)));
+    return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+  }
+  /** The assignment's name as a file's ("Lab 3: Forces" → "Lab 3 - Forces"). */
+  const zipNameOf = (title) => String(title || '').split(/[\\/:*?"<>|\u0000-\u001f]+/).map((x) => x.trim()).filter(Boolean).join(' - ').replace(/^\.+|\.+$/g, '').slice(0, 80) || 'Hand-in';
+  /** Names kept apart in one folder: a second "notes.txt" is "notes 2.txt". */
+  function uniqueNames(names) {
+    const used = new Set();
+    return names.map((n) => {
+      const dot = n.lastIndexOf('.'), stem = dot > 0 ? n.slice(0, dot) : n, ext = dot > 0 ? n.slice(dot) : '';
+      let out = n;
+      for (let k = 2; used.has(out.toLowerCase()); k++) out = `${stem} ${k}${ext}`;
+      used.add(out.toLowerCase());
+      return out;
+    });
+  }
+  /** What a drop holds, read before the event is over: its folders (entries, read on) and its loose files. */
+  function dropOf(dt) {
+    const entries = [...(dt?.items || [])].map((i) => (i.kind === 'file' ? i.webkitGetAsEntry?.() : null));
+    const dirs = entries.filter((e) => e?.isDirectory);
+    return { dirs, files: dirs.length ? [...(dt?.files || [])].filter((f, i) => !entries[i]?.isDirectory) : [...(dt?.files || [])] };
+  }
+  /** Every file under a dropped folder, as [{ path, file }] (its path from the folder's own name down). */
+  async function filesUnder(dir, prefix = dir.name) {
+    const out = [];
+    const reader = dir.createReader();
+    for (;;) {
+      const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+      if (!batch.length) break;
+      for (const e of batch) {
+        if (e.isDirectory) out.push(...(await filesUnder(e, `${prefix}/${e.name}`)));
+        else out.push({ path: `${prefix}/${e.name}`, file: await new Promise((res, rej) => e.file(res, rej)) });
+      }
+    }
+    return out;
+  }
+
   /** The flow on its own (the phone), or — `embed` — the block the assignment page hosts at the
    *  end of its own scroll (mockup 11): the assignment already on the page is reused, never
    *  refetched, the instructions stay above, and the mode chosen is remembered per assignment. */
@@ -85,10 +149,15 @@
     if (!ctx.alive()) return screen;
     const extWords = () => listWords(allowedExt.map((e) => e.toUpperCase()));
     const typesLine = allowedExt.length ? `${extWords()} only` : 'Any file type';
+    // (2.99.70) a .zip: where the assignment takes one (it names no types, or .zip among them), a folder goes as a .zip of it
+    // and several files can go as one; a file of a type it does not take, that nothing here converts, goes zipped (zipOnly)
+    const zipOK = !allowedExt.length || allowedExt.includes('zip');
     const acceptsLine = `accepts ${listWords(types.map((t) => WORDS[t] || t.replace(/_/g, ' ')))}`;
     const windowLine = a.unlock_at && a.lock_at ? `Open ${U.fmtShort(a.unlock_at)} – ${U.fmtShort(a.lock_at)}` : a.lock_at ? `Open until ${U.fmtAt(a.lock_at)}` : a.unlock_at ? `Opens ${U.fmtAt(a.unlock_at)}` : '';
     const unlimited = !(a.allowed_attempts > 0);
     const nativeAny = can.file || can.text || can.url;
+    // (2.99.96) Hand in from your phone: on a computer, where the assignment takes a file (the phone hands in there itself)
+    const phoneOK = can.file && !BCV.phone?.active?.();
     const hasOther = toolRows.length > 0 || toolsFailed || can.url || can.media || can.annot;
 
     const tabAllowed = (k) => ((k === 'file' && can.file) || (k === 'text' && can.text) || (k === 'other' && hasOther) ? k : null);
@@ -183,8 +252,11 @@
 
     function filePane() {
       // the picker takes the allowed types and the ones that convert into them: a Word file is not greyed out where only PDF is allowed
-      const input = h('input', { type: 'file', multiple: true, hidden: true, accept: allowedExt.length ? [...allowedExt, ...(conv?.exts || [])].map((e) => `.${e}`).join(',') : null, onchange: () => { addFiles(input.files); input.value = ''; } });
-      const drop = h('button', { type: 'button', class: 'bcv-sb__drop', title: pop && conv?.line ? conv.line.replace(/^./, (m) => m.toUpperCase()) : null, onclick: () => input.click(), ondragover: (e) => { e.preventDefault(); drop.classList.add('is-over'); }, ondragleave: () => drop.classList.remove('is-over'), ondrop: (e) => { e.preventDefault(); drop.classList.remove('is-over'); addFiles(e.dataTransfer?.files); } }, [
+      const input = h('input', { type: 'file', multiple: true, hidden: true, accept: allowedExt.length && !zipOK ? [...allowedExt, ...(conv?.exts || [])].map((e) => `.${e}`).join(',') : null, onchange: () => { addFiles(input.files); input.value = ''; } });
+      // (2.99.70) a folder, handed in as a .zip of it
+      const dirInput = zipOK ? h('input', { type: 'file', multiple: true, hidden: true, onchange: () => { addFolder([...dirInput.files].map((file) => ({ path: file.webkitRelativePath || file.name, file }))); dirInput.value = ''; } }) : null;
+      dirInput?.setAttribute('webkitdirectory', '');
+      const drop = h('button', { type: 'button', class: 'bcv-sb__drop', title: pop && conv?.line ? conv.line.replace(/^./, (m) => m.toUpperCase()) : null, onclick: () => input.click(), ondragover: (e) => { e.preventDefault(); drop.classList.add('is-over'); }, ondragleave: () => drop.classList.remove('is-over'), ondrop: (e) => { e.preventDefault(); drop.classList.remove('is-over'); dropped(dropOf(e.dataTransfer)); } }, [
         h('span', { class: 'bcv-sb__dropicon' }, U.svg(UPLOAD, { size: 22, stroke: 'var(--bcv-blue)', width: 1.9 })),
         pop ? h('span', { class: 'bcv-sb__droptext' }, [h('span', { class: 'bcv-sb__droptitle' }, ['Drop files, or ', h('span', { class: 'bcv-sb__browse', text: 'browse' })]), h('span', { class: 'bcv-sb__dropsub', text: conv?.line ? `${typesLine} · others converted` : typesLine })])
           : h('span', { class: 'bcv-sb__droptitle', text: 'Drop a file here or choose one' }),
@@ -193,7 +265,11 @@
       ]);
       const n = st.files.length;
       return U.el('bcv-sb__pane', [
-        input, drop,
+        input, dirInput, drop,
+        zipOK || phoneOK ? U.el('bcv-sb__alts', [
+          zipOK ? h('button', { type: 'button', class: 'bcv-sb__folder', text: 'Choose a folder (sent as a .zip)', onclick: () => dirInput.click() }) : null,
+          phoneOK ? h('button', { type: 'button', class: 'bcv-sb__folder bcv-sb__phonego', text: 'Hand in from your phone', title: 'A code for your phone’s camera: the photos and files you send from it come here', onclick: (e) => phoneSheet(e.currentTarget) }) : null,
+        ]) : null,
         U.text('bcv-sb__count', n === 0 ? 'Nothing attached yet' : `${U.plural(n, 'file')} attached`),
         n ? U.el('bcv-sb__files', st.files.map(fileRow)) : null,
       ]);
@@ -234,17 +310,25 @@
      *  A file of another type is offered as what it can become (the converter's own engines: a Word
      *  file as a PDF, a text file as a PDF, a photo as a JPEG), converted here and attached under
      *  its new name; one that nothing here can turn into an accepted type is refused, and a sheet
-     *  says so. The sheets come one at a time, so a batch waits on each answer. */
-    async function addFiles(fileList) {
-      let added = 0;
+     *  says so. The sheets come one at a time, so a batch waits on each answer. Resolves to how many
+     *  went into the hand-in (2.99.135: the phone's sheet says so of each file it sent); `source`
+     *  says where they came from, under each one's name ("from your phone"). */
+    async function addFiles(fileList, { source = null } = {}) {
+      let added = 0, converted = 0;
       for (const file of Array.from(fileList || [])) {
-        if (!ctx.alive()) return;
+        if (!ctx.alive()) return added + converted;
         if (!file.size) {
           U.toast(`“${file.name}” is empty.`, { error: true });
           continue;
         }
         if (allowedExt.length && !allowedExt.includes(extOf(file.name))) {
           const p = await withConverter(() => BCV.toolsConvert?.plan?.(file, allowedExt) || null).catch(() => null);
+          if (!p && zipOK) { // (2.99.70) nothing turns it into a type taken, but a .zip is taken: it goes zipped
+            if (st.files.some((f) => f.file && f.name === file.name && f.size === file.size)) continue;
+            st.files.push({ id: ++seq, name: file.name, size: file.size, file, source, status: 'ready', progress: 0, fileId: null, zipOnly: true });
+            added++;
+            continue;
+          }
           if (!p) {
             await U.askSheet({ title: `“${file.name}” can’t be attached`, note: `This assignment only takes ${extWords()}. A ${(extOf(file.name) || 'file').toUpperCase()} file can’t be turned into any of those here.`, okLabel: 'OK', cancelLabel: null });
             continue;
@@ -252,14 +336,15 @@
           const yes = await U.askSheet({ title: `Convert to ${p.ext.toUpperCase()}?`, note: `This assignment only takes ${extWords()}. “${file.name}” can be converted ${p.cloud ? 'through CloudConvert' : 'on this device'} and attached as “${p.name}”.`, okLabel: `Convert to ${p.ext.toUpperCase()}`, cancelLabel: 'Cancel' });
           if (!yes || !ctx.alive()) continue;
           if (st.files.some((x) => x.name === p.name)) { U.toast(`“${p.name}” is already attached.`, { error: true }); continue; }
-          const f = { id: ++seq, name: p.name, size: null, file: null, from: file.name, stage: '', status: 'converting', progress: 0, fileId: null };
+          const f = { id: ++seq, name: p.name, size: null, file: null, from: file.name, source, stage: '', status: 'converting', progress: 0, fileId: null };
           st.files.push(f);
           st.tab = 'file';
           draw();
           try {
             const out = await BCV.toolsConvert.convertToFile(file, p, { onStage: (stage) => { f.stage = stage; f.paint?.(); } });
-            if (!ctx.alive()) return;
+            if (!ctx.alive()) return added + converted;
             Object.assign(f, { file: out, size: out.size, status: 'ready', stage: '' });
+            converted++;
           } catch (e) {
             st.files = st.files.filter((x) => x !== f);
             U.toast(`Could not convert “${file.name}”: ${e?.message || e}`, { error: true, ms: 5000 });
@@ -268,12 +353,43 @@
           continue;
         }
         if (st.files.some((f) => f.file && f.name === file.name && f.size === file.size)) continue;
-        st.files.push({ id: ++seq, name: file.name, size: file.size, file, status: 'ready', progress: 0, fileId: null });
+        st.files.push({ id: ++seq, name: file.name, size: file.size, file, source, status: 'ready', progress: 0, fileId: null });
         added++;
       }
       if (added) {
         st.tab = 'file';
         draw();
+      }
+      return added + converted;
+    }
+
+    /** (2.99.70) A file the assignment takes only inside a .zip is attached: the files go zipped, whatever the box says. */
+    const mustZip = () => st.files.some((f) => f.zipOnly);
+    /** (2.99.71) Submit as ZIP beside Submit: two or more files (each one on this device), or one the assignment takes only
+     *  zipped — where it is then the one way to hand them in. */
+    const zipOffered = () => st.tab === 'file' && zipOK && st.files.length > 0 && st.files.every((f) => f.file && f.status !== 'converting') && (st.files.length >= 2 || mustZip());
+    const zipOnly = () => st.tab === 'file' && mustZip();
+    /** A drop: its loose files as files, each folder as a .zip of it. */
+    async function dropped({ dirs, files }) {
+      if (files.length) await addFiles(files);
+      for (const d of dirs) {
+        if (!zipOK) { U.toast(`“${d.name}” is a folder, and this assignment doesn’t take .zip files. Choose the files in it.`, { error: true, ms: 5000 }); continue; }
+        try { await addFolder(await filesUnder(d)); } catch { U.toast(`“${d.name}” could not be read.`, { error: true }); }
+      }
+    }
+    /** A folder's files ([{ path, file }], each path from the folder's name down) attached as "<folder>.zip". */
+    async function addFolder(items) {
+      if (!ctx.alive() || !items.length) return;
+      const root = String(items[0].path).split('/')[0] || 'Folder';
+      try {
+        const blob = await makeZip(items);
+        if (!ctx.alive()) return;
+        const file = new File([blob], `${root}.zip`, { type: 'application/zip' });
+        st.files.push({ id: ++seq, name: file.name, size: file.size, file, status: 'ready', progress: 0, fileId: null });
+        st.tab = 'file';
+        draw();
+      } catch (e) {
+        U.toast(`“${root}” could not be zipped: ${e?.message || e}`, { error: true, ms: 5000 });
       }
     }
 
@@ -450,7 +566,8 @@
         foot.replaceChildren(U.el('bcv-sb__footin', [
           h('button', { type: 'button', class: `bcv-sb__bubble ${st.commentOpen || said ? 'is-on' : ''}`, title: st.commentOpen ? 'Hide the comment' : 'Add a comment for your instructor (it can’t be edited or deleted once sent)', 'aria-label': st.commentOpen ? 'Hide the comment' : 'Add a comment for your instructor', 'aria-pressed': String(st.commentOpen), onclick: () => { st.commentOpen = !st.commentOpen; draw(); if (st.commentOpen) screen.querySelector('.bcv-sb__comment')?.focus(); } }, U.svg('M5 6.5A2.5 2.5 0 017.5 4h9A2.5 2.5 0 0119 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4 3.5V16h0A2 2 0 015 14z', { size: 15, stroke: 'currentColor', width: 1.9 })),
           U.text('bcv-sb__footnote bcv-ellip', st.busy ? `Sending to ${BCV.lms.name}…` : `Attempt ${st.attempt + 1} · ${what}${late}`, 'span'),
-          h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__btn--primary bcv-sb__go', text: st.busy ? 'Submitting…' : 'Submit', title: r.ok ? r.note : r.note, disabled: !r.ok || st.busy || null, onclick: submit }),
+          zipOffered() ? h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__zipgo', text: 'Submit as ZIP', title: 'Hand these files in as one .zip named after the assignment', disabled: st.busy || null, onclick: () => submit(true) }) : null,
+          h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__btn--primary bcv-sb__go', text: st.busy ? 'Submitting…' : 'Submit', title: zipOnly() ? 'This assignment takes these files only as a .zip: Submit as ZIP' : r.note, disabled: !r.ok || zipOnly() || st.busy || null, onclick: () => submit() }),
         ]));
         return;
       }
@@ -458,13 +575,15 @@
         U.text('bcv-sb__footnote bcv-pretty', st.busy ? `Sending to ${BCV.lms.name}…` : r.note, 'span'),
         extra,
         embed ? null : h('button', { type: 'button', class: 'bcv-sb__btn', text: 'Cancel', disabled: st.busy || null, onclick: () => app.go(back.href) }),
-        h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__btn--primary', text: st.busy ? 'Submitting…' : 'Submit assignment', disabled: !r.ok || st.busy || null, onclick: submit }),
+        zipOffered() ? h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__zipgo', text: 'Submit as ZIP', title: 'Hand these files in as one .zip named after the assignment', disabled: st.busy || null, onclick: () => submit(true) }) : null,
+        h('button', { type: 'button', class: 'bcv-sb__btn bcv-sb__btn--primary', text: st.busy ? 'Submitting…' : 'Submit assignment', title: zipOnly() ? 'This assignment takes these files only as a .zip: Submit as ZIP' : null, disabled: !r.ok || zipOnly() || st.busy || null, onclick: () => submit() }),
       ]));
     }
 
     // ---- submit --------------------------------------------------------------------------
-    async function submit() {
+    async function submit(asZip = false) {
       if (st.busy || !readiness().ok) return;
+      if (asZip ? !zipOffered() : zipOnly()) return;
       st.busy = true;
       paintFoot();
       for (const f of st.files) f.paint?.();
@@ -472,6 +591,15 @@
         let result;
         const comment = st.comment.trim();
         if (st.tab === 'file') {
+          if (asZip) { // (2.99.70; 2.99.71: Submit as ZIP) the files in one .zip, named after the assignment, in a folder of that name
+            const name = zipNameOf(a.name);
+            const names = uniqueNames(st.files.map((f) => f.name));
+            const blob = await makeZip(st.files.map((f, i) => ({ path: `${name}/${names[i]}`, file: f.file })));
+            for (const f of st.files) if (f.objectUrl) { URL.revokeObjectURL(f.objectUrl); f.objectUrl = null; }
+            const file = new File([blob], `${name}.zip`, { type: 'application/zip' });
+            st.files = [{ id: ++seq, name: file.name, size: file.size, file, status: 'ready', progress: 0, fileId: null }];
+            draw();
+          }
           for (const f of st.files) {
             if (f.fileId) continue;
             f.status = 'uploading';
@@ -513,6 +641,9 @@
         app.refreshCounts?.();
         draw();
         toTop();
+        for (const link of phones.splice(0)) link.handedIn(); // (2.99.135) each phone that sent files here is told: "Handed in ✓"
+        phonePdf.pages = [];
+        phonePdf.entry = null;
         if (pop) pop.done?.(st.done);
       } catch (e) {
         U.toast(`Could not submit: ${e.message}`, { error: true, ms: 5000 });
@@ -525,6 +656,144 @@
       }
     }
 
+    // ---- (2.99.96; 2.99.135) hand in from your phone -----------------------------------------------
+    /** (2.99.135) As the Mac and Windows apps do it: a QR code the phone's camera opens, and the files the phone sends
+     *  come here, each into the hand-in as if chosen with Choose Files (addFiles: its types checked, converted where
+     *  they can be); the student looks them over and presses Submit here. They pass through simplcourses.com sealed with
+     *  a key only this page and the phone hold (content/app/handin.js, site/src/handin.js). A photo, where the assignment
+     *  takes a PDF and no pictures, is a page of one PDF named after the assignment, made again with each page. Where the
+     *  relay cannot be reached, the old code instead: the assignment, opened in Canvas on the phone (canvasSheet). */
+    const phones = []; // the phones' hand-ins opened from this one: told when it is handed in
+    const phonePdf = { pages: [], entry: null }; // the photos' PDF in the hand-in, and its pages in order
+    let phoneOpening = false;
+    async function phoneSheet(from) {
+      if (document.querySelector('.bcv-phone-ov') || phoneOpening) return;
+      phoneOpening = true;
+      try {
+        try { await BCV.lazy.load('handin'); } catch { U.toast('The code could not be drawn.', { error: true }); return; }
+        if (!ctx.alive() || st.stage !== 'edit') return;
+        try {
+          const link = await BCV.handin.sheet({
+            from, title: a.name, course: course.name, color: course.color || '', allowed: allowedExt, convertible: conv?.exts || [], zipOK,
+            pdfName: `${zipNameOf(a.name)}.pdf`,
+            alive: () => ctx.alive() && st.stage === 'edit',
+            add: (file) => addFiles([file], { source: 'your phone' }),
+            page: photoPage,
+          });
+          phones.push(link);
+        } catch (e) {
+          if (!ctx.alive() || st.stage !== 'edit') return;
+          await canvasSheet(from, e);
+        }
+      } finally { phoneOpening = false; }
+    }
+    /** A photo from the phone, a page of the photos' PDF: the PDF made again with it last, in place of the one before
+     *  (one the student took out of the hand-in starts a new one). Resolves to its page number. */
+    function photoPage(page) {
+      if (!phonePdf.entry || !st.files.includes(phonePdf.entry)) { phonePdf.pages = []; phonePdf.entry = null; }
+      phonePdf.pages.push(page);
+      const name = `${zipNameOf(a.name)}.pdf`;
+      const file = new File([BCV.handinCore.pdfOf(phonePdf.pages, { title: a.name })], name, { type: 'application/pdf' });
+      const f = phonePdf.entry;
+      if (f) {
+        if (f.objectUrl) { URL.revokeObjectURL(f.objectUrl); f.objectUrl = null; }
+        Object.assign(f, { file, size: file.size, status: 'ready', progress: 0, fileId: null });
+      } else {
+        phonePdf.entry = { id: ++seq, name, size: file.size, file, source: 'your phone', status: 'ready', progress: 0, fileId: null };
+        st.files.push(phonePdf.entry);
+      }
+      st.tab = 'file';
+      draw();
+      return phonePdf.pages.length;
+    }
+    /** (2.99.96) The old code, where the relay could not be reached: this assignment's own hand-in, for the phone's
+     *  camera. The phone opens it in the school's site, signed in there — with Simpl on the phone, straight to Hand In —
+     *  and hands in from its camera or its files: nothing passes between the two (the code holds the address alone),
+     *  and this page asks the school every few seconds while the sheet is open, showing the receipt once it lands. */
+    async function canvasSheet(from, why = null) {
+      if (document.querySelector('.bcv-phone-ov')) return;
+      try { await BCV.lazy.load('handin'); } catch { U.toast('The code could not be drawn.', { error: true }); return; }
+      if (!ctx.alive()) return;
+      const link = new URL(BCV.lms.toPage(`${course.url}/assignments/${aid}?bcv=submit`), location.origin).href;
+      // (what Canvas has now, so a hand-in from here earlier, or a resubmission, is not taken for the phone's)
+      const now0 = (await store.submission(cid, aid, { force: true }).catch(() => null)) || st.done || s0;
+      if (!ctx.alive() || document.querySelector('.bcv-phone-ov')) return;
+      const base = { attempt: Math.max(st.attempt, Number(now0.attempt) || 0), at: now0.submitted_at || null };
+      let timer = 0, closed = false;
+      const startedAt = Date.now();
+      const status = U.text('bcv-phone__status', 'Waiting for your phone…', 'span');
+      const again = h('button', { type: 'button', class: 'bcv-sb__folder', text: 'Check again', hidden: true, onclick: () => { again.hidden = true; status.textContent = 'Waiting for your phone…'; wait.classList.remove('is-idle'); look(); } });
+      const wait = U.el('bcv-phone__wait', [h('span', { class: 'bcv-phone__dot' }), status, again]);
+      const copy = h('button', { type: 'button', class: 'bcv-sb__folder', text: 'Copy link', onclick: async () => {
+        try { await navigator.clipboard.writeText(link); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy link'; }, 1600); } catch { U.toast('The link could not be copied.', { error: true }); }
+      } });
+      const ov = U.el('bcv-sheet-ov bcv-phone-ov', null, { role: 'dialog', 'aria-label': 'Hand in from your phone' });
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        clearTimeout(timer);
+        U.dismiss(ov);
+      };
+      ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+      ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+      ov.append(U.el('bcv-sheet bcv-sheet--prompt bcv-sheet--phone', [
+        U.el('bcv-sheet__head', [
+          U.el('bcv-sheet__titles', [U.text('bcv-sheet__title bcv-pretty', 'Hand in from your phone')]),
+          h('button', { type: 'button', class: 'bcv-sheet__close', 'aria-label': 'Close', onclick: close }, U.svg(IC.close, { size: 13, stroke: 'var(--bcv-ink2)', width: 2.3 })),
+        ]),
+        U.el('bcv-prompt bcv-phone', [
+          U.el('bcv-phone__row', [
+            BCV.handin.qrCode(link, 'QR code of this assignment’s hand-in'),
+            U.el('bcv-phone__steps', [
+              U.text('bcv-phone__step', '1. Point your phone’s camera at the code.'),
+              U.text('bcv-phone__step', `2. It opens this assignment in ${BCV.lms.name} — signed in there, as you.`),
+              U.text('bcv-phone__step', '3. Take a photo or choose a file, and hand it in.'),
+              U.text('bcv-phone__note bcv-pretty', 'With Simpl on your phone, it opens straight to Hand In. This page shows the receipt when it lands.'),
+            ]),
+          ]),
+          why ? U.text('bcv-phone__fallback bcv-pretty', `Simpl couldn’t reach simplcourses.com to take files from your phone here${why.code ? ` (${why.code})` : ''}, so this code opens the assignment in ${BCV.lms.name} on your phone instead.`) : null,
+          U.el('bcv-prompt__btns', [wait, h('span', { style: { flex: '1' } }), copy]),
+        ]),
+      ]));
+      BCV.utils.overlayRoot().append(ov);
+      if (from) U.morphFrom(ov.firstElementChild, from);
+      ov.tabIndex = -1;
+      setTimeout(() => ov.focus({ preventScroll: true }), 30);
+
+      // the school asked every 5 s while the sheet is open (every 15 s while this tab is out of sight), for 20 minutes
+      async function look() {
+        clearTimeout(timer);
+        if (closed || !ctx.alive() || !ov.isConnected) { closed = true; return; }
+        const x = await store.submission(cid, aid, { force: true }).catch(() => null);
+        if (closed || !ctx.alive()) return;
+        if (x && (Number(x.attempt) > base.attempt || (x.submitted_at && x.submitted_at !== base.at))) { landed(x); return; }
+        if (Date.now() - startedAt > 20 * 60000) {
+          status.textContent = 'Stopped waiting.';
+          wait.classList.add('is-idle');
+          again.hidden = false;
+          return;
+        }
+        timer = setTimeout(look, document.hidden ? 15000 : 5000);
+      }
+      function landed(x) {
+        close();
+        if (st.stage !== 'edit') return;
+        const files = (x.attachments || []).map((f) => f.display_name || f.filename).filter(Boolean);
+        st.sent = x.submission_type === 'online_text_entry' ? { kind: 'text' } : x.url ? { kind: 'link', url: x.url } : { kind: 'file', names: files.length ? files : ['From your phone'] };
+        st.done = x;
+        st.attempt = Number(x.attempt) || st.attempt + 1;
+        st.stage = 'done';
+        for (const f of st.files) if (f.objectUrl) { URL.revokeObjectURL(f.objectUrl); f.objectUrl = null; } // (anything attached here was not what went)
+        st.files = [];
+        st.link = null;
+        app.refreshCounts?.();
+        draw();
+        toTop();
+        U.toast('Handed in from your phone.');
+        if (pop) pop.done?.(st.done);
+      }
+      timer = setTimeout(look, 5000);
+    }
     // ---- done stage -------------------------------------------------------------------
     function donePane() {
       const s = st.done || {};

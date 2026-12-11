@@ -93,6 +93,9 @@
     const p = await prefs();
     return p[key] === undefined ? fallback : p[key];
   }
+  /** A pref as this tab already holds it, without waiting (undefined → `fallback`, as is one not read yet): for a
+   *  placeholder drawn before the screen's own read lands (gpa.js skeleton). */
+  const prefNow = (key, fallback = null) => (prefsCache && prefsCache[key] !== undefined ? prefsCache[key] : fallback);
   let writing = Promise.resolve();
   function write(op) {
     pending.push(op);
@@ -286,7 +289,7 @@
         image: c.image_download_url || null,
         defaultView: c.default_view || 'wiki',
         weighted: !!c.apply_assignment_group_weights,
-        gradingStandardId: c.grading_standard_id !== null && c.grading_standard_id !== undefined ? String(c.grading_standard_id) : null, // (Windows 0.3.115: the course's own grading scheme, where its teacher set one)
+        gradingStandardId: c.grading_standard_id !== null && c.grading_standard_id !== undefined ? String(c.grading_standard_id) : null, // (2.99.158: the course's own grading scheme, where its teacher set one)
         color,
         palette: U.palette(color, dark),
         url: `/courses/${id}`,
@@ -350,6 +353,21 @@
     await Promise.all([C.invalidate('courses:all'), C.invalidate('cards')]);
   }
 
+  /** (2.99.152) The current courses starred exactly as chosen: each one given starred, every other current course not —
+   *  as Canvas's own Customize Dashboard leaves them. (setFavorite, for one star at a time, stars what is shown with it
+   *  when nothing was starred yet, so a set chosen one by one from there came out as every course.) Past courses' stars
+   *  are left as they are. None chosen leaves none starred: Canvas then shows every current course, as for a student
+   *  who never chose. */
+  async function setFavorites(ids) {
+    const on = new Set((ids || []).map(String));
+    const all = (await courses({ force: true }).catch(() => [])).filter((c) => c.state === 'current');
+    for (const c of all) {
+      if (on.has(String(c.id))) await C.post(`/api/v1/users/self/favorites/courses/${c.id}`, {}).catch(() => {});
+      else await C.del(`/api/v1/users/self/favorites/courses/${c.id}`).catch(() => {}); // (not starred: Canvas says so, and nothing changes)
+    }
+    await Promise.all([C.invalidate('courses:all'), C.invalidate('cards')]);
+  }
+
   /** A course nickname, Canvas's own: every course list then carries it as the name (the real
    *  name stays as original_name). An empty name removes it. */
   async function setNickname(courseId, name) {
@@ -371,14 +389,15 @@
   }
 
   // ---- dashboard view (stored on the Canvas user) -------------------------------------
-  const VIEW_MAP = { cards: 'cards', planner: 'list', activity: 'activity' };
-  const VIEW_BACK = { cards: 'cards', list: 'planner', activity: 'activity' };
+  // (2.99.132) the List or Recent activity: Canvas's Card View, or a Cards kept from before, opens the List
+  const VIEW_MAP = { cards: 'list', planner: 'list', activity: 'activity' };
+  const VIEW_BACK = { list: 'planner', activity: 'activity' };
   async function dashboardView() {
     const e = env();
     const fromEnv = e.PREFERENCES?.dashboard_view;
     if (fromEnv && VIEW_MAP[fromEnv]) return VIEW_MAP[fromEnv];
     const local = await pref('dashboardView');
-    if (local) return local;
+    if (local) return local === 'activity' ? 'activity' : 'list';
     try {
       const r = await C.get('/dashboard/view');
       if (r?.dashboard_view && VIEW_MAP[r.dashboard_view]) return VIEW_MAP[r.dashboard_view];
@@ -534,7 +553,7 @@
   async function planner({ force = false, refresh = false, days = 21, maxAge = 0 } = {}) {
     const [items, cs] = await Promise.all([rawPlanner(days, { force, refresh, maxAge }), courses({ maxAge }).catch(() => [])]);
     const map = new Map(cs.map((c) => [c.id, c]));
-    return (items || []).map((it) => classify(it, map)).filter((it) => it.date);
+    return (items || []).map((it) => sent(classify(it, map))).filter((it) => it.date);
   }
 
   /** The student's own planner items — tasks added here or in Canvas's planner, and personal
@@ -586,7 +605,7 @@
     // own To Do keeps it (the planner is read from a week back for it)
     const overdueOpen = (it) => it.isDue && it.date < start && !it.submitted && !it.complete && !it.dismissed && !it.excused;
     const seen = new Set(items.map((it) => it.id));
-    const mine = (mineRaw || []).map((it) => classify(it, map)).filter((it) => it.date && it.custom && !seen.has(it.id));
+    const mine = (mineRaw || []).map((it) => sent(classify(it, map))).filter((it) => it.date && it.custom && !seen.has(it.id));
     return [...items.filter((it) => it.type !== 'announcement' && (it.custom || inWindow(it) || overdueOpen(it))), ...mine].sort((a, b) => a.date - b.date);
   }
   /** Items still open on the To Do list: not done, not dismissed, not handed in, not excused. */
@@ -594,26 +613,40 @@
     return (await todoWindow(opts)).filter((it) => !it.complete && !it.dismissed && !it.submitted && !it.excused);
   }
 
+  // (2.99.114) a change on its way to Canvas, item id → the override's fields: a list read meanwhile (a screen
+  // drawn again while a tick is still being sent) wears it, rather than the cached list from before the tick
+  const sending = new Map();
+  function sent(it) {
+    const p = sending.get(it.id);
+    if (!p) return it;
+    return { ...it, ...('marked_complete' in p && { complete: !!p.marked_complete }), ...('dismissed' in p && { dismissed: !!p.dismissed }) };
+  }
   async function override(item, patch) {
     const ov = item.raw.planner_override;
+    const mark = { ...sending.get(item.id), ...patch };
+    sending.set(item.id, mark);
     let result;
-    if (ov?.id) result = await C.put(`/api/v1/planner/overrides/${ov.id}`, patch);
-    else {
-      try {
-        result = await C.post('/api/v1/planner/overrides', { plannable_type: item.type, plannable_id: item.raw.plannable_id, ...patch });
-      } catch (e) {
-        // Canvas keeps one override per item and refuses a second (one written before — undone, or from
-        // another device — the item did not carry): it is looked up and changed instead
-        const list = await plannerOverrides({ force: true }).catch(() => []);
-        const had = (Array.isArray(list) ? list : []).find((o) => o && String(o.plannable_type) === String(item.type) && String(o.plannable_id) === String(item.raw.plannable_id));
-        if (!had?.id) throw e;
-        result = await C.put(`/api/v1/planner/overrides/${had.id}`, patch);
+    try {
+      if (ov?.id) result = await C.put(`/api/v1/planner/overrides/${ov.id}`, patch);
+      else {
+        try {
+          result = await C.post('/api/v1/planner/overrides', { plannable_type: item.type, plannable_id: item.raw.plannable_id, ...patch });
+        } catch (e) {
+          // Canvas keeps one override per item and refuses a second (one written before — undone, or from
+          // another device — the item did not carry): it is looked up and changed instead
+          const list = await plannerOverrides({ force: true }).catch(() => []);
+          const had = (Array.isArray(list) ? list : []).find((o) => o && String(o.plannable_type) === String(item.type) && String(o.plannable_id) === String(item.raw.plannable_id));
+          if (!had?.id) throw e;
+          result = await C.put(`/api/v1/planner/overrides/${had.id}`, patch);
+        }
       }
+      item.raw.planner_override = result && result.id ? result : { ...(ov || {}), ...patch };
+      item.complete = !!item.raw.planner_override.marked_complete;
+      item.dismissed = !!item.raw.planner_override.dismissed;
+      await invalidatePlanner();
+    } finally {
+      if (sending.get(item.id) === mark) sending.delete(item.id); // (a later change to the same item, still on its way, stays)
     }
-    item.raw.planner_override = result && result.id ? result : { ...(ov || {}), ...patch };
-    item.complete = !!item.raw.planner_override.marked_complete;
-    item.dismissed = !!item.raw.planner_override.dismissed;
-    await invalidatePlanner();
     return result;
   }
   const setComplete = (item, complete) => override(item, { marked_complete: complete });
@@ -912,7 +945,7 @@
       ]);
       const map = new Map(cs.map((c) => [c.id, c]));
       return (items || []).map((it) => classify(it, map)).filter((it) => it.date);
-    }, { force, refresh });
+    }, { force, refresh }).then((list) => list.map(sent));
   }
 
   // ---- appointments (Canvas's Scheduler) ------------------------------------------------------
@@ -1065,23 +1098,35 @@
   }
   function submission(id, aid, { force = false, refresh = false, maxAge = 0 } = {}) {
     return C.cached(`submission:${id}:${aid}`, 5 * MIN, () =>
-      // submission_history carries per-question points for quiz attempts (the feedback screen reads it)
-      C.get(`/api/v1/courses/${id}/assignments/${aid}/submissions/self`, { params: { include: ['submission_comments', 'rubric_assessment', 'submission_history'] } }).catch(() => null), { force, refresh, maxAge });
+      // submission_history carries per-question points for quiz attempts (the feedback screen reads it); (2.99.139)
+      // submission_html_comments: a comment written in SpeedGrader's rich editor as its HTML, links and all (richComments)
+      C.get(`/api/v1/courses/${id}/assignments/${aid}/submissions/self`, { params: { include: ['submission_comments', 'rubric_assessment', 'submission_history', 'submission_html_comments'] } }).then(richComments).catch(() => null), { force, refresh, maxAge });
   }
-  /** (Windows 0.3.115) A course's own grading scheme, as its teacher set it in Canvas: [{ name, value }] — each letter and
-   *  the share of 1 it starts at, highest first — or null (none to be read). */
-  function gradingScheme(courseId, standardId, { force = false, maxAge = 0 } = {}) {
-    if (!standardId) return Promise.resolve(null);
-    return C.cached(`gradingScheme:${courseId}:${standardId}`, 60 * MIN, async () => {
-      if (BCV.lms?.kind === 'd2l') return null;
-      let std = await C.get(`/api/v1/courses/${courseId}/grading_standards/${standardId}`).catch(() => null);
-      if (!Array.isArray(std?.grading_scheme)) {
-        const all = await C.get(`/api/v1/courses/${courseId}/grading_standards`, { params: { per_page: 100 } }).catch(() => null);
-        std = Array.isArray(all) ? all.find((x) => String(x?.id) === String(standardId)) : null;
-      }
-      const rows = Array.isArray(std?.grading_scheme) ? std.grading_scheme.filter((r) => r && r.name !== undefined && r.value !== undefined).map((r) => ({ name: String(r.name), value: Number(r.value) })) : null;
-      return rows && rows.length ? rows : null;
-    }, { force, maxAge });
+  // (2.99.139) A teacher's comment written in SpeedGrader's rich editor is HTML. Without include[]=submission_html_comments
+  // Canvas sends it stripped to its words — a link's words with nowhere to go (Nokogiri's text, lib/api/v1/submission_comment.rb);
+  // with it, the HTML itself. Each such comment keeps its HTML as `comment_html` (drawn, links and all, by U.commentBody) and
+  // its words, line breaks kept, as `comment`, as every other reader of a comment has always had it (a row's line, a
+  // notification, the apps' engine). A plain comment — the most of them — is left as it came.
+  const RICH_TAG = /<(p|br|a|div|span|strong|em|b|i|u|s|ul|ol|li|h[1-6]|blockquote|img|pre|code|sub|sup|table)\b[^>]*>/i;
+  function commentWords(html) {
+    try {
+      const root = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html').body.firstElementChild;
+      root.querySelectorAll('script,style,noscript,template').forEach((n) => n.remove());
+      root.querySelectorAll('br').forEach((n) => n.replaceWith('\n'));
+      root.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,blockquote,pre,tr').forEach((n) => n.append('\n'));
+      return root.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    } catch { return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  }
+  function richComments(sub) {
+    for (const cm of sub?.submission_comments || []) {
+      if (!cm || cm.comment_html) continue;
+      const raw = typeof cm.comment === 'string' ? cm.comment : '';
+      const html = cm.html_comment || (RICH_TAG.test(raw) ? raw : ''); // (html_comment: Brightspace's feedback, lib/d2l-api.js)
+      if (!html) continue;
+      cm.comment_html = html;
+      cm.comment = commentWords(html);
+    }
+    return sub;
   }
   function assignmentGroups(id, { force = false, refresh = false, maxAge = 0 } = {}) {
     return C.cached(`agroups:${id}`, 10 * MIN, async () => {
@@ -1090,8 +1135,99 @@
       return groups;
     }, { force, refresh, maxAge });
   }
-  /** (Windows 0.3.109) One assignment group on its own — its name, share of the grade and rules — for an assignment's More
-   *  Details (the whole list, with every assignment in it, is a slow answer to wait on for one line). */
+  // ---- standards (2.99.151) ---------------------------------------------------------------------------
+  // A course graded on standards (standards-based grading) marks each piece of work — an exam above all — against the
+  // course's outcomes, each on a mastery scale (4 Exceeds, 3 Meets, 2 Near, …), and Canvas keeps the student's level on
+  // each as the work is marked: its Learning Mastery. Read the way Canvas's own Grades page reads it (the student's own
+  // rollups, and the results behind them with the work that gave each), and given back as one list: null for a course
+  // with no outcomes, or one whose results are not shown to students.
+  /** Canvas's own colours for its default mastery scale, by a level's place against mastery: above it, at it, then
+   *  one, two and more below. A scale that names its own colours is shown in them. */
+  const MASTERY_HUES = ['#127A1B', '#0B874B', '#C98A00', '#E35A0C', '#E0061F'];
+  function levelOf(ratings, score) {
+    if (score === null || score === undefined || !Number.isFinite(Number(score)) || !ratings.length) return null;
+    const n = Number(score);
+    const i = ratings.findIndex((r) => n >= r.points);
+    return ratings[i >= 0 ? i : ratings.length - 1];
+  }
+  function standards(id, { force = false, refresh = false, maxAge = 0 } = {}) {
+    return C.cached(`standards:${id}`, 10 * MIN, async () => {
+      if (BCV.lms?.kind === 'd2l') return null; // (Brightspace keeps no such thing in Canvas's shape)
+      const u = await me().catch(() => null);
+      if (!u?.id) return null;
+      const [roll, res] = await Promise.all([
+        C.get(`/api/v1/courses/${id}/outcome_rollups`, { params: { user_ids: [u.id], include: ['outcomes', 'outcome_paths'], per_page: 100 } }).catch(() => null),
+        C.get(`/api/v1/courses/${id}/outcome_results`, { params: { user_ids: [u.id], include: ['alignments'], per_page: 100 } }).catch(() => null),
+      ]);
+      const outcomes = Array.isArray(roll?.linked?.outcomes) ? roll.linked.outcomes : [];
+      if (!outcomes.length) return null;
+      const scores = new Map();
+      for (const r of roll.rollups || []) for (const sc of r.scores || []) if (sc?.links?.outcome !== undefined) scores.set(String(sc.links.outcome), sc);
+      const paths = new Map((roll.linked.outcome_paths || []).map((p) => [String(p.id), (p.parts || []).map((x) => x.name).filter(Boolean)]));
+      const aligned = new Map((res?.linked?.alignments || []).map((al) => [String(al.id), al]));
+      const byOutcome = new Map();
+      for (const r of res?.outcome_results || []) {
+        const oid = String(r.links?.learning_outcome ?? '');
+        if (!oid || r.hidden) continue;
+        const key = String(r.links?.alignment || r.links?.assignment || '');
+        const al = aligned.get(key);
+        const aid = /^assignment_(\d+)$/.exec(key)?.[1] || /\/assignments\/(\d+)/.exec(al?.html_url || '')?.[1] || null;
+        if (!byOutcome.has(oid)) byOutcome.set(oid, []);
+        byOutcome.get(oid).push({ assignmentId: aid, name: al?.name || 'Assessed work', url: al?.html_url || (aid ? `/courses/${id}/assignments/${aid}` : null), score: r.score ?? null, possible: r.possible ?? null, at: r.submitted_or_assessed_at || null, hidePoints: !!r.hide_points });
+      }
+      const list = outcomes.map((o) => {
+        const oid = String(o.id);
+        const possible = Number(o.points_possible) || 0;
+        const mastery = Number(o.mastery_points) || 0;
+        const ratings = (Array.isArray(o.ratings) ? o.ratings : []).map((r) => ({ points: Number(r.points) || 0, description: String(r.description || '').trim(), color: /^#?[0-9a-f]{6}$/i.test(r.color || '') ? `#${String(r.color).replace('#', '')}` : null }))
+          .sort((x, y) => y.points - x.points);
+        // each level's colour: the scale's own, else Canvas's default for its place against mastery
+        const below = ratings.filter((r) => r.points < mastery);
+        for (const r of ratings) if (!r.color) r.color = MASTERY_HUES[r.points > mastery ? 0 : r.points >= mastery ? 1 : Math.min(MASTERY_HUES.length - 1, 2 + below.indexOf(r))];
+        const sc = scores.get(oid);
+        const score = sc && sc.score !== null && sc.score !== undefined && Number.isFinite(Number(sc.score)) ? Number(sc.score) : null;
+        const level = levelOf(ratings, score);
+        const results = (byOutcome.get(oid) || []).map((x) => ({ ...x, level: levelOf(ratings, x.score), met: x.score === null ? null : Number(x.score) >= mastery }))
+          .sort((x, y) => (U.parse(y.at)?.getTime() || 0) - (U.parse(x.at)?.getTime() || 0));
+        // what it is part of: its groups under the course's own (the root, the course's name), without its own name
+        let path = (paths.get(oid) || []).slice(1);
+        if (path.length && [o.title, o.display_name].includes(path[path.length - 1])) path = path.slice(0, -1);
+        return {
+          id: oid, title: String(o.display_name || o.title || 'Standard').trim(), fullTitle: String(o.title || '').trim(), group: path.join(' › '),
+          description: BCV.utils.htmlToText(o.description || '', 400), possible, mastery, ratings, score, level,
+          met: score === null ? null : score >= mastery, count: Number(sc?.count) || results.length, hidePoints: !!sc?.hide_points || results.some((x) => x.hidePoints),
+          latest: sc?.submitted_at || results[0]?.at || null, results,
+        };
+      });
+      const assessed = list.filter((x) => x.score !== null);
+      return { list, assessed: assessed.length, met: assessed.filter((x) => x.met).length };
+    }, { force, refresh, maxAge });
+  }
+  /** (2.99.158) A course's own grading scheme, as its teacher set it in Canvas: [{ name, value }] — each letter and the share
+   *  of 1 it starts at, highest first — or null (none to be read: Brightspace, or a scheme the student cannot see). */
+  function gradingScheme(courseId, standardId, { force = false, maxAge = 0 } = {}) {
+    if (!standardId) return Promise.resolve(null);
+    return C.cached(`gradingScheme:${courseId}:${standardId}`, 60 * MIN, async () => {
+      if (BCV.lms?.kind === 'd2l') return null;
+      let std = await C.get(`/api/v1/courses/${courseId}/grading_standards/${standardId}`).catch(() => null);
+      if (!Array.isArray(std?.grading_scheme)) { // (the one asked for by its id, else found among the course's)
+        const all = await C.get(`/api/v1/courses/${courseId}/grading_standards`, { params: { per_page: 100 } }).catch(() => null);
+        std = Array.isArray(all) ? all.find((x) => String(x?.id) === String(standardId)) : null;
+      }
+      const rows = Array.isArray(std?.grading_scheme) ? std.grading_scheme.filter((r) => r && r.name !== undefined && r.value !== undefined).map((r) => ({ name: String(r.name), value: Number(r.value) })) : null;
+      return rows && rows.length ? rows : null;
+    }, { force, maxAge });
+  }
+  /** The standards one piece of work was marked against (an exam's, on its own page): each with the level it gave. */
+  async function standardsOf(courseId, assignmentId, opts = {}) {
+    const all = await standards(courseId, opts).catch(() => null);
+    if (!all) return [];
+    const out = [];
+    for (const sd of all.list) for (const r of sd.results) if (r.assignmentId && String(r.assignmentId) === String(assignmentId)) out.push({ standard: sd, result: r });
+    return out;
+  }
+  /** (2.99.138) One assignment group on its own — its name, share of the grade and rules — for an assignment's More Details
+   *  (the whole list, with every assignment in it, is a slow answer to wait on for one line). */
   function assignmentGroup(id, gid, { force = false, refresh = false, maxAge = 0 } = {}) {
     return C.cached(`agroup:${id}:${gid}`, 10 * MIN, () => C.get(`/api/v1/courses/${id}/assignment_groups/${gid}`).catch(() => null), { force, refresh, maxAge });
   }
@@ -1283,7 +1419,7 @@
   async function invalidateGrades() {
     await Promise.all([
       C.invalidate('courses:all'), C.invalidate('cards'), C.invalidatePrefix('course:'),
-      C.invalidatePrefix('assignments:'), C.invalidatePrefix('agroups:'), C.invalidatePrefix('assignment:'), C.invalidatePrefix('submission:'),
+      C.invalidatePrefix('assignments:'), C.invalidatePrefix('agroups:'), C.invalidatePrefix('standards:'), C.invalidatePrefix('assignment:'), C.invalidatePrefix('submission:'),
       C.invalidate('activity'), C.invalidate('activity:summary'), invalidatePlanner(),
     ]);
   }
@@ -1489,6 +1625,14 @@
     return { used, allowed, left: allowed === null ? null : Math.max(0, allowed - used), open: list.some((s) => s.workflow_state === 'untaken') };
   }
 
+  // (2.99.153) Canvas puts a stand-in where an answer has no plain words — an answer that is only rich content (an
+  // equation, a picture) reads "No answer text provided.", and a number answer "answer_text". Neither is the answer, and
+  // the screens show words before rich content: so they are taken off here, where every quiz's questions are read, and
+  // what shows is the answer itself (its equation, or its number and margin).
+  const STAND_IN = /^\s*(no answer text provided\.?|answer_text)\s*$/i;
+  const cleanQuestion = (q) => (q && Array.isArray(q.answers)
+    ? { ...q, answers: q.answers.map((a) => (a && typeof a.text === 'string' && STAND_IN.test(a.text) ? { ...a, text: '' } : a)) }
+    : q);
   const quizApi = {
     /** Start an attempt, or return the open one. */
     async start(courseId, quizId, accessCode) {
@@ -1517,12 +1661,12 @@
       try {
         const r = await C.get(`/api/v1/quiz_submissions/${sub.id}/questions`, { params: { include: ['quiz_question'] } });
         const full = new Map((r?.quiz_questions || []).map((q) => [String(q.id), q]));
-        return (r?.quiz_submission_questions || []).map((q) => ({ ...(full.get(String(q.id)) || {}), ...q, id: String(q.id) }))
+        return (r?.quiz_submission_questions || []).map((q) => cleanQuestion({ ...(full.get(String(q.id)) || {}), ...q, id: String(q.id) }))
           .sort((a, b) => (a.position || 0) - (b.position || 0));
       } catch (e) {
         if (!courseId || !/one question at a time/i.test(e.message || '')) throw e;
         const qs = await C.get(`/api/v1/courses/${courseId}/quizzes/${quizId || sub.quiz_id}/questions`, { params: { quiz_submission_id: sub.id, quiz_submission_attempt: sub.attempt, per_page: 50 }, all: true, maxPages: 4 });
-        return (Array.isArray(qs) ? qs : []).map((q) => ({ ...q, id: String(q.id), answer: null, flagged: false }))
+        return (Array.isArray(qs) ? qs : []).map((q) => cleanQuestion({ ...q, id: String(q.id), answer: null, flagged: false }))
           .sort((a, b) => (a.position || 0) - (b.position || 0));
       }
     },
@@ -1530,7 +1674,7 @@
      *  readable once that attempt's results are visible (Import answers matches them to today's by content). */
     async attemptQuestions(courseId, quizId, sub, attempt) {
       const qs = await C.get(`/api/v1/courses/${courseId}/quizzes/${quizId || sub.quiz_id}/questions`, { params: { quiz_submission_id: sub.id, quiz_submission_attempt: attempt, per_page: 50 }, all: true, maxPages: 4 });
-      return Array.isArray(qs) ? qs : [];
+      return Array.isArray(qs) ? qs.map(cleanQuestion) : [];
     },
     // (a quiz with an access code wants it on every call about the attempt, not only at the start)
     answer(sub, questionId, answer, accessCode) {
@@ -1684,13 +1828,23 @@
   function gradeModel(groupsRaw, courseInfo, whatIf, whatIfOn, dark, added = [], { ownWeights = null } = {}) {
     const own = ownWeights && typeof ownWeights === 'object' && Object.keys(ownWeights).length ? ownWeights : null;
     const weighted = !!courseInfo.weighted || !!own;
+    // (2.99.154) A Canvas course is worked out by Canvas's own grade calculator's rules — the ones its Grades page's
+    // What-If runs in the browser (AssignmentGroupGradeCalculator, CourseGradeCalculator): a score Canvas shows counts
+    // whatever the submission's state (work handed in again keeps its grade), points on a 0-point assignment are extra
+    // credit, "not graded" work never counts, the drops are its own, and a weighted total is scaled up only while the
+    // weights come to less than 100%. Brightspace keeps its own reading, as before.
+    const canvasCalc = !BCV.lms?.d2l;
     const rows = [];
     const groups = (groupsRaw || []).map((g) => ({ id: String(g.id), name: g.name, weight: own ? (Number(own[String(g.id)]) || 0) : (Number(g.group_weight) || 0), position: g.position, rules: g.rules || {}, assignments: g.assignments || [] }));
     for (const g of groups) {
       for (const a of g.assignments) {
         if (a.published === false) continue;
         const s = a.submission || {};
-        const graded = s.workflow_state === 'graded' && s.score !== null && s.score !== undefined && !s.excused && s.posted_at !== null; // (a mark the teacher holds back is not a grade yet)
+        const scoreShown = s.score !== null && s.score !== undefined && s.score !== '';
+        const graded = canvasCalc
+          ? scoreShown && s.workflow_state !== 'pending_review' && !s.excused && s.posted_at !== null // (a quiz still to be marked by hand, or a mark held back, is not a grade yet)
+          : s.workflow_state === 'graded' && scoreShown && !s.excused && s.posted_at !== null; // (a mark the teacher holds back is not a grade yet)
+        const notGraded = canvasCalc && Array.isArray(a.submission_types) && a.submission_types.length === 1 && a.submission_types[0] === 'not_graded';
         const key = String(a.id);
         const raw = whatIf?.[key];
         const hypNum = whatIfOn && raw !== undefined && raw !== '' ? Number(raw) : NaN;
@@ -1704,7 +1858,7 @@
         else if (s.late) badgeText = 'Late';
         rows.push({
           id: key, name: a.name, group: g.name, groupId: g.id, possible: Number(a.points_possible) || 0, earned: graded ? Number(s.score) : null,
-          counted: !a.omit_from_final_grade && !s.excused, due: a.due_at, submitted: s.submitted_at, badge: badgeText, gradingType: a.grading_type,
+          counted: !a.omit_from_final_grade && !s.excused && !notGraded, due: a.due_at, submitted: s.submitted_at, badge: badgeText, gradingType: a.grading_type,
           grade: graded && s.grade !== null && s.grade !== undefined && a.grading_type && a.grading_type !== 'points' ? String(s.grade) : null, // (a letter, pass/fail, percent: the grade as Canvas names it)
           stats: graded && a.score_statistics ? a.score_statistics : null, // (the class's mean, high and low)
           hypothetical: hyp !== null && (!graded || hyp !== Number(s.score)), effective, url: a.html_url, graded,
@@ -1728,45 +1882,135 @@
     const ordered = [...groups].sort((a, b) => (weighted ? Number(b.weight > 0) - Number(a.weight > 0) : 0) || (a.position || 0) - (b.position || 0));
     const GROUP_COLORS = ['#0a84ff', '#5856d6', '#ff2d55', '#ff9500', '#30b0c7', '#af52de', '#ff6b22', '#c8901c'];
     // A group's rules (drop the lowest N, the highest N, never drop these) are applied the way
-    // Canvas applies them: the scored items sorted by their fraction, the drops taken from the
-    // ends, the never-drop ones held. Without this a group with a dropped zero read too low.
+    // Canvas applies them: the lowest N dropped are the ones whose going leaves the group its best
+    // grade, the highest N the ones whose going leaves it its worst — with the never-drop ones held
+    // and counted (Kane & Kane's "Dropping Lowest Grades", which Canvas's grade calculator follows).
+    // With equal points that is the lowest (highest) fractions; with points that differ it is not:
+    // of 8/10, 0/1 and 50/100 Canvas drops the 50/100 (72.7%), not the 0/1 (52.7%). Without this a
+    // group with a dropped zero read too low.
     const applyRules = (items, rules) => {
       const dropLow = Math.max(0, Number(rules?.drop_lowest) || 0);
       const dropHigh = Math.max(0, Number(rules?.drop_highest) || 0);
       if (!dropLow && !dropHigh) return { kept: items, dropped: [] };
       const never = new Set((rules?.never_drop || []).map(String));
-      const cands = items.filter((r) => !never.has(String(r.id))).sort((a, b) => (a.effective / a.possible) - (b.effective / b.possible));
-      const low = cands.slice(0, Math.min(dropLow, Math.max(0, cands.length - 1)));
-      const rest = cands.slice(low.length);
-      const high = dropHigh ? rest.slice(Math.max(0, rest.length - Math.min(dropHigh, Math.max(0, rest.length - 1)))) : [];
-      const dropped = new Set([...low, ...high]);
-      return { kept: items.filter((r) => !dropped.has(r)), dropped: [...dropped] };
+      const held = items.filter((r) => never.has(String(r.id)));
+      const frac = (r) => r.effective / r.possible;
+      /** n of `list` kept, with `held` beside them: the set whose grade is best (or worst) — Dinkelbach's steps from the
+       *  set the fractions pick, each the n with the most (least) over the grade of the last, until it holds. */
+      const keep = (list, n, best) => {
+        if (n >= list.length) return list;
+        const pick = (by) => [...list].sort((a, b) => (best ? by(b) - by(a) : by(a) - by(b))).slice(0, n);
+        let kept = pick(frac);
+        for (let i = 0; i < 50 && !BCV.lms?.d2l; i++) { // (Brightspace's own drops, by fraction, as before)
+          const all = [...held, ...kept];
+          const q = all.reduce((s, r) => s + r.effective, 0) / (all.reduce((s, r) => s + r.possible, 0) || 1);
+          const next = pick((r) => r.effective - q * r.possible);
+          if (next.every((r) => kept.includes(r))) break;
+          kept = next;
+        }
+        return kept;
+      };
+      const cands = items.filter((r) => !never.has(String(r.id)));
+      const lowKept = keep(cands, cands.length - Math.min(dropLow, Math.max(0, cands.length - 1)), true);
+      const kept = dropHigh ? keep(lowKept, lowKept.length - Math.min(dropHigh, Math.max(0, lowKept.length - 1)), false) : lowKept;
+      const dropped = cands.filter((r) => !kept.includes(r));
+      return { kept: items.filter((r) => !dropped.includes(r)), dropped };
+    };
+    // (2.99.154) Canvas's own drops, step for step as its grade calculator makes them (dropAssignments): never-drop work
+    // held and counted; the lowest N then the highest N, each found by bisecting for the grade q at which the work kept
+    // scores nothing over it (Kane & Kane); work with no points at all, by its score alone. Ties go by assignment id.
+    const canvasDrops = (items, rules) => {
+      let dropLow = Number(rules?.drop_lowest) || 0;
+      let dropHigh = Number(rules?.drop_highest) || 0;
+      if (!(dropLow || dropHigh)) return { kept: items, dropped: [] };
+      const never = new Set((rules?.never_drop || []).map(String));
+      const cannot = items.filter((r) => never.has(String(r.id)));
+      const droppable = items.filter((r) => !never.has(String(r.id)));
+      if (!droppable.length) return { kept: items, dropped: [] };
+      dropLow = Math.min(dropLow, droppable.length - 1);
+      dropHigh = dropLow + dropHigh >= droppable.length ? 0 : dropHigh;
+      const keepHighest = droppable.length - dropLow;
+      const keepLowest = keepHighest - dropHigh;
+      const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+      const byId = (a, b) => (Number(a.id) - Number(b.id)) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+      let kept;
+      if (droppable.some((r) => r.possible > 0)) {
+        const maxTotal = Math.max(...droppable.map((r) => r.possible));
+        const keepHelper = (subs, initialKeep, desc) => {
+          const keepCount = Math.max(1, initialKeep);
+          if (subs.length <= keepCount) return subs;
+          const all = [...subs, ...cannot];
+          const unpointed = all.filter((r) => r.possible === 0);
+          const pointed = all.filter((r) => r.possible !== 0);
+          const grades = pointed.map((r) => r.effective / r.possible).sort(); // (as Canvas sorts them: as text)
+          if (!grades.length) return [...subs].sort((a, b) => (desc ? b.effective - a.effective : a.effective - b.effective) || byId(a, b)).slice(0, keepCount);
+          let qHigh = unpointed.length
+            ? (Math.max(sum(pointed, (r) => r.possible), sum(pointed, (r) => r.effective)) + sum(unpointed, (r) => r.effective)) / sum(pointed, (r) => r.possible)
+            : Math.max(...grades);
+          let qLow = grades[0];
+          let qMid = (qLow + qHigh) / 2;
+          const bigF = (q) => {
+            const rated = subs.map((r) => [r.effective - q * r.possible, r]).sort(([x, a], [y, b]) => (desc ? y - x : x - y) || byId(a, b));
+            const top = rated.slice(0, keepCount);
+            return [sum(top, ([x]) => x) + sum(cannot, (r) => r.effective - q * r.possible), top.map(([, r]) => r)];
+          };
+          let [x, keep] = bigF(qMid);
+          const threshold = 1 / (2 * keepCount * maxTotal ** 2);
+          while (qHigh - qLow >= threshold) {
+            if (x < 0) qHigh = qMid;
+            else qLow = qMid;
+            qMid = (qLow + qHigh) / 2;
+            if (qMid === qHigh || qMid === qLow) break;
+            [x, keep] = bigF(qMid);
+          }
+          return keep;
+        };
+        kept = keepHelper(keepHelper(droppable, keepHighest, true), keepLowest, false);
+      } else {
+        const sorted = [...droppable].sort((a, b) => a.effective - b.effective);
+        kept = sorted.slice(Math.max(0, sorted.length - keepHighest)).slice(0, keepLowest);
+      }
+      const keptAll = new Set([...kept, ...cannot]);
+      const dropped = items.filter((r) => !keptAll.has(r));
+      return { kept: items.filter((r) => keptAll.has(r)), dropped };
     };
     const groupStats = ordered.map((g, i) => {
-      const scoredItems = rows.filter((r) => r.groupId === g.id && r.counted && r.possible > 0 && r.effective !== null);
-      const { kept: items, dropped } = applyRules(scoredItems, g.rules);
+      // (Canvas: a 0-point assignment's points are extra credit, counted in its group's score)
+      const scoredItems = rows.filter((r) => r.groupId === g.id && r.counted && (canvasCalc || r.possible > 0) && r.effective !== null);
+      const { kept: items, dropped } = canvasCalc ? canvasDrops(scoredItems, g.rules) : applyRules(scoredItems, g.rules);
       for (const r of dropped) r.dropped = true;
       const omitted = rows.filter((r) => r.groupId === g.id && !r.counted).map((r) => r.name);
       const earned = items.reduce((s, r) => s + r.effective, 0);
       const possible = items.reduce((s, r) => s + r.possible, 0);
       return {
-        ...g, color: GROUP_COLORS[i % GROUP_COLORS.length], graded: items.length > 0, earned, possible, omitted, dropped: dropped.map((r) => r.name),
+        ...g, color: GROUP_COLORS[i % GROUP_COLORS.length], graded: items.length > 0 && possible > 0, earned, possible, omitted, dropped: dropped.map((r) => r.name),
         // (2.99.33) a whole percent, half up on the decimal figure (87 of 120 is 72.5: 73, where Math.round read 72.4999…)
         pct: possible > 0 ? roundHalfUp((earned / possible) * 100, 0) : null, hypothetical: items.some((r) => r.hypothetical), zero: weighted && g.weight === 0,
+        exact: possible > 0 ? (earned / possible) * 100 : null, // (the unrounded figure: what a weighted total is worked out from, as Canvas works it out)
       };
     });
     const scored = groupStats.filter((g) => g.graded);
     const round1 = (x) => roundHalfUp(x, 1); // (one decimal, as Canvas shows a total: 89.5 is not 90)
     let total = null;
     let note = '';
-    if (weighted) {
+    if (weighted && canvasCalc) {
+      // (Canvas: each group with points to count adds its fraction times its weight; the sum is scaled up to 100 only
+      // while those weights come to less — weights over 100% are extra credit, never divided back down — and rounded to
+      // two places, as Canvas keeps a score, before the one place shown)
+      const full = scored.reduce((s, g) => s + g.weight, 0);
+      const sum = scored.reduce((s, g) => s + (g.earned ? (g.earned / g.possible) * g.weight : 0), 0);
+      total = full > 0 ? round1(roundHalfUp(full < 100 ? (sum * 100) / full : sum, 2)) : null;
+      note = full > 0 ? (own ? 'Weighted by your own weights, across the groups with graded work.' : 'Weighted across the groups that have graded work.') : 'No weighted group has graded work yet.';
+    } else if (weighted) {
       const denom = scored.reduce((s, g) => s + g.weight, 0);
-      total = denom > 0 ? round1(scored.reduce((s, g) => s + g.weight * g.pct, 0) / denom) : null;
+      total = denom > 0 ? round1(scored.reduce((s, g) => s + g.weight * g.exact, 0) / denom) : null; // (each group's own fraction, never its whole percent: two groups at 2/3 are 66.7%, not 67%)
       note = denom > 0 ? (own ? 'Weighted by your own weights, across the groups with graded work.' : 'Weighted across the groups that have graded work.') : 'No weighted group has graded work yet.';
     } else {
-      const earned = scored.reduce((s, g) => s + g.earned, 0);
-      const possible = scored.reduce((s, g) => s + g.possible, 0);
-      total = possible > 0 ? round1((earned / possible) * 100) : null;
+      // (Canvas: every group's points, extra credit in a group with nothing else to count included)
+      const from = canvasCalc ? groupStats : scored;
+      const earned = from.reduce((s, g) => s + g.earned, 0);
+      const possible = from.reduce((s, g) => s + g.possible, 0);
+      total = possible > 0 ? round1(canvasCalc ? roundHalfUp((earned / possible) * 100, 2) : (earned / possible) * 100) : null;
       note = possible > 0 ? `${fmtPts(earned)} / ${fmtPts(possible)} pts, graded work only.` : 'Nothing graded yet.';
     }
     if (whatIfOn) note = `What-if ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
@@ -1776,7 +2020,8 @@
       note = total === null ? 'Nothing graded yet.' : `Weighted by your own weights, not your instructor’s${canvasTotal !== null ? ` — ${BCV.lms.name} shows ${fmtPts(canvasTotal)}%` : ''}.`;
     } else if (!whatIfOn && canvasTotal !== null) {
       total = canvasTotal;
-      note = `As shown in ${BCV.lms.name}${courseInfo.grade ? ` · ${courseInfo.grade}` : ''}. ${weighted ? 'Weighted across the groups that have graded work.' : 'Graded work only.'}`;
+      // (2.99.145: the letter is the big one beside the total now, not said again here — the Mac's and the iPhone's words)
+      note = `${BCV.lms.name}’s total, ${weighted ? 'weighted across the groups with graded work' : 'from graded work only'}.`;
     } else if (!whatIfOn && courseInfo.hideFinal) {
       note = `${total === null ? 'Nothing graded yet. ' : ''}${BCV.lms.name} hides the total for this course${total === null ? '' : ': this one is worked out from the graded work'}.`;
     }
@@ -1784,7 +2029,7 @@
     const finalScore = !whatIfOn && !own && courseInfo.finalScore !== null && courseInfo.finalScore !== undefined && !courseInfo.hideFinal ? round1(Number(courseInfo.finalScore)) : null;
     const gray = dark ? ['#8e8e93', '#7c7c82', '#6b6b71', '#5a5a60', '#96969c'] : ['#8e8e93', '#a0a0a6', '#b0b0b6', '#78787e', '#c0c0c6'];
     const colorOf = (i, color) => (whatIfOn ? gray[Math.min(i, gray.length - 1)] : color);
-    // rings: outer = total, then one per group with graded work (five at most; the rest are legend only)
+    // rings: outer = total, then one per group with graded work (five at most; the rest are listed, not ringed)
     const radii = [72, 56, 40, 24, 10];
     const widths = [12, 12, 12, 11, 7];
     const ringSrc = [{ id: null, pct: total, color: '#34c759', zero: false }].concat(scored.map((g) => ({ id: g.id, pct: g.pct, color: g.color, zero: g.zero })));
@@ -1811,7 +2056,7 @@
       else if (g.omitted.length > 1) bits.push(`${g.omitted.length} not counted`);
       if (g.dropped?.length) bits.push(g.dropped.length === 1 ? `${g.dropped[0]} dropped` : `${g.dropped.length} lowest dropped`);
       else if (g.rules?.drop_lowest) bits.push(`${BCV.lms.name} drops lowest ${g.rules.drop_lowest}`);
-      if (!ringed) bits.push('legend only');
+      // (2.99.143: a group past the fifth ring is simply not ringed — "legend only" said so in words nobody reads that way)
       return { id: g.id, label: g.name, detail: bits.join(' · '), weightText: weightText(g), value: g.pct === null ? '—' : `${g.pct}%`, pct: g.pct, weight: g.weight, color: colorOf(i + 1, g.color), ringed, zero: g.zero };
     });
     const ungraded = groupStats.filter((g) => !g.graded).map((g) => ({ id: g.id, name: g.name, weightText: weighted ? `${g.weight}%` : '' }));
@@ -1897,12 +2142,12 @@
   BCV.store = {
     keptAssignments, // (2.98.92)
     restoreKept, forgetKept, // (2.99.33)
-    env, pref, setPref, mergePref, updatePref, isTraining, me, account, colors, courses, favorites, cards, setFavorite, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
+    env, pref, prefNow, setPref, mergePref, updatePref, isTraining, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
     planner, classify, todo, todoWindow, setComplete, dismiss, restore, invalidatePlanner, plannerOverrides, createNote, createNotes, deleteNote, deleteNotes, REPEATS, repeatDates, activity, activitySummary, unreadCount, groups, group, workStatus, workFlags,
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,
     conversations, conversation, markRead, setStarred, replyTo, compose, searchRecipients, invalidateInbox,
-    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, gradingScheme, progress,
+    course, tabs, frontPage, syllabus, courseTodo, ignoreTodo, courseStream, assignments, assignment, submission, assignmentGroups, assignmentGroup, standards, standardsOf, gradingScheme, progress,
     announcements, discussions, discussion, discussionView, postEntry, markTopicRead, people, sections, courseGroups, pages, page,
     rootFolder, folderContents, folderByPath, file, courseFiles, COURSE_FILES_MAX, quizzes, quiz, quizSubmissions, quizApi, modules, moduleItemFor, markItemDone, assignmentNeighbours, itemNeighbours, gradeModel, fmtPts, roundHalfUp,
     notifications, notifState, setNotifState, notifUnread,

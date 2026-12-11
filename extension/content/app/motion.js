@@ -29,6 +29,7 @@
     scrim: { stiffness: 300, damping: 34, mass: 1 }, // opacity only: ~400 ms (ζ ≈ .98)
     phone: { stiffness: 260, damping: 30, mass: 1 }, // push and pop, bottom sheets: ~390 ms (ζ ≈ .93)
     island: { stiffness: 150, damping: 22.8, mass: 1 }, // the look switch growing under the pointer into its list: ~490 ms, no overshoot (ζ ≈ .93)
+    morph: { stiffness: 224, damping: 27.5, mass: 1 }, // (2.99.69) a Dashboard counter growing into its box and folding back: the Mac app's own spring for it (SwiftUI response .42, damping fraction .92) — ~410 ms, no visible overshoot
     pin: { stiffness: 300, damping: 32.5, mass: 1 }, // the widgets: the timer's island and every pin's panel swelling under the pointer — ~370 ms, nine tenths there by 200 ms, no overshoot (ζ ≈ .94)
   }; // (2.98.4: each a fifth slower than before and softer at the turn — smoother over speed)
   const REST_DIST = 0.01; // of the travel: at rest once within this and slower than REST_SPEED (a pixel of a hundred: the eye's threshold)
@@ -118,7 +119,7 @@
   // behind whatever script is running. Each spring there is the cubic-bezier() closest to it over its settle time (within
   // 1%, the bouncy snappy within 2.2%: scripts/dev/fit-springs.mjs fits them), which the compositor plays at the display's
   // own rate. Script-driven motion (run) is unaffected: its keyframes are joined by straight lines, which it can play.
-  const BEZIER = { snappy: [0.304, 0.43, 0.056, 1.23], gentle: [0.229, 0.147, 0.179, 1.007], settle: [0.225, 0.109, 0.225, 1.039], scrim: [0.225, 0.164, 0.155, 1.015], phone: [0.227, 0.133, 0.195, 1.023], island: [0.231, 0.129, 0.205, 0.998], pin: [0.226, 0.141, 0.183, 1.029] };
+  const BEZIER = { snappy: [0.304, 0.43, 0.056, 1.23], gentle: [0.229, 0.147, 0.179, 1.007], settle: [0.225, 0.109, 0.225, 1.039], scrim: [0.225, 0.164, 0.155, 1.015], phone: [0.227, 0.133, 0.195, 1.023], island: [0.231, 0.129, 0.205, 0.998], morph: [0.227, 0.124, 0.206, 1.026], pin: [0.226, 0.141, 0.183, 1.029] };
   const coreAnimation = (() => {
     try {
       if (self.BCV_CORE_ANIMATION !== undefined) return !!self.BCV_CORE_ANIMATION; // (tests: either way)
@@ -147,7 +148,6 @@
   }
 
   // ---- script-driven motion --------------------------------------------------------------------
-  const num = (v) => (typeof v === 'number' ? `${v}px` : String(v));
   const lerpLen = (a, b, p) => {
     // pixels or a percentage; two units never mix within one axis
     const pa = String(a), pb = String(b);
@@ -196,7 +196,7 @@
   // the stylesheet's arrivals: each ends on the element's own look (a `to` of opacity 1 and no
   // transform, or no `to` at all). Exits, loops and the ones that end on a look of their own are not
   // here, and are never touched.
-  const ARRIVALS = new Set(['bcv-fade-up', 'bcv-fade-in', 'bcv-fade-down', 'bcv-arrive-fwd', 'bcv-arrive-back', 'bcv-pop', 'bcv-sheet', 'bcv-load', 'bcv-grow', 'bcv-morph', 'bcv-ring-fill', 'bcv-push-in', 'bcv-pop-in', 'bcv-toast-in', 'bcv-welcome-in', 'bcv-welcome-fade', 'bcv-qn-in', 'bcv-pv-in', 'bcv-sheet-up', 'bcv-pin-pop', 'bcv-mark-pop', 'bcv-pdfx-pop', 'bcv-omni-wiki-in', 'bcv-omni-in']);
+  const ARRIVALS = new Set(['bcv-fade-up', 'bcv-fade-in', 'bcv-fade-down', 'bcv-arrive-fwd', 'bcv-arrive-back', 'bcv-pop', 'bcv-sheet', 'bcv-load', 'bcv-grow', 'bcv-morph', 'bcv-ring-fill', 'bcv-push-in', 'bcv-pop-in', 'bcv-toast-in', 'bcv-welcome-in', 'bcv-welcome-fade', 'bcv-pv-in', 'bcv-sheet-up', 'bcv-pin-pop', 'bcv-mark-pop', 'bcv-pdfx-pop', 'bcv-omni-wiki-in', 'bcv-omni-in']);
   // each, as it ends (the event reaches here from the page's own DOM)
   self.document?.addEventListener('animationend', (e) => {
     if (!ARRIVALS.has(e.animationName)) return;
@@ -254,7 +254,6 @@
     down: { spec: { y: [0, 40], opacity: [1, 0] }, preset: 'phone' },
     fade: { spec: { opacity: [1, 0] }, preset: 'scrim' },
     toast: { spec: { y: [0, -64], opacity: [1, 0] }, preset: 'snappy' }, // (back up the way it came)
-    left: { spec: { x: [0, -8], opacity: [1, 0] }, preset: 'snappy' },
   };
   /** The progress an element's running entrance has reached (1 when none is running): read from its
    *  animations' current time against their duration, so an exit can pick up mid-flight. */

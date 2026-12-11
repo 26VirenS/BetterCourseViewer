@@ -251,7 +251,7 @@
       const checked = u.checked ? `Checked at ${when(u.checked)} · checks every 2 hours` : 'Checks every 2 hours.';
       switch (u.state) {
         case 'checking': $('updTitle').textContent = 'Checking for updates…'; $('updSub').textContent = `Version ${st.version}`; break;
-        case 'available': $('updTitle').textContent = `Version ${u.available} is ready`; $('updSub').textContent = `You have ${st.version}.${u.automatic === false ? '' : ' It installs by itself in a moment.'}`; act.hidden = false; break;
+        case 'available': $('updTitle').textContent = `Version ${u.available}${u.availableBeta ? ' beta' : ''} is ready`; $('updSub').textContent = `You have ${st.version}.${u.waits ? '' : ' It installs by itself in a moment.'}`; act.hidden = false; break;
         case 'downloading': $('updTitle').textContent = 'Downloading the update…'; $('updSub').textContent = `${Math.round((u.progress || 0) * 100)}%`; break;
         case 'installing': $('updTitle').textContent = 'Installing…'; $('updSub').textContent = 'The app opens again by itself.'; break;
         case 'failed': $('updTitle').textContent = 'Could not check for updates'; $('updSub').textContent = u.message || ''; break;
@@ -259,8 +259,22 @@
         default: $('updTitle').textContent = `Version ${st.version}`; $('updSub').textContent = checked;
       }
       $('checkUpdates').disabled = ['checking', 'downloading', 'installing'].includes(u.state);
-      setSwitch($('autoUpdate'), u.automatic !== false);
+      // (2.99.35) updates always install themselves; a version put back (the Developer section's rollback) says the app
+      // stays on it, where the switch used to be — not once a version newer than the one it replaced is found (that one
+      // installs itself) or an install is under way
+      const from = u.rolledBackFrom;
+      const held = !!from && !['downloading', 'installing'].includes(u.state) && !(u.state === 'available' && !u.waits);
+      $('updHold').hidden = !held;
+      if (held) {
+        $('updHoldTitle').textContent = `Staying on ${st.version}`;
+        $('updHoldSub').textContent = u.state === 'available'
+          ? `You put this version back. Update now installs ${u.available}; a version newer than ${from} installs by itself.`
+          : `You put this version back, so versions up to ${from} wait for Update now; a newer one installs by itself.`;
+      }
+      $('devRollSub').textContent = `Another version, put in this one’s place. It stays until Update now, or (2.99.35 and later) a version newer than ${u.hold || st.version}.`;
       setSwitch($('loginItem'), !!st.loginItem);
+      setSwitch($('betaUpdates'), !!u.beta);
+      setSwitch($('devCanary'), !!u.canary); // (2.99.166)
       if (document.querySelector('.section.is-active')?.id === 'data') renderStats();
     };
     self.SimplApp.onState(paintApp);
@@ -278,7 +292,11 @@
     });
     $('checkUpdates').addEventListener('click', () => { self.SimplApp.checkUpdates(); });
     $('updAction').addEventListener('click', () => { self.SimplApp.installUpdate(); });
-    onSwitch($('autoUpdate'), (on) => { setSwitch($('autoUpdate'), on); self.SimplApp.setAutoUpdate(on); });
+    onSwitch($('betaUpdates'), async (on) => {
+      setSwitch($('betaUpdates'), on);
+      const r = await (self.SimplApp.setBetaUpdates?.(on) ?? Promise.resolve(null)).catch(() => null);
+      if (!r || r.ok === false) { setSwitch($('betaUpdates'), !on); flash((r && r.message) || 'Could not change the update channel', true); }
+    });
     onSwitch($('loginItem'), async (on) => {
       setSwitch($('loginItem'), on);
       const r = await self.SimplApp.setLoginItem(on).catch(() => null);
@@ -321,7 +339,11 @@
       }
       courses.list = list;
       const starred = list.filter((c) => c.favorite).map((c) => c.id);
-      courses.shown = new Set(starred.length ? starred : list.map((c) => c.id)); // nothing starred: Canvas shows every course
+      // nothing starred: Canvas shows every course — (2.99.164) and Simpl every one but the training courses ("Canvas
+      // Student Training"), as the sidebar does (store.js favorites), unless every course is one
+      const training = (c) => /training/i.test([c.name, c.originalName, c.code].filter(Boolean).join(' '));
+      const usual = list.filter((c) => !training(c));
+      courses.shown = new Set(starred.length ? starred : (usual.length ? usual : list).map((c) => c.id));
       courses.targets = (prefs.gradeTargets && typeof prefs.gradeTargets === 'object') ? { ...prefs.gradeTargets } : {};
       drawCourses();
     } catch (e) {
@@ -562,12 +584,13 @@
     const b = e.target.closest('.theme');
     if (b) save({ appearance: { darkMode: b.dataset.value } });
   });
-  onSeg($('sideCourses'), (v) => save({ appearance: { sideCourses: v } }));
+  onSeg($('sidebarLayout'), (v) => save({ appearance: { sidebar: v } })); // (2.99.39)
   // the Dashboard's views: a switch may not take the last one off — a dashboard with nothing on it is not one
-  const DASH = [['dashCards', 'cards'], ['dashList', 'list'], ['dashActivity', 'activity']];
+  // (2.99.132: the List and Recent activity — the courses as cards are gone)
+  const DASH = [['dashList', 'list'], ['dashActivity', 'activity']];
   for (const [id, key] of DASH) {
     onSwitch($(id), (on) => {
-      const d = { cards: true, list: true, activity: true, ...(settings.appearance.dashboard || {}) };
+      const d = { list: true, activity: true, ...(settings.appearance.dashboard || {}) };
       if (!on && !DASH.some(([, k]) => k !== key && d[k] !== false)) { setSwitch($(id), true); return; }
       save({ appearance: { dashboard: { [key]: on } } });
     });
@@ -594,6 +617,10 @@
     if (BCV.settings.builtInHost(new URL(origin).hostname)) {
       const domain = /\.(instructure|brightspace)\.com$/i.exec(new URL(origin).hostname)?.[0];
       msg.textContent = domain ? `${new URL(origin).hostname} is on already: every *${domain.toLowerCase()} site is built in.` : `${new URL(origin).hostname} is on already: it is built in.`;
+      return;
+    }
+    if (BCV.settings.toolHost(new URL(origin).hostname)) { // (2.99.116)
+      msg.textContent = `${new URL(origin).hostname} is a school tool’s site, not a Canvas one: Simpl’s bar goes over it when the tool is opened from Simpl.`;
       return;
     }
     msg.textContent = 'Asking for permission…';
@@ -758,7 +785,7 @@
     setSwitch($('awayRefresh'), settings.appearance.awayRefresh !== false);
     for (const [id, path] of TEXT) { const el = $(id); if (document.activeElement !== el) el.value = getPath(settings, path) ?? ''; }
     [...$('themes').querySelectorAll('.theme')].forEach((b) => b.classList.toggle('is-on', b.dataset.value === (settings.appearance.darkMode || 'system')));
-    setSeg($('sideCourses'), settings.appearance.sideCourses || 'always');
+    setSeg($('sidebarLayout'), settings.appearance.sidebar === 'two' ? 'two' : 'one');
     $('themeSub').textContent = settings.appearance.theme?.accent ? `${settings.appearance.theme.name || 'Your own colour'} · ${settings.appearance.theme.accent}. Photos are kept on the device they were added on.` : 'The look, a colour of your own, the courses’ colours, photos on the counters, the sidebar and the page headers.';
     for (const [id, key] of DASH) setSwitch($(id), settings.appearance.dashboard?.[key] !== false);
     devQuizPaint(); // (Developer → Quiz: a setting like the rest, so a change from the other side shows)
@@ -889,23 +916,70 @@
   $('devTabs').addEventListener('click', (e) => { const b = e.target.closest('.devtab'); if (b) devPane(b.dataset.pane); });
 
   // Simulate: an update from any version to this one, played again by the background (the flags an
-  // update leaves, every Canvas tab loaded again); the versions offered are the ones What's New has notes for
+  // update leaves, every Canvas tab loaded again); the versions offered are the ones What's New has notes for.
+  // (2.99.123, as the apps' Developer ▸ Updates) a list of them, newest first, with what that one would see under it,
+  // and the tabs loaded again or left for the next Canvas page opened.
+  const MERGED_IN = '2.99.120'; // (content/app/whatsnew.js: an update from before it shows the To Do & Calendar intro)
+  const verCmp = (a, b) => {
+    const x = String(a).split('.').map(Number);
+    const y = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+    return 0;
+  };
+  const devNotes = () => (Array.isArray(self.BCV_WHATS_NEW) ? self.BCV_WHATS_NEW : []);
+  const devMine = () => api.runtime.getManifest?.()?.version || '';
   function devSimInit() {
-    const mine = api.runtime.getManifest?.()?.version || '';
-    const older = (Array.isArray(self.BCV_WHATS_NEW) ? self.BCV_WHATS_NEW : []).map((n) => n.version).filter((v) => v && v !== mine);
-    $('devFromList').replaceChildren(...older.map((v) => h('option', { value: v })));
-    if (!$('devFrom').value) $('devFrom').value = older[0] || '';
+    const mine = devMine();
+    const older = devNotes().map((n) => n.version).filter((v) => v && verCmp(v, mine) < 0);
+    const had = $('devFrom').value;
+    $('devFrom').replaceChildren(...older.map((v) => h('option', { value: v, text: v })));
+    $('devFrom').value = older.includes(had) ? had : older[0] || '';
+    $('devSimRun').disabled = !older.length;
+    devSimBrings();
   }
+  /** What an update from the version picked would show: the To Do & Calendar intro (from before it), else What's New
+   *  with every version since it — as content/app/whatsnew.js decides on the first Canvas page after. */
+  function devSimBrings() {
+    const from = $('devFrom').value;
+    const mine = devMine();
+    if (!from) { $('devSimBrings').textContent = 'This version has no earlier one to update from.'; return; }
+    const since = devNotes().filter((n) => verCmp(n.version, from) > 0 && verCmp(n.version, mine) <= 0);
+    const versions = since.length === 1 ? since[0].version : `${since.length} versions, ${since[since.length - 1]?.version} to ${since[0]?.version}`;
+    $('devSimBrings').textContent = !since.length ? 'Then: nothing new to show.'
+      : verCmp(from, MERGED_IN) < 0 && verCmp(mine, MERGED_IN) >= 0 ? `Then: the To Do & Calendar intro, in place of What’s New (${versions}).`
+        : `Then: What’s New with ${versions}.`;
+  }
+  $('devFrom').addEventListener('change', devSimBrings);
+  onSwitch($('devSimReload'), () => {});
   $('devSimRun').addEventListener('click', async () => {
     devSay('devSimMsg', 'Simulating…');
     $('devSimRun').disabled = true;
-    const r = await devAsk({ type: 'devSimUpdate', from: $('devFrom').value }, { note: 'devSimMsg' });
+    const reload = $('devSimReload').classList.contains('is-on');
+    const r = await devAsk({ type: 'devSimUpdate', from: $('devFrom').value, reload }, { note: 'devSimMsg' });
     $('devSimRun').disabled = false;
     if (!r?.ok) { devSay('devSimMsg', r?.message || 'The background is not answering.'); return; }
-    const tabs = r.reloaded ? `${r.reloaded} Canvas ${r.reloaded === 1 ? 'tab' : 'tabs'} loaded again` : 'no Canvas tab is open: the next one opened shows it';
+    const tabs = !reload ? 'the next Canvas page opened or reloaded shows it'
+      : r.reloaded ? `${r.reloaded} Canvas ${r.reloaded === 1 ? 'tab' : 'tabs'} loaded again` : 'no Canvas tab is open: the next one opened shows it';
     devSay('devSimMsg', `Updated from ${r.from} to ${r.to}: ${tabs}${r.updatedPage ? ', and the updated page opened' : ''}.`);
   });
   $('devRuns').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (b) openOnCanvas(b.dataset.run); });
+
+  // (2.99.130) Simulate the tour: the setup's tour over a Canvas page (?bcv=tour, content/app/welcome.js simulate), from
+  // the step picked, practising or not, with its strip of steps or not. The steps as the tour has them (its SETUP run,
+  // on a desktop: a phone's has fewer).
+  const TOUR_STEPS = [
+    ['hello', 'Welcome'], ['search', 'Search everything'], ['week', 'Every card opens'], ['silent', 'Silent mode'],
+    ['look', 'Simpl on or off'], ['calendar', 'Plan your week'], ['grades', 'Grades'], ['tools', 'Tools'], ['end', 'You’re all set'],
+  ];
+  $('devTourFrom').replaceChildren(...TOUR_STEPS.map(([id, name], i) => h('option', { value: id, text: `${i + 1}. ${name}` })));
+  const devTourSub = () => { $('devTourSub').textContent = `${TOUR_STEPS.length} steps. Opens in a new Canvas tab.`; };
+  devTourSub();
+  onSwitch($('devTourPractice'), () => {});
+  onSwitch($('devTourBar'), () => {});
+  $('devTourRun').addEventListener('click', () => {
+    const on = (id) => ($(id).classList.contains('is-on') ? '1' : '0');
+    openOnCanvas(`tour&from=${encodeURIComponent($('devTourFrom').value)}&practice=${on('devTourPractice')}&bar=${on('devTourBar')}`);
+  });
 
   // Quiz: the Import answers button on a quiz being taken (content/app/screens/quiz.js reads it as an attempt opens).
   // A setting (developer.quizImport), so the Mac app's window turns it on the way it turns on any other.
@@ -994,8 +1068,20 @@
   // ---- the Mac app: roll back to a version published (Updater.rollback): the releases listed, one picked, installed in this copy's place ----
   function devRollInit() {
     if (!inApp || !self.SimplApp.releases) return;
+    // (2.99.35) 2.99.35 is newer than 2.99.34, as Updater.isNewer reads them: a missing part counts as 0
+    const parts = (v) => String(v).split('.').map((n) => (/^\d+$/.test(n) ? Number(n) : 0));
+    const newer = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; };
     const card = $('devRoll'), sel = $('devVersions'), msg = $('devRollMsg');
     card.hidden = false;
+    // (2.99.166) Get canary updates: the app's window alone, found in this section and nowhere else
+    if (self.SimplApp.setCanaryUpdates) {
+      $('devCanaryCard').hidden = false;
+      onSwitch($('devCanary'), async (on) => {
+        setSwitch($('devCanary'), on);
+        const r = await self.SimplApp.setCanaryUpdates(on).catch(() => null);
+        if (!r || r.ok === false) { setSwitch($('devCanary'), !on); flash((r && r.message) || 'Could not change the update channel', true); }
+      });
+    }
     let list = [];
     const say = (t) => { msg.hidden = false; msg.textContent = t; };
     self.SimplApp.releases().then((r) => {
@@ -1008,7 +1094,18 @@
     $('devRollback').addEventListener('click', async () => {
       const r = list.find((x) => x.version === sel.value);
       if (!r) return;
-      if (!confirm(`Install Simpl Courses ${r.version} in place of this one?\n\nAutomatic updates go off, so it stays until you turn them back on.`)) return;
+      // (2.99.35) the version it replaces (or one held already, if newer) is held back: said when the one chosen is older
+      const st = self.SimplApp.state() || {};
+      const hold = (st.update && st.update.hold) || st.version || '';
+      // (a version before 2.99.35 knows no hold: Install updates by themselves is turned off for it instead, so it stays
+      // until Update now or that switch is turned back on in its window — never by itself)
+      const knowsHold = !newer('2.99.35', r.version);
+      const stays = hold && newer(hold, r.version)
+        ? (knowsHold
+          ? `\n\nIt stays on ${r.version} until a version newer than ${hold} comes out, or you choose Update now.`
+          : `\n\nIt stays on ${r.version} until you choose Update now, or turn Install updates by themselves back on in its window.`)
+        : '';
+      if (!confirm(`Install Simpl Courses ${r.version} in place of this one?${stays}`)) return;
       const res = await self.SimplApp.rollback(r).catch(() => null);
       say(res && res.ok ? `Installing ${r.version}: the app relaunches once it is in place.` : (res && res.message) || 'The rollback could not start.');
     });

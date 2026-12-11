@@ -1,20 +1,23 @@
 /* The guided setup, drawn over the Canvas page the student is on (the "First-Run Setup" mockup, in
  * a shadow root so Canvas's styles never reach it). An opaque ground, not a scrim: the page behind
- * is not yet configured, so showing it is noise. A word-mark plays first, then four steps with a
+ * is not yet configured, so showing it is noise. A word-mark plays first, then three steps with a
  * rail down the left that shows every step and the answer given so far — back is always open,
  * forward is Continue alone, steps ahead read "Not yet" and are really disabled:
  *   1 the courses, read from the enrolments (nothing ticked to start with — the student picks;
  *     unchecked ones stay hidden everywhere: they become the Canvas favourites, the one list every
  *     screen follows) ·
  *   2 grades (a history kept on this device, a goal, a target letter per course) ·
- *   3 what the Dashboard shows first, chosen by looking at miniatures of the real layouts ·
- *   4 where those courses sit, on the sidebar or in a panel off the Courses row ·
- * then a read-back of what was chosen, and Continue to appearance writes it all at once and leads
- * into Personalize (content/app/personalize.js: the look, a colour, the courses' colours, photos),
- * whose Open Canvas reloads the page, which comes back with everything in place and the guided
- * tour on it (content/app/welcome.js). Opened by ?bcv=setup (the toolbar popup's Set
- * up, the account sheet on a phone, the app's first launch). A phone has no sidebar and no dashboard views to choose between: those two steps
- * are left out there. There is no Skip: an unconfigured install has nothing to show. */
+ *   3 what the Dashboard shows first — the List or Recent activity — chosen by looking at miniatures of the real layouts ·
+ * then a read-back of what was chosen, and Continue to appearance writes it all at once and loads
+ * the page afresh: (2.99.74) Appearance (content/app/appearance.js) over the real Dashboard, dimmed
+ * but for what it changes, its bar at the foot — the look, a theme, the courses' colours — then Next:
+ * the first course opens, and one sidebar or two is picked with the page itself as the preview; Done
+ * brings the guided tour (content/app/welcome.js). On a phone (no sidebar, no dashboard views, no
+ * Appearance) the read-back leads into Personalize (content/app/personalize.js) instead, and the
+ * dashboard step is left out. Opened by ?bcv=setup (the toolbar popup's Set up, the account sheet
+ * on a phone, the app's first launch). (2.99.74: the step that asked whether the courses are listed
+ * or open on hover is gone: they are listed.) There is no Skip: an unconfigured install has nothing
+ * to show. */
 (function () {
   const BCV = (self.BCV = self.BCV || {});
   const { h } = BCV.utils;
@@ -25,25 +28,25 @@
   const CHECK = 'M20 6L9 17l-5-5';
   const GRADES = ['C', 'B', 'B+', 'A-', 'A', 'A+']; // the target letters, lowest on the left (saved as the letter the Grades page reads)
   const PASS_FAIL = 'P/F'; // saved in place of a letter: the course is pass/fail, and stays out of the GPA
-  const VIEWS = [['cards', 'Cards', 'Courses as tiles, with what is due next.'], ['list', 'List', 'Everything due, day by day, with a tick.'], ['activity', 'Activity', 'Announcements, replies and grades as they arrive.']];
+  // (2.99.132) the Dashboard's two views: the courses as cards are gone
+  const VIEWS = [['list', 'List', 'Everything due, day by day, with a tick.'], ['activity', 'Recent activity', 'Announcements, replies and grades as they arrive.']];
   // the steps, in order, each with its name on the rail; the lists are settled when the card opens (see open())
   const ALL = [
     { key: 'courses', name: 'Your courses', build: courses },
     { key: 'grades', name: 'Grades', build: grades },
     { key: 'dashboard', name: 'Dashboard', build: dashboard },
-    { key: 'sidebar', name: 'Sidebar', build: sidebar },
   ];
   let STEPS = ALL;
-  // (a phone has no sidebar and no dashboard views to choose between; the look, the colour and the
-  // photos follow in Personalize — content/app/personalize.js — which the read-back leads into)
+  // (a phone has no dashboard views to choose between; the look, the colour and the photos follow in
+  // Personalize there — content/app/personalize.js — which the read-back leads into)
   const PHONE_STEPS = ['courses', 'grades'];
   const settleSteps = () => { STEPS = BCV.phone?.active() ? ALL.filter((s) => PHONE_STEPS.includes(s.key)) : ALL; };
   const COPY = {
     courses: ['Which classes are you in?', 'Only select the courses that count towards your GPA.'],
     grades: ['Grades', `${BCV.lms.name} keeps no history. Simpl Courses can, on this device.`],
-    dashboard: ['What you see first', 'Pick the shape of your dashboard.'],
-    sidebar: ['Where your courses live', 'Either way it is the same list.'],
-    done: ['You’re set', 'Next, the look: light or dark, a colour of your own, and photos.'],
+    dashboard: ['What you see first', 'The list of what is due, or what is new in your courses.'],
+    done: ['You’re set', 'Next, the look: light or dark, a colour of your own, photos, and your sidebar.'],
+    donePhone: ['You’re set', 'Next, the look: light or dark, a colour of your own, and photos.'],
   };
 
 
@@ -96,7 +99,7 @@
       scanning: false, scanError: null, courses: [], favs: new Set(), nicks: {},
       tracking: true, goal: 4, targets: {}, letters: {},
       dashView: 'list', // the list to start with, whatever Canvas has: the pick here is the student's
-      sideCourses: settings.appearance?.sideCourses === 'always' ? 'always' : 'hover', // the panel off the Courses row is the default
+      sidebar: settings.appearance?.sidebar || 'one', // (2.99.39) one sidebar, unless two was chosen before
       closing: false,
     };
     settleSteps();
@@ -114,7 +117,7 @@
     const foot = h('div', { class: 'fr__foot', id: 'foot' });
     const main = h('div', { class: 'fr', id: 'card' }, [
       h('div', { class: 'fr__top' }, [
-        h('button', { type: 'button', class: 'fr__brand', title: 'Replay', onclick: () => playIntro(), html: '<svg viewBox="0 0 120 120" width="20" height="20" aria-hidden="true"><path d="M28 30 H69 A30 30 0 0 1 69 90 H28" fill="none" class="fr__arc1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 42 H69 A18 18 0 0 1 69 78 H35" fill="none" class="fr__arc2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Set up Simpl Courses</span>' }),
+        h('button', { type: 'button', class: 'fr__brand', title: 'Replay', onclick: () => playIntro(), html: '<svg viewBox="22.9 22.4 75 75" width="20" height="20" aria-hidden="true"><path d="M50.55 24.94L50.27 25.03L46.73 25.11L46.23 25.29L44.82 25.39L44.32 25.57L43.28 25.64L42.95 25.84L42.19 25.91L41.86 26.11L41.05 26.20L40.77 26.38L40.45 26.39L39.36 26.76L39.09 26.94L38.55 27.03L38.32 27.20L37.18 27.57L34.61 28.91L32.18 30.57L30.07 32.50L28.15 34.82L28.00 35.21L27.57 35.68L27.18 36.57L26.77 37.01L26.56 37.50L26.58 37.73L26.01 38.86L26.03 39.09L25.68 39.82L25.08 42.55L25.03 44.27L24.84 45.64L25.03 46.77L25.11 48.68L25.29 49.18L25.39 50.32L25.56 50.55L25.65 51.09L25.84 51.36L26.19 52.59L27.03 54.27L28.41 56.34L30.02 58.05L31.55 59.36L32.41 59.93L32.76 60.05L34.05 61.02L36.68 62.30L36.91 62.29L38.86 63.12L39.09 63.11L40.50 63.67L44.64 64.63L44.86 64.76L51.91 66.11L55.45 66.92L56.05 67.21L56.27 67.20L56.86 67.49L57.09 67.47L57.68 67.76L57.91 67.74L59.05 68.30L59.27 68.29L59.55 68.55L59.82 68.56L60.19 68.91L61.05 69.30L62.32 70.50L62.92 71.27L63.47 72.36L63.56 72.91L63.75 73.18L63.79 76.00L63.38 77.32L63.39 77.55L63.13 78.09L62.16 79.55L61.30 80.41L59.86 81.47L58.23 82.29L56.86 82.65L56.59 82.84L55.85 82.91L55.05 83.15L53.82 83.21L53.32 83.39L49.23 83.39L46.50 83.03L43.92 82.32L43.18 81.92L42.91 81.92L42.64 81.65L42.36 81.64L42.09 81.38L41.82 81.37L40.67 80.50L40.28 80.36L38.82 78.91L38.23 78.17L37.12 75.95L37.02 75.09L36.84 74.86L36.83 74.55L36.68 74.40L23.77 74.39L23.55 74.44L23.47 74.64L23.47 75.36L23.66 75.91L23.75 77.32L23.92 77.77L24.01 78.64L24.21 78.95L24.29 79.73L24.50 80.09L24.57 80.86L25.56 82.73L25.67 83.32L26.10 83.82L26.47 84.55L27.82 86.39L29.86 88.50L30.59 88.95L31.45 89.82L32.49 90.32L33.68 91.22L34.23 91.49L34.45 91.47L34.77 91.76L35.00 91.74L35.41 91.91L36.77 92.62L39.95 93.67L44.09 94.49L44.55 94.47L47.05 94.84L49.59 94.89L54.68 94.84L55.45 94.66L58.64 94.32L59.39 94.09L60.14 94.02L60.36 93.85L61.18 93.76L61.45 93.57L62.23 93.50L63.41 93.01L63.95 92.93L64.36 92.69L64.82 92.64L68.59 90.74L69.91 89.76L70.23 89.65L72.15 88.00L73.77 86.27L74.23 85.55L74.91 84.85L75.59 83.38L76.02 82.91L77.30 79.45L77.85 76.73L77.83 75.73L77.98 74.50L77.93 71.27L77.75 70.77L77.66 69.64L77.49 69.18L77.38 68.27L77.20 68.00L76.84 66.64L75.73 64.42L74.64 62.80L73.03 61.09L72.46 60.73L71.77 60.05L71.10 59.64L70.67 59.23L69.68 58.77L69.27 58.39L67.05 57.28L66.64 57.10L66.41 57.12L65.27 56.56L65.05 56.58L64.41 56.26L62.82 55.74L62.59 55.76L59.82 54.92L57.59 54.51L57.36 54.38L48.95 52.76L45.56 51.77L44.14 51.20L42.50 50.38L42.04 49.95L41.65 49.82L40.18 48.36L39.85 47.86L39.30 46.77L39.02 44.59L39.12 44.23L39.11 43.50L39.40 42.64L39.38 42.41L40.41 40.44L41.47 39.27L42.09 38.76L42.41 38.65L42.91 38.21L44.50 37.41L44.95 37.35L45.36 37.12L46.23 37.02L46.45 36.85L47.59 36.75L48.14 36.56L51.00 36.47L53.82 36.66L55.87 37.14L56.77 37.44L57.95 38.03L58.23 38.04L58.56 38.36L59.41 38.76L60.43 39.59L61.27 40.44L62.08 41.50L62.65 42.64L62.76 43.23L62.93 43.45L63.20 44.50L63.27 45.32L63.41 45.49L76.45 45.52L76.65 45.41L76.57 43.77L76.39 43.23L76.30 41.59L76.10 41.27L75.52 38.95L75.30 38.59L74.92 37.45L74.36 36.33L73.00 34.16L71.64 32.53L69.32 30.33L68.92 30.18L68.45 29.75L68.10 29.64L67.67 29.23L67.28 29.09L66.85 28.68L64.64 27.57L61.18 26.29L58.36 25.63L55.41 25.19Z" class="fr__mark"/><circle cx="89.73" cy="87.0" r="7.56" fill="#0A84FF"/></svg><span>Set up Simpl Courses</span>' }),
         h('span', { class: 'fr__spacer' }),
         stepLabel,
       ]),
@@ -162,7 +165,6 @@
       case 'courses': return picked ? `${picked} ${picked === 1 ? 'course' : 'courses'}` : 'None yet';
       case 'grades': { const pf = st.courses.filter((c) => st.favs.has(c.id) && st.targets[c.id] === PASS_FAIL).length; return `${st.tracking ? `Tracking · goal ${gpa2(st.goal)}` : 'Not tracking'}${pf ? ` · ${pf} pass/fail` : ''}`; }
       case 'dashboard': return VIEWS.find(([k]) => k === st.dashView)[1];
-      case 'sidebar': return st.sideCourses === 'always' ? 'Always listed' : 'On hover';
       default: return '';
     }
   }
@@ -278,9 +280,12 @@
     const draw = () => {
       const list = st.courses;
       const count = h('span', { text: `${st.favs.size} of ${list.length} selected` });
-      const allBtn = h('button', { type: 'button', class: 'linkbtn', id: 'selectAll', text: st.favs.size === list.length ? 'Clear all' : 'Select all', onclick: () => {
-        const all = st.favs.size === list.length;
-        st.favs = new Set(all ? [] : list.map((c) => c.id));
+      // (2.99.164) Select all leaves the training courses out ("Canvas Student Training"): one can still be ticked by hand
+      const every = store.isTraining ? list.filter((c) => !store.isTraining(c)) : list;
+      const pickable = every.length ? every : list;
+      const allOn = () => pickable.every((c) => st.favs.has(c.id));
+      const allBtn = h('button', { type: 'button', class: 'linkbtn', id: 'selectAll', text: allOn() ? 'Clear all' : 'Select all', onclick: () => {
+        st.favs = new Set(allOn() ? [] : pickable.map((c) => c.id));
         draw();
       } });
       const rows = h('div', { class: 'rows mscroll' }, list.map((c) => {
@@ -299,7 +304,7 @@
           row.classList.toggle('is-on', now);
           row.setAttribute('aria-checked', now ? 'true' : 'false');
           count.textContent = `${st.favs.size} of ${list.length} selected`;
-          allBtn.textContent = st.favs.size === list.length ? 'Clear all' : 'Select all';
+          allBtn.textContent = allOn() ? 'Clear all' : 'Select all';
           nextBtn.disabled = st.favs.size === 0;
           sayHint();
           paintChrome();
@@ -432,7 +437,6 @@
     const { body } = ui;
     const [a, b, c, d] = swatches();
     const minis = {
-      cards: () => [h('span', { class: 'mini mini--grid' }, [a, b, c, d].map((col) => h('span', { class: 'mini__card', style: { background: col } })))],
       list: () => [h('span', { class: 'mini mini--col' }, [[a, true], [b, false], [c, true], [d, true]].map(([col, hollow]) => h('span', { class: 'mini__row' }, [dot(col, 10, hollow), bar(col)])))],
       activity: () => [h('span', { class: 'mini mini--col mini--feed' }, [[a, '60%'], [c, '45%'], [d, '70%']].map(([col, w]) => h('span', { class: 'mini__row' }, [dot(col, 14), h('span', { class: 'mini__stack' }, [bar(col, { hgt: 4 }), h('span', { class: 'mini__bar mini__bar--faint', style: { width: w } })])])))],
     };
@@ -441,33 +445,9 @@
       tiles = VIEWS.map(([key, title, why]) => tile({ dataset: { view: key }, on: st.dashView === key, title, why, mini: minis[key](), pick: () => { st.dashView = key; draw(); paintChrome(); } }));
       grid.replaceChildren(...tiles);
     };
-    const grid = h('div', { class: 'tiles tiles--3' });
+    const grid = h('div', { class: 'tiles tiles--2' });
     draw();
     body.append(...heading('dashboard'), grid);
-    footer({ onNext: () => go(st.step + 1) });
-  }
-
-  // ---- 4 · where the courses live --------------------------------------------------------------------
-  function sidebar() {
-    const { body } = ui;
-    const [a, b, c, d] = swatches();
-    const faint = () => h('span', { class: 'mini__bar mini__bar--faint' });
-    const minis = {
-      always: () => [h('span', { class: 'mini mini--side' }, [
-        h('span', { class: 'mini__nav' }, [faint(), faint(), faint(), h('span', { class: 'mini__hair' }), ...[a, b, c, d].map((col) => h('span', { class: 'mini__row mini__row--tight' }, [dot(col, 4), bar(col, { hgt: 4 })]))]),
-        h('span', { class: 'mini__stage' }),
-      ])],
-      hover: () => [h('span', { class: 'mini mini--side' }, [
-        h('span', { class: 'mini__nav' }, [faint(), h('span', { class: 'mini__bar mini__bar--accent' }), faint()]),
-        h('span', { class: 'mini__stage' }),
-        h('span', { class: 'mini__flyout' }, [a, b, c].map((col) => h('span', { class: 'mini__row mini__row--tight' }, [dot(col, 4), bar(col, { hgt: 4 })]))),
-      ])],
-    };
-    const OPTIONS = [['always', 'Always listed', 'Under the navigation, one press away.'], ['hover', 'On hover', 'They open beside the Courses row instead.']];
-    const grid = h('div', { class: 'tiles tiles--2' });
-    const draw = () => grid.replaceChildren(...OPTIONS.map(([value, title, why]) => tile({ dataset: { value }, on: st.sideCourses === value, title, why, mini: minis[value](), pick: () => { st.sideCourses = value; draw(); paintChrome(); } })));
-    draw();
-    body.append(...heading('sidebar'), grid);
     footer({ onNext: () => go(st.step + 1) });
   }
 
@@ -479,10 +459,9 @@
       ['Courses shown', `${picked} of ${st.courses.length}`],
       ['Grade history', st.tracking ? `On · goal ${gpa2(st.goal)}` : 'Off'],
       ...(STEPS.some((s) => s.key === 'dashboard') ? [['Dashboard', answer('dashboard')]] : []),
-      ...(STEPS.some((s) => s.key === 'sidebar') ? [['Sidebar', answer('sidebar')]] : []),
     ];
     body.append(
-      ...heading('done'),
+      ...heading(BCV.phone?.active() ? 'donePhone' : 'done'),
       h('div', { class: 'summary' }, rows.map(([k, v]) => h('div', { class: 'summary__row' }, [h('span', { class: 'summary__k', text: k }), h('span', { class: 'summary__v', text: v })]))),
     );
     footer({ next: 'Continue to appearance', back: true, onNext: () => finish() });
@@ -522,17 +501,16 @@
   async function finish() {
     if (!st || st.closing) return;
     st.closing = true;
-    const { app } = st;
     try {
       await store.setPref('setupDone', true);
       const [targetsPref] = await Promise.all([store.pref('gradeTargets')]);
       const targets = { ...((targetsPref && typeof targetsPref === 'object') ? targetsPref : {}) };
       for (const c of st.courses) if (st.favs.has(c.id)) targets[c.id] = GRADES.includes(st.targets[c.id]) || st.targets[c.id] === PASS_FAIL ? st.targets[c.id] : 'A+';
       await Promise.all([
-        store.setPref('gpaGoal', st.goal),
+        st.tracking ? store.setPref('gpaGoal', st.goal) : null, // (the goal is asked with tracking: off, it was never shown, so none is set)
         store.setPref('gpaTracking', st.tracking ? { priorGpa: null, priorCourses: 0, since: new Date().toISOString().slice(0, 10) } : null),
         store.setPref('gradeTargets', targets),
-        S.update({ appearance: { sideCourses: st.sideCourses } }).catch(() => {}),
+        S.update({ appearance: { sidebar: st.sidebar } }).catch(() => {}), // (2.99.39: a new install has one sidebar, never the chooser; 2.99.74: Appearance's Next asks one or two. Where the courses sit is no longer asked: listed, as the settings have it)
         STEPS.some((s) => s.key === 'dashboard') ? store.setDashboardView(st.dashView).catch(() => {}) : Promise.resolve(),
       ]);
       const changes = st.courses.filter((c) => c.favorite !== st.favs.has(c.id));
@@ -547,8 +525,14 @@
       console.error('[Simpl Courses setup]', e);
     }
     if (BCV.welcome) await BCV.welcome.arm().catch(() => {}); // armed: the reloaded page runs the guided tour
-    // then the look, the colour and the photos: Personalize, in this same overlay, whose Open Canvas
-    // loads the page afresh (the look last of all there — a change of it reloads on its own)
+    // (2.99.74) then the look, the colour, the photos and the sidebar: Appearance, over the real Dashboard of the page
+    // loaded afresh (app.js: owed until its Done, so a reload — a new look is one — comes back into it); the card stays
+    // up until the new page arrives. A phone keeps Personalize, in this same overlay, whose Open Canvas loads the page.
+    if (!BCV.phone?.active() && BCV.appearance) {
+      await BCV.appearance.arm().catch(() => {});
+      reloadClean();
+      return;
+    }
     st.closing = false;
     await personalize({ standalone: false });
   }

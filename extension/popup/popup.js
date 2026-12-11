@@ -36,6 +36,8 @@
   const bind = () => {
     $('skin').checked = S.lookOn(settings); // (a turn-off for a while whose time has come reads as on)
     $('darkMode').value = settings.appearance.darkMode;
+    $('sidebar').value = settings.appearance.sidebar === 'one' ? 'one' : 'two'; // (not chosen yet: two, as the pages draw it)
+    $('awayRefresh').checked = !!settings.appearance.awayRefresh;
   };
   bind();
   // Saving is not enough on its own: a content script cannot count on hearing a storage change (in
@@ -47,6 +49,8 @@
   // the saved look, for every page: off here is the lock on the switch at the top right of a page
   $('skin').addEventListener('change', (e) => saveAppearance(S.lookPatch(e.target.checked))); // (off here is until turned on again)
   $('darkMode').addEventListener('change', (e) => saveAppearance({ appearance: { darkMode: e.target.value } }));
+  $('sidebar').addEventListener('change', (e) => saveAppearance({ appearance: { sidebar: e.target.value } }));
+  $('awayRefresh').addEventListener('change', (e) => saveAppearance({ appearance: { awayRefresh: e.target.checked } }));
   S.onChange((s) => {
     settings = s;
     bind();
@@ -59,6 +63,53 @@
   };
   $('open-settings').addEventListener('click', openOptions);
   $('foot-settings').addEventListener('click', openOptions);
+
+  // (2.99.158) Updates: this version, its channel and how the last check went — the Mac app's word on them, where there
+  // is one (its Updater: background.js appUpdates) — What's New, and Check for Updates (the app reads its feed)
+  const version = (() => { try { return api.runtime.getManifest().version; } catch { return ''; } })();
+  const at = (t) => (t ? new Date(t * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '');
+  const paintUpd = (r) => {
+    const u = r?.update || null;
+    $('upd-title').textContent = `Version ${version}`;
+    $('upd-beta').hidden = !u?.beta;
+    $('check-upd').hidden = !r?.app;
+    const sub = !r?.app ? 'Updates install by themselves.'
+      : !u ? 'Open the Simpl Courses app once to check.'
+      : u.state === 'checking' ? 'Checking…'
+      : u.state === 'available' ? `Version ${u.available}${u.availableBeta ? ' beta' : ''} is ready.`
+      : u.state === 'downloading' ? `Downloading… ${Math.round((u.progress || 0) * 100)}%`
+      : u.state === 'installing' ? 'Installing…'
+      : u.state === 'failed' ? (u.message || 'The last check did not go through.')
+      : u.checked ? `Up to date · checked ${at(u.checked)}` : 'Up to date.';
+    $('upd-sub').textContent = sub;
+    $('check-upd').textContent = u?.state === 'available' ? 'Update Now' : 'Check for Updates';
+  };
+  paintUpd(null);
+  send({ type: 'appUpdates' }).then(paintUpd);
+  $('check-upd').addEventListener('click', async () => {
+    $('check-upd').disabled = true;
+    $('upd-sub').textContent = 'Checking…';
+    await send({ type: 'checkAppUpdates' });
+    window.close(); // (the app's window comes up with what it found)
+  });
+  $('whats-new').addEventListener('click', async () => {
+    // What's new over a Canvas page: this tab when it is one Simpl runs on, else the school last used, in a new tab
+    let where = null;
+    try {
+      const [t] = await api.tabs.query({ active: true, currentWindow: true });
+      const u = t?.url ? new URL(t.url) : null;
+      if (u && /^https?:$/.test(u.protocol) && (S.builtInHost?.(u.hostname) || (settings.domains || []).includes(u.origin))) where = { tab: t, url: u };
+    } catch { /* none */ }
+    if (where) {
+      where.url.searchParams.set('bcv', 'whatsnew');
+      await api.tabs.update(where.tab.id, { url: where.url.href }).catch(() => {});
+    } else {
+      const last = (await api.storage.local.get('site:last').catch(() => ({})))?.['site:last'];
+      const host = last?.host || (settings.domains || [])[0]?.replace(/^https?:\/\//, '') || '';
+      if (host) await api.tabs.create({ url: `https://${host}/?bcv=whatsnew` }).catch(() => {});
+    }
+    window.close();
+  });
 
   // which tab are we on?
   let tab = null;
@@ -189,14 +240,54 @@
   }
 
 
+  // (2.99.141) Allow on every site: the one press that lets Simpl's bar follow a tool to its own site.
+  // A page cannot ask the browser for that — only this panel can — so a Canvas page about to open its
+  // first tool points here (content/app/exttool.js's card); the button is here whenever every site has
+  // not been allowed, and first, marked, while that page is waiting on it.
+  const offerAll = async () => {
+    let all = true;
+    try { all = await api.permissions.contains({ origins: ['*://*/*'] }); } catch { all = true; } // (a browser that cannot say: nothing to offer)
+    if (all) return;
+    let asked = null;
+    try { asked = (await api.storage.local.get('allsites:ask'))['allsites:ask'] || null; } catch { /* not marked, then */ }
+    const fresh = !!asked && Date.now() - (asked.at || 0) < 30 * 60 * 1000;
+    $('allsites-card').hidden = false;
+    $('allsites-card').classList.toggle('is-asked', fresh);
+    $('allsites-asked').hidden = !fresh;
+  };
+  $('allow-all').addEventListener('click', async () => {
+    const msg = $('allsites-msg');
+    msg.textContent = 'Asking for permission…';
+    // straight from the press, nothing awaited first: Safari takes the request only while the press is
+    // still a user gesture. Chrome closes this panel as its dialog opens: the background finishes from
+    // the browser's word (continuePending), and the page's card sees it and opens the tool.
+    let ok = false;
+    try {
+      ok = await api.permissions.request({ origins: ['*://*/*'] });
+    } catch (e) {
+      msg.textContent = `The browser did not ask (${e?.message || e}).`;
+      return;
+    }
+    if (!ok) {
+      msg.textContent = 'Not allowed. Tools still open, without Simpl’s bar on their own sites.';
+      return;
+    }
+    await send({ type: 'allSitesAllowed' });
+    $('allow-all').disabled = true;
+    msg.textContent = 'Allowed. Simpl’s bar follows your tools to any site now.';
+    setTimeout(() => window.close(), 1200);
+  });
+
   if (!onWeb) {
     status.textContent = 'Open a Canvas page to use it.';
+    await offerAll();
     return;
   }
   // A tool's own tab (opened from the interface, the bar over it). Where the browser has not let the
   // extension onto the tool's site, nothing of ours runs there and the bar is gone with the pinned
   // tools; the one thing that brings them back is the site being allowed — from a press here.
   const toolHere = (await send({ type: 'toolTabOf', tabId: tab?.id }))?.tool || null;
+  if (!toolHere) await offerAll(); // (a tool's own tab has its own every-site press, in its card)
   if (toolHere) {
     status.textContent = `A tool’s tab · ${toolHere.title || url.hostname}`;
     if (granted) {
@@ -234,6 +325,12 @@
     };
     $('tool-site').addEventListener('click', () => keep(false));
     $('tool-all').addEventListener('click', () => keep(true));
+    return;
+  }
+  // (2.99.116) A school tool's site this build names (McGraw Hill, Knewton Alta, Macmillan …) and not a tool's tab: the bar
+  // goes over a tool's tab there, never the interface, so there is nothing here to turn on (or to register).
+  if (self.BCV?.settings?.toolHost(url.hostname)) {
+    status.textContent = granted ? `Simpl’s bar is allowed on ${url.hostname}` : `Open this tool from Simpl for its bar`;
     return;
   }
   if (granted) {

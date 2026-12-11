@@ -9,7 +9,6 @@
   const { h, htmlToText } = BCV.utils;
   const U = BCV.ui;
   const IC = BCV.IC;
-  const store = BCV.store;
   const QP = () => BCV.quizPage; // Canvas's own quiz page as a question source (one-question-at-a-time quizzes)
   const LETTERS = 'ABCDEFGHIJKLMNOP';
   const FLAG = 'M6 4v16M6 4h11l-2 4 2 4H6';
@@ -22,7 +21,10 @@
   // right. 'one' and 'all' are the two that came before: one question a screen with the pills over it
   // and the buttons under it, or every question on one scroll. The choice is kept under a name of
   // its own (quizLayout), so everyone starts on the new layout once and keeps what they pick.
-  const LAYOUTS = ['side', 'one', 'all'];
+  // (2.99.78) Two to choose from now: 'side', and 'all' drawn in the same frame — the questions down the left, the controls
+  // down the right — with every question in the middle, one after another, to scroll through. 'one' is the phone's alone;
+  // a computer that had picked it opens on 'side'.
+  const LAYOUTS = ['side', 'all'];
 
   // Canvas posts a grade apart from marking it, and keeps a quiz's results back until it has: its own
   // page says "Your quiz has been muted" and shows no score and no answers. The API is not so careful —
@@ -30,6 +32,9 @@
   // attempt whose assignment submission is not posted (posted_at null; absent means posted) shows
   // nothing of its grading here either.
   const heldBack = (asub) => !!asub && asub.posted_at === null && !!(asub.submitted_at || asub.workflow_state === 'graded' || asub.workflow_state === 'pending_review');
+  // (2.99.149) A quiz's points to two places, as Canvas shows them: a quarter point is 0.25, not the 0.3 the one place
+  // every other figure takes made it (SR-MWITRPSK-SFHL)
+  const qpts = (n) => { const r = BCV.store?.roundHalfUp?.(n, 2); return r === null || r === undefined ? String(n) : String(r); };
   const HELD_LINE = 'Your instructor hasn’t released the results yet. Your score and which answers were right show here once they do.';
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -117,11 +122,79 @@
   /** A question with its answer as picked: the rows and blanks Canvas lists with nothing in them taken out. */
   function tidy(q) {
     if (MATCH.has(q.question_type)) { const p = pairsOf(q.answer); q.answer = p.length ? p : null; }
-    else if (BLANKS.has(q.question_type) && q.answer && typeof q.answer === 'object' && !Array.isArray(q.answer)) { const f = filledOf(q.answer); q.answer = Object.keys(f).length ? f : null; }
+    else if (BLANKS.has(q.question_type) && q.answer && typeof q.answer === 'object' && !Array.isArray(q.answer)) {
+      // (2.99.149) every blank, by the name Canvas takes an answer under, kept before the empty ones go: for blanks typed
+      // into, Canvas lists a student no answers (they would give the words away), and this is the one place left that
+      // names them (SR-MWITRPSK-SFHL)
+      if (!q.blanks?.length && !(q.answers || []).some((a) => a.blank_id)) q.blanks = Object.keys(q.answer);
+      const f = filledOf(q.answer); q.answer = Object.keys(f).length ? f : null;
+    }
     return q;
   }
   /** The blanks a question has, as Canvas's page names them or as its own answers say. */
-  const blanksOf = (q) => (q.blanks?.length ? q.blanks : [...new Set((q.answers || []).map((a) => a.blank_id).filter(Boolean))]);
+  /* (2.99.149) Failing both, the blanks the question's own text names in brackets ("… neurons in your [word1] begin to
+   * fire"): Canvas lists a student no answers for blanks typed into — they would give the right words away — so a
+   * fill-in-the-blanks question read from the API knew of no blanks, and showed its words with nowhere to write
+   * (SR-MWITRPSK-SFHL). In the order the text names them. */
+  const blanksOf = (q) => {
+    if (q.blanks?.length) return q.blanks;
+    const listed = [...new Set((q.answers || []).map((a) => a.blank_id).filter(Boolean))];
+    if (listed.length || !BLANKS.has(q.question_type)) return listed;
+    return [...new Set([...String(q.question_text || '').matchAll(/\[([^\]\s<>"]+)\]/g)].map((m) => m[1]))];
+  };
+  /* (2.99.149) MD5 (RFC 1321), for the one thing Canvas names with it that a reader must match: a blank's field in the
+   * sentence is question_<id>_<md5("dropdown,<blank>,instructure-key")> (canvas-lms AssessmentQuestion.variable_id),
+   * so a field typed into is put in its own blank's place rather than the next free one's. */
+  const md5 = (() => {
+    const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0);
+    const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    return (str) => {
+      const bytes = new TextEncoder().encode(str);
+      const n = ((bytes.length + 8) >>> 6) + 1;
+      const w = new Int32Array(n * 16);
+      for (let i = 0; i < bytes.length; i++) w[i >> 2] |= bytes[i] << ((i % 4) * 8);
+      w[bytes.length >> 2] |= 0x80 << ((bytes.length % 4) * 8);
+      w[n * 16 - 2] = bytes.length * 8;
+      let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+      for (let blk = 0; blk < w.length; blk += 16) {
+        let a = a0, b = b0, c = c0, d = d0;
+        for (let i = 0; i < 64; i++) {
+          let f, g;
+          if (i < 16) { f = (b & c) | (~b & d); g = i; } else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; } else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; } else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+          const x = (a + f + K[i] + w[blk + g]) | 0;
+          const sh = S[(i >> 4) * 4 + (i % 4)];
+          a = d; d = c; c = b;
+          b = (b + ((x << sh) | (x >>> (32 - sh)))) | 0;
+        }
+        a0 = (a0 + a) | 0; b0 = (b0 + b) | 0; c0 = (c0 + c) | 0; d0 = (d0 + d) | 0;
+      }
+      return [a0, b0, c0, d0].map((v) => [0, 8, 16, 24].map((k) => ((v >>> k) & 0xff).toString(16).padStart(2, '0')).join('')).join('');
+    };
+  })();
+  /** The blank a field Canvas named question_<id>_<hash> fills, among the names given — or none. */
+  const blankOfHash = (hash, names) => names.find((b) => md5(`dropdown,${b},instructure-key`) === String(hash).toLowerCase()) ?? null;
+  /** A blank's place among the question's blanks in the sentence — named in brackets, or a field Canvas put there — for
+   *  listing answers in the sentence's order (2.99.149: Canvas lists blanks in the order their answers were written). */
+  const blankRank = (q) => {
+    const text = String(q.question_text || '');
+    const names = blanksOf(q).map(String);
+    const fields = [...text.matchAll(new RegExp(`name="question_${q.id}_([0-9a-f]{32})"`, 'g'))].map((m) => blankOfHash(m[1], names)).filter(Boolean);
+    const order = [...new Set([...[...text.matchAll(/\[([^\]\s<>"]+)\]/g)].map((m) => m[1]), ...fields, ...names])];
+    return (b) => { const i = order.indexOf(String(b)); return i < 0 ? order.length : i; };
+  };
+  /** Answers named for their blanks, a line per blank: "word1: V1 / primary visual cortex" rather than the blank's
+   *  name again before every answer it takes (the same words in another case counted once). */
+  const byBlank = (q, entries) => {
+    const rank = blankRank(q);
+    const groups = new Map();
+    for (const e of entries) {
+      const k = String(e.blank);
+      if (!groups.has(k)) groups.set(k, []);
+      const g = groups.get(k);
+      if (!g.some((x) => x.toLowerCase() === e.text.toLowerCase())) g.push(e.text);
+    }
+    return [...groups.entries()].sort(([a], [b]) => rank(a) - rank(b)).map(([b, texts]) => ({ text: `${b}: ${texts.join(' / ')}`, html: '' }));
+  };
   /* The question as something to read rather than answer. Canvas's own page writes a blank's field
    * into the sentence, so the review row and the feedback would otherwise carry a live dropdown —
    * and read it as its whole list of options run together. A blank shows there as a gap instead;
@@ -252,7 +325,12 @@
       if (a.left && a.right) return { text: `${a.left} → ${a.right}`, html: '' };
       return null;
     };
-    const parts = (q.answers || []).filter((a) => Number(a.weight) === 100).map(one).filter(Boolean);
+    const rightOnes = (q.answers || []).filter((a) => Number(a.weight) === 100);
+    if (BLANKS.has(q.question_type) && rightOnes.some((a) => a.blank_id)) {
+      const entries = rightOnes.map((a) => ({ blank: a.blank_id, text: one(a)?.text || '' })).filter((e) => e.blank && String(e.text).trim());
+      return entries.length ? byBlank(q, entries) : null;
+    }
+    const parts = rightOnes.map(one).filter(Boolean);
     return parts.length ? parts : null;
   }
   /** Solution html from the question data: the neutral comment, else the one for this outcome. */
@@ -267,6 +345,13 @@
   function pageRight(q, pq) {
     if (!pq?.right?.length) return null;
     const opts = new Map((q.answers || []).map((a) => [String(a.id), a]));
+    if (BLANKS.has(q.question_type) && pq.right.some((x) => x.blank)) {
+      const entries = pq.right.map((x) => {
+        const o = opts.get(String(x.id));
+        return { blank: x.blank, text: String((o && String(o.text || '').trim()) ? o.text : (x.text || htmlToText(x.html || '', 60) || '')).trim() };
+      }).filter((e) => e.blank && e.text);
+      if (entries.length) return byBlank(q, entries);
+    }
     const parts = pq.right.map((x) => {
       const o = opts.get(String(x.id));
       const own = o && (String(o.text || '').trim() || String(o.html || '').trim()) ? { text: o.text || '', html: o.html || '' } : { text: x.text || '', html: x.html || '' };
@@ -295,7 +380,8 @@
     }
     // one value per blank, named for the blank it fills
     if (BLANKS.has(q.question_type)) {
-      const filled = Object.entries(filledOf(a));
+      const rank = blankRank(q);
+      const filled = Object.entries(filledOf(a)).sort(([x], [y]) => rank(x) - rank(y)); // (2.99.149: word1 before word2)
       if (!filled.length) return null;
       return filled.map(([blank, v]) => {
         const named = !/^[0-9a-f]{8,}$/i.test(blank); // a quiz read from Canvas's own page knows the blank only as a hash of its name
@@ -349,6 +435,7 @@
     // results back too — its score and which answers were right. Read here for the buttons; the
     // feedback itself reads the submission afresh before it shows a thing (loadFeedback)
     st.held = heldBack(asub0);
+    st.asub = asub0; // (the intro's attempts: the assignment's submission history)
     const layout = LAYOUTS.includes(picked) ? picked : 'side';
     // a quiz set to one question at a time can be drawn either way that shows one question: the side
     // layout or the plain one — never all on one scroll
@@ -361,6 +448,10 @@
     // the way that page makes it — which is also how Canvas enforces "no going back".
     st.paged = !!quiz.one_question_at_a_time;
     const noBack = !!quiz.cant_go_back;
+    // (2.99.155) One at a time with no going back: Canvas's API will neither start such an attempt nor take its answers
+    // ("that type of quizzes is not supported yet"), so it runs wholly through Canvas's own page — begun as its Take
+    // button begins it, each answer going up with Next as its form sends it, handed in with its own Submit.
+    const sealed = () => !!st.paged && noBack;
     // A quiz Canvas locks seals each question the moment you leave it: an answer cannot be changed
     // and a question cannot be returned to. It is taken here like any other — noBack below is what
     // enforces the sealing — and Open in Canvas is still on the page for anyone who wants it.
@@ -392,8 +483,22 @@
     const leave = () => {
       setOpen(false);
       clearInterval(st.timer);
-      app.go(simulated ? (st.stage === 'intro' ? course.url : simHome) : quizUrl, { confirmed: true });
+      // (2.99.56: from the intro, back to the course's quizzes — the intro is the quiz's address now; 2.99.67: on a computer
+      //  the intro is a popup over the page it was opened from, so closing it goes back to that page)
+      const from = st.stage === 'intro' && !simulated && !phone ? app.backTo?.({ href: `${course.url}/quizzes` })?.href : null;
+      app.go(st.stage === 'intro' ? (simulated ? course.url : from || `${course.url}/quizzes`) : simulated ? simHome : quizUrl, { confirmed: true });
     };
+
+    // the dimmed page behind the intro's popup (2.99.67): a press on it closes the popup, as Escape does
+    const veil = h('div', { class: 'bcv-qz-veil', 'aria-hidden': 'true', onclick: () => leave() });
+    const dropVeil = () => { veil.remove(); document.removeEventListener('keydown', onPopKey, true); };
+    U.onGone?.(screen, dropVeil); // (the screen gone — any navigation — takes the dimming with it)
+    function onPopKey(e) {
+      if (e.key !== 'Escape' || !screen.classList.contains('is-pop') || !ctx.alive()) { if (!ctx.alive()) dropVeil(); return; }
+      if (document.querySelector('.bcv-sheet-ov, .bcv-menu, .bcv-pv')) return; // (something over it goes first)
+      e.stopPropagation();
+      leave();
+    }
 
     // ---- header -------------------------------------------------------------------
     const dueDay = quiz.due_at ? U.DAYS_LONG[U.parse(quiz.due_at).getDay()] : 'No due date';
@@ -430,18 +535,21 @@
       type: 'button', class: 'bcv-qz__devimport', hidden: true, onclick: () => importEarlier(),
       title: 'Developer: show in purple what you picked last time, where it was right — nothing is filled in',
     }, [U.svg('M12 4v11M7 10l5 5 5-5M5 20h14', { size: 13, width: 2 }), h('span', { text: 'Import answers' })]);
-    const head = U.el('bcv-qz__head', [
-      U.el('bcv-qz__headrow', [
-        exitBtn,
-        h('div', { class: 'bcv-qz__titles' }, [U.text('bcv-qz__title bcv-ellip', quiz.title), U.text('bcv-qz__sub', simulated ? 'Simulation · nothing goes to Canvas' : `${course.name} · ${dueDay}`)]),
-        modeWrap,
-        devBtn,
-        instrBtn,
-        rawBtn,
-        U.el('bcv-qz__timer', [U.svg('M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2', { size: 13, stroke: 'var(--bcv-ink3)', width: 2 }), timerLabel]),
-      ]),
-      progressWrap,
+    const subLine = U.text('bcv-qz__sub', '');
+    const timerBox = U.el('bcv-qz__timer', [U.svg('M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2', { size: 13, stroke: 'var(--bcv-ink3)', width: 2 }), timerLabel]);
+    const headRow = U.el('bcv-qz__headrow', [
+      exitBtn,
+      h('div', { class: 'bcv-qz__titles' }, [U.text('bcv-qz__title bcv-ellip', quiz.title), subLine]),
+      modeWrap,
+      devBtn,
+      instrBtn,
+      rawBtn,
+      timerBox,
     ]);
+    const head = U.el('bcv-qz__head', [headRow, progressWrap]);
+    // (2.99.87) the intro as a page in the app: the Canvas page and the timer move beside the page's own title (introTools);
+    // anywhere else they are the head's again
+    const introTools = U.el('bcv-qzi__tools');
     const body = h('div', { class: 'bcv-qz__body' });
     screen.replaceChildren(head, body);
 
@@ -503,7 +611,7 @@
     const cur = () => st.questions[Math.min(st.idx, st.questions.length - 1)];
     const answeredCount = () => st.questions.filter(isAnswered).length;
     const answeredLabel = () => `${answeredCount()} of ${st.questions.length} answered`;
-    const saveState = () => (st.saving > 0 ? 'Saving…' : st.savedAt ? 'Saved' : '');
+    const saveState = () => (sealed() ? '' : st.saving > 0 ? 'Saving…' : st.savedAt ? 'Saved' : ''); // (sealed: the answer goes up with Next)
 
     // The access code, for the whole attempt: Canvas wants it on every answer, flag and the hand-in,
     // not only at the start. It is kept for this tab (sessionStorage, under the quiz), so an attempt
@@ -565,6 +673,7 @@
     }
     async function save(q, answer) {
       q.answer = answer;
+      if (sealed()) { paintFooter(); paintProgress(); return; } // (held here: it goes up with Next, as Canvas's page sends it)
       st.saving++;
       paintFooter();
       const p = inTurn(() => store.quizApi.answer(st.sub, q.id, answer, codeFor()));
@@ -657,6 +766,7 @@
       const on = !q.flagged;
       q.flagged = on;
       paintProgress();
+      if (sealed()) { draw(); return; } // (a sealed question is never come back to: the flag stays here)
       try {
         await inTurn(() => store.quizApi.flag(st.sub, q.id, on, codeFor()));
       } catch (e) {
@@ -674,28 +784,37 @@
         window.removeEventListener('beforeunload', onUnload);
         return;
       }
-      // The intro sits in the course's column, under its header; the attempt, the receipt and (2.98.27)
-      // the feedback take the page — the feedback's own rail and cards need the width a column leaves.
-      const embedded = st.stage === 'intro';
+      // (2.99.56) every stage takes the page, the intro too — the quiz's own page, as the Mac's sheet holds its intro
+      // and its attempt alike; the intro sat in the course's column under its header until then. A phone keeps the
+      // intro a pushed course screen, its back bar and tab bar there.
+      const embedded = phone && st.stage === 'intro';
+      // (2.99.83) on a computer the intro is the quiz's page, in the app beside its sidebar and under its course, its head
+      // (title, timer, Canvas page) at the top — no longer a popup over the page it was opened from (2.99.67); the
+      // attempt itself still takes the page
+      const pop = false;
+      const asPage = !phone && st.stage === 'intro';
       const switchable = st.stage === 'take' && !phone; // (a phone shows one question a screen, always)
-      modeWrap.replaceChildren(...(switchable ? [
-        modeBtn('side', 'Controls at the sides', MODE_SIDE),
-        modeBtn('one', 'One question at a time', MODE_ONE),
-        forcedOne ? null : modeBtn('all', 'Scroll through all questions', MODE_ALL),
-      ].filter(Boolean) : []));
-      modeWrap.hidden = !switchable;
-      if (switchable) U.segSlide?.(modeWrap, '.bcv-qz__mode', 'qzmode'); // (its highlight slides between the three, 2.98.71)
+      const twoWays = switchable && !forcedOne; // (a quiz shown a question at a time has the one way to draw it)
+      modeWrap.replaceChildren(...(twoWays ? [
+        modeBtn('side', 'One question at a time', MODE_SIDE),
+        modeBtn('all', 'Scroll through all questions', MODE_ALL),
+      ] : []));
+      modeWrap.hidden = !twoWays;
+      if (twoWays) U.segSlide?.(modeWrap, '.bcv-qz__mode', 'qzmode'); // (its highlight slides between them, 2.98.71)
       devBtn.hidden = !(devImport && st.stage === 'take' && st.sub);
-      const side = st.stage === 'take' && st.mode === 'side';
+      const side = st.stage === 'take' && (st.mode === 'side' || st.mode === 'all'); // (2.99.78: both draw the side frame)
       if (!side && progressWrap.parentElement !== head) head.append(progressWrap); // (the side layout keeps the pills in its left rail)
       screen.classList.toggle('is-side', side);
       instrBtn.hidden = st.stage === 'intro' || st.stage === 'feedback'; // the intro card already has them in front of you; the feedback is about the answers
       rawBtn.hidden = simulated || st.stage === 'feedback'; // (the simulation has no page on Canvas)
-      const closeWord = st.stage === 'feedback' ? 'Back to the quiz' : 'Save and exit';
+      const closeWord = st.stage === 'feedback' ? 'Back to the quiz' : st.stage === 'intro' ? 'Close' : 'Save and exit';
       exitBtn.title = closeWord;
       exitBtn.setAttribute('aria-label', closeWord);
+      // (2.99.55) the intro's line is the course alone, as the Mac's sheet names it; its facts say the due date below
+      subLine.textContent = simulated ? 'Simulation · nothing goes to Canvas' : st.stage === 'intro' ? course.name : `${course.name} · ${dueDay}`;
       paintProgress();
       body.classList.toggle('is-busy', st.loadingIdx !== null && st.stage === 'take');
+      if (asPage) { if (rawBtn.parentElement !== introTools) introTools.append(rawBtn); } else if (rawBtn.parentElement !== headRow) headRow.append(rawBtn, timerBox); // (2.99.93: no clock on the page before an attempt — the time limit is among its details)
       if (st.stage === 'intro') body.replaceChildren(intro());
       else if (st.stage === 'starting') body.replaceChildren(h('p', { class: 'bcv-qz__starting', text: st.sub ? 'Resuming your attempt…' : 'Starting your attempt…' }));
       else if (st.stage === 'take') body.replaceChildren(st.mode === 'all' ? takeAll() : st.mode === 'side' ? takeSide() : takeOne());
@@ -704,7 +823,11 @@
       else body.replaceChildren(done());
       screen.classList.toggle('is-feedback', st.stage === 'feedback');
       screen.classList.toggle('is-embedded', embedded);
-      html.classList.toggle('bcv-quiz', !embedded); // the attempt (and its receipt) takes the page
+      screen.classList.toggle('is-pop', pop);
+      screen.classList.toggle('is-page', asPage);
+      html.classList.toggle('bcv-quiz', !embedded && !pop && !asPage); // the attempt (and its receipt) takes the page
+      if (pop && !veil.isConnected) { document.body.append(veil); document.addEventListener('keydown', onPopKey, true); }
+      else if (!pop && veil.isConnected) dropVeil();
       setOpen(st.stage === 'take' || st.stage === 'review');
     }
     function modeBtn(key, label, icon) {
@@ -739,9 +862,9 @@
         return;
       }
       const all = st.mode === 'all' && !starting;
-      const side = st.mode === 'side' && !starting; // (a grid down the left rail)
+      const side = (st.mode === 'side' || st.mode === 'all') && !starting; // (a grid down the left rail)
       const list = st.questions.length ? st.questions : Array.from({ length: Math.max(1, Number(quiz.question_count) || 1) }, (_, k) => ({ id: `pending-${k}`, pending: true, flagged: false, answer: null }));
-      progressWrap.replaceChildren(U.el(`bcv-qz__progress ${all ? 'bcv-qz__progress--all' : side ? 'bcv-qz__progress--side' : ''}`, list.map((q, k) => {
+      progressWrap.replaceChildren(U.el(`bcv-qz__progress ${all ? 'bcv-qz__progress--all bcv-qz__progress--side' : side ? 'bcv-qz__progress--side' : ''}`, list.map((q, k) => {
         const current = !starting && k === st.idx;
         const locked = !starting && noBack && k < st.idx;
         const loading = st.loadingIdx === k;
@@ -763,57 +886,213 @@
       })));
     }
 
+    /** (2.99.55) Every finished attempt, newest first, with its score (where Canvas shows results) and when it was handed
+     *  in, and the one Canvas keeps by the quiz's scoring rule — the Mac's intro's (native-app.js quizAttempts). */
+    function introAttempts(survey) {
+      const possible = qpts(quiz.points_possible || 0);
+      const seen = new Set();
+      const hist = (st.asub?.submission_history || [])
+        .filter((x) => x && Number(x.attempt) > 0 && (x.submitted_at || (x.score !== null && x.score !== undefined)))
+        .sort((a, b) => Number(b.attempt) - Number(a.attempt))
+        .filter((x) => !seen.has(Number(x.attempt)) && seen.add(Number(x.attempt)));
+      const hidden = hist.length ? resultsHidden(latestFinished() || hist[0]) : null;
+      const scored = (x) => !survey && !hidden && x.workflow_state !== 'pending_review' && x.score !== null && x.score !== undefined;
+      const rows = hist.map((x) => ({
+        attempt: Number(x.attempt),
+        score: scored(x) ? `${qpts(x.score)} / ${possible}` : null,
+        when: x.submitted_at ? `Handed in ${U.fmtAt(x.submitted_at)}` : '',
+        why: scored(x) ? '' : (survey ? 'Survey' : hidden ? 'Hidden' : x.workflow_state === 'pending_review' ? 'Waiting to be graded' : ''),
+        kept: false,
+      }));
+      const marked = rows.filter((r) => r.score !== null);
+      let keptNote = '';
+      if (marked.length > 1 && !survey) {
+        const policy = quiz.scoring_policy || 'keep_highest';
+        if (policy === 'keep_latest') { marked[0].kept = true; keptNote = 'Canvas keeps your latest score.'; }
+        else if (policy === 'keep_average') keptNote = 'Canvas keeps the average of your scores.';
+        else {
+          const best = hist.filter(scored).reduce((m, x) => (m === null || Number(x.score) > Number(m.score) ? x : m), null);
+          const row = best && rows.find((r) => r.attempt === Number(best.attempt));
+          if (row) row.kept = true;
+          keptNote = 'Canvas keeps your highest score.';
+        }
+      }
+      return { rows, keptNote };
+    }
+    /** (2.99.55) Whether an attempt may begin, and why not (the Mac's intro: canStart, begin). */
+    const introCanStart = () => !quiz.locked_for_user && !quiz.require_lockdown_browser && (attemptsLeft === null || attemptsLeft > 0 || !!st.sub);
+    const introNeedsCode = () => !!(quiz.access_code || quiz.has_access_code || st.needsCode);
+    /**
+     * A quiz before an attempt, as the Mac's quiz sheet opens on it (2.99.55): what it is — its facts, each with its
+     * symbol, and where the attempts stand in one line — then why it cannot begin, its instructions ("Before You Start"),
+     * the access code when it wants one, its rules, and every attempt so far; on a wide page the instructions on the
+     * left and the code, the rules and the attempts in a column beside them. Just the buttons float at the foot: an
+     * attempt under way, Continue; a finished one with its feedback and another attempt left, See Feedback and Take
+     * Quiz side by side; none left, See Feedback alone; else Begin Attempt, waiting (greyed out) for the code. Enter
+     * presses the main one.
+     */
     function intro() {
-      const pts = quiz.points_possible !== null && quiz.points_possible !== undefined ? `${store.fmtPts(quiz.points_possible)} points` : 'ungraded';
-      // Canvas tells a student a quiz has a code (has_access_code) but not the code; where it does not
-      // say, the refusal at Begin does (st.needsCode), and the field appears then
-      const needsCode = !!(quiz.access_code || quiz.has_access_code || st.needsCode);
-      if (needsCode && !(st.code || '').trim()) st.code = remembered(); // (an attempt resumed in this tab: the code is still known)
-      const lockdown = !!quiz.require_lockdown_browser;
-      // a survey: no right answers, points (if any) for taking part, and the words say so
       const survey = /survey/.test(quiz.quiz_type || '');
       const gradedSurvey = quiz.quiz_type === 'graded_survey';
-      const ptsLine = survey ? (gradedSurvey ? `${pts} for taking part` : 'not graded') : pts;
-      let refreshBegin = () => {};
-      const bullets = [
-        noBack ? ['#ff9500', IC.lock, 'This quiz seals each question once you leave it: an answer cannot be changed and you cannot go back.'] : null,
-        survey ? ['#34c759', CHECK, 'A survey has no right answers. Your responses are saved as you go, and you can leave and come back.'] : ['#34c759', CHECK, 'Answers save as you pick them. You can leave and come back.'],
-        quiz.anonymous_submissions ? ['var(--bcv-ink3)', IC.people, 'Your responses are anonymous.'] : null,
-        timed ? ['#ff9500', IC.warn, `Time limit: ${quiz.time_limit} minutes. The clock starts when you begin and keeps running if you leave.`] : null,
-        forcedOne ? ['var(--bcv-ink3)', MODE_ONE, noBack ? 'One question at a time, and you cannot go back to a previous question.' : 'One question at a time.'] : null,
-        attemptsLeft !== null ? ['var(--bcv-ink3)', IC.bolt, attemptsLeft > 0 ? `${U.plural(attemptsLeft, 'attempt')} left of ${allowed}.` : `No attempts left — this quiz allows ${U.plural(allowed, 'attempt')}.`] : ['var(--bcv-ink3)', IC.bolt, 'Unlimited attempts.'],
-        quiz.lock_at ? ['var(--bcv-ink3)', IC.lock, `Available until ${U.fmtAt(quiz.lock_at)}.`] : null,
-        // the restrictions Canvas lets an instructor set: an access code, an IP filter, LockDown Browser
-        needsCode ? ['#ff9500', IC.lock, 'This quiz needs an access code from your instructor.'] : null,
-        quiz.ip_filter ? ['#ff9500', IC.lock, 'This quiz can only be taken from an allowed network, such as the classroom or campus.'] : null,
-        lockdown ? ['#ff9500', IC.lock, 'This quiz requires Respondus LockDown Browser. Open Canvas in that browser to take it.'] : null,
+      const needsCode = introNeedsCode();
+      if (needsCode && !(st.code || '').trim()) st.code = remembered(); // (an attempt resumed in this tab: the code is still known)
+      const lockdown = !!quiz.require_lockdown_browser;
+      const canStart = introCanStart();
+      const pts = quiz.points_possible !== null && quiz.points_possible !== undefined ? `${qpts(quiz.points_possible)} ${Number(quiz.points_possible) === 1 ? 'point' : 'points'}` : 'Ungraded';
+      const facts = [
+        [IC.list || IC.task, U.plural(quiz.question_count || 0, 'question')],
+        [IC.star, survey ? (gradedSurvey ? `${pts} for taking part` : 'Not graded') : pts],
+        [IC.cal, quiz.due_at ? `Due ${U.fmtAtUpper(quiz.due_at)}` : 'No due date'],
+      ];
+      // where the attempts stand, in one line that counts the attempt under way (the engine's note)
+      const n = st.sub ? Number(st.sub.attempt) || limit.used + 1 : limit.used + 1;
+      const N = allowed;
+      const which = N === null ? `Attempt ${n}` : N === 1 ? 'This is your only attempt' : `Attempt ${n} of ${N}`;
+      const after = N === null || N === 1 ? '' : N - n > 0 ? `${N - n} more after this one` : 'your last one';
+      const note = st.sub ? [which, `started ${U.fmtAt(st.sub.started_at)}`, after].filter(Boolean).join(' · ')
+        : N !== null && attemptsLeft <= 0 ? (N === 1 ? 'Your one attempt is used' : `All ${N} attempts used`)
+          : N !== null ? [which, after].filter(Boolean).join(' · ')
+            : 'Nothing is submitted until you say so.';
+      const rules = [
+        noBack ? [IC.lock, '#ff9500', 'Each question is sealed once you leave it: an answer cannot be changed and you cannot go back.'] : null,
+        [IC.okcircle || IC.check, '#34c759', noBack ? `${survey ? 'A survey has no right answers. ' : ''}Each answer is saved as you go on to the next question.` : survey ? 'A survey has no right answers. Your responses save as you go, and you can leave and come back.' : 'Answers save as you pick them. You can leave and come back.'],
+        quiz.anonymous_submissions ? [IC.people, 'var(--bcv-ink3)', 'Your responses are anonymous.'] : null,
+        timed ? [IC.timer || IC.clock, '#ff9500', `Time limit: ${quiz.time_limit} minutes. The clock starts when you begin and keeps running if you leave.`] : null,
+        quiz.one_question_at_a_time ? [MODE_ONE, 'var(--bcv-ink3)', noBack ? 'One question at a time, with no going back.' : 'One question at a time.'] : null,
+        allowed === null ? [IC.bolt, 'var(--bcv-ink3)', 'Unlimited attempts.'] : null,
+        quiz.lock_at ? [IC.cal, 'var(--bcv-ink3)', `Available until ${U.fmtAt(quiz.lock_at)}.`] : null,
+        quiz.ip_filter ? [IC.globe || IC.lock, '#ff9500', 'This quiz can only be taken from an allowed network, such as the classroom or campus.'] : null,
+        lockdown ? [IC.shield || IC.lock, '#ff9500', 'This quiz needs Respondus LockDown Browser. Open Canvas in that browser to take it.'] : null,
       ].filter(Boolean);
-      const codeInput = needsCode ? h('input', { class: 'bcv-input bcv-qz__code', type: 'text', placeholder: 'Access code', value: st.code || '', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Access code', oninput: (e) => { st.code = e.target.value; refreshBegin(); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); begin(); } } }) : null;
-      const canStart = !quiz.locked_for_user && !lockdown && (attemptsLeft === null || attemptsLeft > 0 || !!st.sub);
-      const codeMissing = () => needsCode && !(st.code || '').trim(); // the code comes first: Begin waits for it
-      const beginLabel = () => (canStart && codeMissing() ? 'Enter the access code' : st.sub ? (survey ? 'Continue survey' : 'Continue attempt') : canStart ? (survey ? 'Begin survey' : 'Begin attempt') : lockdown ? 'Needs LockDown Browser' : 'No attempts left');
-      const lastDone = canStart ? null : latestFinished();
-      // out of attempts: the primary action becomes the feedback for the last one (when released)
-      const startBtn = !canStart && lastDone && !survey && !resultsHidden(lastDone)
-        ? h('button', { type: 'button', class: 'bcv-qz__begin', text: 'See your feedback', onclick: () => openFeedback(lastDone, 'intro') })
-        : h('button', { type: 'button', class: 'bcv-qz__begin', text: beginLabel(), disabled: (!canStart || codeMissing()) || null, dataset: { begin: '1' }, onclick: begin });
-      refreshBegin = () => { if (startBtn.dataset.begin) { startBtn.disabled = (!canStart || codeMissing()) || null; startBtn.textContent = beginLabel(); } };
-      return U.el('bcv-qz__intro', [
-        h('div', {}, [
-          h('h1', { class: 'bcv-qz__h1 bcv-pretty', text: quiz.title }),
-          h('p', { class: 'bcv-qz__lead', text: `${course.name} · ${U.plural(quiz.question_count || 0, 'question')} · ${ptsLine} · ${quiz.due_at ? `Due ${U.fmtAtUpper(quiz.due_at)}` : 'No due date'}` }), // ("Sep 25 at 10:30 AM", the day first, as every other due line reads)
-        ]),
-        U.card(U.el('bcv-qz__before', [
-          U.text('bcv-qz__kicker', 'Before you start'),
-          quiz.description ? BCV.screens.course.prose(quiz.description, { cls: 'bcv-qz__desc' }) : h('p', { class: 'bcv-qz__p', text: 'Read each question carefully. Your answers are sent to Canvas as you pick them.' }),
-          U.el('bcv-qz__bullets', bullets.map(([color, icon, text]) => U.el('bcv-qz__bullet', [U.svg(icon, { size: 18, stroke: color, width: 2, style: { flex: 'none', marginTop: '1px' } }), h('span', { class: 'bcv-pretty', text })]))),
-          codeInput,
-          st.codeErr ? U.text('bcv-error bcv-qz__codeerr', st.codeErr) : null,
-          quiz.locked_for_user ? U.text('bcv-error', quiz.lock_explanation ? htmlToText(quiz.lock_explanation, 200) : 'This quiz is locked.') : null,
-        ]), 'bcv-card--22'),
-        startBtn,
-        h('p', { class: 'bcv-qz__note', text: st.sub ? `Started ${U.fmtTime(st.sub.started_at)} · attempt ${st.sub.attempt}` : (attemptsLeft !== null ? (attemptsLeft > 0 ? `Attempt ${limit.used + 1} of ${allowed}` : `${U.plural(limit.used, 'attempt')} used of ${allowed}`) : 'Take your time — nothing is submitted until you say so.') }),
+      const last = latestFinished();
+      const lastHidden = last ? resultsHidden(last) : null;
+      const seeable = !!last && !survey && !lastHidden; // (an earlier attempt's feedback can be seen)
+      const feedback = seeable && !st.sub;
+      const codeMissing = () => needsCode && !(st.code || '').trim();
+      const beginTitle = canStart ? (st.sub ? (survey ? 'Continue Survey' : 'Continue Attempt') : (survey ? 'Begin Survey' : 'Begin Attempt')) : lockdown ? 'Needs LockDown Browser' : quiz.locked_for_user ? 'Locked' : 'No Attempts Left';
+      const takeTitle = survey ? 'Take Survey' : 'Take Quiz';
+      // (2.99.93) on a computer the page is laid out as the assignment page (introPage below): each section a heading over a card
+      const sec = phone
+        ? (title, body, part) => U.el(`bcv-qzi__sec bcv-qzi__sec--${part}`, [h('h2', { class: 'bcv-qzi__sechead', text: title }), body])
+        : (title, body, part) => U.el(`bcv-asg__section bcv-qzi__sec--${part}`, [U.el('bcv-asg__sectionhead', [h('h2', { class: 'bcv-asg__h2 bcv-qzi__sechead', text: title })]), U.el('bcv-asg__panel', [body])]);
+      const icon = (path, color) => U.svg(path, { size: 16, stroke: color, width: 2, style: { flex: 'none' } });
+
+      const heading = U.el('bcv-qzi__heading', [
+        U.el('bcv-qzi__titlerow', [h('h1', { class: 'bcv-qzi__title bcv-pretty', text: quiz.title }), introTools]), // (the Mac's sheet names it in its bar; here the page does)
+        U.el('bcv-qzi__facts', facts.map(([ic, text]) => U.el('bcv-qzi__fact', [icon(ic, 'var(--bcv-cc, var(--bcv-blue))'), h('span', { text })]))),
+        note ? U.el('bcv-qzi__note', [U.svg('M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v4h4', { size: 14, stroke: 'currentColor', width: 2, style: { flex: 'none' } }), h('span', { text: note })]) : null,
       ]);
+      const lockText = quiz.locked_for_user ? (quiz.lock_explanation ? htmlToText(quiz.lock_explanation, 200) : 'This quiz is locked.') : '';
+      const notices = st.codeErr || lockText ? U.el(`bcv-qzi__notices${phone ? '' : ' bcv-asg__panel'}`, [
+        st.codeErr ? U.el('bcv-qzi__notice is-bad', [icon(IC.warn, 'currentColor'), h('span', { class: 'bcv-qz__codeerr', text: st.codeErr })]) : null,
+        lockText ? U.el('bcv-qzi__notice', [icon(IC.lock, 'currentColor'), h('span', { text: lockText })]) : null,
+      ]) : null;
+      const instructions = htmlToText(quiz.description || '', 4000).trim() ? sec(phone ? 'Before You Start' : 'Instructions', BCV.screens.course.prose(quiz.description, { cls: phone ? 'bcv-qz__desc' : 'bcv-qz__desc bcv-asg__prose' }), 'instr') : null;
+      let mainBtn = null;
+      const codeInput = needsCode ? h('input', { class: 'bcv-input bcv-qz__code', type: 'text', placeholder: 'Access code', value: st.code || '', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Access code', oninput: (e) => { st.code = e.target.value; bar.querySelectorAll('[data-begin]').forEach((b) => { b.disabled = (!canStart || codeMissing()) || null; }); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (canStart && !codeMissing()) begin(); } } }) : null;
+      const code = needsCode ? sec('Access Code', U.el('bcv-qzi__code', [codeInput, U.text('bcv-qzi__caption', 'Your instructor gives the code. It stays with this attempt.')]), 'code') : null;
+      const rulesEl = rules.length ? sec('Rules', U.el('bcv-qzi__rules', rules.map(([ic, color, text]) => U.el('bcv-qzi__rule', [U.el('bcv-qzi__ruleic', [icon(ic, color)]), h('span', { class: 'bcv-pretty', text })]))), 'rules') : null;
+      const { rows, keptNote } = introAttempts(survey);
+      const attemptsEl = rows.length
+        ? sec(rows.length === 1 ? 'Your Attempt' : 'Your Attempts', U.el('bcv-qzi__attempts', [
+          ...rows.map((r) => U.el('bcv-qzi__attempt', [
+            U.el('bcv-qzi__attemptl', [
+              U.el('bcv-qzi__attemptn', [h('span', { text: `Attempt ${r.attempt}` }), r.kept ? U.badge('Kept', 'green') : null]),
+              r.when ? U.text('bcv-qzi__attemptwhen', r.when) : null,
+            ]),
+            r.score ? U.text(`bcv-qzi__score${r.kept ? ' is-kept' : ''}`, r.score) : r.why ? U.text('bcv-qzi__why', r.why) : null,
+          ])),
+          keptNote ? U.text('bcv-qzi__caption', keptNote) : null,
+        ]), 'attempts')
+        : null;
+      // the buttons, floating at the foot
+      const bar = U.el('bcv-qzi__bar');
+      const BTN_IC = { 'See Feedback': IC.disc };
+      const btn = (text, primary, onclick) => (phone
+        ? h('button', { type: 'button', class: `bcv-qzi__btn${primary ? ' is-primary bcv-qz__begin' : ''}`, text, onclick }) // (bcv-qz__begin: the main one, as it has always been named)
+        : h('button', { type: 'button', class: `bcv-qzi__btn bcv-asg__step${primary ? ' is-primary is-lit bcv-qz__begin' : ''}`, onclick }, [ // (the rail's pills, as the assignment page's Hand In)
+          U.svg(BTN_IC[text] || 'M8 5v14l11-7z', { size: 16, stroke: 'currentColor', width: 2.1 }), h('span', { text }),
+        ]));
+      if (st.sub && seeable && canStart) {
+        // (2.99.58) an attempt under way, an earlier one's feedback to see: See Feedback, Continue Attempt the smaller
+        const cont = btn(beginTitle, false, () => { if (canStart && !codeMissing()) begin(); });
+        cont.dataset.begin = '1';
+        cont.disabled = codeMissing() || null;
+        cont.title = codeMissing() ? 'Type the access code first' : beginTitle;
+        mainBtn = btn('See Feedback', true, () => openFeedback(last, 'intro'));
+        bar.append(cont, mainBtn);
+      } else if (feedback && canStart) {
+        mainBtn = btn(takeTitle, true, () => { if (canStart && !codeMissing()) begin(); });
+        mainBtn.dataset.begin = '1';
+        mainBtn.disabled = codeMissing() || null;
+        mainBtn.title = codeMissing() ? 'Type the access code first' : takeTitle;
+        bar.append(btn('See Feedback', false, () => openFeedback(last, 'intro')), mainBtn);
+      } else if (feedback) {
+        mainBtn = btn('See Feedback', true, () => openFeedback(last, 'intro'));
+        bar.append(mainBtn);
+      } else {
+        mainBtn = btn(beginTitle, true, () => { if (canStart && !codeMissing()) begin(); });
+        mainBtn.dataset.begin = '1';
+        mainBtn.disabled = (!canStart || codeMissing()) || null;
+        mainBtn.title = codeMissing() && canStart ? 'Type the access code first' : beginTitle;
+        bar.append(mainBtn);
+      }
+      if (!phone) return introPage({ survey, gradedSurvey, pts, note, notices, code, instructions, rulesEl, attemptsEl, bar, mainBtn, codeInput, canStart, last, N, codeFocus: codeInput && !(st.code || '').trim() });
+      // (2.99.56: no way-back row — the quiz's own page has Close at its top, as the Mac's sheet)
+      const root = U.el('bcv-qzi', [
+        U.el('bcv-qzi__cols', [
+          U.el('bcv-qzi__main', [heading, notices, instructions].filter(Boolean)),
+          U.el('bcv-qzi__side', [code, rulesEl, attemptsEl].filter(Boolean)),
+        ]),
+        bar,
+      ].filter(Boolean));
+      // Enter presses the main button (not while typing in a field other than the code's, which has its own)
+      root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.defaultPrevented && !e.target.closest('input,textarea,select,button,a') && mainBtn && !mainBtn.disabled) { e.preventDefault(); mainBtn.click(); } });
+      // a quiz that wants a code: its field ready to type in
+      if (codeInput && !(st.code || '').trim()) setTimeout(() => { if (codeInput.isConnected) codeInput.focus(); }, 120);
+      return root;
+    }
+
+    /** (2.99.93) The quiz's page on a computer, as the assignment page: over the title its kind, its course and where it
+     *  stands; down the right the one big button (and the attempts line under it) over the details — Due, Points,
+     *  Questions, the time limit, the attempts; down the left what to know first (the code, the instructions, the rules,
+     *  the attempts made). No clock before an attempt: the time limit is one of the details. */
+    function introPage(o) {
+      const kind = h('span', { class: 'bcv-asg__kind' }, [h('span', { class: 'bcv-asg__kindtile', 'aria-hidden': 'true' }, U.svg(IC.bolt, { size: 14, stroke: 'currentColor', width: 2 })), h('span', { text: o.survey ? 'Survey' : 'Quiz' })]);
+      const used = o.N !== null && attemptsLeft <= 0;
+      const [word, tone] = st.sub ? ['In progress', 'orange'] : quiz.locked_for_user ? ['Locked', 'grey'] : used ? ['Done', 'green'] : o.last ? ['Submitted', 'green'] : ['Open', 'blue'];
+      const chips = U.el('bcv-asg__chips', [
+        kind,
+        h('span', { class: 'bcv-asg__coursechip bcv-ellip', text: course.shortName || course.name || '' }),
+        h('div', { class: `bcv-asg__status is-${tone}` }, [U.text('bcv-asg__statustext', word, 'span')]),
+        introTools, // (the Canvas page, at the row's end)
+      ]);
+      const headEl = U.el('bcv-detail__head bcv-asg__head', [chips, h('h1', { class: 'bcv-detail__title bcv-asg__title bcv-qzi__title bcv-pretty', text: quiz.title })]);
+      const FACT = { Due: IC.cal, Points: IC.star, Questions: IC.list || IC.task, 'Time Limit': 'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M10 2h4', Attempts: 'M4 12a8 8 0 108-8 8 8 0 00-5.7 2.3L4 8.6M4 4v4.6h4.6', Available: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2' };
+      const fact = (k, v) => h('div', { class: 'bcv-asg__fact' }, [
+        h('span', { class: 'bcv-asg__facttile', 'aria-hidden': 'true' }, U.svg(FACT[k], { size: 15, stroke: 'currentColor', width: 2 })),
+        U.el('bcv-asg__facttext', [U.text('bcv-asg__factk', k, 'span'), U.text('bcv-asg__factv bcv-qzi__fact bcv-ellip', v, 'span')]),
+      ]);
+      const at = (d) => `${U.fmtShort(d)} at ${U.fmtTime(d)}`;
+      const facts = U.el('bcv-asg__facts', [
+        fact('Questions', U.plural(quiz.question_count || 0, 'question')),
+        fact('Points', o.survey ? (o.gradedSurvey ? `${o.pts} for taking part` : 'Not graded') : o.pts),
+        fact('Due', quiz.due_at ? at(quiz.due_at) : 'No due date'),
+        timed ? fact('Time Limit', `${quiz.time_limit} minutes`) : null,
+        fact('Attempts', o.N === null ? 'Unlimited' : o.N === 1 ? 'One attempt' : `${o.N} attempts`),
+        quiz.lock_at ? fact('Available', `Until ${at(quiz.lock_at)}`) : null,
+      ].filter(Boolean));
+      o.bar.classList.add('bcv-asg__stepbtns');
+      const steps = U.el('bcv-asg__steps', [
+        o.bar,
+        o.note ? U.el('bcv-qzi__note bcv-asg__drophint', [h('span', { text: o.note })]) : null,
+      ].filter(Boolean));
+      const rail = U.el('bcv-asg__rail bcv-qzi__side', [steps, facts]);
+      const left = U.el('bcv-asg__left', [o.notices, o.code, o.instructions, o.rulesEl, o.attemptsEl].filter(Boolean));
+      const root = U.el('bcv-qzi bcv-qzi--page bcv-asg', [headEl, U.el('bcv-asg__cols', [rail, left])], { style: { '--bcv-cc': course.color || 'var(--bcv-blue)', '--bcv-cc-ink': course.palette?.text || course.color || 'var(--bcv-blue)' } });
+      root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.defaultPrevented && !e.target.closest('input,textarea,select,button,a') && o.mainBtn && !o.mainBtn.disabled) { e.preventDefault(); o.mainBtn.click(); } });
+      if (o.codeFocus) setTimeout(() => { if (o.codeInput.isConnected) o.codeInput.focus(); }, 120);
+      return root;
     }
 
     async function begin() {
@@ -823,7 +1102,19 @@
       st.loadingIdx = 0;
       draw();
       try {
-        st.sub = await store.quizApi.start(cid, qid, st.code);
+        let firstPage = null;
+        try {
+          st.sub = await store.quizApi.start(cid, qid, st.code);
+        } catch (e) {
+          if (!/not supported yet/i.test(String(e?.message || ''))) throw e;
+          // (2.99.155) one at a time with no going back: begun the way Canvas's own Take button begins it, then the attempt
+          // it opened read back (start finds the open one and opens no other)
+          const me = await store.me().catch(() => null);
+          firstPage = await QP().startPage(quizUrl, { accessCode: codeFor(), userId: me?.id });
+          if (!firstPage.ok) throw QP().notShown(firstPage);
+          st.sub = await store.quizApi.start(cid, qid, st.code);
+          st.paged = true;
+        }
         st.codeErr = '';
         if ((st.code || '').trim()) remember(st.code.trim());
         if (!st.paged) {
@@ -836,7 +1127,7 @@
             if (st.mode === 'all') st.mode = 'side';
           }
         }
-        if (st.paged) applyPage(await QP().fetchPage(quizUrl, { accessCode: codeFor() }));
+        if (st.paged) applyPage(firstPage || await QP().fetchPage(quizUrl, { accessCode: codeFor() }));
         else pointsFromPage(); // (not waited for: the questions show at once, their points follow)
         // Question ids arrive as strings (our Accept header); Canvas wants numeric answer ids back.
         for (const q of st.questions) q.flagged = !!q.flagged;
@@ -884,7 +1175,7 @@
         if (q) el.textContent = qofText(q);
       }
     }
-    const qofText = (q) => `of ${st.questions.length}${hasNum(q.points_possible) ? ` · ${store.fmtPts(q.points_possible)} ${Number(q.points_possible) === 1 ? 'point' : 'points'}` : ''}`;
+    const qofText = (q) => `of ${st.questions.length}${hasNum(q.points_possible) ? ` · ${qpts(q.points_possible)} ${Number(q.points_possible) === 1 ? 'point' : 'points'}` : ''}`;
     /** A page of Canvas's quiz page folded into the attempt: its question list is the spine (every
      *  question in order, with what Canvas knows of each) and the question shown is filled in; the
      *  others keep what was read of them before, or stay stubs until their turn. */
@@ -898,11 +1189,21 @@
         const full = shown.get(String(e.id));
         if (full) return tidy({ ...full, position: k + 1 });
         const old = known.get(String(e.id));
-        if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged };
+        if (old && old.loaded !== false) return { ...old, position: k + 1, flagged: !!e.flagged || (sealed() && !!old.flagged) }; // (a sealed quiz's flag is this screen's own)
         return { id: String(e.id), position: k + 1, question_name: e.name, question_type: e.textOnly ? 'text_only_question' : 'unknown_question', question_text: '', answers: [], answer: null, answered: !!e.answered, flagged: !!e.flagged, loaded: false };
       });
       const at = st.questions.findIndex((q) => String(q.id) === String(pg.questions[0].id));
       st.idx = at >= 0 ? at : 0;
+    }
+    /** (2.99.155) The answers to the question(s) Canvas's page shows now, in its form's own fields: what a sealed
+     *  quiz's Next and Submit carry up. */
+    function pageAnswers() {
+      const out = {};
+      for (const shown of st.page?.questions || []) {
+        const q = st.questions.find((x) => String(x.id) === String(shown.id)) || shown;
+        Object.assign(out, QP().answerFields(q, q.answer));
+      }
+      return out;
     }
     /** A move on a paged attempt goes through Canvas's own page: Next and Previous post its record-answer
      *  form (the question is marked read, which is what "no going back" rests on); a pill fetches that
@@ -919,6 +1220,7 @@
       try {
         const f = st.page?.form || {};
         const fields = { attempt: f.attempt ?? st.sub.attempt, validation_token: f.validationToken || st.sub.validation_token, last_question_id: f.lastQuestionId || cur()?.id || null };
+        if (sealed() && how.action) Object.assign(fields, pageAnswers()); // (2.99.155: the answer goes up with the move)
         const pg = how.action ? await QP().advance(how.action, fields) : await QP().fetchPage(quizUrl, { questionId: how.questionId, accessCode: codeFor() });
         if (!ctx.alive()) return;
         st.loadingIdx = null;
@@ -936,8 +1238,8 @@
     /** A question: its number on top, its text, its answers. `side`: the side layout's — the number
      *  large over the question, the text at Canvas's own size and in its own lines (images, tables and
      *  videos at the size their author gave), the flag in the right rail instead of here. */
-    function questionBlock(q, k, { compact = false, side = false } = {}) {
-      const flagBtn = side ? null : h('button', { type: 'button', class: `bcv-qz__flag ${q.flagged ? 'is-on' : ''}`, onclick: () => toggleFlag(q) }, [U.svg(FLAG, { size: compact ? 12 : 13, width: 2 }), h('span', { text: q.flagged ? (compact ? 'Flagged' : 'Flagged for review') : (compact ? 'Flag' : 'Flag for review') })]);
+    function questionBlock(q, k, { compact = false, side = false, flag = false } = {}) {
+      const flagBtn = side && !flag ? null : h('button', { type: 'button', class: `bcv-qz__flag ${q.flagged ? 'is-on' : ''}`, onclick: () => toggleFlag(q) }, [U.svg(FLAG, { size: compact ? 12 : 13, width: 2 }), h('span', { text: q.flagged ? (compact ? 'Flagged' : 'Flagged for review') : (compact ? 'Flag' : 'Flag for review') })]);
       const headRow = U.el(`bcv-qz__qhead ${side ? 'bcv-qz__qhead--side' : ''}`, [
         h('span', { class: 'bcv-qz__qnum', text: `Question ${k + 1}` }),
         h('span', { class: 'bcv-qz__qof', dataset: { qid: String(q.id) }, text: qofText(q) }),
@@ -986,6 +1288,8 @@
         }
         const tail = (w.getAttribute('name') || '').replace(`question_${q.id}_`, '');
         if (holds.has(tail) && !holds.get(tail).placed) return tail;
+        const hashed = /^[0-9a-f]{32}$/i.test(tail) ? blankOfHash(tail, free()) : null; // (2.99.149: its own blank, by Canvas's hash of the name)
+        if (hashed) return hashed;
         return free()[0] || null;
       };
       const head = `question_${q.id}_`;
@@ -1273,13 +1577,32 @@
       ]);
     }
 
+    /* (2.99.78) The scrolling layout, in the side layout's frame: the questions down the left, every control down the
+     * right, and in the middle every question one after another at Canvas's own reading size, each with its own flag —
+     * the one under the reading line the current one, its square lit on the left (followScroll). Next and Back send the
+     * page to the question after or before it. */
     function takeAll() {
-      const page = U.el('bcv-qz__page bcv-qz__page--all', st.questions.map((q, k) => questionBlock(q, k, { compact: true })));
+      const page = U.el('bcv-qz__page bcv-qz__page--side bcv-qz__page--all', st.questions.map((q, k) => questionBlock(q, k, { side: true, flag: true })));
       followScroll(page);
-      return h('div', { class: 'bcv-qz__stage' }, [
-        page,
-        footer([h('button', { type: 'button', class: 'bcv-qz__btn bcv-qz__btn--primary', text: 'Review answers', onclick: () => { st.stage = 'review'; draw(); toTop(); } })]),
+      const key = (cls, text) => U.el('bcv-qz__key', [h('span', { class: `bcv-qz__keydot ${cls}` }), h('span', { text })]);
+      const left = h('aside', { class: 'bcv-qz__lrail', 'aria-label': 'Questions' }, [
+        U.text('bcv-qz__railh', 'Questions', 'div'),
+        progressWrap,
+        U.el('bcv-qz__legend', [key('is-current', 'On screen'), key('is-answered', 'Answered'), key('is-flagged', 'Flagged'), key('', 'Not answered')]),
       ]);
+      const go = (d) => { const k = Math.max(0, Math.min(st.questions.length - 1, st.idx + d)); st.idx = k; sendTo(k); paintProgress(); };
+      footerEl = h('aside', { class: 'bcv-qz__foot bcv-qz__rrail', 'aria-label': 'Controls' }, [
+        U.text('bcv-qz__railh', 'Progress', 'div'),
+        h('span', { class: 'bcv-qz__answered' }),
+        h('div', { class: 'bcv-qz__meter', 'aria-hidden': 'true' }, h('span', { class: 'bcv-qz__meterfill' })),
+        U.el('bcv-qz__railbtns', [
+          h('button', { type: 'button', class: 'bcv-qz__btn bcv-qz__btn--primary', text: 'Review answers', onclick: toReview }),
+          h('button', { type: 'button', class: 'bcv-qz__btn bcv-qz__btn--quiet', text: 'Next question', onclick: () => go(1) }),
+          noBack ? null : h('button', { type: 'button', class: 'bcv-qz__btn bcv-qz__btn--quiet', text: 'Previous question', onclick: () => go(-1) }),
+        ]),
+      ]);
+      paintFooter();
+      return h('div', { class: 'bcv-qz__stage bcv-qz__side' }, [left, page, footerEl]);
     }
 
     // Scroll mode: the question you are reading is the current one. As the page scrolls, the question
@@ -1363,10 +1686,27 @@
     }
     function review() {
       const blanks = st.questions.length - answeredCount();
-      return U.el('bcv-qz__review', [
-        h('div', {}, [
+      const flagged = st.questions.filter((q) => q.flagged).length;
+      const pct = st.questions.length ? Math.round((answeredCount() / st.questions.length) * 100) : 0;
+      return U.el('bcv-qz__review bcv-qz__review--wide', [
+        h('div', { class: 'bcv-qz__reviewhead' }, [
           h('h1', { class: 'bcv-qz__h1 bcv-qz__h1--30', text: 'Review before submitting' }),
           h('p', { class: 'bcv-qz__lead', text: `${answeredLabel()} · ${blanks === 0 ? 'nothing left blank' : `${blanks} left blank`}. Tap any question to change it.` }),
+        ]),
+        // (2.99.78) the right side: where the attempt stands, and the way to hand it in, in view as the list scrolls
+        h('aside', { class: 'bcv-qz__reviewrail', 'aria-label': 'Submit' }, [
+          U.text('bcv-qz__railh', 'Ready to submit', 'div'),
+          h('div', { class: 'bcv-qz__rvcount' }, [String(answeredCount()), h('small', { text: `of ${st.questions.length} answered` })]),
+          h('div', { class: 'bcv-qz__meter', 'aria-hidden': 'true' }, h('span', { class: 'bcv-qz__meterfill', style: { width: `${pct}%` } })),
+          h('div', { class: 'bcv-qz__rvfacts' }, [
+            h('span', { class: blanks ? 'is-blank' : '', text: blanks ? `${U.plural(blanks, 'question')} left blank` : 'Nothing left blank' }),
+            flagged ? h('span', { class: 'is-flag', text: `${U.plural(flagged, 'question')} flagged` }) : null,
+          ].filter(Boolean)),
+          U.el('bcv-qz__reviewbtns', [
+            h('button', { type: 'button', class: 'bcv-qz__big bcv-qz__big--primary', text: 'Submit quiz', onclick: submit }),
+            h('button', { type: 'button', class: 'bcv-qz__big', text: 'Keep working', onclick: () => { st.stage = 'take'; draw(); toTop(); } }),
+          ]),
+          h('p', { class: 'bcv-qz__note bcv-pretty', text: 'Submitting ends the attempt. Blank questions are graded as incorrect.' }),
         ]),
         U.card(st.questions.map((q, k) => {
           const parts = INFO.has(q.question_type) ? null : answerParts(q);
@@ -1387,19 +1727,25 @@
             else toTop();
           } }, [
             h('span', { class: 'bcv-qz__sumn', text: `Q${k + 1}` }),
-            h('span', { class: 'bcv-qz__sumq bcv-ellip' }, String(q.question_text || '').trim() ? sumText(q) : h('span', { text: q.question_name || '' })), // (the question as Canvas holds it: a formula in it is the formula, not its LaTeX)
+            h('span', { class: 'bcv-qz__sumq' }, String(q.question_text || '').trim() ? sumText(q) : h('span', { text: q.question_name || '' })), // (the question as Canvas holds it: a formula in it is the formula, not its LaTeX)
             q.flagged ? U.svg(FLAG, { size: 13, stroke: '#ff9500', width: 2, style: { flex: 'none' } }) : null,
             cell,
           ]);
         }), 'bcv-card--list'),
-        U.el('bcv-qz__reviewbtns', [
-          h('button', { type: 'button', class: 'bcv-qz__big', text: 'Keep working', onclick: () => { st.stage = 'take'; draw(); toTop(); } }),
-          h('button', { type: 'button', class: 'bcv-qz__big bcv-qz__big--primary', text: 'Submit quiz', onclick: submit }),
-        ]),
-        h('p', { class: 'bcv-qz__note bcv-pretty', text: 'Submitting ends the attempt. Blank questions are graded as incorrect.' }),
       ]);
     }
 
+    /** (2.99.155) A sealed attempt handed in the way Canvas's page hands it in — its form posted to Submit, the last
+     *  question's answer with it — then read back as Canvas keeps it. */
+    async function handInPage() {
+      const f = st.page?.form || {};
+      if (!f.submitAction) throw new Error('Canvas’s page gave no way to submit this attempt.');
+      await QP().advance(f.submitAction, { attempt: f.attempt ?? st.sub.attempt, validation_token: f.validationToken || st.sub.validation_token, ...pageAnswers() });
+      const subs = await store.quizSubmissions(cid, qid, { force: true }).catch(() => []);
+      const done = (subs || []).find((s) => String(s.id) === String(st.sub.id) && (s.workflow_state === 'complete' || s.workflow_state === 'pending_review'));
+      if (!done) throw new Error('Canvas did not take the attempt. Open the quiz in Canvas to check it.');
+      return done;
+    }
     async function submit() {
       const blanks = st.questions.length - answeredCount();
       if (!window.confirm(`Submit this attempt now?${blanks ? `\n\n${U.plural(blanks, 'question is', 'questions are')} still blank.` : ''}`)) return;
@@ -1414,7 +1760,7 @@
           draw();
           return;
         }
-        st.done = await store.quizApi.complete(cid, qid, st.sub, codeFor());
+        st.done = sealed() ? await handInPage() : await store.quizApi.complete(cid, qid, st.sub, codeFor());
         // the attempt just handed in may be one whose grade waits to be posted: the receipt asks first
         if (quiz.assignment_id && !simulated) {
           const fresh = await store.submission(cid, quiz.assignment_id, { force: true }).catch(() => null);
@@ -1453,8 +1799,8 @@
           h('p', { class: 'bcv-qz__lead bcv-pretty', text: `${quiz.title} · submitted ${U.fmtAtUpper(d.finished_at || new Date())}. ${survey ? (gradedSurvey ? 'Thanks for taking part — the points for it post to your grades.' : 'Thanks for taking part.') : scoreVisible ? '' : 'Your score posts once your instructor releases it.'}` }),
         ]),
         U.el('bcv-qz__donecard', [h('span', { class: 'bcv-qz__donek', text: 'Questions answered' }), h('span', { class: 'bcv-qz__donev', text: answeredLabel() })]),
-        scoreVisible ? U.el('bcv-qz__donecard', [h('span', { class: 'bcv-qz__donek', text: 'Score' }), h('span', { class: 'bcv-qz__donev', text: `${store.fmtPts(d.kept_score ?? d.score)} / ${store.fmtPts(quiz.points_possible || 0)}` })]) : null,
-        gradedSurvey && quiz.points_possible ? U.el('bcv-qz__donecard', [h('span', { class: 'bcv-qz__donek', text: 'For taking part' }), h('span', { class: 'bcv-qz__donev', text: `${store.fmtPts(quiz.points_possible)} ${Number(quiz.points_possible) === 1 ? 'point' : 'points'}` })]) : null,
+        scoreVisible ? U.el('bcv-qz__donecard', [h('span', { class: 'bcv-qz__donek', text: 'Score' }), h('span', { class: 'bcv-qz__donev', text: `${qpts(d.kept_score ?? d.score)} / ${qpts(quiz.points_possible || 0)}` })]) : null,
+        gradedSurvey && quiz.points_possible ? U.el('bcv-qz__donecard', [h('span', { class: 'bcv-qz__donek', text: 'For taking part' }), h('span', { class: 'bcv-qz__donev', text: `${qpts(quiz.points_possible)} ${Number(quiz.points_possible) === 1 ? 'point' : 'points'}` })]) : null,
         U.el('bcv-qz__donebtns', [
           // feedback only once Canvas has released it (hide_results); the receipt says so otherwise. A survey has none.
           feedbackOn ? h('button', { type: 'button', class: 'bcv-qz__big bcv-qz__big--primary', text: 'See feedback', onclick: () => openFeedback(d, 'done') }) : null,
@@ -1687,8 +2033,8 @@
       const [ink, tint] = inkOf(v);
       const part = v === 'partial';
       // (the points a question was worth come from Canvas or are left out — never a "/ 0" standing in for them)
-      const worth = r.possible !== null ? `${store.fmtPts(r.possible)} pts` : '';
-      const scoreLbl = r.earned !== null ? (r.possible !== null ? `${store.fmtPts(r.earned)} / ${store.fmtPts(r.possible)}` : `${store.fmtPts(r.earned)} ${Number(r.earned) === 1 ? 'pt' : 'pts'}`) : part ? (worth ? `Partial · ${worth}` : 'Partial') : worth;
+      const worth = r.possible !== null ? `${qpts(r.possible)} pts` : '';
+      const scoreLbl = r.earned !== null ? (r.possible !== null ? `${qpts(r.earned)} / ${qpts(r.possible)}` : `${qpts(r.earned)} ${Number(r.earned) === 1 ? 'pt' : 'pts'}`) : part ? (worth ? `Partial · ${worth}` : 'Partial') : worth;
       const sol = r.sol;
       const card = U.el(`bcv-fb__q bcv-qfb__q is-${v}`, [
         U.el('bcv-fb__qhead', [
@@ -1726,7 +2072,7 @@
         U.el('bcv-qfb__score', [
           U.text('bcv-qz__railh', `Attempt ${sub.attempt || 1}`, 'div'),
           U.el('bcv-fb__scoreline', [
-            h('span', { class: 'bcv-fb__big', text: `${fb.score !== null ? store.fmtPts(fb.score) : '—'} / ${store.fmtPts(fb.possible)}` }),
+            h('span', { class: 'bcv-fb__big', text: `${fb.score !== null ? qpts(fb.score) : '—'} / ${qpts(fb.possible)}` }),
             pct !== null ? h('span', { class: 'bcv-fb__pct', text: `${pct}%` }) : null,
             h('span', { class: 'bcv-fb__summary', text: `${fb.released ? `${nRight} of ${rows.length} correct · ` : ''}${when}` }),
           ]),
@@ -1747,7 +2093,7 @@
     function feedbackView(fb, btns) {
       const comments = fb.comments.map((c) => U.el('bcv-fb__comment', [
         h('span', { class: 'bcv-fb__avatar', text: U.initials(c.author_name || c.author?.display_name || '') || '·' }),
-        U.el('bcv-fb__cbody', [U.text('bcv-fb__ctitle', `Instructor comment${c.author_name ? ` · ${c.author_name}` : ''}`), h('p', { class: 'bcv-fb__ctext', text: c.comment || '' })]),
+        U.el('bcv-fb__cbody', [U.text('bcv-fb__ctitle', `Instructor comment${c.author_name ? ` · ${c.author_name}` : ''}`), U.commentBody(c, 'bcv-fb__ctext')]),
       ]));
       const notice = fb.released ? null : U.hint('Canvas has not released the question results for this attempt yet — your score and the questions are shown as they stand.', 'bcv-hint--narrow');
       let n = 1;
@@ -1864,6 +2210,9 @@
     }
 
     draw();
+    // (2.99.55) New Attempt and Continue Quiz on the assignment page go straight into the attempt, as the Mac's do
+    // (?bcv=take&begin=1) — unless it cannot begin, or wants its code typed first: then the intro is where they land
+    if (route.params.get('begin') === '1' && st.stage === 'intro' && introCanStart() && !introNeedsCode()) begin();
     return screen;
   }
 

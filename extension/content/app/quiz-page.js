@@ -144,16 +144,57 @@
     pg.url = res.url;
     return pg;
   }
-  /** A move the way Canvas's page makes it: its record-answer action, posted with the form's fields; the
-   *  response (after Canvas's redirect) is the next page. */
-  async function advance(action, fields) {
+  /** A form posted the way Canvas's page posts it, with the session's CSRF token (Canvas refuses a post without one,
+   *  its own forms carrying it as authenticity_token); the response, after Canvas's redirect, read as a page. */
+  async function postForm(action, fields, refused) {
     const body = new URLSearchParams();
     for (const [k, v] of Object.entries(fields)) if (v !== null && v !== undefined) body.set(k, String(v));
-    const res = await fetch(abs(action), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' }, body: body.toString(), cache: 'no-store' });
-    if (res.status === 401 || res.status === 403) throw new Error('Canvas would not accept the move.');
+    const token = BCV.canvas?.csrfToken?.() || '';
+    if (token && !body.has('authenticity_token')) body.set('authenticity_token', token);
+    const res = await fetch(abs(action), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html', ...(token ? { 'x-csrf-token': token } : {}) }, body: body.toString(), cache: 'no-store' });
+    if (res.status === 401 || res.status === 403 || res.status === 422) throw new Error(refused);
     const pg = parse(await res.text());
     pg.url = res.url;
+    pg.status = res.status;
     return pg;
+  }
+  /** A move the way Canvas's page makes it: its record-answer action, posted with the form's fields; the
+   *  response (after Canvas's redirect) is the next page. */
+  const advance = (action, fields) => postForm(action, fields, 'Canvas would not accept the move.');
+  /** (2.99.155) An attempt begun the way Canvas's own Take the Quiz button begins it — a post to the quiz's take
+   *  address — for a quiz Canvas's API will not start ("that type of quizzes is not supported yet": one question at a
+   *  time with no going back). The answer is the attempt's first page. */
+  function startPage(quizUrl, { accessCode = null, userId = null } = {}) {
+    const u = new URL(`${quizUrl}/take`, location.origin);
+    if (userId) u.searchParams.set('user_id', String(userId));
+    return postForm(u.toString(), { access_code: accessCode || null }, 'Canvas would not start the quiz.');
+  }
+  /** (2.99.155) An answer as Canvas's take page posts it, in its form's own field names (parseQuestion reads the same
+   *  ones): for a quiz whose questions are sealed as they are left, the answer goes up with the move, as Canvas's page
+   *  sends it — Canvas's API takes no answer for such a quiz. A file upload is not among them. */
+  function answerFields(q, answer) {
+    const id = q.id, out = {};
+    if (answer === null || answer === undefined || answer === '') return out;
+    switch (q.question_type) {
+      case 'multiple_answers_question': {
+        const on = new Set((Array.isArray(answer) ? answer : []).map(String));
+        for (const a of q.answers || []) out[`question_${id}_answer_${a.id}`] = on.has(String(a.id)) ? '1' : '0';
+        return out;
+      }
+      case 'matching_question':
+        for (const p of Array.isArray(answer) ? answer : []) if (p && p.answer_id !== undefined && p.match_id !== undefined) out[`question_${id}_answer_${p.answer_id}`] = String(p.match_id);
+        return out;
+      case 'multiple_dropdowns_question':
+      case 'fill_in_multiple_blanks_question':
+        for (const [b, v] of Object.entries(answer && typeof answer === 'object' ? answer : {})) if (v !== null && v !== undefined && String(v) !== '') out[`question_${id}_${b}`] = String(v);
+        return out;
+      case 'text_only_question':
+      case 'file_upload_question':
+        return out;
+      default: // (one value: a choice's answer id, true or false, a short answer, a number, an essay's HTML)
+        out[`question_${id}`] = String(answer);
+        return out;
+    }
   }
   /** Why a page did not carry a question, as a message. */
   const notShown = (pg) => new Error(pg.accessCode ? 'Canvas asks for the access code before showing this quiz.' : pg.signIn ? 'Canvas asks you to sign in again.' : 'Canvas did not show the question — open the quiz page to check the attempt.');
@@ -253,5 +294,5 @@
     return map.size ? map : null;
   }
 
-  BCV.quizPage = { parse, fetchPage, advance, notShown, results, parseResults };
+  BCV.quizPage = { parse, fetchPage, advance, startPage, answerFields, notShown, results, parseResults };
 })();
