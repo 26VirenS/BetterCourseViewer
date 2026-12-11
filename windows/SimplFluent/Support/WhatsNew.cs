@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.123", "2026-12-11",
+            ("new", "Quizzes and popups in tabs", "A quiz, Knewton Alta, Macmillan, ALEKS, a tool, feedback and a rubric open in tabs too, so you can keep them open beside your courses. Closing a quiz's tab during an attempt asks first.")),
         R("0.3.122", "2026-12-11",
             ("new", "Tabs", "Tools, pages and files open in tabs beside your courses, not in windows of their own. Ctrl+W closes one, Ctrl+Tab moves between them, and Ctrl+Shift+T brings back the last one closed."),
             ("new", "Files open at the click", "A file's tab opens as soon as you click it and fills its line as it downloads. Ctrl+click opens it behind, so you can open several at once."),

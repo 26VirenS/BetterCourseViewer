@@ -596,7 +596,12 @@ public sealed class GradesScreen : Screen
   new window, Open in browser and Copy link. Closed by its ×, the tabs keep their width a moment. A row of the pane, or
   anything that opens one of Simpl's screens, brings Simpl's screens to the front again. A page in a tab is a window of
   its own to WPF: it steps aside while a sheet, the pane or the search is over it. While the main window is out of
-  sight, a tool still opens in a window of its own, and a file in the preview window.
+  sight, a tool still opens in a window of its own, and a file in the preview window. (0.3.123) A quiz being taken,
+  Knewton Alta, Macmillan, ALEKS, a tool of Simpl's opened whole, an assignment's feedback and its rubric open in a tab
+  too, not a popup (`Sheet.Tab`, `Shell/Tabs/SheetTab.cs`): the popup's content fills the tab, its heading's × hidden
+  (`PopupHeader.InTab`) — the tab's × and Ctrl+W close it, asking first where the popup asked (a quiz's attempt: Leave
+  the quiz?). A tool handing over to another turns into it in the same tab. `--popups` keeps them popups (the
+  screenshot suite's pictures of the popups' own sizes and moves).
 - A tool, or a page of the school's or another site's, opens as a `WebPage` (`Shell/WebPage.cs`) — in a tab, or in a
   window of its own (`Shell/WebWindow.cs`, the Mac's ToolWindow): a course's tool, a tool assignment or a module's tool by the school's one-time launch (the engine's
   `toolLaunch`) — the tool alone, its school page only as the fallback, and on that page (0.3.24) Canvas's launch form,

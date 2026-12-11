@@ -133,6 +133,9 @@ internal sealed class AltaPopupView
     public void Open()
     {
         sheet = AltaLook.Popup(root, header, Close, "Knewton Alta", "alta");
+        // (0.3.123: in a tab of the window, the Mac's 1.4.6 — the assignment's name on it)
+        sheet.Tab = "alta";
+        sheet.TabTitle = session.Launch.Title;
         // (the rail wider in a wide popup)
         root.SizeChanged += (_, e) => railColumn.Width = new GridLength(e.NewSize.Width >= 960 ? 290 : 240);
         sheet.Closed += Cleanup;

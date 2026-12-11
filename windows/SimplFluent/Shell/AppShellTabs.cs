@@ -13,7 +13,9 @@ namespace Simpl.Shell;
 
 /// <summary>
 /// (0.3.122) The main window's tabs (the Mac's AppTabs, 1.4.0–1.4.9): a tool, a page of the school's or another site's,
-/// and a file of the school's open in a tab over the page, beside Simpl's own screens, instead of a window of their own.
+/// and a file of the school's open in a tab over the page, beside Simpl's own screens, instead of a window of their own;
+/// and so do a quiz being taken, Knewton Alta, Macmillan, ALEKS, a tool of Simpl's, feedback and a rubric, instead of a
+/// popup (<see cref="SheetTab"/>).
 /// The tab bar shows only while a tab is open (<see cref="TabStrip"/>); the tab in front stands in the screens' place,
 /// the others keep their state behind. Ctrl+W (or Ctrl+F4) closes the tab in front — never the window; Ctrl+Shift+T
 /// opens again the last closed; Ctrl+Tab and Ctrl+Shift+Tab (Ctrl+PageDown, Ctrl+PageUp) go along them, Simpl's own
@@ -66,6 +68,18 @@ public sealed partial class AppShell
             return t;
         };
         palette.Layer.IsVisibleChanged += (_, _) => CoverPages();
+        // (0.3.123: a quiz, Knewton Alta, Macmillan, ALEKS, a tool, feedback, a rubric asked over the window, in sight: a
+        //  tab of its own — behind, for Ctrl and a click)
+        SheetHost.Tabs = (s, over) =>
+        {
+            // (--popups: the screenshot suite's pictures of the popups themselves — their sizes, moves and steps)
+            if (disposed || over != window || !window.IsVisible || window.WindowState == WindowState.Minimized || Launch.Flag("popups")) return false;
+            var tab = new SheetTab(s, window, t => CloseTab(t, force: true));
+            s.BringForward = () => Front(tab);
+            s.TabInFront = () => front == tab;
+            OpenTab(tab, behind: MainWindow.TakeBehind());
+            return true;
+        };
     }
 
     /// <summary>A tool or a page in a tab (behind, for Ctrl and a click); false while the window is out of sight (the
@@ -105,12 +119,20 @@ public sealed partial class AppShell
         openedFrom = (tab, from);
     }
 
-    private static string Kind(AppTab t) => t is FileTab ? "a file" : "a page";
+    private static string Kind(AppTab t) => t switch
+    {
+        FileTab => "a file",
+        SheetTab { Sheet.Tab: { } k } => k switch { "alta" => "Knewton Alta", "look" => "a publisher's assignment", "feedback" => "feedback", "rubric" => "a rubric", _ => "a " + k },
+        _ => "a page",
+    };
 
     private void TabChanged(AppTab tab)
     {
         strip.Changed(tab);
-        if (tab == front) TabsChanged?.Invoke();
+        if (tab != front) return;
+        // (a file's tab with its file in: a web view now, out of sight under a popup)
+        Shows();
+        TabsChanged?.Invoke();
     }
 
     /// <summary>A tab brought to the front (null: Simpl's own screens): it stands in the screens' place, the others hidden
@@ -133,7 +155,8 @@ public sealed partial class AppShell
     private void Shows()
     {
         var tab = front != null;
-        tabHost.Visibility = !tab ? Visibility.Collapsed : pagesCovered ? Visibility.Hidden : Visibility.Visible;
+        // (0.3.123: a tab of Simpl's own — a quiz, a rubric — stays in sight under the popup: it can be drawn over)
+        tabHost.Visibility = !tab ? Visibility.Collapsed : pagesCovered && front!.Windowed ? Visibility.Hidden : Visibility.Visible;
         header.Visibility = current?.Bare == true ? Visibility.Collapsed : tab ? Visibility.Hidden : Visibility.Visible;
         deck.Visibility = tab ? Visibility.Hidden : Visibility.Visible;
     }
@@ -145,11 +168,13 @@ public sealed partial class AppShell
     }
 
     /// <summary>A tab closed (its × or the middle button: the others keep their width a moment, <paramref name="hold"/>);
-    /// kept to be opened again (Ctrl+Shift+T) unless it moved to a window of its own.</summary>
-    public void CloseTab(AppTab tab, bool hold = false, bool remember = true)
+    /// kept to be opened again (Ctrl+Shift+T) unless it moved to a window of its own. (0.3.123) One that asks first (a
+    /// quiz's attempt) is asked, and closes itself if so — <paramref name="force"/>: it has.</summary>
+    public void CloseTab(AppTab tab, bool hold = false, bool remember = true, bool force = false)
     {
         var i = tabs.IndexOf(tab);
         if (i < 0) return;
+        if (!force && !tab.MayClose()) { if (tab != front) Front(tab); return; }
         if (remember && tab.Again() is { } again)
         {
             closedTabs.Insert(0, again);
@@ -245,6 +270,7 @@ public sealed partial class AppShell
     private void CloseTabs()
     {
         FilePreview.Arrive = null;
+        SheetHost.Tabs = null;
         foreach (var t in tabs.ToList()) t.Close();
         tabs.Clear();
         closedTabs.Clear();

@@ -40,6 +40,8 @@ internal static class RubricPopup
         {
             Bare = true, Modal = true, Body = v, Width = Math.Clamp(w - 64, 360, 1180), Height = Math.Clamp(h - 96, 360, 880), Floats = true, Large = true,
             Most = new Size(1180, 880), SizeKey = "rubric", OwnClose = true, Name = "Rubric",
+            // (0.3.123: in a tab of the window, the Mac's 1.4.3)
+            Tab = "rubric", TabTitle = $"Rubric · {d.Title}",
         };
         v.Close = () => s.Close();
         v.Loaded += (_, _) =>

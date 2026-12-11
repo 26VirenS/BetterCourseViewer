@@ -52,6 +52,8 @@ internal sealed class SubmissionReview : Grid
         {
             Bare = true, Width = width, Height = height, Body = view, Floats = true, Large = true, Most = new Size(1500, 1000), SizeKey = "feedback",
             OwnClose = true, Name = a.Title,
+            // (0.3.123: in a tab of the window, the Mac's 1.4.2)
+            Tab = "feedback", TabTitle = $"Feedback · {a.Title}",
         };
         view.Done = s.Close;
         view.Loaded += (_, _) =>

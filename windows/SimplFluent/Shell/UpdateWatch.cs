@@ -135,6 +135,9 @@ public static class UpdateWatch
         if (touring) return new Updates.Holding("the tour", "when the tour is over");
         if (Simpl.Screens.HandInSheet.Open) return new Updates.Holding("Hand in", "when you close Hand in");
         if (main.Sheets.Current is { HoldsUpdates: true }) return new Updates.Holding("a dialog", "when you close the dialog");
+        // (0.3.123: a popup in a tab — feedback, a rubric — as it held floating; a tool's, used beside the page, not)
+        if (Tabs.SheetTab.Open.FirstOrDefault(t => t.Sheet.HoldsUpdates && !t.Sheet.Beside) is { } tab)
+            return new Updates.Holding($"a tab: {tab.Title}", $"when you close {tab.Title}");
         foreach (var w in Application.Current.Windows.OfType<Window>())
         {
             if (w == main || !w.IsVisible) continue;
@@ -351,7 +354,8 @@ public static class UpdateWatch
         if (Launch.Number("update-test-close", 0) is > 0 and var after)
             _ = Later(TimeSpan.FromSeconds(after), () =>
             {
-                if (main.Sheets.Current is not { } open) { Log.Write("update test: nothing open over the window to close"); return; }
+                // (0.3.123: a quiz in a tab, as it is now, closed as its popup was)
+                if ((main.Sheets.Current ?? Tabs.SheetTab.Open.LastOrDefault()?.Sheet) is not { } open) { Log.Write("update test: nothing open over the window to close"); return; }
                 Log.Write("update test: closing what is open over the window");
                 open.Close();
             });

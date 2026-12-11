@@ -182,6 +182,10 @@ internal sealed class LookPopupView
     public void Open()
     {
         sheet = AltaLook.Popup(root, header, Close, FullName, "look");
+        // (0.3.123: in a tab of the window, the Mac's 1.4.6 — the assignment's name on it, the publisher's symbol)
+        sheet.Tab = "look";
+        sheet.TabTitle = launch.Title;
+        sheet.TabSymbol = Symbol;
         root.SizeChanged += (_, e) => railColumn.Width = new GridLength(e.NewSize.Width >= 960 ? 284 : 240);
         sheet.Closed += Cleanup;
         root.PreviewKeyDown += OnKey;

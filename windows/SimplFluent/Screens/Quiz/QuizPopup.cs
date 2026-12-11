@@ -89,7 +89,8 @@ internal sealed class QuizSheet
         this.over = over;
         Run = new QuizRun(engine, launch.Course, launch.Quiz);
         var room = Room();
-        sheet = new Sheet { Bare = true, Width = room.Width, Height = room.Height, Body = root };
+        // (0.3.123: in a tab of the window, the Mac's 1.3.241 — its × the tab's, asking first during an attempt)
+        sheet = new Sheet { Bare = true, Width = room.Width, Height = room.Height, Body = root, Tab = "quiz", Name = launch.Title, Dismiss = Close };
 
         back = PopupHeader.Icon(SymbolRegular.ArrowLeft24, "Back to the quiz", () => Run.LeaveFeedback());
         instructionsButton = PopupHeader.Icon(SymbolRegular.BookOpen24, "Instructions", ToggleInstructions);

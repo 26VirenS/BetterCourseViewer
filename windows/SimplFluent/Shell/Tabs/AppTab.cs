@@ -12,7 +12,8 @@ namespace Simpl.Shell.Tabs;
 
 /// <summary>
 /// (0.3.122) A tab of the main window's, beside Simpl's own screens (the Mac's AppTabs, 1.4.0–1.4.9): what opened in a
-/// window or a popup of its own before — a tool, a page of the school's, another site; a file of the school's. Its
+/// window or a popup of its own before — a tool, a page of the school's, another site; a file of the school's; a quiz,
+/// Knewton Alta, Macmillan, ALEKS, a tool of Simpl's, feedback or a rubric (<see cref="SheetTab"/>). Its
 /// view stands in the screens' place while it is in front, and keeps its state behind.
 /// </summary>
 public abstract class AppTab
@@ -46,6 +47,14 @@ public abstract class AppTab
 
     /// <summary>The page's address, for Open in browser, Copy link and Open in new window (or none).</summary>
     public virtual Uri? Address => null;
+
+    /// <summary>(0.3.123) A web view inside it — a window of its own, which nothing of Simpl's can be drawn over: it steps
+    /// aside while a popup, the pane or the search is over the tab.</summary>
+    public virtual bool Windowed => false;
+
+    /// <summary>(0.3.123) Its ×, Ctrl+W: true to close it now; false when it asks first (a quiz's attempt), closing
+    /// itself if so.</summary>
+    public virtual bool MayClose() => true;
 
     /// <summary>Ctrl+S: a file's copy in Downloads (false: nothing to save).</summary>
     public virtual bool Save() => false;
@@ -142,6 +151,7 @@ public sealed class WebTab : AppTab
     public override FrameworkElement? Commands => commands;
     public override double? Progress => page.Loading ? double.NaN : null;
     public override bool IsPage => true;
+    public override bool Windowed => true;
     public override bool CanGoBack => page.CanGoBack;
     public override bool CanGoForward => page.CanGoForward;
     public override void GoBack() => page.GoBack();
@@ -198,6 +208,7 @@ public sealed class FileTab : AppTab, FilePreview.IArrival
     public override FrameworkElement View => holder;
     public override FrameworkElement? Commands => done ? view.Actions : null;
     public override double? Progress => progress;
+    public override bool Windowed => done;
 
     public override bool Save() => done && view.Download();
 

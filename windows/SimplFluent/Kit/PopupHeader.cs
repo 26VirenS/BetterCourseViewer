@@ -59,6 +59,21 @@ public sealed class PopupHeader : Grid
         Background = System.Windows.Media.Brushes.Transparent;
     }
 
+    /// <summary>(0.3.123) Shown in a tab of the window (Shell/Tabs/SheetTab.cs), and everything in it: the tab has the ×,
+    /// so the heading has none. Inherited, so the tab's holder sets it once for whatever heading is inside.</summary>
+    public static readonly DependencyProperty InTabProperty = DependencyProperty.RegisterAttached("InTab", typeof(bool), typeof(PopupHeader),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static void SetInTab(DependencyObject d, bool on) => d.SetValue(InTabProperty, on);
+
+    public static bool GetInTab(DependencyObject d) => (bool)d.GetValue(InTabProperty);
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == InTabProperty) Close.Visibility = e.NewValue is true ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     /// <summary>The popup's tile (a vendor's, a quiz's colour), changed.</summary>
     public UIElement? Tile
     {

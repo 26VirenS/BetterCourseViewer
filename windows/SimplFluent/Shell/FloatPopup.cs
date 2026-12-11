@@ -76,9 +76,11 @@ public sealed class FloatPopup : FluentWindow, ISheetWindow
 
     /// <summary>The popup a sheet shows in, over a window (the one it was asked over; asked over another popup, that
     /// popup's window).</summary>
-    public static FloatPopup Show(Sheet s, Window over)
+    public static FloatPopup? Show(Sheet s, Window over)
     {
         while (over is FloatPopup { Owner: { } under }) over = under;
+        // (0.3.123: one that opens in a tab, over the main window in sight: a tab of it, no popup)
+        if (SheetHost.ToTab(s, over)) return null;
         var w = new FloatPopup(s, over);
         // (a large one over another opens a step down and along, so both are seen — the Mac's 28 — the fifth back where
         //  the first is; made that much smaller, its right and bottom edges where the first's are: at its room's whole

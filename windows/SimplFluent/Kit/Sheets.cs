@@ -150,6 +150,30 @@ public class Sheet
     /// <summary>Floating, the window it shows in (null until it shows): its own dialogs go over it.</summary>
     public Window? Window { get; internal set; }
 
+    /// <summary>
+    /// (0.3.123, the Mac's 1.4.2) Opens in a tab of the main window instead of a popup, when it is asked over that window
+    /// while the window is in sight (Shell/AppShellTabs.cs): what it is — "quiz", "alta", "look", "tool", "feedback",
+    /// "rubric" — for the tab's symbol. Null: a popup, as ever.
+    /// </summary>
+    public string? Tab { get; set; }
+    /// <summary>(0.3.123) The tab's title, where the popup's name is not it (Feedback · the assignment); null: its name,
+    /// else its title.</summary>
+    public string? TabTitle { get; set; }
+    /// <summary>(0.3.123) The tab's symbol, where its kind's is not it (ALEKS's, beside Macmillan's).</summary>
+    public SymbolRegular? TabSymbol { get; set; }
+    /// <summary>(0.3.123) Its name or title changed while it is open (a tool handing over to another in its place): a
+    /// tab it is in says so.</summary>
+    public void Retitled() => TitleChanged?.Invoke();
+    internal event Action? TitleChanged;
+    /// <summary>(0.3.123) Shown in a tab (<see cref="Tab"/>): no card, no host of its own, <see cref="Window"/> the main
+    /// window; closed by the tab's × (its <see cref="Dismiss"/> first, when it has one), Ctrl+W or its own Close.</summary>
+    public bool InTab { get; internal set; }
+    /// <summary>(0.3.123) In a tab: brings the tab to the front (a tool opened again).</summary>
+    public Action? BringForward { get; internal set; }
+    /// <summary>(0.3.123) In a tab: whether it is the tab in front (a tool handing over to another: the one in front is
+    /// the one that hands over).</summary>
+    public Func<bool>? TabInFront { get; internal set; }
+
     public event Action? Closed;
     internal SheetHost? Host;
     internal Border? Card;
@@ -250,8 +274,18 @@ public sealed class SheetHost : Grid
         SizeChanged += (_, _) => { if (current?.Card is { } c) Fit(c); };
     }
 
+    /// <summary>(0.3.123) Where a sheet that opens in a tab (<see cref="Sheet.Tab"/>) asked over a window goes: true when
+    /// that window's tabs took it (the main window's, in sight); false, a popup as ever. Set by the main window's shell.</summary>
+    public static Func<Sheet, Window, bool>? Tabs { get; set; }
+
+    /// <summary>(0.3.123) The sheet opened in a tab of <paramref name="over"/>, when it is one that does and the window
+    /// takes it.</summary>
+    internal static bool ToTab(Sheet s, Window over) => s.Tab != null && !s.InTab && Tabs?.Invoke(s, over) == true;
+
     public void Show(Sheet s)
     {
+        // (0.3.123: one that opens in a tab, asked over the main window: a tab of it)
+        if (s.Tab != null && Window.GetWindow(this) is { } tabbed && ToTab(s, tabbed)) return;
         // (a popup that floats: a window of its own over the window this host is in, nothing of this one's dimmed)
         if (s.Floats && Window.GetWindow(this) is { } over) { Simpl.Shell.FloatPopup.Show(s, over); return; }
         if (current != null) { waiting.Enqueue(s); return; }

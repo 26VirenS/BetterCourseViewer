@@ -863,6 +863,7 @@ jobs:
           Shot 'dashboard-counter-morph' '1024x681' 45 ($mock + @('--appearance', 'light', '--sheet', 'next', '--open', 'sheetmorph'))
           Shot 'dashboard-counter-morph-dark' '1366x778' 45 ($mock + @('--appearance', 'dark', '--sheet', 'unread', '--open', 'sheetmorph'))
           Shot 'dashboard-narrow-dark' '780x683' 45 ($mock + @('--appearance', 'dark'))
+          # (0.3.123: --popups, as these are of the popups themselves — a tool, Alta, feedback and a rubric open in tabs now)
           # (the owner's wider tool popups, at the end so the pictures before keep their parts) a large popup spans the
           # window under its title bar — over the navigation pane, opened over the page on the 780 window — less a margin
           # all round, and every 3D view's model fills its view: DNA & RNA, Cell Explorer, the Biomolecule Builder, the
@@ -872,14 +873,14 @@ jobs:
           foreach ($t in @(@('dna', @('--tool', 'dna')), @('cell', @('--tool', 'cell')), @('biomol', @('--tool', 'biomol')),
                            @('atom', @('--tool', 'atoms', '--tool-state', 'Fe:atom')), @('molecule', @('--tool', 'molecule', '--tool-state', 'Ethanol')))) {
             foreach ($size in @(@('1366', '1366x778'), @('1024', '1024x681'), @('780', '780x683'))) {
-              Shot "wide-$($t[0])-$($size[0])" $size[1] 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--pane-open') + $t[1])
-              Shot "wide-$($t[0])-$($size[0])-dark" $size[1] 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--pane-open') + $t[1])
+              Shot "wide-$($t[0])-$($size[0])" $size[1] 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--pane-open', '--popups') + $t[1])
+              Shot "wide-$($t[0])-$($size[0])-dark" $size[1] 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--pane-open', '--popups') + $t[1])
             }
           }
-          Shot 'wide-dna-sized' '1366x778' 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna', '--popup-size', '860x520'))
-          Shot 'wide-two' '1366x778' 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--tool', 'cell', '--open', 'alta:104:4003'))
-          Shot 'wide-feedback' '1024x681' 50 ($mock + @('--appearance', 'light', '--place', 'course:101', '--push', '/courses/101/assignments/1008', '--open', 'feedback'))
-          Shot 'wide-rubric' '1024x681' 50 ($mock + @('--appearance', 'dark', '--place', 'course:104', '--push', '/courses/104/assignments/4001', '--open', 'rubric'))
+          Shot 'wide-dna-sized' '1366x778' 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna', '--popup-size', '860x520', '--popups'))
+          Shot 'wide-two' '1366x778' 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--tool', 'cell', '--open', 'alta:104:4003', '--popups'))
+          Shot 'wide-feedback' '1024x681' 50 ($mock + @('--appearance', 'light', '--place', 'course:101', '--push', '/courses/101/assignments/1008', '--open', 'feedback', '--popups'))
+          Shot 'wide-rubric' '1024x681' 50 ($mock + @('--appearance', 'dark', '--place', 'course:104', '--push', '/courses/104/assignments/4001', '--open', 'rubric', '--popups'))
           # a large popup moved by its heading and then sized by its edge, on a profile of its own (--popup-move: the
           # pointer pressed on the heading, moved 120 left and 40 down, let go; then pressed on the right edge, moved 200
           # left, let go); then one sized by its edge as a student sizes it (--popup-drag: the pointer pressed on its right
@@ -891,13 +892,13 @@ jobs:
             $script:mine += @('popup-move', 'popup-drag', 'popup-kept')
             Settle
             $moveProf = Join-Path $env:RUNNER_TEMP 'profile-popup-move'
-            $argList = @('--shot', "$PWD/shots/popup-move.png", '--shot-after', '45', '--profile', $moveProf, '--window-size', '1366x778') + $mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna', '--shot-settle', 'no', '--popup-move', '-120,40')
+            $argList = @('--shot', "$PWD/shots/popup-move.png", '--shot-after', '45', '--profile', $moveProf, '--window-size', '1366x778') + $mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna', '--shot-settle', 'no', '--popup-move', '-120,40', '--popups')
             $alone = Start-Process -FilePath dist/Simpl/Simpl.exe -ArgumentList $argList -PassThru
             if (-not $alone.WaitForExit(150000)) { Stop-Process -Id $alone.Id -Force -ErrorAction SilentlyContinue }
             if (Test-Path (Join-Path $moveProf 'simpl.log')) { Copy-Item (Join-Path $moveProf 'simpl.log') 'shots/popup-move.log' }
             $prof = Join-Path $env:RUNNER_TEMP 'profile-popup-edge'
             foreach ($run in @(@('popup-drag', @('--shot-settle', 'no', '--popup-drag', '300')), @('popup-kept', @()))) {
-              $argList = @('--shot', "$PWD/shots/$($run[0]).png", '--shot-after', '45', '--profile', $prof, '--window-size', '1366x778') + $mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna') + $run[1]
+              $argList = @('--shot', "$PWD/shots/$($run[0]).png", '--shot-after', '45', '--profile', $prof, '--window-size', '1366x778') + $mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'dna', '--popups') + $run[1]
               $alone = Start-Process -FilePath dist/Simpl/Simpl.exe -ArgumentList $argList -PassThru
               if (-not $alone.WaitForExit(150000)) { Stop-Process -Id $alone.Id -Force -ErrorAction SilentlyContinue }
               $edgeLog = Join-Path $prof 'simpl.log'
@@ -950,8 +951,8 @@ jobs:
           Shot 'dashboard-counter-morph-overdue' '1024x681' 45 ($mock + @('--appearance', 'dark', '--sheet', 'overdue', '--open', 'sheetmorph'))
           # (the wider popups' review) a tool's popup at the least a student can size it to (480 by 340), and one a student
           # sized larger than a later, smaller window: held to that window's room, 748 by 603 on a 780 window (checked below)
-          Shot 'wide-dna-least' '1366x778' 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--tool', 'dna', '--popup-size', '480x340'))
-          Shot 'wide-cell-kept-small' '780x683' 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'cell', '--popup-size', '1300x700'))
+          Shot 'wide-dna-least' '1366x778' 50 ($mock + @('--appearance', 'dark', '--place', 'tools', '--tool', 'dna', '--popup-size', '480x340', '--popups'))
+          Shot 'wide-cell-kept-small' '780x683' 50 ($mock + @('--appearance', 'light', '--place', 'tools', '--tool', 'cell', '--popup-size', '1300x700', '--popups'))
           # (the wave's reviews, at the end so the pictures before keep their parts) Atoms & Orbitals on the smallest window
           # Simpl allows (720 by 520: the model held to the page, its parts and electrons beginning in sight under it);
           # Lewis Structures on a 780 window with NO3-'s resonance structures (the drawing over the rest, its preset and way
@@ -1768,6 +1769,13 @@ jobs:
             if ($l -notmatch 'tabs: a file opened') { Write-Host "::error::$($tb[0]): the file did not open in a tab (shots/profile-$($tb[0]).log)"; exit 1 }
             if ($l -notmatch 'tab: opens /') { Write-Host "::error::$($tb[0]): the tool's tab did not open its page (shots/profile-$($tb[0]).log)"; exit 1 }
             if ($l -notmatch "files: preview $([regex]::Escape($tb[1])) file, not downloaded") { Write-Host "::error::$($tb[0]): the file was not shown in its tab (shots/profile-$($tb[0]).log)"; exit 1 }
+          }
+          # (0.3.123) a quiz, Knewton Alta and a rubric open in tabs, not popups (Shell/AppShellTabs.cs: "tabs: <what> opened")
+          foreach ($tb in @(@('quiz-intro', 'a quiz'), @('quiz-question-dark', 'a quiz'), @('alta-overview', 'Knewton Alta'), @('rubric', 'a rubric'))) {
+            if ($script:mine -notcontains $tb[0]) { continue }
+            $l = PhoneLog $tb[0]
+            if ($l -notmatch "tabs: $([regex]::Escape($tb[1])) opened") { Write-Host "::error::$($tb[0]): $($tb[1]) did not open in a tab (shots/profile-$($tb[0]).log)"; exit 1 }
+            Write-Host "$($tb[0]): $($tb[1]) in a tab"
           }
           # (tools) Study planner: the mock's work due was read and planned into blocks before each picture
           # (Tools/Planner/StudyPlanner.cs: "plan: shows N blocks for M items over D days (view)")

@@ -594,7 +594,8 @@ public sealed class ToolPopup
     {
         this.key = key;
         this.engine = engine;
-        sheet = new Sheet { Floats = true, Large = true, Beside = true, Bare = true, OwnClose = true, Body = host, Name = ToolsCenter.KindOf(key)?.Name, SizeKey = SizeKeyOf(key) };
+        // (0.3.123: in a tab of the window, the Mac's 1.3.241)
+        sheet = new Sheet { Floats = true, Large = true, Beside = true, Bare = true, OwnClose = true, Body = host, Name = ToolsCenter.KindOf(key)?.Name, SizeKey = SizeKeyOf(key), Tab = "tool" };
         sheet.Closed += () => Open.Remove(this);
     }
 
@@ -607,7 +608,8 @@ public sealed class ToolPopup
         {
             there.closingSoon = false;
             if (ToolsCenter.Handed(key)) there.Make(key, fade: true);
-            there.sheet.Window?.Activate();
+            if (there.sheet.BringForward is { } forward) forward();
+            else there.sheet.Window?.Activate();
             return;
         }
         owner ??= Application.Current?.MainWindow;
@@ -630,11 +632,12 @@ public sealed class ToolPopup
     /// when <paramref name="from"/> is not a tool's popup.</summary>
     public static bool Change(Window? from, string key)
     {
-        if (from == null || Open.FirstOrDefault(p => ReferenceEquals(p.sheet.Window, from)) is not { } p) return false;
+        // (0.3.123: a tool in a tab is in the main window, as everything there is: the one handing over is the tab in front)
+        if (from == null || Open.FirstOrDefault(p => ReferenceEquals(p.sheet.Window, from) && (!p.sheet.InTab || p.sheet.TabInFront?.Invoke() == true)) is not { } p) return false;
         p.closingSoon = false;
         foreach (var other in Open.Where(o => o != p && o.key == key).ToList()) other.sheet.Close();
         p.Make(key, fade: true);
-        p.sheet.Window?.Activate();
+        if (!p.sheet.InTab) p.sheet.Window?.Activate();
         // (the keyboard to the new tool's first control, as a popup opening gives it: the button pressed to hand over went
         //  with the old tool, and the keys went nowhere — Tab starting again at the window)
         p.host.Dispatcher.BeginInvoke(() =>
@@ -669,7 +672,8 @@ public sealed class ToolPopup
         sheet.Handle = head;
         sheet.Name = kind.Name;
         sheet.SizeKey = SizeKeyOf(toolKey);
-        if (window != null) window.Title = kind.Name;
+        sheet.Retitled();
+        if (window != null && !sheet.InTab) window.Title = kind.Name;
         if (fade) Motion.FadeIn(g, Motion.Medium);
         Shot.Moved();
     }
@@ -739,6 +743,13 @@ public sealed class ToolHeading : Grid
         if (close is FrameworkElement x) { this.close = x; x.Margin = new Thickness(4, 0, 0, 0); x.VerticalAlignment = VerticalAlignment.Center; Children.Add(x.Col(4)); }
         Lay(false);
         SizeChanged += (_, e2) => { if (e2.WidthChanged) Fits(); };
+    }
+
+    /// <summary>(0.3.123) In a tab of the window (PopupHeader.InTab): the tab has the ×, so the heading has none.</summary>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == PopupHeader.InTabProperty && close != null) close.Visibility = e.NewValue is true ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>The tool's own controls beside its name while they fit there, else on a line under it.</summary>
