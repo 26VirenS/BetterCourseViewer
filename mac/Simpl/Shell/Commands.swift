@@ -32,163 +32,168 @@ struct SimplCommands: Commands {
         SidebarCommands()
         ToolbarCommands()
 
-        // MARK: Simpl
+        // (SwiftUI takes ten at most in a row: the menus in two groups, in their order in the bar)
+        Group {
+            // MARK: Simpl
 
-        CommandGroup(after: .appInfo) {
-            CheckForUpdatesButton()
-        }
-
-        CommandGroup(after: .appSettings) {
-            Button("Change School…") { session.changeSchool() }
-                .disabled(session.host == nil)
-            Button("Sign Out…") { signOut() }
-                .disabled(session.host == nil)
-            Divider()
-            // (1.3.241) developer mode from the menu bar, as well as by its secret entrances (Developer.swift)
-            Toggle("Developer Mode", isOn: Binding(get: { dev.unlocked }, set: { $0 ? dev.unlock() : dev.lock() }))
-            if dev.unlocked {
-                DeveloperMenu(dev: dev, engine: engine)
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesButton()
             }
-        }
 
-        // MARK: File
-
-        CommandGroup(replacing: .newItem) {
-            // (1.3.69) another window of Simpl, on the place this one shows (⌘N stays New Task, as it has been)
-            Button("New Window") { openWindow(id: "window", value: Engine.name(of: engine?.nav.current.place ?? .dashboard)) }
-                .keyboardShortcut("n", modifiers: [.command, .option])
-                .disabled(!ready)
-            Divider()
-            Button("New Task") { engine?.newTask() } // (1.3.170: To Do & Calendar, its composer open)
-                .keyboardShortcut("n")
-                .disabled(!ready)
-            if canvas {
-                Button("New Message") { engine?.newMessage = true }
-                    .keyboardShortcut("n", modifiers: [.command, .shift])
-                    .disabled(!ready)
-            }
-        }
-
-        // (1.3.241) Close Tab, Close Other Tabs and Close Window while a tab is in front; Close otherwise
-        CommandGroup(replacing: .saveItem) {
-            TabCloseCommands()
-        }
-
-        // MARK: Edit
-
-        // (1.2) the search field from the keyboard, on "/": every command listed (Shell/SearchCommands.swift)
-        CommandGroup(after: .textEditing) {
-            Divider()
-            Button("Search…") {
-                if let engine { SearchPalette.summon(engine) }
-            }
-            .keyboardShortcut("k")
-            .disabled(!ready)
-        }
-
-        // MARK: View
-
-        CommandGroup(before: .sidebar) {
-            // (1.3.241: a page's tab in front — the page loaded again)
-            Button("Reload") {
-                if let page = engine?.tabs.currentBrowser { page.reload() } else { engine?.refresh() }
-            }
-            .keyboardShortcut("r")
-            .disabled(!ready)
-            Button("Reload \(session.lmsName) Page") { engine?.reload() }
-                .keyboardShortcut("r", modifiers: [.command, .option])
-                .disabled(engine == nil)
-            Divider()
-        }
-
-        CommandGroup(after: .sidebar) {
-            Divider()
-            TabStepCommands()
-            Divider()
-            // (1.3.113) the theme, the photos and the courses' colours, over the window itself; (1.3.192) Silent mode
-            Button("Appearance…") { if let engine { AppearanceMode.shared.begin(engine) } }
-                .disabled(!ready)
-            SilentModeToggle()
-        }
-
-        // MARK: Go
-
-        CommandMenu("Go") {
-            GoBackForward(whereabouts: engine?.whereabouts ?? Whereabouts.nowhere, engine: engine)
-            Divider()
-            place("Dashboard", .dashboard, key: "1")
-            place("To Do & Calendar", .calendar, key: "2") // (1.3.170: one place)
-            place("All Courses", .courses, key: "3") // (1.3.241: the number that was free)
-            place("Grades", .grades, key: "4")
-            place("Notifications", .notifications, key: "5")
-            if canvas { place("Inbox", .inbox, key: "6") }
-            place("Tools", .tools, key: "7") // (1.2)
-            if canvas {
-                place("External Tools", .externalTools, key: nil) // (1.3.67)
-                place("Groups", .groups, key: nil)
-            }
-            Divider()
-            Menu("Courses") {
-                ForEach(engine?.courses ?? []) { c in
-                    Button(c.code) { engine?.go(.home("courses/\(c.id)")) }
+            CommandGroup(after: .appSettings) {
+                Button("Change School…") { session.changeSchool() }
+                    .disabled(session.host == nil)
+                Button("Sign Out…") { signOut() }
+                    .disabled(session.host == nil)
+                Divider()
+                // (1.3.241) developer mode from the menu bar, as well as by its secret entrances (Developer.swift)
+                Toggle("Developer Mode", isOn: Binding(get: { dev.unlocked }, set: { $0 ? dev.unlock() : dev.lock() }))
+                if dev.unlocked {
+                    DeveloperMenu(dev: dev, engine: engine)
                 }
             }
-            .disabled(!ready || (engine?.courses.isEmpty ?? true))
-            Divider()
-            // the school's own pages (the account ⋯ menu's), and the school in the browser
-            Button("\(session.lmsName) Profile") { engine?.openWebScreen("/profile", title: "Profile") }
+
+            // MARK: File
+
+            CommandGroup(replacing: .newItem) {
+                // (1.3.69) another window of Simpl, on the place this one shows (⌘N stays New Task, as it has been)
+                Button("New Window") { openWindow(id: "window", value: Engine.name(of: engine?.nav.current.place ?? .dashboard)) }
+                    .keyboardShortcut("n", modifiers: [.command, .option])
+                    .disabled(!ready)
+                Divider()
+                Button("New Task") { engine?.newTask() } // (1.3.170: To Do & Calendar, its composer open)
+                    .keyboardShortcut("n")
+                    .disabled(!ready)
+                if canvas {
+                    Button("New Message") { engine?.newMessage = true }
+                        .keyboardShortcut("n", modifiers: [.command, .shift])
+                        .disabled(!ready)
+                }
+            }
+
+            // (1.3.241) Close Tab, Close Other Tabs and Close Window while a tab is in front; Close otherwise
+            CommandGroup(replacing: .saveItem) {
+                TabCloseCommands()
+            }
+
+            // MARK: Edit
+
+            // (1.2) the search field from the keyboard, on "/": every command listed (Shell/SearchCommands.swift)
+            CommandGroup(after: .textEditing) {
+                Divider()
+                Button("Search…") {
+                    if let engine { SearchPalette.summon(engine) }
+                }
+                .keyboardShortcut("k")
                 .disabled(!ready)
-            if canvas {
-                Button("\(session.lmsName) Settings") { engine?.openWebScreen("/profile/settings", title: "\(session.lmsName) Settings") }
-                    .disabled(!ready)
-                Button("Notification Settings") { engine?.openWebScreen("/profile/communication", title: "Notification Settings") }
-                    .disabled(!ready)
             }
-            Button("Open \(session.lmsName) in Browser") {
-                if let u = engine?.web.baseURL { NSWorkspace.shared.open(u) }
-            }
-            .disabled(engine == nil)
         }
 
-        // MARK: Tools
+        Group {
+            // MARK: View
 
-        // (1.3.241) every tool from the menu bar: the pinned first, then each by its kind, as the Tools page has them;
-        // each opens in its tab (Tools/Tools.swift)
-        CommandMenu("Tools") {
-            if !tools.pinned.isEmpty {
-                ForEach(tools.pinned) { k in tool(k) }
+            CommandGroup(before: .sidebar) {
+                // (1.3.241: a page's tab in front — the page loaded again)
+                Button("Reload") {
+                    if let page = engine?.tabs.currentBrowser { page.reload() } else { engine?.refresh() }
+                }
+                .keyboardShortcut("r")
+                .disabled(!ready)
+                Button("Reload \(session.lmsName) Page") { engine?.reload() }
+                    .keyboardShortcut("r", modifiers: [.command, .option])
+                    .disabled(engine == nil)
                 Divider()
             }
-            ForEach(ToolGroup.allCases, id: \.self) { g in
-                Menu(g.title) {
-                    ForEach(g.kinds) { k in tool(k) }
+
+            CommandGroup(after: .sidebar) {
+                Divider()
+                TabStepCommands()
+                Divider()
+                // (1.3.113) the theme, the photos and the courses' colours, over the window itself; (1.3.192) Silent mode
+                Button("Appearance…") { if let engine { AppearanceMode.shared.begin(engine) } }
+                    .disabled(!ready)
+                SilentModeToggle()
+            }
+
+            // MARK: Go
+
+            CommandMenu("Go") {
+                GoBackForward(whereabouts: engine?.whereabouts ?? Whereabouts.nowhere, engine: engine)
+                Divider()
+                place("Dashboard", .dashboard, key: "1")
+                place("To Do & Calendar", .calendar, key: "2") // (1.3.170: one place)
+                place("All Courses", .courses, key: "3") // (1.3.241: the number that was free)
+                place("Grades", .grades, key: "4")
+                place("Notifications", .notifications, key: "5")
+                if canvas { place("Inbox", .inbox, key: "6") }
+                place("Tools", .tools, key: "7") // (1.2)
+                if canvas {
+                    place("External Tools", .externalTools, key: nil) // (1.3.67)
+                    place("Groups", .groups, key: nil)
+                }
+                Divider()
+                Menu("Courses") {
+                    ForEach(engine?.courses ?? []) { c in
+                        Button(c.code) { engine?.go(.home("courses/\(c.id)")) }
+                    }
+                }
+                .disabled(!ready || (engine?.courses.isEmpty ?? true))
+                Divider()
+                // the school's own pages (the account ⋯ menu's), and the school in the browser
+                Button("\(session.lmsName) Profile") { engine?.openWebScreen("/profile", title: "Profile") }
+                    .disabled(!ready)
+                if canvas {
+                    Button("\(session.lmsName) Settings") { engine?.openWebScreen("/profile/settings", title: "\(session.lmsName) Settings") }
+                        .disabled(!ready)
+                    Button("Notification Settings") { engine?.openWebScreen("/profile/communication", title: "Notification Settings") }
+                        .disabled(!ready)
+                }
+                Button("Open \(session.lmsName) in Browser") {
+                    if let u = engine?.web.baseURL { NSWorkspace.shared.open(u) }
+                }
+                .disabled(engine == nil)
+            }
+
+            // MARK: Tools
+
+            // (1.3.241) every tool from the menu bar: the pinned first, then each by its kind, as the Tools page has them;
+            // each opens in its tab (Tools/Tools.swift)
+            CommandMenu("Tools") {
+                if !tools.pinned.isEmpty {
+                    ForEach(tools.pinned) { k in tool(k) }
+                    Divider()
+                }
+                ForEach(ToolGroup.allCases, id: \.self) { g in
+                    Menu(g.title) {
+                        ForEach(g.kinds) { k in tool(k) }
+                    }
+                    .disabled(!ready)
+                }
+                Divider()
+                Button("Simpl Community…") { ToolsCenter.shared.popUpCommunity(.browse, engine: engine) }
+                    .disabled(!ready)
+                Button("All Tools") { engine?.go(.tools) }
+                    .disabled(!ready)
+            }
+
+            // MARK: Window
+
+            CommandGroup(before: .windowArrangement) {
+                TabWindowCommands()
+            }
+
+            // MARK: Help
+
+            CommandGroup(replacing: .help) {
+                Button("Take the Tour") { MacTour.shared.start() } // (1.2, Shell/Tour.swift)
+                    .disabled(!ready)
+                Button("What’s New in Simpl for Mac") {
+                    engine?.whatsNew = WhatsNewSheetItem(data: MacWhatsNew.recent) // (1.3.3: the Mac app's own notes; M16: its newest highlights)
                 }
                 .disabled(!ready)
+                Divider()
+                Button("Report a Bug…") { ReportBug.open() } // (1.2.1)
             }
-            Divider()
-            Button("Simpl Community…") { ToolsCenter.shared.popUpCommunity(.browse, engine: engine) }
-                .disabled(!ready)
-            Button("All Tools") { engine?.go(.tools) }
-                .disabled(!ready)
-        }
-
-        // MARK: Window
-
-        CommandGroup(before: .windowArrangement) {
-            TabWindowCommands()
-        }
-
-        // MARK: Help
-
-        CommandGroup(replacing: .help) {
-            Button("Take the Tour") { MacTour.shared.start() } // (1.2, Shell/Tour.swift)
-                .disabled(!ready)
-            Button("What’s New in Simpl for Mac") {
-                engine?.whatsNew = WhatsNewSheetItem(data: MacWhatsNew.recent) // (1.3.3: the Mac app's own notes; M16: its newest highlights)
-            }
-            .disabled(!ready)
-            Divider()
-            Button("Report a Bug…") { ReportBug.open() } // (1.2.1)
         }
     }
 
