@@ -325,6 +325,8 @@ private struct DevUpdates: View {
                 HStack {
                     Text(stepText).foregroundStyle(.secondary).monospacedDigit()
                     Spacer()
+                    // (1.4.10) the window an update shows while Simpl is away, played over this copy, which stays
+                    Button("Preview Update Window") { UpdateWindow.show(for: AppPlacement.runningURL, preview: true) }
                     Button("Simulate Update") { play() }
                         .disabled(rehearsal.step != nil || from.isEmpty)
                 }
@@ -407,7 +409,7 @@ final class UpdateRehearsal: ObservableObject {
             MergedIntro.pretend(from: from)
             if restart {
                 NSLog("[Simpl] update rehearsal: quitting, to open again")
-                AppPlacement.relaunch(AppPlacement.runningURL)
+                AppPlacement.relaunch(AppPlacement.runningURL, updating: true)
                 return
             }
             step = nil

@@ -810,7 +810,7 @@ final class Updater: ObservableObject {
             }.value
             // (1.3.161: one that came by itself, never pulled to the front — 1.3.204: nor one asked for or a Critical Update,
             //  when Simpl is behind another app by the time it goes in)
-            AppPlacement.relaunch(target, quietly: true)
+            AppPlacement.relaunch(target, quietly: true, updating: true)
         } catch {
             UpdateInstall.discard(unpacked)
             state = .failed(error.localizedDescription)
@@ -1055,9 +1055,9 @@ enum AppPlacement {
     /// again out of the way (-g, never made the front app nor its window's space shown) — (1.3.204) and hidden (-j),
     /// its window shown when the student comes back to Simpl: opened behind, its window still came up over the app in
     /// front — so an update in the background is never pulled over what the student is doing; in front, it comes back
-    /// in front, as before.
+    /// in front, as before. (1.4.10) `updating`, with Simpl in front: the update's window across the gap (UpdateWindow).
     @MainActor
-    static func relaunch(_ url: URL, quietly: Bool = false) {
+    static func relaunch(_ url: URL, quietly: Bool = false, updating: Bool = false) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         // (1.3.235) -n: a new copy whatever is running — and the new copy asks any other to quit (AppDelegate.onlyCopy),
@@ -1065,6 +1065,7 @@ enum AppPlacement {
         let flags = quietly && !NSApp.isActive ? "-n -g -j" : "-n"
         let script = "i=0; while kill -0 \"$1\" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; /usr/bin/open \(flags) \"$0\""
         p.arguments = ["-c", script, url.path, String(ProcessInfo.processInfo.processIdentifier)]
+        if updating && NSApp.isActive { UpdateWindow.show(for: url) }
         try? p.run()
         // the session written down first (a second and a half at most), then quit
         CookieJar.shared.saveBeforeQuit { NSApp.terminate(nil) }

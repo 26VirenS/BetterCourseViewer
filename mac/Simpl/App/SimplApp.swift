@@ -7,7 +7,6 @@ import UserNotifications
 /// the app shows; the window over it is the Mac's own — a sidebar, a toolbar with Back, Forward and Search, menus,
 /// sheets, popovers, Quick Look, a Settings window, a window for each external tool and (1.3.69) as many windows of
 /// Simpl itself as the student opens.
-@main
 struct SimplApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var session = AppSession()
@@ -69,6 +68,20 @@ struct SimplApp: App {
     }
 }
 
+/// (1.4.10) The program's start: Simpl — or, started by an update with `--update-window`, only that update's window
+/// while Simpl is away (UpdateWindow), nothing else of Simpl's.
+@main
+enum SimplMain {
+    @MainActor
+    static func main() {
+        if CommandLine.arguments.contains(UpdateWindow.flag) {
+            UpdateWindow.run(CommandLine.arguments)
+            return
+        }
+        SimplApp.main()
+    }
+}
+
 /// What the app's windows share: the engine of the school signed in to (the main window makes it; Settings, the tools'
 /// windows and the menu bar's commands read it here).
 @MainActor
@@ -103,14 +116,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// session is written as it changes (CookieJar), and an update writes it before it quits (Updater.relaunch).
 
     /// (1.3.235) One Simpl at a time: another copy still running (one an update left behind) is asked to quit, and
-    /// made to after three seconds — the one just opened is the one meant.
+    /// made to after three seconds — the one just opened is the one meant. (1.4.10) Only a copy with a Dock icon: an
+    /// update's window (UpdateWindow), which has none, stays until it has said Simpl is up to date.
     private static func onlyCopy() {
         // (the screenshot suite runs several copies at once, each in a home of its own: never there)
         let d = UserDefaults.standard
         if d.string(forKey: "SimplShotFile") != nil || d.bool(forKey: "SimplDemo") || d.string(forKey: "SimplBaseURL") != nil { return }
         let me = ProcessInfo.processInfo.processIdentifier
         guard let id = Bundle.main.bundleIdentifier else { return }
-        let others = NSRunningApplication.runningApplications(withBundleIdentifier: id).filter { $0.processIdentifier != me && !$0.isTerminated }
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: id).filter {
+            $0.processIdentifier != me && !$0.isTerminated && $0.activationPolicy == .regular
+        }
         guard !others.isEmpty else { return }
         NSLog("Simpl: %d other copies running at launch: asked to quit", others.count)
         for o in others { o.terminate() }
