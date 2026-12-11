@@ -14,6 +14,9 @@ import Foundation
 /// both unless developer mode is on; a version with nothing else is left out whole.
 enum MacWhatsNew {
     static let releases: [Release] = [
+        Release(version: "1.4.7", date: "2026-12-11", notes: [
+            ReleaseNote(kind: "fixed", title: "Pieces Under the Tab", body: "An assignment’s tabs float just below its tab, not over the bar."),
+        ]),
         Release(version: "1.4.6", date: "2026-12-11", notes: [
             ReleaseNote(kind: "improved", title: "Floating Tab Pieces", body: "An assignment’s tabs float under it, fading until you point at it."),
             ReleaseNote(kind: "fixed", title: "Each Tool in Its Own Tab", body: "Opening a tool no longer replaces one already open."),

@@ -586,21 +586,23 @@ struct AppTabBar: View {
         // (1.4.5) the assignment in front's pieces — its Feedback, Rubric, a tool or page opened from it — in a bar of
         // their own under its tab: (1.4.6) floating over the page, the bar of tabs never taller for it, and faded out
         // but while the pointer is over the assignment's tab or over it
-        .overlay(alignment: .bottom) {
+        .overlay {
             if let nested {
-                HangUnder(x: frames[nested.head.id.uuidString]?.midX ?? 0) {
-                    NestedBar(tabs: tabs, head: nested.head, pieces: nested.pieces, menu: { menu($0) })
-                        .onHover { on in
-                            overNested = on
-                            peekChanged()
-                        }
+                // (1.4.7: below the bar of tabs, its top at the bar's foot — moved down by the bar's own height)
+                GeometryReader { g in
+                    HangUnder(x: frames[nested.head.id.uuidString]?.midX ?? 0) {
+                        NestedBar(tabs: tabs, head: nested.head, pieces: nested.pieces, menu: { menu($0) })
+                            .onHover { on in
+                                overNested = on
+                                peekChanged()
+                            }
+                    }
+                    .offset(y: g.size.height + (peek || reduceMotion ? 0 : -4))
+                    .opacity(peek ? 1 : 0)
+                    .allowsHitTesting(peek)
+                    .accessibilityHidden(!peek)
+                    .animation(.easeOut(duration: peek ? 0.16 : 0.3), value: peek)
                 }
-                .alignmentGuide(.bottom) { $0[.top] } // (its top at the bar's foot)
-                .opacity(peek ? 1 : 0)
-                .offset(y: peek || reduceMotion ? 0 : -4)
-                .allowsHitTesting(peek)
-                .accessibilityHidden(!peek)
-                .animation(.easeOut(duration: peek ? 0.16 : 0.3), value: peek)
             }
         }
         .coordinateSpace(name: Self.space)
