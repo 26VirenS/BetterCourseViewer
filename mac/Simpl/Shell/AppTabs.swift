@@ -72,6 +72,10 @@ final class AppTabs: ObservableObject {
         /// (1.4.5) The tab in front when it opened (nil: Simpl's own screens): closed while in front, that one comes back
         /// (or, closed since, the one it came from in turn).
         var from: UUID?
+        /// (1.4.6) A Macmillan Learning or ALEKS assignment's tab: the assignment (each in a tab of its own).
+        var look: LookLaunch?
+        /// (1.4.6) A Knewton Alta assignment's tab: the assignment (each in a tab of its own).
+        var alta: AltaLaunch?
     }
 
     @Published private(set) var tabs: [Tab] = []
@@ -198,6 +202,31 @@ final class AppTabs: ObservableObject {
         }
         var t = Tab(kind: .file)
         t.file = TabFile(file: file, name: name)
+        insert(t)
+    }
+
+    /// (1.4.6) A Macmillan Learning or ALEKS assignment in a tab of its own — never in place of another's — nested under
+    /// the assignment it was opened from: the tab already showing that assignment brought to the front instead.
+    func open(look l: LookLaunch) {
+        if let t = tabs.first(where: { t in t.look.map { $0.id == l.id || ($0.look == l.look && $0.course == l.course && $0.assignment == l.assignment && $0.moduleItem == l.moduleItem) } ?? false }) {
+            select(t.id)
+            lastOpened = Date()
+            return
+        }
+        var t = Tab(kind: .look)
+        t.look = l
+        insert(t)
+    }
+
+    /// (1.4.6) A Knewton Alta assignment in a tab of its own, as a Macmillan one.
+    func open(alta a: AltaLaunch) {
+        if let t = tabs.first(where: { t in t.alta.map { $0.id == a.id || ($0.course == a.course && $0.assignment == a.assignment) } ?? false }) {
+            select(t.id)
+            lastOpened = Date()
+            return
+        }
+        var t = Tab(kind: .alta)
+        t.alta = a
         insert(t)
     }
 
@@ -336,7 +365,17 @@ final class AppTabs: ObservableObject {
 
     /// The tab of a kind there is one of at a time, brought to the front (made if there is none).
     func show(_ kind: Kind) {
-        if let t = tabs.first(where: { $0.kind == kind }) {
+        if let i = tabs.firstIndex(where: { $0.kind == kind }) {
+            var t = tabs[i]
+            // (1.4.6) asked again from another assignment's tab (another quiz in the one quiz tab): moved under that one
+            if kind.nests, t.id != selected, let g = current?.group, head(of: g.id) != nil, t.group?.id != g.id {
+                t.group = g
+                t.from = selected
+                withAnimation(Self.motion) {
+                    tabs.remove(at: i)
+                    tabs.insert(t, at: place(for: t))
+                }
+            }
             select(t.id)
             lastOpened = Date()
             return
@@ -367,8 +406,8 @@ final class AppTabs: ObservableObject {
         switch t.kind {
         case .page: t.browser?.webView?.stopLoading()
         case .quiz: engine?.quiz = nil
-        case .alta: engine?.alta = nil
-        case .look: engine?.lookTool = nil
+        case .alta: if !has(.alta) { engine?.alta = nil } // (1.4.6: each its own tab; the last closed lets it go)
+        case .look: if !has(.look) { engine?.lookTool = nil }
         case .tool: ToolsCenter.shared.tabClosed(from: engine)
         case .file, .screen: break
         case .view: closer?()
@@ -418,10 +457,10 @@ final class AppTabs: ObservableObject {
 
     /// The window's tabs as the engine's requests say: a quiz, an Alta or Macmillan/ALEKS assignment asked for gets its
     /// tab, one let go loses it (Shell/RootView.swift, EngineSheets).
-    func follow(quiz: Bool, alta: Bool, look: Bool) {
+    /// (1.4.6) Alta's and Macmillan's or ALEKS's assignments each have a tab of their own now (`open(alta:)`,
+    /// `open(look:)`); the quiz being taken is still one at a time.
+    func follow(quiz: Bool) {
         if quiz { show(.quiz) } else { remove(.quiz) }
-        if alta { show(.alta) } else { remove(.alta) }
-        if look { show(.look) } else { remove(.look) }
     }
 
     /// (Safari's way: a new tab next to the one it came from, in front.) (1.4.5) What opens from an assignment's tab or
@@ -503,12 +542,19 @@ struct AppTabBar: View {
     /// (1.4.5) Where each tab of the bar is: the bar of an assignment's pieces hangs under its tab.
     @State private var frames: [String: CGRect] = [:]
     private static let space = "simpl.tabbar"
+    /// (1.4.6) The bar of an assignment's pieces is up: for a moment as the assignment comes to the front (or a piece
+    /// opens), then while the pointer is over its tab or the bar itself — faded out otherwise.
+    @State private var peek = false
+    @State private var overNested = false
+    @State private var hideSoon: Task<Void, Never>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let ids = Self.items(tabs)
         let front = tabs.selectedTop?.uuidString ?? "app"
         let nested = tabs.nestedFront
-        VStack(spacing: 0) {
+        let nestedKey = nested.map { "\($0.head.id)|\($0.pieces.count)|\(tabs.selected?.uuidString ?? "")" }
+        Group {
             EqualRow(spacing: 2) {
                 ForEach(Array(ids.enumerated()), id: \.element) { i, id in
                     chip(id)
@@ -536,21 +582,65 @@ struct AppTabBar: View {
             .padding(.horizontal, 12)
             .padding(.top, 6)
             .padding(.bottom, 4)
-            // (1.4.5) the assignment in front's pieces — its Feedback, Rubric, a tool or page opened from it — in a bar
-            // of their own, hanging under its tab
+        }
+        // (1.4.5) the assignment in front's pieces — its Feedback, Rubric, a tool or page opened from it — in a bar of
+        // their own under its tab: (1.4.6) floating over the page, the bar of tabs never taller for it, and faded out
+        // but while the pointer is over the assignment's tab or over it
+        .overlay(alignment: .bottom) {
             if let nested {
                 HangUnder(x: frames[nested.head.id.uuidString]?.midX ?? 0) {
                     NestedBar(tabs: tabs, head: nested.head, pieces: nested.pieces, menu: { menu($0) })
+                        .onHover { on in
+                            overNested = on
+                            peekChanged()
+                        }
                 }
-                .padding(.bottom, 6)
-                .transition(.opacity.combined(with: .offset(y: -6)))
+                .alignmentGuide(.bottom) { $0[.top] } // (its top at the bar's foot)
+                .opacity(peek ? 1 : 0)
+                .offset(y: peek || reduceMotion ? 0 : -4)
+                .allowsHitTesting(peek)
+                .accessibilityHidden(!peek)
+                .animation(.easeOut(duration: peek ? 0.16 : 0.3), value: peek)
             }
         }
         .coordinateSpace(name: Self.space)
         .onPreferenceChange(TabFrames.self) { frames = $0 }
-        .animation(.easeOut(duration: 0.18), value: nested?.head.id)
+        .onChange(of: hovered) { _, _ in peekChanged() }
+        .onChange(of: nestedKey) { _, key in if key != nil { flash() } else { hide(after: 0) } }
+        .onAppear { if nestedKey != nil { flash() } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tabs")
+    }
+
+    /// (1.4.6) The pointer onto the assignment's tab or the bar under it: up, and kept up; off both, faded out soon after
+    /// (time enough to go from the tab down to the bar).
+    private func peekChanged() {
+        let head = tabs.nestedFront?.head.id.uuidString
+        if overNested || (head != nil && hovered == head) {
+            hideSoon?.cancel()
+            hideSoon = nil
+            if !peek { peek = true }
+        } else if peek {
+            hide(after: 0.45)
+        }
+    }
+
+    /// (1.4.6) Up for a moment — the assignment come to the front, a piece opened or chosen — then faded out, unless
+    /// the pointer is on it.
+    private func flash() {
+        peek = true
+        hide(after: 1.6)
+    }
+
+    private func hide(after seconds: Double) {
+        hideSoon?.cancel()
+        hideSoon = Task { @MainActor in
+            if seconds > 0 { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) }
+            guard !Task.isCancelled else { return }
+            let head = tabs.nestedFront?.head.id.uuidString
+            if overNested || (head != nil && hovered == head) { return }
+            peek = false
+        }
     }
 
     /// Whether a hairline goes before the piece at `i`: between two tabs neither of which is in front or under the
@@ -647,8 +737,8 @@ struct AppTabBar: View {
         switch t.kind {
         case .page: return t.launch?.title ?? "Page"
         case .quiz: return engine.quiz?.title ?? "Quiz"
-        case .alta: return engine.alta?.title ?? "Knewton Alta"
-        case .look: return engine.lookTool?.title ?? PageLook.named(engine.lookTool?.look ?? "").fullName
+        case .alta: return t.alta?.title ?? "Knewton Alta"
+        case .look: return t.look?.title ?? PageLook.named(t.look?.look ?? "").fullName
         case .tool: return tools.popup?.name ?? tools.community?.title ?? "Tool"
         case .file: return t.file?.name ?? "File"
         case .view: return t.title ?? "Simpl"
@@ -662,7 +752,7 @@ struct AppTabBar: View {
         case .quiz: return .symbol("questionmark.square.fill", Theme.accent)
         case .alta: return .symbol("brain.head.profile", .orange)
         case .look:
-            let look = PageLook.named(engine.lookTool?.look ?? "")
+            let look = PageLook.named(t.look?.look ?? "")
             return .symbol(look.symbol, look.color)
         case .tool:
             if let k = tools.popup { return .symbol(k.symbol, k.color) }
@@ -985,7 +1075,7 @@ private struct NestedBar<M: View>: View {
         case .quiz: return .symbol("questionmark.square.fill", Theme.accent)
         case .alta: return .symbol("brain.head.profile", .orange)
         case .look:
-            let look = PageLook.named(engine.lookTool?.look ?? "")
+            let look = PageLook.named(t.look?.look ?? "")
             return .symbol(look.symbol, look.color)
         case .tool: return .symbol("sparkles", Theme.accent)
         case .file: return .file(t.file?.name ?? "")
@@ -1182,13 +1272,13 @@ struct AppTabPages: View {
                     .modifier(UpdateHold(quiz: true)) // (1.2.19: no update while a quiz is open — 1.3.207: not even a forced one)
             }
         case .alta:
-            if let a = engine.alta {
+            if let a = t.alta { // (1.4.6: each tab its own assignment)
                 SizedPage { AltaQuizScreen(launch: a, engine: engine) }
                     .id(a.id)
                     .modifier(UpdateHold(quiz: true)) // (as a quiz: it can be a timed test)
             }
         case .look:
-            if let l = engine.lookTool {
+            if let l = t.look { // (1.4.6: each tab its own assignment)
                 SizedPage { LookQuizScreen(launch: l) }
                     .id(l.id)
                     .modifier(UpdateHold(quiz: true))
