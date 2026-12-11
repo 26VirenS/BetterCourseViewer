@@ -192,12 +192,15 @@ public sealed partial class AppShell : Grid, IDisposable
         header.Children.Add(commandsHost.Col(1));
         header.Children.Add(belowHost.Row(1).Col(0, 2));
         header.Margin = new Thickness(40, 4, 40, 20);
+        // (0.3.122: over them, the tab bar while a tab is open — Shell/AppShellTabs.cs)
+        page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         page.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        page.Children.Add(header.Row(0));
-        page.Children.Add(deck.Row(1));
+        page.Children.Add(header.Row(1));
+        page.Children.Add(deck.Row(2));
         page.SizeChanged += (_, _) => { Widths(); window.PopupRoomMoved(); };
         Children.Add(page.Col(1));
+        BuildTabs();
 
         // a file on its way (FilePreview's word), at the foot of the page, as Windows 11's snackbar
         toastText = K.Text("", Ty.Body);
@@ -697,6 +700,7 @@ public sealed partial class AppShell : Grid, IDisposable
 
     private void GoPlace(Place p)
     {
+        ShowScreens(); // (0.3.122: a row of the pane brings Simpl's screens to the front again, over a tab)
         if (engine.Nav.Current.Place == p && engine.Nav.Current.Path.Count > 0) engine.PopToRoot();
         else engine.Go(p);
         ClosePane();
@@ -905,7 +909,8 @@ public sealed partial class AppShell : Grid, IDisposable
         if (current == null) return;
         // (0.3.84) a page with no header of its own (the Dashboard's Silent mode): the header goes and the page is drawn
         //  edge to edge — and, while it is the Dashboard's, the pane and the title bar take Silent mode's look
-        header.Visibility = current.Bare ? Visibility.Collapsed : Visibility.Visible;
+        header.Visibility = current.Bare ? Visibility.Collapsed : front != null ? Visibility.Hidden : Visibility.Visible;
+        strip.SimplTitle(current.Title);
         Remount();
         SilentLook(SilentMode.Shown, current is DashboardScreen { Silent: true } && engine.Nav.Current.Path.Count == 0);
         var loc = engine.Nav.Current;
@@ -1052,6 +1057,7 @@ public sealed partial class AppShell : Grid, IDisposable
         if (palette.Escape()) return true;
         if (paneOpen) { ClosePane(); return true; }
         if (WorkPreview.IsOpen) { WorkPreview.Close(); return true; }
+        if (front != null) return false; // (a tab in front: Escape is its page's)
         return current?.Escape() == true;
     }
 
@@ -1060,7 +1066,7 @@ public sealed partial class AppShell : Grid, IDisposable
     {
         if (sheetOpen == open) return;
         sheetOpen = open;
-        WebScreen.SheetOver(open);
+        CoverPages();
     }
 
     // ---- the pane's three ways: whole, the compact rail, folded away ----
@@ -1086,7 +1092,7 @@ public sealed partial class AppShell : Grid, IDisposable
         {
             paneOpen = false;
             scrim.Visibility = Visibility.Collapsed;
-            WebScreen.SheetOver(sheetOpen);
+            CoverPages();
         }
         narrow = n;
         compact = c;
@@ -1190,7 +1196,7 @@ public sealed partial class AppShell : Grid, IDisposable
         if (compact) PaneLook();
         // (opened by the pointer on the rail: no scrim — the page stays as it is, the pane folding when the pointer leaves)
         scrim.Visibility = byPointer ? Visibility.Collapsed : Visibility.Visible;
-        WebScreen.SheetOver(true);
+        CoverPages();
         var hidden = -(PaneWidth - (compact ? RailWidth : 0));
         if (Shot.Asked) Log.Write($"pane: opened over the page ({(compact ? "from the compact rail" : "folded away")})");
         var t = new TranslateTransform(hidden, 0);
@@ -1207,7 +1213,7 @@ public sealed partial class AppShell : Grid, IDisposable
         openedByPointer = false;
         hoverShut.Stop();
         scrim.Visibility = Visibility.Collapsed;
-        WebScreen.SheetOver(sheetOpen);
+        CoverPages();
         var hidden = -(PaneWidth - (compact ? RailWidth : 0));
         if (paneHolder.RenderTransform is TranslateTransform t)
             Motion.FromTo(t, TranslateTransform.XProperty, 0, hidden, Motion.Normal, Motion.Accelerate, 0, () => { if (!paneOpen) Closed(); });
@@ -1243,6 +1249,7 @@ public sealed partial class AppShell : Grid, IDisposable
     public void Dispose()
     {
         disposed = true;
+        CloseTabs();
         prefetch.Stop();
         live.Dispose();
         // (another school: History and Help go with the account they were read for)

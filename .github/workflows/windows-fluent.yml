@@ -485,10 +485,13 @@ jobs:
           Shot 'section-modules' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'section:courses/102:modules'))
           Shot 'section-people' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'section:courses/101:people'))
           Shot 'section-files' '1366x778' 45 ($mock + @('--appearance', 'light', '--place', 'section:courses/101:files', '--open', 'file:f1'))
-          # (0.3.85) a file opened shows in the preview window before anything is downloaded: a PDF in Edge's viewer, and a
-          # Word document, which it cannot draw, as its card (Shell/FileViewWindow.cs)
+          # (0.3.85) a file opened shows before anything is downloaded: a PDF in Edge's viewer, and a Word document, which it
+          # cannot draw, as its card (Shell/FileViewWindow.cs) — (0.3.122) in a tab of its own
           Shot 'file-preview' '1366x778' 50 ($mock + @('--appearance', 'light', '--file-view', 'sample'))
           Shot 'file-preview-card' '1366x778' 45 ($mock + @('--appearance', 'dark', '--file-view', 'card'))
+          # (0.3.122) tabs: a course's tool and a file opened, each in a tab over the page, Simpl's screens first in the bar
+          Shot 'tabs' '1366x778' 50 ($mock + @('--appearance', 'light', '--place', 'course:101', '--open', 'tool:101:9', '--file-view', 'sample'))
+          Shot 'tabs-dark' '1024x681' 50 ($mock + @('--appearance', 'dark', '--place', 'course:101', '--open', 'tool:101:9', '--file-view', 'card'))
           Shot 'page' '1024x681' 45 ($mock + @('--appearance', 'light', '--push', '/courses/101/pages/chapter-4-notes'))
           # Search, External Tools, Tools (pins in the title bar, a pin's flyout, a tool open), a discussion
           Shot 'search' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'search:discussion'))
@@ -1384,7 +1387,7 @@ jobs:
           # an outside tool's page in light in a dark app whose web profile prefers dark (Shell/WebWindow.cs, LightPages: the
           # tool window writes "web window: the page prefers …" in a picture run as each page comes in)
           if ($script:mine -contains 'tool-window-light') {
-            $said = @(Select-String -Path 'shots/profile-tool-window-light.log' -Pattern 'web window: the page prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
+            $said = @(Select-String -Path 'shots/profile-tool-window-light.log' -Pattern '(?:web window|tab): the page prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
             if ($said.Count -eq 0 -or $said -contains 'dark') { Write-Host "::error::tool-window-light: the tool's page did not prefer light ($($said -join ', ')) (shots/profile-tool-window-light.log)"; exit 1 }
             Write-Host "tool-window-light: the page prefers $($said -join ', ')"
           }
@@ -1393,8 +1396,8 @@ jobs:
           # a frame prefers …" in a picture run as each frame comes in)
           if ($script:mine -contains 'tool-window-framed') {
             $framedLog = 'shots/profile-tool-window-framed.log'
-            $page = @(Select-String -Path $framedLog -Pattern 'web window: the page prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
-            $frames = @(Select-String -Path $framedLog -Pattern 'web window: a frame prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
+            $page = @(Select-String -Path $framedLog -Pattern '(?:web window|tab): the page prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
+            $frames = @(Select-String -Path $framedLog -Pattern '(?:web window|tab): a frame prefers (\w+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value })
             if ($page.Count -eq 0 -or $page -contains 'dark' -or $frames.Count -eq 0 -or $frames -contains 'dark') { Write-Host "::error::tool-window-framed: the tool's page ($($page -join ', ')) or its frame ($($frames -join ', ')) did not prefer light ($framedLog)"; exit 1 }
             Write-Host "tool-window-framed: the page prefers $($page -join ', '); its frames $($frames -join ', ')"
           }
@@ -1403,7 +1406,7 @@ jobs:
           if ($script:mine -contains 'tool-window-newwindow') {
             $nwLog = 'shots/profile-tool-window-newwindow.log'
             $l = Get-Content $nwLog -Raw -ErrorAction SilentlyContinue
-            if (-not "$l".Contains('web window: opens /courses/101/external_tools/20')) { Write-Host "::error::tool-window-newwindow: the window did not open Canvas's page for the tool ($nwLog)"; exit 1 }
+            if ("$l" -notmatch '(web window|tab): opens /courses/101/external_tools/20') { Write-Host "::error::tool-window-newwindow: the window did not open Canvas's page for the tool ($nwLog)"; exit 1 }
             if (-not "$l".Contains("its launch sent on in this window")) { Write-Host "::error::tool-window-newwindow: the tool's launch was not sent on from Canvas's page ($nwLog)"; exit 1 }
             Write-Host "tool-window-newwindow: the launch was sent on from Canvas's page, in the window"
           }
@@ -1601,7 +1604,7 @@ jobs:
           # My Materials opened in the window for tools on Canvas's borderless launch address (Shell/WebWindow.cs writes
           # "web window: opens …" in a picture run)
           if ($script:mine -contains 'more-tool') {
-            $opened = @(Select-String -Path 'shots/profile-more-tool.log' -Pattern 'web window: opens (\S+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }) | Select-Object -First 1
+            $opened = @(Select-String -Path 'shots/profile-more-tool.log' -Pattern '(?:web window|tab): opens (\S+)' -ErrorAction SilentlyContinue | ForEach-Object { $_.Matches[0].Groups[1].Value }) | Select-Object -First 1
             if ($opened -ne '/accounts/1/external_tools/77?launch_type=global_navigation&display=borderless') { Write-Host "::error::more-tool: My Materials opened at '$opened', not its borderless launch address (shots/profile-more-tool.log)"; exit 1 }
             Write-Host "more-tool: the window for tools opened $opened"
           }
@@ -1754,6 +1757,17 @@ jobs:
             Write-Host "$($fp[0]): $((@($l -split "`n" | Where-Object { $_ -match 'files: ' }) -join ' | '))"
             if ($l -notmatch "files: preview $([regex]::Escape($fp[1])) file, not downloaded") { Write-Host "::error::$($fp[0]): the file was not shown in the preview window (shots/profile-$($fp[0]).log)"; exit 1 }
             if ($l -match 'files: preview downloaded') { Write-Host "::error::$($fp[0]): the preview downloaded the file by itself"; exit 1 }
+          }
+          # (0.3.122) tabs: the tool and the file each opened in a tab of the window's (Shell/AppShellTabs.cs: "tabs: a page
+          # opened (1 open)"), the tool's page on its launch address there, the file shown in its tab
+          foreach ($tb in @(@('tabs', '.pdf'), @('tabs-dark', '.docx'))) {
+            if ($script:mine -notcontains $tb[0]) { continue }
+            $l = PhoneLog $tb[0]
+            Write-Host "$($tb[0]): $((@($l -split "`n" | Where-Object { $_ -match 'tabs: |tab: opens' }) -join ' | '))"
+            if ($l -notmatch 'tabs: a page opened') { Write-Host "::error::$($tb[0]): the tool did not open in a tab (shots/profile-$($tb[0]).log)"; exit 1 }
+            if ($l -notmatch 'tabs: a file opened') { Write-Host "::error::$($tb[0]): the file did not open in a tab (shots/profile-$($tb[0]).log)"; exit 1 }
+            if ($l -notmatch 'tab: opens /') { Write-Host "::error::$($tb[0]): the tool's tab did not open its page (shots/profile-$($tb[0]).log)"; exit 1 }
+            if ($l -notmatch "files: preview $([regex]::Escape($tb[1])) file, not downloaded") { Write-Host "::error::$($tb[0]): the file was not shown in its tab (shots/profile-$($tb[0]).log)"; exit 1 }
           }
           # (tools) Study planner: the mock's work due was read and planned into blocks before each picture
           # (Tools/Planner/StudyPlanner.cs: "plan: shows N blocks for M items over D days (view)")

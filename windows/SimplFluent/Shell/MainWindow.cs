@@ -38,6 +38,7 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
     private readonly Border silentBand = new() { IsHitTestVisible = false, Focusable = false, Background = Brushes.Black, Visibility = Visibility.Collapsed };
     private readonly TitleBar titleBar;
     private readonly System.Windows.Controls.Button back;
+    private readonly System.Windows.Controls.Button forward;
     private readonly System.Windows.Controls.Button refresh;
     private readonly RotateTransform refreshTurn = new();
     private readonly System.Windows.Controls.Button menuButton;
@@ -55,7 +56,7 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
     public void SilentLook(bool on)
     {
         silentBand.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var e in new FrameworkElement[] { titleBar, back, refresh, menuButton, searchButton }) AppShell.Quiet(e, on);
+        foreach (var e in new FrameworkElement[] { titleBar, back, forward, refresh, menuButton, searchButton }) AppShell.Quiet(e, on);
     }
 
     /// <summary>(0.3.31) The account menu's Appearance… (Shell/AppearanceMode.cs).</summary>
@@ -130,8 +131,11 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         // the title bar: Back and Refresh at its left (outside the drag area) — with the pane's button and Search while
         // the window is too narrow for the pane — then the app's icon and name, a Start over while the school's sign-in
         // shows, and Windows' caption buttons
-        back = TitleButton(SymbolRegular.ArrowLeft24, () => engine?.GoBack(), "Back (Alt+Left)", 14);
-        refresh = TitleButton(SymbolRegular.ArrowClockwise24, () => engine?.Refresh(), "Refresh (F5)", 16);
+        back = TitleButton(SymbolRegular.ArrowLeft24, GoBack, "Back (Alt+Left)", 14);
+        // (0.3.122: Forward beside Back while a page's tab is in front — its history's; Back and Refresh are its too)
+        forward = TitleButton(SymbolRegular.ArrowRight24, GoForward, "Forward (Alt+Right)", 14);
+        ToolTipService.SetShowOnDisabled(forward, true);
+        refresh = TitleButton(SymbolRegular.ArrowClockwise24, Refresh, "Refresh (F5)", 16);
         if (refresh.Content is UIElement turning)
         {
             turning.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -160,6 +164,7 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         };
         root.Children.Add(titleBar);
         root.Children.Add(back);
+        root.Children.Add(forward);
         root.Children.Add(refresh);
         root.Children.Add(menuButton);
         root.Children.Add(searchButton);
@@ -212,8 +217,10 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         {
             // (a press on the title bar, outside the shell, folds back what the shell has open too)
             if (shell != null && !shell.IsMouseOver) shell.Pressed(e);
-            if (e.ChangedButton == MouseButton.XButton1) { engine?.GoBack(); e.Handled = true; }
-            if (e.ChangedButton == MouseButton.XButton2) { engine?.GoForward(); e.Handled = true; }
+            // (0.3.122: Ctrl and a click opens what it opens in a tab behind — a link's page, a file)
+            if (e.ChangedButton == MouseButton.Left && (Keyboard.Modifiers & ModifierKeys.Control) != 0) ctrlClickAt = DateTime.UtcNow;
+            if (e.ChangedButton == MouseButton.XButton1) { GoBack(); e.Handled = true; }
+            if (e.ChangedButton == MouseButton.XButton2) { GoForward(); e.Handled = true; }
         };
         // (updates: what the window has open that one waits for, where it is, its notice — Shell/UpdateWatch.cs)
         UpdateWatch.Attach(this, root, () => engine, () => tour?.On == true);
@@ -252,7 +259,8 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         pageArea.Children.Add(engine.Web);
         handoff.Bind(engine);
         engine.PropertyChanged += OnEngine;
-        engine.ToolRequested += t => { if (engine is { } e) new WebWindow(e, t, this).Show(); };
+        // (0.3.122: a tool or a page in a tab of the window's; in a window of its own while the window is out of sight)
+        engine.ToolRequested += t => { if (engine is { } e && shell?.OpenPage(t, TakeBehind()) != true) new WebWindow(e, t, this).Show(); };
         engine.QuizRequested += q => Simpl.Screens.QuizPopup.Show(engine, q, this);
         engine.AltaRequested += a => Simpl.Screens.AltaPopup.Show(engine, a, this);
         engine.LookRequested += l => Simpl.Screens.LookPopup.Show(engine, l, this);
@@ -371,6 +379,7 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
                 //  pages are made with it — not on what was kept, which comes before the window has had a moment)
                 if (engine.CountsLive) Kit.FlatResources.Finish();
                 shell = new AppShell(engine, this);
+                shell.TabsChanged += UpdateTitleButtons;
                 // (0.3.56) the floating search over the page, under the tour, Appearance and the sheets; the title bar
                 //  left free (a press there puts the search away)
                 Grid.SetRow(shell.SearchLayer, 1);
@@ -464,14 +473,18 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         var narrow = app && shell != null && shell.Narrow;
         var x = 4.0;
         // (0.3.114) the pane's button first and at every width: it folds the pane to its rail of symbols and back
-        foreach (var (b, shown) in new[] { (menuButton, app), (back, app), (refresh, app), (searchButton, narrow) })
+        var tab = app ? shell?.FrontTab : null;
+        var paged = tab?.IsPage == true;
+        foreach (var (b, shown) in new[] { (menuButton, app), (back, app), (forward, paged), (refresh, app), (searchButton, narrow) })
         {
             b.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
             if (!shown) continue;
             b.Margin = new Thickness(x, 6, 0, 6);
             x += 44;
         }
-        back.IsEnabled = engine?.Nav.CanGoBack == true;
+        back.IsEnabled = paged ? tab!.CanGoBack : tab == null && engine?.Nav.CanGoBack == true;
+        forward.IsEnabled = paged && tab!.CanGoForward;
+        refresh.IsEnabled = tab == null || paged;
         titleBar.Margin = new Thickness(8 + (x - 4), 0, 0, 0);
         Refreshing();
     }
@@ -579,12 +592,14 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         // (0.3.27) Ctrl+Alt+Shift+D: the developer tools, in or out again (Support/DevMode)
         if (ctrl && alt && (Keyboard.Modifiers & ModifierKeys.Shift) != 0 && (e.Key == Key.System ? e.SystemKey : e.Key) == Key.D) { DevMode.Toggle(); e.Handled = true; return; }
         if (e.Key == Key.Escape && shell != null && shell.Escape()) { e.Handled = true; return; }
-        if (alt && e.SystemKey == Key.Left) { engine?.GoBack(); e.Handled = true; return; }
-        if (alt && e.SystemKey == Key.Right) { engine?.GoForward(); e.Handled = true; return; }
-        if (ctrl && e.Key == Key.OemComma) { OpenSettings(); e.Handled = true; return; }
-        if (ctrl && e.Key == Key.R || e.Key == Key.F5) { engine?.Refresh(); e.Handled = true; return; }
-        if (ctrl && e.Key == Key.F) { shell?.FocusSearch(); e.Handled = true; return; }
         var shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+        if (shell != null && TabKey(e, ctrl, shift)) { e.Handled = true; return; }
+        if (alt && e.SystemKey == Key.Left) { GoBack(); e.Handled = true; return; }
+        if (alt && e.SystemKey == Key.Right) { GoForward(); e.Handled = true; return; }
+        if (ctrl && e.Key == Key.OemComma) { OpenSettings(); e.Handled = true; return; }
+        if (ctrl && e.Key == Key.R || e.Key == Key.F5) { Refresh(); e.Handled = true; return; }
+        // (0.3.122: in a tab, Ctrl+F finds in its page — a PDF's, a tool's — as a browser's does; Simpl's search is the pane's box)
+        if (ctrl && e.Key == Key.F && shell?.FrontTab == null) { shell?.FocusSearch(); e.Handled = true; return; }
         if (ctrl && e.Key == Key.K) { shell?.OpenCommands(); e.Handled = true; return; }
         if (ctrl && shift && e.Key == Key.N) { if (engine is { OnBrightspace: false }) engine.AskNewMessage(); e.Handled = true; return; }
         // (what shows — an assignment, a course's Grades — in a window of its own, to keep beside the work)
@@ -604,6 +619,61 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
             return;
         }
         if (ctrl && e.Key == Key.N) { engine?.AskNewTask(); e.Handled = true; }
+    }
+
+    /// <summary>
+    /// (0.3.122) The tabs' keys: Ctrl+W and Ctrl+F4 close the tab in front (never the window, nor Simpl's own screens);
+    /// Ctrl+Shift+T opens the last closed again; Ctrl+Tab and Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp go along the
+    /// tabs; Ctrl+S saves a file's copy in Downloads. No number keys: Ctrl+1 to Ctrl+6 stay the pane's places.
+    /// </summary>
+    private bool TabKey(KeyEventArgs e, bool ctrl, bool shift)
+    {
+        if (shell == null || !ctrl) return false;
+        switch (e.Key)
+        {
+            case Key.W or Key.F4 when !shift: shell.CloseFrontTab(); return true;
+            case Key.T when shift: shell.ReopenTab(); return true;
+            case Key.Tab when shell.HasTabs: shell.CycleTab(shift ? -1 : 1); return true;
+            case Key.PageDown when shell.HasTabs: shell.CycleTab(1); return true;
+            case Key.PageUp when shell.HasTabs: shell.CycleTab(-1); return true;
+            case Key.S when !shift: return shell.FrontTab?.Save() == true;
+            default: return false;
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern short GetKeyState(int key);
+
+    /// <summary>When Ctrl and a click last came (a link's page, a file: opened in a tab behind).</summary>
+    private static DateTime ctrlClickAt = DateTime.MinValue;
+
+    /// <summary>(0.3.122) What is opening now opens behind: Ctrl is held, or a click with it came a moment ago (a page
+    /// asked of the school first) — that click spent.</summary>
+    public static bool TakeBehind()
+    {
+        // (Ctrl as Windows has it now, not only as WPF last heard: a click in a page's own web view never comes here)
+        var behind = (GetKeyState(0x11) & 0x8000) != 0 || DateTime.UtcNow - ctrlClickAt < TimeSpan.FromSeconds(3);
+        ctrlClickAt = DateTime.MinValue;
+        return behind;
+    }
+
+    /// <summary>Back: the page's, in a page's tab in front; else Simpl's.</summary>
+    private void GoBack()
+    {
+        if (shell?.FrontTab is { } t) { if (t.IsPage) t.GoBack(); return; }
+        engine?.GoBack();
+    }
+
+    private void GoForward()
+    {
+        if (shell?.FrontTab is { } t) { if (t.IsPage) t.GoForward(); return; }
+        engine?.GoForward();
+    }
+
+    /// <summary>Refresh (F5, Ctrl+R): the page in a page's tab in front; else everything Simpl shows, read again.</summary>
+    private void Refresh()
+    {
+        if (shell?.FrontTab is { } t) { if (t.IsPage) t.Refresh(); return; }
+        engine?.Refresh();
     }
 
     // ---- the notification area, and closing ----

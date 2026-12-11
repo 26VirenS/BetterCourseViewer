@@ -584,8 +584,21 @@ public sealed class GradesScreen : Screen
   player —, a video, an object) is drawn as what it is — a video as a 16:9 frame with its name ("Video player for
   jump.mp4" → "jump.mp4") and a play button, a sound or a page as a row — and played or opened in a window of its own;
   a web view in the text would float over the page as it scrolls, so none is played in place.
-- A tool, or a page of the school's or another site's, opens in a window of its own (`Shell/WebWindow.cs`, the Mac's
-  ToolWindow): a course's tool, a tool assignment or a module's tool by the school's one-time launch (the engine's
+- **Tabs (0.3.122; the Mac's AppTabs, 1.4.0–1.4.9).** A tool, a page of the school's or another site's, and a file
+  opened open in a tab of the main window's (`Shell/AppShellTabs.cs`, `Shell/Tabs/`), not a window of their own: the
+  tab bar over the page, beside the pane, only while a tab is open — Simpl's own screens first (by the name of the one
+  showing), then the tabs, each as wide as the others, the one in front raised, its × at its right, a line along its
+  foot while a page loads or a file comes (a file's tab opens at the click and fills as it downloads); the tab in
+  front's commands at the bar's end (a page's Simpl look, Record and More; a file's Open in its app and Download). The
+  title bar's Back, Forward and Refresh are a page tab's while it is in front. Ctrl+W (Ctrl+F4) closes the tab in front,
+  never the window; Ctrl+Shift+T opens the last closed again; Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp go
+  along them; Ctrl and a click opens one behind; the middle button closes one; its menu has Close other tabs, Open in
+  new window, Open in browser and Copy link. Closed by its ×, the tabs keep their width a moment. A row of the pane, or
+  anything that opens one of Simpl's screens, brings Simpl's screens to the front again. A page in a tab is a window of
+  its own to WPF: it steps aside while a sheet, the pane or the search is over it. While the main window is out of
+  sight, a tool still opens in a window of its own, and a file in the preview window.
+- A tool, or a page of the school's or another site's, opens as a `WebPage` (`Shell/WebPage.cs`) — in a tab, or in a
+  window of its own (`Shell/WebWindow.cs`, the Mac's ToolWindow): a course's tool, a tool assignment or a module's tool by the school's one-time launch (the engine's
   `toolLaunch`) — the tool alone, its school page only as the fallback, and on that page (0.3.24) Canvas's launch form,
   aimed at a new window behind "Load … in a new window", sent on in the window itself so the tool opens at once —; Back, Forward and Refresh at the title bar's
   left (Alt+←, Alt+→, F5), More at its right (Open in browser, Copy link), a thin line under the title bar while a page

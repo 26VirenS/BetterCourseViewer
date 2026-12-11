@@ -38,7 +38,8 @@ public static class UpdateWatch
         Updates.Where = () => Where(main, engine());
         // (0.3.103: a quiz on a page of the school's — a window of its own, or the window's own page — as Simpl's own quiz)
         Updates.QuizPage = () => Simpl.Screens.WebScreen.ShowsQuiz()
-            || Application.Current.Windows.OfType<WebWindow>().Any(w => w.IsVisible && Updates.IsQuizPage(w.Showing));
+            || Application.Current.Windows.OfType<WebWindow>().Any(w => w.IsVisible && Updates.IsQuizPage(w.Showing))
+            || WebPage.TabShowsQuiz(); // (0.3.122: or in a tab, in front or behind)
         Updates.PromptChanged += () => main.Dispatcher.BeginInvoke(() => Prompt(main));
 
         words = K.Text("", Ty.Body);

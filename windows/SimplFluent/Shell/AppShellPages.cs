@@ -104,6 +104,8 @@ public sealed partial class AppShell
     {
         if (engine.NavVersion == lastNav && current != null) return;
         lastNav = engine.NavVersion;
+        // (0.3.122: a screen opened — from the pane, a link, the search — comes to the front over a tab)
+        ShowScreens();
         var loc = engine.Nav.Current;
         var next = ScreenAt(loc, make: true)!;
         var move = MoveOf(shownAt0, loc, engine.LastMove);
