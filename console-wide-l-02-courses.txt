@@ -1,0 +1,7 @@
+2026-12-11 03:49:22.913 Simpl Courses[69232:186370] Session: the Keychain would not give it back (-34018)
+2026-12-11 03:49:22.913 Simpl Courses[69232:186370] Session: none kept to put back
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+[Simpl Courses] split: list column shown at 416.0 of 890 pt (asked 445.0; share 0.5, ideal -3.4028234663852886e+38, most -3.4028234663852886e+38)
+2026-12-11 03:49:26.972 Simpl Courses[69232:186370] Session: the Keychain refused it (-34018, update -34018)
+[Simpl Courses] shot: settled at 7.4 s
+com.simplcourses.app: 69232
