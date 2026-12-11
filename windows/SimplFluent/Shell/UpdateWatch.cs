@@ -354,8 +354,8 @@ public static class UpdateWatch
         if (Launch.Number("update-test-close", 0) is > 0 and var after)
             _ = Later(TimeSpan.FromSeconds(after), () =>
             {
-                // (0.3.123: a quiz in a tab, as it is now, closed as its popup was)
-                if ((main.Sheets.Current ?? Tabs.SheetTab.Open.LastOrDefault()?.Sheet) is not { } open) { Log.Write("update test: nothing open over the window to close"); return; }
+                // (0.3.123: a quiz in a tab, as it is now, closed first — What's New, over the window beside it, holds nothing)
+                if ((Tabs.SheetTab.Open.LastOrDefault()?.Sheet ?? main.Sheets.Current) is not { } open) { Log.Write("update test: nothing open over the window to close"); return; }
                 Log.Write("update test: closing what is open over the window");
                 open.Close();
             });
