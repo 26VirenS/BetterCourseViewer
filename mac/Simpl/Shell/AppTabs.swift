@@ -95,6 +95,7 @@ final class AppTabs: ObservableObject {
     init(engine: Engine) {
         self.engine = engine
         Self.all.add(self)
+        TabKeys.install() // (1.4.8: ⌃Tab and ⌃⇧Tab, as Safari's)
     }
 
     /// (1.4.2) The window these tabs are in.
@@ -128,6 +129,68 @@ final class AppTabs: ObservableObject {
     /// The piece of each group last in front (its assignment's own screen, or a piece under it): the group's tab, pressed
     /// again, shows it.
     private var groupFront: [String: UUID] = [:]
+
+    // MARK: - (1.4.8) Reopen Last Closed Tab
+
+    /// What a closed tab showed, to open it again (⇧⌘T, as Safari's): screens, pages, files, Alta's, Macmillan's and
+    /// ALEKS's assignments — not the quiz being taken, Feedback, a rubric or Simpl's own tools.
+    struct Closed {
+        let kind: Kind
+        let title: String?
+        let launch: ToolLaunch?
+        let file: TabFile?
+        let group: Group?
+        let look: LookLaunch?
+        let alta: AltaLaunch?
+    }
+
+    /// The tabs closed, the last closed last (twenty at most).
+    @Published private(set) var closed: [Closed] = []
+
+    private func remember(_ t: Tab) {
+        switch t.kind {
+        case .screen, .page, .file, .look, .alta: break
+        default: return
+        }
+        closed.append(Closed(kind: t.kind, title: t.title, launch: t.launch, file: t.file, group: t.group, look: t.look, alta: t.alta))
+        if closed.count > 20 { closed.removeFirst(closed.count - 20) }
+    }
+
+    /// File ▸ Reopen Last Closed Tab (⇧⌘T): the tab closed last, open again where it was — under its assignment's tab,
+    /// if it was under one.
+    func reopenClosed() {
+        while let c = closed.popLast() {
+            var t: Tab
+            switch c.kind {
+            case .screen(let r):
+                open(route: r, title: c.title ?? "")
+                return
+            case .page:
+                guard let l = c.launch else { continue }
+                t = Tab(kind: .page, launch: ToolLaunch(title: l.title, args: l.args), browser: ToolBrowser())
+            case .file:
+                guard let f = c.file, FileManager.default.fileExists(atPath: f.file.path) else { continue }
+                t = Tab(kind: .file)
+                t.file = TabFile(file: f.file, name: f.name)
+            case .look:
+                guard let l = c.look else { continue }
+                t = Tab(kind: .look)
+                t.look = l
+            case .alta:
+                guard let a = c.alta else { continue }
+                t = Tab(kind: .alta)
+                t.alta = a
+            default:
+                continue
+            }
+            t.group = c.group
+            insert(t)
+            // (Alta's or Macmillan's asked of the engine again, as when it was opened: its tab is the one just made)
+            if let l = t.look { engine?.lookTool = l }
+            if let a = t.alta { engine?.alta = a }
+            return
+        }
+    }
 
     /// The assignment's own tab, at the head of its group (open).
     func head(of group: String) -> Tab? {
@@ -403,6 +466,7 @@ final class AppTabs: ObservableObject {
         }
         let closer = closers[id]
         drop(id)
+        if !isHead(t) { remember(t) } // (1.4.8: for Reopen Last Closed Tab — an assignment's after its pieces, below)
         switch t.kind {
         case .page: t.browser?.webView?.stopLoading()
         case .quiz: engine?.quiz = nil
@@ -416,6 +480,7 @@ final class AppTabs: ObservableObject {
         if isHead(t), let g = t.group?.id {
             for c in tabs where c.group?.id == g { close(c.id) }
         }
+        if isHead(t) { remember(t) } // (opened again first, its pieces then nest under it)
     }
 
     /// ⌘W: the tab in front closed.
@@ -1681,6 +1746,10 @@ struct TabCloseCommands: View {
             Button("Close") { NSApp.keyWindow?.performClose(nil) }
                 .keyboardShortcut("w")
         }
+        // (1.4.8, as Safari's)
+        Button("Reopen Last Closed Tab") { tabs?.reopenClosed() }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .disabled(tabs?.closed.isEmpty ?? true)
     }
 }
 
@@ -1699,7 +1768,7 @@ struct TabWindowCommands: View {
     }
 }
 
-/// View ▸ Show Previous Tab (⇧⌘[) and Show Next Tab (⇧⌘]).
+/// View ▸ Show Previous Tab (⇧⌘[) and Show Next Tab (⇧⌘]) — (1.4.8) ⌃⇧Tab and ⌃Tab too, as Safari's (TabKeys).
 struct TabStepCommands: View {
     @FocusedObject private var tabs: AppTabs?
 
@@ -1710,6 +1779,28 @@ struct TabStepCommands: View {
         Button("Show Next Tab") { tabs?.step(1) }
             .keyboardShortcut("]", modifiers: [.command, .shift])
             .disabled(tabs?.tabs.isEmpty ?? true)
+    }
+}
+
+/// (1.4.8) ⌃Tab and ⌃⇧Tab: the next tab and the one before, in the window in front, as Safari's — wherever the
+/// keyboard is in it (a page's field, a screen's), while it has tabs.
+@MainActor
+enum TabKeys {
+    private static var monitor: Any?
+
+    static func install() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
+            let mods = e.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            guard e.keyCode == 48, mods.contains(.control), !mods.contains(.command), !mods.contains(.option) else { return e }
+            let back = mods.contains(.shift)
+            let handled = MainActor.assumeIsolated { () -> Bool in
+                guard let tabs = AppTabs.of(NSApp.keyWindow), !tabs.tabs.isEmpty else { return false }
+                tabs.step(back ? -1 : 1)
+                return true
+            }
+            return handled ? nil : e
+        }
     }
 }
 
