@@ -58,6 +58,8 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
         /// (1.3.12) Where to go instead when the school will not give it: the school's own page for it (a Brightspace
         /// content file its viewer shows but will not hand over), in place of the toast saying it could not be opened.
         var instead: (() -> Void)?
+        /// (1.4.9) The tab it comes into (opened at the click): how far it has got shows there, not in the toast.
+        var tab: AppTabs.TabFile?
 
         init(purpose: Purpose, name: String, source: URL?, done: ((Result<URL, Error>) -> Void)?) {
             self.purpose = purpose
@@ -98,6 +100,22 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
             // (1.3.103) the window the student acted in — a second window, a popup's — rather than the window the
             // engine's page sits in, which is always the main one
             if let w = NSApp.keyWindow, !(w is QLPreviewPanel) { self.host = w } else if let w = webView.window { self.host = w }
+            // (1.4.9) a file to look at: its tab opens now, at the click, and the file comes into it — how far it has got
+            // in the tab bar, not the toast; another click meanwhile opens another, each coming at once
+            if purpose == .look {
+                let tabbed = MainActor.assumeIsolated { () -> Bool in
+                    switch self.beginTab(name, source: url) {
+                    case .noTabs:
+                        return false
+                    case .already:
+                        return true
+                    case .tab(let tab):
+                        self.fetch(url, name: name, into: tab, in: webView, done: done, instead: instead)
+                        return true
+                    }
+                }
+                if tabbed { return }
+            }
             if let hit = self.cached(url) {
                 if purpose != .quiet { self.follow(nil) }
                 var file = hit
@@ -123,13 +141,98 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
         }
     }
 
-    /// A download the web view began itself (a link to a file it cannot show as a page): into the preview window.
+    /// A download the web view began itself (a link to a file it cannot show as a page): into the preview window —
+    /// (1.4.9) into a tab that opens now, where there are tabs.
     func take(_ download: WKDownload, name: String?) {
         onMain {
             if let w = NSApp.keyWindow, !(w is QLPreviewPanel) { self.host = w }
             let job = Job(purpose: .look, name: name ?? "File", source: download.originalRequest?.url, done: nil)
-            self.follow(job)
+            let begun = MainActor.assumeIsolated { () -> Bool? in
+                switch self.beginTab(job.name, source: job.source) {
+                case .noTabs:
+                    return nil
+                case .already:
+                    return false
+                case .tab(let tab):
+                    job.tab = tab
+                    tab.restarting()
+                    tab.stop = { [weak job] in
+                        guard let job, !job.over else { return }
+                        job.cancelled = true
+                        job.download?.cancel { _ in }
+                    }
+                    return true
+                }
+            }
+            switch begun {
+            case nil:
+                self.follow(job)
+            case false?:
+                download.cancel { _ in } // (its tab is open already: brought forward)
+                return
+            case true?:
+                break
+            }
             self.adopt(download, job)
+        }
+    }
+
+    /// (1.4.9) What opening a file's tab came to.
+    enum TabStart {
+        /// No window of Simpl's with tabs to open it in (the preview window then).
+        case noTabs
+        /// A tab of it is open already: brought forward.
+        case already
+        /// Its tab, open now, for the file to come into (`fetch`).
+        case tab(AppTabs.TabFile)
+    }
+
+    /// (1.4.9) A file's tab opened now, at the click — in the window it was clicked in (a popup's, its window's; a window
+    /// of Simpl's with no tabs, the main window's) — before the file is fetched, or before where it is fetched from is
+    /// known (a Canvas file's link, asked of Canvas first).
+    @MainActor
+    func beginTab(_ name: String, source: URL?) -> TabStart {
+        if let w = NSApp.keyWindow, !(w is QLPreviewPanel) { host = w }
+        let from = host
+        guard let tabs = AppTabs.of(from) ?? AppTabs.of(from?.parent) ?? AppModel.shared.engine?.tabs else { return .noTabs }
+        if let w = tabs.window, !w.isKeyWindow, !(from?.parent === w) { w.makeKeyAndOrderFront(nil) }
+        guard let tab = tabs.openComing(name, source: source) else { return .already }
+        return .tab(tab)
+    }
+
+    /// (1.4.9) The file at `url` fetched into its tab (opened already: `beginTab`) — at once when it was fetched lately.
+    /// Closing the tab stops it; the tab's Try Again fetches it again.
+    func fetch(_ url: URL, name: String, into tab: AppTabs.TabFile, in webView: WKWebView, done: ((Result<URL, Error>) -> Void)? = nil, instead: (() -> Void)? = nil) {
+        let job = Job(purpose: .look, name: name, source: url, done: done)
+        job.instead = instead
+        job.tab = tab
+        let hit = cached(url)
+        let go = MainActor.assumeIsolated { () -> Bool in
+            guard !tab.gone else { return false }
+            if let hit {
+                tab.arrived(hit)
+                return false
+            }
+            tab.restarting()
+            tab.stop = { [weak job] in
+                guard let job, !job.over else { return }
+                job.cancelled = true
+                job.download?.cancel { _ in }
+            }
+            tab.retry = { [weak self, weak webView, weak tab] in
+                guard let self, let webView, let tab else { return }
+                self.fetch(url, name: name, into: tab, in: webView, instead: instead)
+            }
+            return true
+        }
+        if let hit {
+            done?(.success(hit))
+            FilePreview.looked += 1
+            return
+        }
+        guard go else { return }
+        webView.startDownload(using: URLRequest(url: url)) { [weak self] download in
+            self?.adopt(download, job)
         }
     }
 
@@ -210,6 +313,11 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
         job.watch = d.progress.observe(\.fractionCompleted, options: [.new]) { [weak self] p, _ in
             let fraction: Double? = p.totalUnitCount > 0 ? min(1, max(0, p.fractionCompleted)) : nil
             DispatchQueue.main.async {
+                // (1.4.9) its tab's, in the tab bar
+                if let tab = job.tab {
+                    if !job.over { MainActor.assumeIsolated { tab.progress = fraction } }
+                    return
+                }
                 guard let self, self.front === job else { return }
                 self.progress = fraction
             }
@@ -378,6 +486,15 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
             if let src = job.source { self.cache[src] = (dest, Date()) } // (opened again: the same file, at once)
             job.done?(.success(dest))
             job.done = nil
+            // (1.4.9) into its tab, which has been open since the click (closed meanwhile: only kept for next time)
+            if let tab = job.tab {
+                if !job.cancelled {
+                    MainActor.assumeIsolated { tab.arrived(dest) }
+                    FilePreview.looked += 1
+                    if OpenClock.verbose { NSLog("[files] Tab: %@ in", dest.lastPathComponent) }
+                }
+                return
+            }
             // (a preview a later click took the place of is not shown; a file asked for its app or kept always is)
             self.deliver(job.purpose, file: dest, name: job.name, shown: wasFront && !job.cancelled)
         }
@@ -394,6 +511,26 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
             job.download = nil
             let wasFront = self.front === job
             if wasFront { self.follow(nil) }
+            // (1.4.9) a file coming into its tab: why it could not, and Try Again, in the tab — or, the school's own page
+            // for it to go to instead, the tab closed for it
+            if let tab = job.tab {
+                if job.cancelled || stopped {
+                    job.done?(.failure(CancellationError()))
+                } else if let refused = job.refused {
+                    job.done?(.failure(NSError(domain: "Simpl", code: 1, userInfo: [NSLocalizedDescriptionKey: refused])))
+                    if let instead = job.instead {
+                        MainActor.assumeIsolated { AppTabs.closeTab(of: tab) }
+                        instead()
+                    } else {
+                        MainActor.assumeIsolated { tab.failed(refused) }
+                    }
+                } else {
+                    job.done?(.failure(error))
+                    MainActor.assumeIsolated { tab.failed(message) }
+                }
+                job.done = nil
+                return
+            }
             if let refused = job.refused {
                 job.done?(.failure(NSError(domain: "Simpl", code: 1, userInfo: [NSLocalizedDescriptionKey: refused])))
                 if let instead = job.instead, !job.cancelled { instead() } // (the school's own page for it, not a toast)

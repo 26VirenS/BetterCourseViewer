@@ -172,8 +172,8 @@ final class WindowResume {
             guard let l = t.launch else { return nil }
             return SavedTab(kind: "page", launch: l, title: l.title, group: t.group?.id, groupTitle: t.group?.title)
         case .file:
-            guard let f = t.file else { return nil }
-            return SavedTab(kind: "file", file: f.file.path, name: f.name, group: t.group?.id, groupTitle: t.group?.title)
+            guard let f = t.file, let url = f.file else { return nil } // (1.4.9: one still coming is not kept)
+            return SavedTab(kind: "file", file: url.path, name: f.name, group: t.group?.id, groupTitle: t.group?.title)
         default:
             return nil
         }

@@ -45,11 +45,29 @@ extension Engine {
             return
         }
         let fallback = keepingKey(of: url, on: file.download)
+        // (1.4.9) its tab opens now, at the click — the file comes into it once Canvas has said where it is
+        let tab: AppTabs.TabFile
+        switch FilePreview.shared.beginTab(title.isEmpty ? "File" : title, source: absolute(url) ?? fallback) {
+        case .already:
+            return
+        case .tab(let t):
+            tab = t
+        case .noTabs:
+            Task {
+                if let f = try? await call("fileInfo", ["id": file.id], as: FileRow.self), let u = f.url, !u.isEmpty, f.locked != true {
+                    openFile(u, name: title.isEmpty ? f.name : title)
+                } else {
+                    FilePreview.shared.open(fallback, name: title.isEmpty ? "File" : title, in: web.webView)
+                }
+            }
+            return
+        }
         Task {
-            if let f = try? await call("fileInfo", ["id": file.id], as: FileRow.self), let u = f.url, !u.isEmpty, f.locked != true {
-                openFile(u, name: title.isEmpty ? f.name : title)
+            if let f = try? await call("fileInfo", ["id": file.id], as: FileRow.self), let u = f.url, !u.isEmpty, f.locked != true, let address = absolute(u) {
+                if title.isEmpty, !f.name.isEmpty { tab.name = f.name }
+                FilePreview.shared.fetch(address, name: tab.name, into: tab, in: web.webView)
             } else {
-                FilePreview.shared.open(fallback, name: title.isEmpty ? "File" : title, in: web.webView)
+                FilePreview.shared.fetch(fallback, name: tab.name, into: tab, in: web.webView)
             }
         }
     }

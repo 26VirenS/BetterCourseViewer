@@ -16,6 +16,8 @@ import WebKit
 // opened (a course's lists, To Do, Grades, the Dashboard, the search) — its Previous, Next and the rest in a bar at the
 // tab's top, not the toolbar. An assignment's Feedback and Rubric tabs keep together right after its tab (or, its tab
 // closed, after a label of its name: a press shows it, its × closes them); closing the assignment closes them too.
+// (1.4.9) ⌘-click opens anything in a tab behind; a file's tab opens at the click, its progress along the tab's foot;
+// tabs closed by their × keep their width a moment; ⌘W closes tabs, never the main window.
 
 /// A window's tabs (each window of Simpl has its own: `Engine.tabs`).
 @MainActor
@@ -46,14 +48,63 @@ final class AppTabs: ObservableObject {
     }
 
     /// (1.4.2) A file's tab: the file (in Simpl's own folder), its name, and its copy in Downloads once it has one.
+    /// (1.4.9) Its tab opens the moment the file is clicked, and the file comes into it: how far it has got shows in the
+    /// tab bar, and several can come at once.
+    @MainActor
     final class TabFile: ObservableObject {
-        let file: URL
-        let name: String
-        @Published var saved: URL?
+        /// The file, once it is in (nil while it comes).
+        @Published private(set) var file: URL? = nil
+        /// Its name (a Canvas file's link: Canvas's own name for it, once Canvas says).
+        @Published var name: String
+        /// Where it was fetched from: a second click on the same file brings its tab forward.
+        let source: URL?
+        @Published var saved: URL? = nil
+        /// How far it has come (0…1; nil while its size is not known).
+        @Published var progress: Double? = nil
+        /// Why it could not be fetched.
+        @Published var failure: String? = nil
+        /// Stops the fetch (its tab closed while it comes).
+        var stop: (() -> Void)?
+        /// Fetches it again (its tab's Try Again).
+        var retry: (() -> Void)?
+        /// Its tab closed.
+        private(set) var gone = false
 
-        init(file: URL, name: String) {
-            self.file = file
+        init(file: URL, name: String, source: URL? = nil) {
             self.name = name
+            self.source = source
+            _file = Published(initialValue: file)
+        }
+
+        init(coming name: String, source: URL?) {
+            self.name = name
+            self.source = source
+        }
+
+        var coming: Bool { file == nil && failure == nil }
+
+        func arrived(_ url: URL) {
+            file = url
+            progress = nil
+            failure = nil
+            stop = nil
+        }
+
+        func failed(_ why: String) {
+            failure = why
+            progress = nil
+            stop = nil
+        }
+
+        func restarting() {
+            failure = nil
+            progress = nil
+        }
+
+        func closed() {
+            gone = true
+            stop?()
+            stop = nil
         }
     }
 
@@ -96,6 +147,46 @@ final class AppTabs: ObservableObject {
         self.engine = engine
         Self.all.add(self)
         TabKeys.install() // (1.4.8: ⌃Tab and ⌃⇧Tab, as Safari's)
+        Self.watchClicks() // (1.4.9: ⌘-click, a tab behind)
+    }
+
+    /// (1.4.9) The main window's tabs (not another window's of Simpl's): ⌘W never closes that window — only its tabs.
+    var inMainWindow: Bool { engine?.primary == nil }
+
+    // MARK: - (1.4.9) ⌘-click: a new tab behind the one in front, as Safari's
+
+    /// When the last ⌘-click came (a plain click or a key since clears it): what it opens goes into a tab behind.
+    private static var commandClickAt: Date?
+    private static var clickWatch: Any?
+
+    private static func watchClicks() {
+        guard clickWatch == nil else { return }
+        clickWatch = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .keyDown]) { e in
+            let command = e.type == .leftMouseDown && e.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.command)
+            MainActor.assumeIsolated { AppTabs.commandClickAt = command ? Date() : nil }
+            return e
+        }
+    }
+
+    /// Whether what opens now was ⌘-clicked — the ⌘-click used up by it. (A file or a tool may take a moment to be
+    /// asked for: ten seconds.)
+    private static func takeBehind() -> Bool {
+        guard let at = commandClickAt else { return false }
+        commandClickAt = nil
+        return Date().timeIntervalSince(at) < 10
+    }
+
+    /// The tab last opened behind, and the tab in front then: the next one opened behind goes after it.
+    private var lastBehind: (from: UUID?, id: UUID)?
+
+    /// (1.4.9) The tabs in the order they were last in front (the last, last): ⌘W on Simpl's own screens closes the one
+    /// last in front.
+    private var recent: [UUID] = []
+
+    /// An existing tab asked for again: brought to the front — or, ⌘-clicked, left where it is.
+    private func bring(_ id: UUID, behind: Bool) {
+        if !behind { select(id) }
+        lastOpened = Date()
     }
 
     /// (1.4.2) The window these tabs are in.
@@ -122,6 +213,11 @@ final class AppTabs: ObservableObject {
     private func setFront(_ id: UUID?) {
         selected = id
         if let id, let t = tabs.first(where: { $0.id == id }), let g = t.group?.id, head(of: g) != nil { groupFront[g] = id }
+        if let id {
+            recent.removeAll { $0 == id }
+            recent.append(id)
+            if recent.count > 50 { recent.removeFirst(recent.count - 50) }
+        }
     }
 
     // MARK: - (1.4.5) Groups nested under their tab
@@ -169,9 +265,9 @@ final class AppTabs: ObservableObject {
                 guard let l = c.launch else { continue }
                 t = Tab(kind: .page, launch: ToolLaunch(title: l.title, args: l.args), browser: ToolBrowser())
             case .file:
-                guard let f = c.file, FileManager.default.fileExists(atPath: f.file.path) else { continue }
+                guard let f = c.file, let url = f.file, FileManager.default.fileExists(atPath: url.path) else { continue }
                 t = Tab(kind: .file)
-                t.file = TabFile(file: f.file, name: f.name)
+                t.file = TabFile(file: url, name: f.name, source: f.source)
             case .look:
                 guard let l = c.look else { continue }
                 t = Tab(kind: .look)
@@ -247,59 +343,86 @@ final class AppTabs: ObservableObject {
     private var lastOpened = Date.distantPast
 
     /// A page in a tab: the tab showing the same launch brought to the front, else a new one after the tab in front.
+    /// (1.4.9) ⌘-clicked, any of these opens a new tab behind the one in front instead (Safari's way), and leaves one
+    /// already open where it is.
     func open(_ launch: ToolLaunch) {
+        let behind = Self.takeBehind()
         if let t = tabs.first(where: { $0.kind == .page && $0.launch?.title == launch.title && $0.launch?.args == launch.args }) {
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
-        insert(Tab(kind: .page, launch: launch, browser: ToolBrowser()))
+        insert(Tab(kind: .page, launch: launch, browser: ToolBrowser()), behind: behind)
     }
 
     /// (1.4.2) A file in a tab: the tab already showing it brought to the front, else a new one after the tab in front.
-    func open(file: URL, name: String) {
-        if let t = tabs.first(where: { $0.kind == .file && $0.file?.file == file }) {
-            select(t.id)
-            lastOpened = Date()
+    func open(file: URL, name: String, source: URL? = nil) {
+        let behind = Self.takeBehind()
+        if let t = tabs.first(where: { $0.kind == .file && ($0.file?.file == file || (source != nil && $0.file?.source == source)) }) {
+            bring(t.id, behind: behind)
             return
         }
         var t = Tab(kind: .file)
-        t.file = TabFile(file: file, name: name)
-        insert(t)
+        t.file = TabFile(file: file, name: name, source: source)
+        insert(t, behind: behind)
+    }
+
+    /// (1.4.9) A file's tab, opened the moment the file is clicked, for the file to come into (FilePreview.fetch) — nil
+    /// when a tab of that file is open already (brought forward; one that could not get it tries again).
+    func openComing(_ name: String, source: URL?) -> TabFile? {
+        let behind = Self.takeBehind()
+        if let source, let t = tabs.first(where: { $0.kind == .file && $0.file?.source == source }) {
+            if let f = t.file, f.failure != nil { f.retry?() }
+            bring(t.id, behind: behind)
+            return nil
+        }
+        let f = TabFile(coming: name, source: source)
+        var t = Tab(kind: .file)
+        t.file = f
+        insert(t, behind: behind)
+        return f
+    }
+
+    /// (1.4.9) The tab a file was coming into closed by what fetched it (the school's own page for it instead).
+    static func closeTab(of file: TabFile) {
+        for tabs in all.allObjects {
+            if let t = tabs.tabs.first(where: { $0.file === file }) { tabs.close(t.id, force: true) }
+        }
     }
 
     /// (1.4.6) A Macmillan Learning or ALEKS assignment in a tab of its own — never in place of another's — nested under
     /// the assignment it was opened from: the tab already showing that assignment brought to the front instead.
     func open(look l: LookLaunch) {
+        let behind = Self.takeBehind()
         if let t = tabs.first(where: { t in t.look.map { $0.id == l.id || ($0.look == l.look && $0.course == l.course && $0.assignment == l.assignment && $0.moduleItem == l.moduleItem) } ?? false }) {
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
         var t = Tab(kind: .look)
         t.look = l
-        insert(t)
+        insert(t, behind: behind)
     }
 
     /// (1.4.6) A Knewton Alta assignment in a tab of its own, as a Macmillan one.
     func open(alta a: AltaLaunch) {
+        let behind = Self.takeBehind()
         if let t = tabs.first(where: { t in t.alta.map { $0.id == a.id || ($0.course == a.course && $0.assignment == a.assignment) } ?? false }) {
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
         var t = Tab(kind: .alta)
         t.alta = a
-        insert(t)
+        insert(t, behind: behind)
     }
 
     /// (1.4.3) A screen in a tab of its own: the tab already showing it brought to the front, else a new one after the
-    /// tab in front — or in place of the tab whose Previous or Next asked for it (`replacing`).
+    /// tab in front — or in place of the tab whose Previous or Next asked for it (`replacing`; (1.4.9) ⌘-clicked, a new
+    /// tab behind instead).
     func open(route: Route, title: String = "") {
+        let behind = Self.takeBehind()
+        if behind { replacing = nil }
         if let t = tabs.first(where: { $0.kind == .screen(route) }) {
             replacing = nil
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
         var t = Self.screenTab(route, title: title)
@@ -317,7 +440,7 @@ final class AppTabs: ObservableObject {
             lastOpened = Date()
             return
         }
-        insert(t)
+        insert(t, behind: behind)
     }
 
     /// (1.4.3) The tab whose Previous or Next is opening another screen: the next screen opened takes its place.
@@ -362,6 +485,7 @@ final class AppTabs: ObservableObject {
     /// (1.4.2) What a popup would have shown, in a tab — or, one already showing under `key`, shown what is asked of it
     /// now and brought to the front. `onClose` is told when it closes, however it is closed.
     func present(_ key: String, title: String, view: AnyView, group: Group? = nil, onClose: (() -> Void)?) {
+        let behind = Self.takeBehind()
         if let i = tabs.firstIndex(where: { $0.kind == .view(key) }) {
             var t = tabs[i]
             t.title = title
@@ -377,8 +501,7 @@ final class AppTabs: ObservableObject {
             } else {
                 tabs[i] = t
             }
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
         var t = Tab(kind: .view(key))
@@ -392,7 +515,7 @@ final class AppTabs: ObservableObject {
             h.from = selected
             withAnimation(Self.motion) { tabs.insert(h, at: place(for: h)) }
         }
-        insert(t)
+        insert(t, behind: behind)
     }
 
     /// (1.4.3) Every tab of a group closed (its label's ×), each asked as its × would.
@@ -428,6 +551,8 @@ final class AppTabs: ObservableObject {
 
     /// The tab of a kind there is one of at a time, brought to the front (made if there is none).
     func show(_ kind: Kind) {
+        // (1.4.9: Simpl's own tool ⌘-clicked opens behind; the quiz being taken always comes to the front)
+        let behind = Self.takeBehind() && kind == .tool
         if let i = tabs.firstIndex(where: { $0.kind == kind }) {
             var t = tabs[i]
             // (1.4.6) asked again from another assignment's tab (another quiz in the one quiz tab): moved under that one
@@ -439,11 +564,10 @@ final class AppTabs: ObservableObject {
                     tabs.insert(t, at: place(for: t))
                 }
             }
-            select(t.id)
-            lastOpened = Date()
+            bring(t.id, behind: behind)
             return
         }
-        insert(Tab(kind: kind))
+        insert(Tab(kind: kind), behind: behind)
     }
 
     /// The tab of that kind taken away — what it showed is gone already (the quiz closed from within it).
@@ -473,7 +597,8 @@ final class AppTabs: ObservableObject {
         case .alta: if !has(.alta) { engine?.alta = nil } // (1.4.6: each its own tab; the last closed lets it go)
         case .look: if !has(.look) { engine?.lookTool = nil }
         case .tool: ToolsCenter.shared.tabClosed(from: engine)
-        case .file, .screen: break
+        case .file: t.file?.closed() // (1.4.9: one still coming stops)
+        case .screen: break
         case .view: closer?()
         }
         // (1.4.3) an assignment's tab closed: its Feedback and Rubric with it
@@ -483,9 +608,15 @@ final class AppTabs: ObservableObject {
         if isHead(t) { remember(t) } // (opened again first, its pieces then nest under it)
     }
 
-    /// ⌘W: the tab in front closed.
+    /// ⌘W: the tab in front closed — (1.4.9) Simpl's own screens in front, the tab last in front (each ⌘W another, as
+    /// Safari's), never the window while it has tabs.
     func closeCurrent() {
-        if let selected { close(selected) }
+        if let selected {
+            close(selected)
+            return
+        }
+        let last = recent.last(where: { id in tabs.contains { $0.id == id } }) ?? topLevel.last?.id
+        if let last { close(last) }
     }
 
     /// Every tab but this one closed (each asked, as its × would) — (1.4.5) those of its group kept with it.
@@ -530,17 +661,24 @@ final class AppTabs: ObservableObject {
 
     /// (Safari's way: a new tab next to the one it came from, in front.) (1.4.5) What opens from an assignment's tab or
     /// one of its pieces — a tool, a page, a quiz, a file — nests under it too; closed, the tab it came from comes back.
-    private func insert(_ tab: Tab) {
+    /// (1.4.9) `behind` (⌘-clicked): the tab opens behind the one in front, which stays — one after another, each after
+    /// the last opened behind from the same tab, as Safari's.
+    private func insert(_ tab: Tab, behind: Bool = false) {
         var t = tab
         t.from = selected
         if t.group == nil, t.kind.nests, let g = current?.group, head(of: g.id) != nil { t.group = g }
-        let at = place(for: t)
+        var at = place(for: t)
+        if behind, t.group == nil, let b = lastBehind, b.from == selected,
+           let i = tabs.firstIndex(where: { $0.id == b.id }), i + 1 > at, tabs[i].group == nil {
+            at = i + 1
+        }
         withAnimation(Self.motion) {
             tabs.insert(t, at: at)
-            setFront(t.id)
+            if !behind { setFront(t.id) }
         }
-        lastOpened = Date()
-        if OpenClock.verbose { NSLog("[Simpl] tabs: %@ opened, %d open", Self.name(t.kind), tabs.count) }
+        lastBehind = behind ? (from: selected, id: t.id) : nil
+        if !behind { lastOpened = Date() }
+        if OpenClock.verbose { NSLog("[Simpl] tabs: %@ opened%@, %d open", Self.name(t.kind), behind ? " behind" : "", tabs.count) }
     }
 
     /// Where a new tab goes: (1.4.3) one of a group after the group's last; any other after the tab in front — past the
@@ -573,6 +711,7 @@ final class AppTabs: ObservableObject {
             }
         }
         if let g = gone.group?.id, groupFront[g] == id { groupFront[g] = nil }
+        recent.removeAll { $0 == id }
         held.remove(id)
         asks[id] = nil
         views[id] = nil
@@ -613,6 +752,11 @@ struct AppTabBar: View {
     @State private var overNested = false
     @State private var hideSoon: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// (1.4.9) A tab closed by its ×: every tab keeps its width a moment (Safari's way) — the next tab's × comes under
+    /// the pointer where the last one was, to close one after another without moving it — until the pointer leaves the
+    /// bar or a moment goes by with none closed.
+    @State private var held: CGFloat?
+    @State private var release: Task<Void, Never>?
 
     var body: some View {
         let ids = Self.items(tabs)
@@ -620,7 +764,7 @@ struct AppTabBar: View {
         let nested = tabs.nestedFront
         let nestedKey = nested.map { "\($0.head.id)|\($0.pieces.count)|\(tabs.selected?.uuidString ?? "")" }
         Group {
-            EqualRow(spacing: 2) {
+            EqualRow(spacing: 2, held: held) {
                 ForEach(Array(ids.enumerated()), id: \.element) { i, id in
                     chip(id)
                         .layoutValue(key: TabFixedWidth.self, value: id.hasPrefix(Self.groupPrefix))
@@ -644,6 +788,7 @@ struct AppTabBar: View {
             }
             .padding(3)
             .glassCard(radius: 12)
+            .onHover { on in if !on { letGo(after: 0) } } // (1.4.9: the pointer off the bar, the tabs fill it again)
             .padding(.horizontal, 12)
             .padding(.top, 6)
             .padding(.bottom, 4)
@@ -677,6 +822,24 @@ struct AppTabBar: View {
         .onAppear { if nestedKey != nil { flash() } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tabs")
+    }
+
+    /// (1.4.9) A tab closed from the bar (its ×, a group label's): the tabs held at their width first.
+    private func closeHeld(_ close: () -> Void) {
+        if held == nil, let w = frames.first(where: { !$0.key.hasPrefix(Self.groupPrefix) })?.value.width, w > 0 { held = w }
+        close()
+        letGo(after: 1.4)
+    }
+
+    /// The tabs let go of their held width: at once (the pointer off the bar), or after `seconds` with none closed.
+    private func letGo(after seconds: Double) {
+        release?.cancel()
+        guard held != nil else { return }
+        release = Task { @MainActor in
+            if seconds > 0 { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) }
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { held = nil }
+        }
     }
 
     /// (1.4.6) The pointer onto the assignment's tab or the bar under it: up, and kept up; off both, faded out soon after
@@ -742,7 +905,7 @@ struct AppTabBar: View {
         if id.hasPrefix(Self.groupPrefix) {
             let gid = String(id.dropFirst(Self.groupPrefix.count))
             if let g = tabs.tabs.first(where: { $0.group?.id == gid })?.group {
-                GroupLabel(title: g.title, show: { tabs.showGroup(g) }, close: { tabs.closeGroup(gid) })
+                GroupLabel(title: g.title, show: { tabs.showGroup(g) }, close: { closeHeld { tabs.closeGroup(gid) } })
                     .contextMenu {
                         Button("Show Assignment") { tabs.showGroup(g) }
                         Button("Close Tabs") { tabs.closeGroup(gid) }
@@ -754,14 +917,17 @@ struct AppTabBar: View {
                     select: { tabs.showApp() }, close: {})
         } else if let t = tabs.tabs.first(where: { $0.id.uuidString == id }) {
             let inFront = tabs.selectedTop == t.id
+            let close: () -> Void = { closeHeld { tabs.close(t.id) } }
             Group {
                 if let b = t.browser {
-                    PageChip(tab: t, browser: b, selected: inFront, hovered: $hovered, tabs: tabs)
+                    PageChip(tab: t, browser: b, selected: inFront, hovered: $hovered, tabs: tabs, close: close)
+                } else if let f = t.file {
+                    FileChip(tab: t, file: f, selected: inFront, hovered: $hovered, tabs: tabs, close: close)
                 } else {
                     // (1.4.5) an assignment's: how many pieces hang under it, and a press shows the one last in front
                     let count = t.group.map { tabs.pieces(of: $0.id).count } ?? 0
                     TabChip(title: title(of: t), icon: icon(of: t), selected: inFront, closable: true,
-                            hovered: $hovered, key: id, select: { tabs.select(tabs.front(of: t)) }, close: { tabs.close(t.id) },
+                            hovered: $hovered, key: id, select: { tabs.select(tabs.front(of: t)) }, close: close,
                             member: t.group != nil && !t.kind.isScreen, nested: tabs.isHead(t) ? count : 0)
                 }
             }
@@ -782,7 +948,7 @@ struct AppTabBar: View {
             }
             Divider()
         }
-        if let f = t.file {
+        if let f = t.file, f.file != nil {
             Button(FileKind.openTitle(for: f.name)) { FileTabActions.openInApp(f) }
             if let saved = f.saved {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([saved]) }
@@ -881,19 +1047,40 @@ struct AppTabBar: View {
     }
 }
 
-/// A page's tab: its title and its site's icon as the page has them, a spinner while it loads.
+/// A page's tab: its title and its site's icon as the page has them, a spinner while it loads — (1.4.9) and how far it
+/// has loaded along its foot.
 private struct PageChip: View {
     let tab: AppTabs.Tab
     @ObservedObject var browser: ToolBrowser
     let selected: Bool
     @Binding var hovered: String?
     let tabs: AppTabs
+    let close: () -> Void
 
     var body: some View {
         let title = !browser.title.isEmpty ? browser.title : !browser.name.isEmpty ? browser.name : (tab.launch?.title ?? "Page")
         TabChip(title: title, icon: browser.loading && browser.title.isEmpty ? .loading : .site(browser.current), selected: selected,
                 closable: true, hovered: $hovered, key: tab.id.uuidString,
-                select: { tabs.select(tab.id) }, close: { tabs.close(tab.id) })
+                select: { tabs.select(tab.id) }, close: close,
+                loading: browser.loading, progress: browser.progress > 0 ? browser.progress : nil)
+    }
+}
+
+/// (1.4.9) A file's tab: open from the click, how far the file has come along its foot until it is in; a warning in
+/// place of its icon when it could not be fetched.
+private struct FileChip: View {
+    let tab: AppTabs.Tab
+    @ObservedObject var file: AppTabs.TabFile
+    let selected: Bool
+    @Binding var hovered: String?
+    let tabs: AppTabs
+    let close: () -> Void
+
+    var body: some View {
+        TabChip(title: file.name, icon: file.failure != nil ? .symbol("exclamationmark.triangle.fill", .orange) : .file(file.name),
+                selected: selected, closable: true, hovered: $hovered, key: tab.id.uuidString,
+                select: { tabs.select(tab.id) }, close: close,
+                member: tab.group != nil, loading: file.coming, progress: file.progress)
     }
 }
 
@@ -921,6 +1108,10 @@ struct TabChip: View {
     var member = false
     /// (1.4.5) How many pieces hang under it (an assignment's tab): shown beside its title.
     var nested = 0
+    /// (1.4.9) What it shows still coming (a file on its way, a page loading): a line along its foot, filling as it
+    /// comes (`progress`, 0…1), or running while how far is not known.
+    var loading = false
+    var progress: Double? = nil
     @State private var over = false
     @State private var overClose = false
     @Environment(\.colorScheme) private var scheme
@@ -975,8 +1166,21 @@ struct TabChip: View {
                 shape.fill(Color.accentColor.opacity(0.08))
             }
         }
+        .overlay(alignment: .bottom) {
+            if loading {
+                TabProgress(fraction: progress)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 2)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: loading)
         .contentShape(shape)
-        .onTapGesture { select() }
+        // (1.4.9) a press where its × is closes it, drawn yet or not: a tab that has just come under the pointer (the one
+        // there closed) closes as the last did, without the pointer moving
+        .onTapGesture(coordinateSpace: .local) { at in
+            if closable && at.x < 26 { close() } else { select() }
+        }
         .onHover { on in
             withAnimation(.easeOut(duration: 0.12)) { over = on }
             if on { hovered = key } else if hovered == key { hovered = nil }
@@ -984,6 +1188,7 @@ struct TabChip: View {
         .help(title)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
+        .accessibilityValue(loading ? (progress.map { "Loading, \(Int($0 * 100)) percent" } ?? "Loading") : "")
         .accessibilityAddTraits(selected ? AccessibilityTraits([.isButton, .isSelected]) : AccessibilityTraits.isButton)
         .accessibilityAction { select() }
         .accessibilityAction(named: "Close Tab") { if closable { close() } }
@@ -1028,6 +1233,39 @@ struct TabIconView: View {
         case .file(let name):
             FileIcon(name: name, size: 16)
         }
+    }
+}
+
+/// (1.4.9) How far a tab's file or page has come: a thin line along the tab's foot, filling as it comes — or, while how
+/// far is not known, a short stretch of it running across (still, with Reduce Motion on).
+private struct TabProgress: View {
+    let fraction: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.1))
+                if let f = fraction {
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: max(g.size.width * CGFloat(min(max(f, 0), 1)), 4))
+                        .animation(.easeOut(duration: 0.25), value: f)
+                } else if reduceMotion {
+                    Capsule().fill(Color.accentColor.opacity(0.45))
+                } else {
+                    TimelineView(.animation) { tl in
+                        let w = g.size.width * 0.3
+                        let phase = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) / 1.2
+                        Capsule().fill(Color.accentColor)
+                            .frame(width: w)
+                            .offset(x: -w + (g.size.width + w) * CGFloat(phase))
+                    }
+                    .clipShape(Capsule())
+                }
+            }
+        }
+        .frame(height: 2.5)
+        .accessibilityHidden(true)
     }
 }
 
@@ -1114,6 +1352,9 @@ private struct NestedBar<M: View>: View {
                     if let b = p.browser {
                         NestedPageChip(browser: b, fallback: p.launch?.title ?? "Page", selected: tabs.selected == p.id,
                                        select: { tabs.select(p.id) }, close: { tabs.close(p.id) })
+                    } else if let f = p.file {
+                        NestedFileChip(file: f, selected: tabs.selected == p.id,
+                                       select: { tabs.select(p.id) }, close: { tabs.close(p.id) })
                     } else {
                         NestedChip(title: AppTabBar.kindTitle(p, engine: engine), icon: icon(p), selected: tabs.selected == p.id,
                                    closable: true, select: { tabs.select(p.id) }, close: { tabs.close(p.id) })
@@ -1162,6 +1403,19 @@ private struct NestedPageChip: View {
     var body: some View {
         let title = !browser.title.isEmpty ? browser.title : !browser.name.isEmpty ? browser.name : fallback
         NestedChip(title: title, icon: browser.loading && browser.title.isEmpty ? .loading : .site(browser.current),
+                   selected: selected, closable: true, select: select, close: close)
+    }
+}
+
+/// (1.4.9) A file's piece: a spinner while it comes.
+private struct NestedFileChip: View {
+    @ObservedObject var file: AppTabs.TabFile
+    let selected: Bool
+    let select: () -> Void
+    let close: () -> Void
+
+    var body: some View {
+        NestedChip(title: file.name, icon: file.coming ? .loading : file.failure != nil ? .symbol("exclamationmark.triangle.fill", .orange) : .file(file.name),
                    selected: selected, closable: true, select: select, close: close)
     }
 }
@@ -1232,9 +1486,11 @@ private struct NestedChip: View {
 }
 
 /// Its pieces side by side, each the same width — the room shared out evenly, as Safari's tabs are; (1.4.3) a group's
-/// label as wide as its name asks (160 points at most), first.
+/// label as wide as its name asks (160 points at most), first. (1.4.9) `held`: none wider than that (tabs being closed
+/// keep their width, the room left over empty for the moment).
 private struct EqualRow: Layout {
     var spacing: CGFloat = 2
+    var held: CGFloat? = nil
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
@@ -1247,7 +1503,7 @@ private struct EqualRow: Layout {
         let taken = fixed.compactMap { $0 }.reduce(0, +)
         let shared = CGFloat(fixed.filter { $0 == nil }.count)
         let room = bounds.width - spacing * CGFloat(subviews.count - 1) - taken
-        let width = shared > 0 ? max(room / shared, 0) : 0
+        let width = min(shared > 0 ? max(room / shared, 0) : 0, held ?? .greatestFiniteMagnitude)
         var x = bounds.minX
         for (i, v) in subviews.enumerated() {
             let w = fixed[i] ?? width
@@ -1412,43 +1668,96 @@ private struct FileTabPage: View {
                     .truncationMode(.middle)
                     .help(file.name)
                 Spacer(minLength: 12)
-                ShareLink(item: file.file) {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .help("Share")
-                .accessibilityLabel("Share \(file.name)")
-                Button(FileKind.openTitle(for: file.name)) { FileTabActions.openInApp(file) }
-                    .help("A copy in Downloads, opened in its app")
-                if let saved = file.saved {
-                    Button {
-                        NSWorkspace.shared.activateFileViewerSelecting([saved])
-                    } label: {
-                        Label {
-                            Text("Show in Finder")
-                        } icon: {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        }
-                        .font(.system(size: 13, weight: .semibold))
+                if let url = file.file {
+                    ShareLink(item: url) {
+                        Image(systemName: "square.and.arrow.up")
                     }
-                    .glassButton()
-                    .help("Downloaded: show it in Finder")
-                } else {
-                    Button { FileTabActions.download(file) } label: {
-                        Label("Download", systemImage: "arrow.down.circle")
+                    .help("Share")
+                    .accessibilityLabel("Share \(file.name)")
+                    Button(FileKind.openTitle(for: file.name)) { FileTabActions.openInApp(file) }
+                        .help("A copy in Downloads, opened in its app")
+                    if let saved = file.saved {
+                        Button {
+                            NSWorkspace.shared.activateFileViewerSelecting([saved])
+                        } label: {
+                            Label {
+                                Text("Show in Finder")
+                            } icon: {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            }
                             .font(.system(size: 13, weight: .semibold))
+                        }
+                        .glassButton()
+                        .help("Downloaded: show it in Finder")
+                    } else {
+                        Button { FileTabActions.download(file) } label: {
+                            Label("Download", systemImage: "arrow.down.circle")
+                                .font(.system(size: 13, weight: .semibold))
+                        }
+                        .glassButton(prominent: true, tint: .blue)
+                        .modifier(FrontShortcut(on: front))
+                        .help("Save it to your Downloads folder (⌘S)")
                     }
-                    .glassButton(prominent: true, tint: .blue)
-                    .modifier(FrontShortcut(on: front))
-                    .help("Save it to your Downloads folder (⌘S)")
                 }
             }
             .labelStyle(.titleAndIcon)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+            .frame(minHeight: 46)
             Divider()
-            QuickLookView(file: file.file)
+            if let url = file.file {
+                QuickLookView(file: url)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+            } else if let why = file.failure {
+                // (1.4.9) it could not be fetched: why, and Try Again — in its tab, not a toast
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 34))
+                        .foregroundStyle(.orange)
+                    Text("\(file.name) couldn’t be opened")
+                        .font(.system(size: 15, weight: .semibold))
+                        .multilineTextAlignment(.center)
+                    Text(why)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 360)
+                    if file.retry != nil {
+                        Button("Try Again") { file.retry?() }
+                            .glassButton(prominent: true, tint: .blue)
+                            .padding(.top, 4)
+                    }
+                }
+                .padding(40)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                // (1.4.9) on its way: its tab open from the click, the file coming into it
+                VStack(spacing: 14) {
+                    FileIcon(name: file.name, size: 64)
+                    Text(file.name)
+                        .font(.system(size: 15, weight: .semibold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 420)
+                    Group {
+                        if let p = file.progress {
+                            ProgressView(value: p)
+                        } else {
+                            ProgressView().progressViewStyle(.linear)
+                        }
+                    }
+                    .frame(width: 220)
+                    Text("Opening…")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityElement(children: .combine)
+            }
         }
+        .animation(.easeOut(duration: 0.2), value: file.file)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -1468,7 +1777,7 @@ private struct FileTabPage: View {
 enum FileTabActions {
     /// Download: a copy in Downloads, under a name not yet taken.
     static func download(_ f: AppTabs.TabFile) {
-        guard let copy = FilePreview.shared.download(f.file, name: f.name) else { return }
+        guard let file = f.file, let copy = FilePreview.shared.download(file, name: f.name) else { return }
         withAnimation(Motion.snappy) { f.saved = copy }
         if OpenClock.verbose { NSLog("[files] Tab: %@ downloaded", copy.lastPathComponent) }
     }
@@ -1477,7 +1786,7 @@ enum FileTabActions {
     static func openInApp(_ f: AppTabs.TabFile) {
         if let saved = f.saved {
             NSWorkspace.shared.open(saved)
-        } else if let copy = FilePreview.shared.copyForApp(f.file, name: f.name) {
+        } else if let file = f.file, let copy = FilePreview.shared.copyForApp(file, name: f.name) {
             f.saved = copy
             NSWorkspace.shared.open(copy)
         }
@@ -1724,32 +2033,56 @@ struct PageTabMenu: View {
 
 // MARK: - Commands
 
-/// File ▸ Close Tab (⌘W) while a tab of the window in front is, and Close Window (⇧⌘W); Close (⌘W) otherwise — a popup
-/// or another window of Simpl's closed as ever.
+/// File ▸ Close Tab (⌘W) while the window in front has tabs, and Close Window (⇧⌘W); Close (⌘W) otherwise — a popup
+/// or another window of Simpl's closed as ever. (1.4.9) ⌘W never puts the main window away: with Simpl's own screens in
+/// front it closes the tab last in front, and with no tabs it does nothing there (⇧⌘W closes the window).
 struct TabCloseCommands: View {
     @FocusedObject private var tabs: AppTabs?
 
     var body: some View {
-        if let tabs, tabs.selected != nil {
-            Button("Close Tab") {
-                // (a popup over the window, in front, closed first — as ⌘W always closed it)
-                if let key = NSApp.keyWindow, key is NSPanel { key.performClose(nil) } else { tabs.closeCurrent() }
-            }
-            .keyboardShortcut("w")
+        if let tabs, !tabs.tabs.isEmpty {
+            Button("Close Tab") { Self.closeTab(tabs) }
+                .keyboardShortcut("w")
             // (as Safari's: every tab but the one in front)
             Button("Close Other Tabs") { if let id = tabs.selected { tabs.closeOthers(than: id) } }
                 .keyboardShortcut("w", modifiers: [.command, .option])
-                .disabled(tabs.tabs.count < 2)
+                .disabled(tabs.tabs.count < 2 || tabs.selected == nil)
+            Button("Close Window") { NSApp.keyWindow?.performClose(nil) }
+                .keyboardShortcut("w", modifiers: [.command, .shift])
+        } else if let tabs, tabs.inMainWindow {
+            Button("Close Tab") { Self.closeTab(tabs) }
+                .keyboardShortcut("w")
             Button("Close Window") { NSApp.keyWindow?.performClose(nil) }
                 .keyboardShortcut("w", modifiers: [.command, .shift])
         } else {
-            Button("Close") { NSApp.keyWindow?.performClose(nil) }
-                .keyboardShortcut("w")
+            Button("Close") {
+                // (the menu a step behind, the main window in front after all: its tabs, never the window)
+                if let tabs = AppTabs.of(NSApp.keyWindow) { Self.closeTab(tabs) } else { NSApp.keyWindow?.performClose(nil) }
+            }
+            .keyboardShortcut("w")
         }
         // (1.4.8, as Safari's)
         Button("Reopen Last Closed Tab") { tabs?.reopenClosed() }
             .keyboardShortcut("t", modifiers: [.command, .shift])
             .disabled(tabs?.closed.isEmpty ?? true)
+    }
+
+    /// ⌘W: a popup over the window, in front, closed first (as ⌘W always closed it); then the tabs of the window in front
+    /// as it is now (the menu's may lag a step behind) — the tab in front, or the one last in front; none, in the main
+    /// window, nothing; in another window of Simpl's, that window.
+    @MainActor
+    private static func closeTab(_ focused: AppTabs) {
+        let key = NSApp.keyWindow
+        if let key, key is NSPanel {
+            key.performClose(nil)
+            return
+        }
+        let tabs = AppTabs.of(key) ?? focused
+        if !tabs.tabs.isEmpty {
+            tabs.closeCurrent()
+        } else if !tabs.inMainWindow {
+            key?.performClose(nil)
+        }
     }
 }
 

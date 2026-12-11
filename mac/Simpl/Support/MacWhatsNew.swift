@@ -14,6 +14,12 @@ import Foundation
 /// both unless developer mode is on; a version with nothing else is left out whole.
 enum MacWhatsNew {
     static let releases: [Release] = [
+        Release(version: "1.4.9", date: "2026-12-11", notes: [
+            ReleaseNote(kind: "new", title: "⌘-Click for a Background Tab", body: "⌘-click anything to open it in a tab behind the one you’re on."),
+            ReleaseNote(kind: "improved", title: "Files Open Right Away", body: "A file’s tab opens at the click, its progress in the tab bar."),
+            ReleaseNote(kind: "improved", title: "Tabs Hold Still as You Close", body: "Tabs keep their width a moment, so you can close several in a row."),
+            ReleaseNote(kind: "fixed", title: "⌘W Closes a Tab", body: "⌘W closes tabs and no longer hides Simpl."),
+        ]),
         Release(version: "1.4.8", date: "2026-12-11", notes: [
             ReleaseNote(kind: "new", title: "Tab Shortcuts, as in Safari", body: "⌃Tab switches tabs, and ⇧⌘T reopens the last one closed."),
         ]),

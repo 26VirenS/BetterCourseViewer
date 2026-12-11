@@ -651,6 +651,19 @@ struct ToolWebView: NSViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             let scheme = navigationAction.request.url?.scheme?.lowercased() ?? ""
+            // (1.4.9) a link ⌘-clicked in a page of a window with tabs: a new tab behind, as Safari's, this page left as it is
+            if navigationAction.navigationType == .linkActivated, navigationAction.modifierFlags.contains(.command),
+               ["http", "https"].contains(scheme), let link = navigationAction.request.url {
+                let opened = MainActor.assumeIsolated { () -> Bool in
+                    guard let tabs = AppTabs.of(webView.window) else { return false }
+                    tabs.open(ToolLaunch(title: link.host ?? "Link", args: ["page": link.absoluteString]))
+                    return true
+                }
+                if opened {
+                    decisionHandler(.cancel)
+                    return
+                }
+            }
             if navigationAction.shouldPerformDownload {
                 decisionHandler(.download)
             } else if ["http", "https", "about", "blob", "data"].contains(scheme) || scheme.isEmpty {
