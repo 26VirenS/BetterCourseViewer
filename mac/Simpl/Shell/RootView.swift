@@ -90,7 +90,7 @@ struct EngineSheets: ViewModifier {
             // (1.3.207) an update kept waiting a day: put to the student, in the window in front
             .onChange(of: updater.forcePrompt) { _, p in ForcedUpdatePrompt.show(p, over: engine) }
             .onAppear { ForcedUpdatePrompt.show(updater.forcePrompt, over: engine) }
-            .floatingPopup("whatsnew", title: "What’s New", item: $engine.whatsNew, engine: engine) { item in
+            .floatingPopup("whatsnew", title: "What’s New", item: $engine.whatsNew, engine: engine, tab: true) { item in
                 WhatsNewSheet(data: item.data) { MacWhatsNew.markSeen() }
             }
             .floatingPopup("mergedintro", title: "To Do & Calendar", item: $engine.mergedIntro, engine: engine) { _ in

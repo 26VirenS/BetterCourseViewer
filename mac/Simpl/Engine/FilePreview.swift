@@ -230,10 +230,20 @@ final class FilePreview: NSObject, ObservableObject, WKDownloadDelegate {
         }
     }
 
-    /// (1.3.191) The preview window, on the file (another already open in it gives way to this one).
+    /// (1.3.191) The preview window, on the file (another already open in it gives way to this one). (1.4.2) A tab of
+    /// the window it was opened from instead (Shell/AppTabs.swift) — a popup's, its window's; a window of Simpl's with no
+    /// tabs, the main window's — and the preview window only when there is none.
     private func show(_ file: URL, name: String) {
         MainActor.assumeIsolated { // (only ever called on the main thread: onMain)
-            FilePreviewWindow.shared.show(file, name: name, from: self.host)
+            let host = self.host
+            if let tabs = AppTabs.of(host) ?? AppTabs.of(host?.parent) ?? AppModel.shared.engine?.tabs {
+                tabs.open(file: file, name: name)
+                if let w = tabs.window, !w.isKeyWindow, !(host?.parent === w) { w.makeKeyAndOrderFront(nil) }
+                FilePreview.looked += 1
+                if OpenClock.verbose { NSLog("[files] Preview: 1 item, %@ (in a tab, not downloaded)", file.lastPathComponent) }
+                return
+            }
+            FilePreviewWindow.shared.show(file, name: name, from: host)
         }
     }
 

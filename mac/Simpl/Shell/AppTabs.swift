@@ -10,6 +10,9 @@ import WebKit
 // A tab's × shows as the pointer is over it, at its left, as Safari's; ⌘W closes the tab in front (⇧⌘W the window),
 // ⇧⌘] and ⇧⌘[ go from tab to tab, and a press on a row of the sidebar shows Simpl's screens again. A tab keeps its page
 // as it was while another is in front. Back, Forward and Reload in the toolbar are the page's in a page's tab.
+// (1.4.2) A file from the school opens in a tab too (its preview window's Share, Open in its app and Download over it),
+// and so do the popups that showed something to read: the feedback on a piece of work, a rubric, What's New, History and
+// Help. Short forms (a nickname, a What-If score, Hand In, a new message) stay popups.
 
 /// A window's tabs (each window of Simpl has its own: `Engine.tabs`).
 @MainActor
@@ -20,6 +23,23 @@ final class AppTabs: ObservableObject {
         /// The quiz being taken (`Engine.quiz`), Knewton Alta's assignment (`Engine.alta`), Macmillan's or ALEKS's
         /// (`Engine.lookTool`), Simpl's own tool (ToolsCenter): one of each at a time, as their popups were.
         case quiz, alta, look, tool
+        /// (1.4.2) A file from the school, previewed (as many as are opened).
+        case file
+        /// (1.4.2) What a popup over the window showed, by the popup's key (`FloatingPopups.present`): the feedback, a
+        /// rubric, What's New, History or Help.
+        case view(String)
+    }
+
+    /// (1.4.2) A file's tab: the file (in Simpl's own folder), its name, and its copy in Downloads once it has one.
+    final class TabFile: ObservableObject {
+        let file: URL
+        let name: String
+        @Published var saved: URL?
+
+        init(file: URL, name: String) {
+            self.file = file
+            self.name = name
+        }
     }
 
     struct Tab: Identifiable {
@@ -28,6 +48,10 @@ final class AppTabs: ObservableObject {
         /// A page's launch and its web view's state.
         var launch: ToolLaunch?
         var browser: ToolBrowser?
+        /// (1.4.2) A popup's title, in its tab.
+        var title: String?
+        /// (1.4.2) A file's tab: the file.
+        var file: TabFile?
     }
 
     @Published private(set) var tabs: [Tab] = []
@@ -37,10 +61,25 @@ final class AppTabs: ObservableObject {
     private var held: Set<UUID> = []
     /// What a tab's × asks first (a quiz's attempt: Leave the quiz?) — false keeps it open.
     private var asks: [UUID: () -> Bool] = [:]
+    /// (1.4.2) What a popup's tab shows, and who put it up told when it closes.
+    @Published private(set) var views: [UUID: AnyView] = [:]
+    private var closers: [UUID: () -> Void] = [:]
     private weak var engine: Engine?
+    /// (1.4.2) Every window's tabs, to find a window's own by the window (a file opened from it).
+    private static let all = NSHashTable<AppTabs>.weakObjects()
 
     init(engine: Engine) {
         self.engine = engine
+        Self.all.add(self)
+    }
+
+    /// (1.4.2) The window these tabs are in.
+    var window: NSWindow? { engine?.hostView.window }
+
+    /// (1.4.2) The tabs of the window of Simpl's that is `window` (nil: none is).
+    static func of(_ window: NSWindow?) -> AppTabs? {
+        guard let window else { return nil }
+        return all.allObjects.first { $0.engine?.hostView.window === window }
     }
 
     var current: Tab? { selected.flatMap { id in tabs.first { $0.id == id } } }
@@ -76,6 +115,53 @@ final class AppTabs: ObservableObject {
         insert(Tab(kind: .page, launch: launch, browser: ToolBrowser()))
     }
 
+    /// (1.4.2) A file in a tab: the tab already showing it brought to the front, else a new one after the tab in front.
+    func open(file: URL, name: String) {
+        if let t = tabs.first(where: { $0.kind == .file && $0.file?.file == file }) {
+            select(t.id)
+            lastOpened = Date()
+            return
+        }
+        var t = Tab(kind: .file)
+        t.file = TabFile(file: file, name: name)
+        insert(t)
+    }
+
+    /// (1.4.2) What a popup would have shown, in a tab — or, one already showing under `key`, shown what is asked of it
+    /// now and brought to the front. `onClose` is told when it closes, however it is closed.
+    func present(_ key: String, title: String, view: AnyView, onClose: (() -> Void)?) {
+        if let i = tabs.firstIndex(where: { $0.kind == .view(key) }) {
+            tabs[i].title = title
+            views[tabs[i].id] = view
+            closers[tabs[i].id] = onClose
+            select(tabs[i].id)
+            lastOpened = Date()
+            return
+        }
+        var t = Tab(kind: .view(key))
+        t.title = title
+        views[t.id] = view
+        if let onClose { closers[t.id] = onClose }
+        insert(t)
+    }
+
+    /// (1.4.2) What the tab under `key` shows, given afresh (nothing, when it is not open).
+    func update(_ key: String, view: AnyView) {
+        if let t = tabs.first(where: { $0.kind == .view(key) }) { views[t.id] = view }
+    }
+
+    func isOpen(_ key: String) -> Bool { has(.view(key)) }
+
+    /// (1.4.2) The tab under `key` closed by what put it up (its popup let go): whoever put it up told.
+    func closeView(_ key: String) {
+        if let t = tabs.first(where: { $0.kind == .view(key) }) { close(t.id, force: true) }
+    }
+
+    /// (1.4.2) The tab under `key` brought to the front.
+    func raise(_ key: String) {
+        if let t = tabs.first(where: { $0.kind == .view(key) }) { select(t.id) }
+    }
+
     /// The tab of a kind there is one of at a time, brought to the front (made if there is none).
     func show(_ kind: Kind) {
         if let t = tabs.first(where: { $0.kind == kind }) {
@@ -104,6 +190,7 @@ final class AppTabs: ObservableObject {
                 if !ask() { return }
             }
         }
+        let closer = closers[id]
         drop(id)
         switch t.kind {
         case .page: t.browser?.webView?.stopLoading()
@@ -111,6 +198,8 @@ final class AppTabs: ObservableObject {
         case .alta: engine?.alta = nil
         case .look: engine?.lookTool = nil
         case .tool: ToolsCenter.shared.tabClosed(from: engine)
+        case .file: break
+        case .view: closer?()
         }
     }
 
@@ -175,6 +264,8 @@ final class AppTabs: ObservableObject {
         }
         held.remove(id)
         asks[id] = nil
+        views[id] = nil
+        closers[id] = nil
         if OpenClock.verbose { NSLog("[Simpl] tabs: one closed, %d open", tabs.count) }
     }
 
@@ -185,6 +276,8 @@ final class AppTabs: ObservableObject {
         case .alta: return "Alta"
         case .look: return "Macmillan/ALEKS"
         case .tool: return "a tool"
+        case .file: return "a file"
+        case .view(let key): return key
         }
     }
 }
@@ -259,6 +352,15 @@ struct AppTabBar: View {
             }
             Divider()
         }
+        if let f = t.file {
+            Button(FileKind.openTitle(for: f.name)) { FileTabActions.openInApp(f) }
+            if let saved = f.saved {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([saved]) }
+            } else {
+                Button("Download") { FileTabActions.download(f) }
+            }
+            Divider()
+        }
         Button("Close Tab") { tabs.close(t.id) }
         Button("Close Other Tabs") { tabs.closeOthers(than: t.id) }
             .disabled(tabs.tabs.count < 2)
@@ -275,6 +377,8 @@ struct AppTabBar: View {
         case .alta: return engine.alta?.title ?? "Knewton Alta"
         case .look: return engine.lookTool?.title ?? PageLook.named(engine.lookTool?.look ?? "").fullName
         case .tool: return tools.popup?.name ?? tools.community?.title ?? "Tool"
+        case .file: return t.file?.name ?? "File"
+        case .view: return t.title ?? "Simpl"
         }
     }
 
@@ -289,6 +393,20 @@ struct AppTabBar: View {
         case .tool:
             if let k = tools.popup { return .symbol(k.symbol, k.color) }
             return .symbol("sparkles", Theme.accent)
+        case .file: return .file(t.file?.name ?? "")
+        case .view(let key): return Self.symbol(forPopup: key)
+        }
+    }
+
+    /// (1.4.2) A popup's tab's icon, by its key.
+    static func symbol(forPopup key: String) -> TabChip.Icon {
+        let kind = String(key.split(separator: ":", maxSplits: 1).first ?? Substring(key))
+        switch kind {
+        case "feedback": return .symbol("text.bubble.fill", Theme.accent)
+        case "rubric": return .symbol("list.bullet.rectangle.fill", .purple)
+        case "whatsnew": return .symbol("sparkles", Theme.accent)
+        case "more": return .symbol("clock.arrow.circlepath", .secondary)
+        default: return .symbol("square.on.square", .secondary)
         }
     }
 
@@ -339,6 +457,8 @@ struct TabChip: View {
         case symbol(String, Color)
         case site(URL?)
         case loading
+        /// (1.4.2) A file's own icon, as Finder draws it, by its name.
+        case file(String)
     }
 
     let title: String
@@ -431,6 +551,8 @@ struct TabChip: View {
             ProgressView().controlSize(.mini)
         case .site(let url):
             SiteIcon(url: url)
+        case .file(let name):
+            FileIcon(name: name, size: 16)
         }
     }
 }
@@ -497,7 +619,7 @@ struct AppTabPages: View {
         ZStack {
             ForEach(tabs.tabs) { t in
                 let front = tabs.selected == t.id
-                page(t)
+                page(t, front: front)
                     .environment(\.popup, PopupHandle(tabs: tabs, tab: t.id))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .opacity(front ? 1 : 0)
@@ -509,7 +631,7 @@ struct AppTabPages: View {
     }
 
     @ViewBuilder
-    private func page(_ t: AppTabs.Tab) -> some View {
+    private func page(_ t: AppTabs.Tab, front: Bool) -> some View {
         switch t.kind {
         case .page:
             if let b = t.browser { SitePage(launch: t.launch, browser: b, inTab: true) }
@@ -533,6 +655,13 @@ struct AppTabPages: View {
             }
         case .tool:
             SizedPage { ToolTabPage() }
+        case .file:
+            if let f = t.file { FileTabPage(file: f, front: front) }
+        case .view:
+            if let v = tabs.views[t.id] {
+                SizedPage { v }
+                    .background(PageGround())
+            }
         }
     }
 }
@@ -559,6 +688,95 @@ private struct ToolTabPage: View {
             CommunityPopupView()
         } else {
             ToolPopup()
+        }
+    }
+}
+
+/// (1.4.2) A file's tab: the file itself (QuickLookView: a PDF's pages to scroll, a picture, a film, a document's pages)
+/// under a bar with its name, and Share, Open in its app and Download — the preview window's, now in the tab. Download
+/// (⌘S, while its tab is in front) puts a copy in Downloads and then offers Show in Finder.
+private struct FileTabPage: View {
+    @ObservedObject var file: AppTabs.TabFile
+    let front: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                FileIcon(name: file.name, size: 22)
+                Text(file.name)
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(file.name)
+                Spacer(minLength: 12)
+                ShareLink(item: file.file) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .help("Share")
+                .accessibilityLabel("Share \(file.name)")
+                Button(FileKind.openTitle(for: file.name)) { FileTabActions.openInApp(file) }
+                    .help("A copy in Downloads, opened in its app")
+                if let saved = file.saved {
+                    Button {
+                        NSWorkspace.shared.activateFileViewerSelecting([saved])
+                    } label: {
+                        Label {
+                            Text("Show in Finder")
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                    }
+                    .glassButton()
+                    .help("Downloaded: show it in Finder")
+                } else {
+                    Button { FileTabActions.download(file) } label: {
+                        Label("Download", systemImage: "arrow.down.circle")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .glassButton(prominent: true, tint: .blue)
+                    .modifier(FrontShortcut(on: front))
+                    .help("Save it to your Downloads folder (⌘S)")
+                }
+            }
+            .labelStyle(.titleAndIcon)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            Divider()
+            QuickLookView(file: file.file)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    /// ⌘S on Download only while its tab is in front (another file's tab, out of sight, never takes it).
+    private struct FrontShortcut: ViewModifier {
+        let on: Bool
+
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            if on { content.keyboardShortcut("s", modifiers: .command) } else { content }
+        }
+    }
+}
+
+/// (1.4.2) A file tab's Download and Open in its app (the preview window's own: FilePreview's copy in Downloads).
+@MainActor
+enum FileTabActions {
+    /// Download: a copy in Downloads, under a name not yet taken.
+    static func download(_ f: AppTabs.TabFile) {
+        guard let copy = FilePreview.shared.download(f.file, name: f.name) else { return }
+        withAnimation(Motion.snappy) { f.saved = copy }
+        if OpenClock.verbose { NSLog("[files] Tab: %@ downloaded", copy.lastPathComponent) }
+    }
+
+    /// Open in its app: the copy in Downloads (made now, if it has none) opened there.
+    static func openInApp(_ f: AppTabs.TabFile) {
+        if let saved = f.saved {
+            NSWorkspace.shared.open(saved)
+        } else if let copy = FilePreview.shared.copyForApp(f.file, name: f.name) {
+            f.saved = copy
+            NSWorkspace.shared.open(copy)
         }
     }
 }
