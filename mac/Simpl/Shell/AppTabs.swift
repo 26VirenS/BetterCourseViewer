@@ -615,15 +615,55 @@ struct TabWindowTitle: ViewModifier {
     }
 }
 
-/// Sets its window's title and the line under it while `title` is given, and puts back what it had once it is not.
+/// Sets its window's title and the line under it while `title` is given, and puts back what it had once it is not. The
+/// screens behind the tab set the window's title as they update (their navigationTitle): while the tab is in front, the
+/// tab's is put back at once, and the screens' newest kept for when it goes.
 private struct WindowTitler: NSViewRepresentable {
     let title: String?
     let subtitle: String
 
+    @MainActor
     final class Coordinator {
-        var saved: (String, String)?
-        /// What it last put there: a title the screens gave since (a press in the sidebar) is theirs, and kept.
-        var put: (String, String)?
+        private var want: (String, String)?
+        private var saved: (String, String)?
+        private var watch: NSKeyValueObservation?
+        private var putting = false
+
+        func apply(_ next: (String, String)?, to w: NSWindow) {
+            if let next {
+                if want == nil { saved = (w.title, w.subtitle) }
+                want = next
+                put(w)
+                if watch == nil {
+                    watch = w.observe(\.title, options: [.new]) { [weak self] w, _ in
+                        MainActor.assumeIsolated { self?.changed(w) }
+                    }
+                }
+            } else if want != nil {
+                want = nil
+                watch = nil
+                if let s = saved {
+                    w.title = s.0
+                    w.subtitle = s.1
+                }
+                saved = nil
+            }
+        }
+
+        private func put(_ w: NSWindow) {
+            guard let want else { return }
+            putting = true
+            if w.title != want.0 { w.title = want.0 }
+            if w.subtitle != want.1 { w.subtitle = want.1 }
+            putting = false
+        }
+
+        /// A screen behind the tab named the window: its name kept for later, the tab's put back.
+        private func changed(_ w: NSWindow) {
+            guard !putting, let want, w.title != want.0 else { return }
+            saved = (w.title, w.subtitle)
+            put(w)
+        }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -631,22 +671,10 @@ private struct WindowTitler: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { NSView(frame: .zero) }
 
     func updateNSView(_ v: NSView, context: Context) {
-        let title = title, subtitle = subtitle, c = context.coordinator
+        let next = title.map { ($0, subtitle) }, c = context.coordinator
         DispatchQueue.main.async { [weak v] in
             guard let w = v?.window else { return }
-            if let title {
-                if c.saved == nil { c.saved = (w.title, w.subtitle) }
-                if w.title != title { w.title = title }
-                if w.subtitle != subtitle { w.subtitle = subtitle }
-                c.put = (title, subtitle)
-            } else if let s = c.saved {
-                if let put = c.put, w.title == put.0, w.subtitle == put.1 {
-                    w.title = s.0
-                    w.subtitle = s.1
-                }
-                c.saved = nil
-                c.put = nil
-            }
+            c.apply(next, to: w)
         }
     }
 }

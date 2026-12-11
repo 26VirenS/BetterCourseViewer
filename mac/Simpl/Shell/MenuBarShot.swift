@@ -11,6 +11,8 @@ enum MenuBarShot {
     /// The menu is up (Shot.swift pictures it once it is).
     private(set) static var isOpen = false
     private static var started = false
+    /// (a menu closes as its app goes behind another copy of it, the suite's: opened again each time, until pictured)
+    private static var opened = 0
 
     static func openIfAsked() {
         guard let asked, !asked.isEmpty, !started else { return }
@@ -45,7 +47,9 @@ enum MenuBarShot {
         shown.update()
         let at = NSPoint(x: window.frame.minX + 300, y: window.frame.maxY - 64)
         isOpen = true
+        opened += 1
         _ = shown.popUp(positioning: nil, at: at, in: nil)
         isOpen = false
+        if opened < 30 { openSoon(title, after: 0.3, tries: 40) }
     }
 }
