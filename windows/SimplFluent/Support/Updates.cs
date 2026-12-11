@@ -333,11 +333,11 @@ public static partial class Updates
         _ = Task.Delay(TimeSpan.FromSeconds(15)).ContinueWith(_ => Application.Current?.Dispatcher.BeginInvoke(() => { CheckIfDue(); LookForNew(); }));
     }
 
-    /// <summary>The versions read when the last look is an hour old (or was never made, or the clock went back) — not
-    /// while GitHub has asked Simpl to wait (<see cref="Refused"/>).</summary>
+    /// <summary>The versions read when the last look is an hour old (or was never made, or the clock went back) — while
+    /// GitHub has asked Simpl to wait (<see cref="Refused"/>), from the site's feed (<see cref="FromFeed"/>).</summary>
     public static void CheckIfDue()
     {
-        if (!started || Testing || !Automatic || Waited) return;
+        if (!started || Testing || !Automatic) return;
         if (LastCheck is { } last)
         {
             var since = (DateTime.UtcNow - last.ToUniversalTime()).TotalMinutes;
@@ -376,13 +376,13 @@ public static partial class Updates
     /// put back from; then the versions are read as Check for updates reads them, and it goes in as ever. Everything
     /// waits for the hourly look while the feed cannot be read (none yet, no network). Not while a look, a download or
     /// an install is under way, nor once a Critical Update is found (it is on its way in), nor with Check for updates
-    /// automatically off (the student asked Simpl not to look), nor while GitHub has asked Simpl to wait (the list it
-    /// would need could not be read); and not within a look's while of the last look (a quarter of it in slack, so the
-    /// ticker's own tick is never just short).
+    /// automatically off (the student asked Simpl not to look); and not within a look's while of the last look (a
+    /// quarter of it in slack, so the ticker's own tick is never just short). (0.3.122: while GitHub has asked Simpl to
+    /// wait too — the version the feed names is found at its release's download link, <see cref="FromFeed"/>.)
     /// </summary>
     public static void LookForNew()
     {
-        if (!started || Testing || !Automatic || Waited || looking || checking || restarting) return;
+        if (!started || Testing || !Automatic || looking || checking || restarting) return;
         if (State is Mode.Downloading or Mode.Installing || (Critical && Found != null)) return;
         var every = Metered ? LookEveryMetered : LookEvery;
         if (lastLook is { } last && (DateTime.UtcNow - last).TotalMinutes is var since && since >= 0 && since < every - Math.Min(0.25, every / 4)) return;
@@ -394,25 +394,10 @@ public static partial class Updates
         looking = true;
         try
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, CriticalFeed);
-            req.Headers.TryAddWithoutValidation("User-Agent", "Simpl-for-Windows");
-            req.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
-            // (0.3.27: asked only if it changed — the site answers 304, nothing sent, all the minutes it has not)
-            if (feedTag != null) req.Headers.TryAddWithoutValidation("If-None-Match", feedTag);
             // (when it was asked, answered or not: no network is not asked again for half a minute)
             lastLook = DateTime.UtcNow;
-            using var cut = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            using var res = await Http.SendAsync(req, cut.Token);
-            string body;
-            if (res.StatusCode == HttpStatusCode.NotModified && feedBody != null) body = feedBody;
             // (no feed — a site from before it — or the site failing: the hourly look is all there is, as before 0.3.22)
-            else if (!res.IsSuccessStatusCode) return;
-            else
-            {
-                body = await res.Content.ReadAsStringAsync(cut.Token);
-                feedBody = body;
-                feedTag = res.Headers.ETag?.ToString();
-            }
+            if (await ReadFeed() is not { } body) return;
             using var doc = JsonDocument.Parse(body);
             // (0.3.103: the betas' too, as every copy takes them)
             var critical = CriticalRun(doc.RootElement, true);
@@ -432,6 +417,25 @@ public static partial class Updates
         }
         catch { /* (no network, the site failing: the next look, or the hourly one) */ }
         finally { looking = false; }
+    }
+
+    /// <summary>The site's feed (<see cref="CriticalFeed"/>): read afresh, or as last read when the site says it has not
+    /// changed (0.3.27: asked with its tag, If-None-Match — 304, nothing sent); null when the site does not give it.
+    /// No network throws.</summary>
+    private static async Task<string?> ReadFeed()
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, CriticalFeed);
+        req.Headers.TryAddWithoutValidation("User-Agent", "Simpl-for-Windows");
+        req.Headers.TryAddWithoutValidation("Cache-Control", "no-cache");
+        if (feedTag != null) req.Headers.TryAddWithoutValidation("If-None-Match", feedTag);
+        using var cut = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var res = await Http.SendAsync(req, cut.Token);
+        if (res.StatusCode == HttpStatusCode.NotModified && feedBody != null) return feedBody;
+        if (!res.IsSuccessStatusCode) return null;
+        var body = await res.Content.ReadAsStringAsync(cut.Token);
+        feedBody = body;
+        feedTag = res.Headers.ETag?.ToString();
+        return body;
     }
 
     // ---- checking ----
@@ -516,14 +520,15 @@ public static partial class Updates
             return Known;
         }
         var list = await Read();
-        Known = list;
+        // (0.3.122: read from the site's feed, the newest version alone — Earlier versions keeps what GitHub gave last)
+        Known = readFromFeed && Known is { } had ? list.Where(r => had.All(k => k.Run != r.Run)).Concat(had).OrderByDescending(r => r.Run).ToList() : list;
         Changed?.Invoke();
         return list;
     }
 
     /// <summary>The list read last and GitHub's ETag for it: asked with it, a list unchanged since comes back as 304.</summary>
     private static (string Tag, List<Release> List)? lastRead;
-    /// <summary>GitHub asked Simpl to wait (403, 429): the automatic looks wait until then, and how many refusals in a row.</summary>
+    /// <summary>GitHub asked Simpl to wait (403, 429): its list is not asked for until then (the site's feed read instead), and how many refusals in a row.</summary>
     private static DateTime? waitUntil;
     private static int refusals;
     private static bool Waited => waitUntil is { } until && DateTime.UtcNow < until;
@@ -532,25 +537,102 @@ public static partial class Updates
     /// The Windows versions as GitHub lists them now, and nothing else changed: asked with the ETag of the list read
     /// last (If-None-Match), so a list unchanged since comes back empty as 304 — the one read then. A 304 still counts
     /// against the sixty requests an hour GitHub allows a network without signing in (only a signed-in one is spared),
-    /// which is why the half-minute look reads the site's feed instead (<see cref="CriticalFeed"/>). GitHub refusing (<see cref="Refused"/>) is thrown as any other answer is.
+    /// which is why the half-minute look reads the site's feed instead (<see cref="CriticalFeed"/>). (0.3.122) GitHub
+    /// refusing (<see cref="Refused"/>), asking Simpl to wait, failing or not reached: the site's feed and the release's
+    /// own download link instead (<see cref="FromFeed"/>), and only when that fails too is the answer thrown.
     /// </summary>
     private static async Task<List<Release>> Read()
     {
+        readFromFeed = false;
+        // (GitHub asked Simpl to wait: its list not asked for till then)
+        if (Waited) return await FromFeed(null);
         using var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/repos/26VirenS/BetterCourseViewer/releases?per_page=100");
         req.Headers.TryAddWithoutValidation("User-Agent", "Simpl-for-Windows");
         req.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");
         if (lastRead is { } had) req.Headers.TryAddWithoutValidation("If-None-Match", had.Tag);
         // (when it was asked, answered or not: no network is not asked again for half a minute)
         lastLook = DateTime.UtcNow;
-        using var res = await Http.SendAsync(req);
-        if (res.StatusCode == HttpStatusCode.NotModified && lastRead is { } same) { Answered(); return same.List; }
-        if (res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) Refused(res);
-        if (!res.IsSuccessStatusCode) throw new Exception($"GitHub answered {(int)res.StatusCode}.");
-        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
-        var list = Parse(doc.RootElement);
-        lastRead = res.Headers.ETag?.ToString() is { Length: > 0 } tag ? (tag, list) : null;
-        Answered();
-        return list;
+        HttpResponseMessage res;
+        // (api.github.com not reached — blocked on some networks, github.com and the site not)
+        try { res = await Http.SendAsync(req); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return await FromFeed(e); }
+        using (res)
+        {
+            if (res.StatusCode == HttpStatusCode.NotModified && lastRead is { } same) { Answered(); return same.List; }
+            if (res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) Refused(res);
+            if (!res.IsSuccessStatusCode) return await FromFeed(new Exception($"GitHub answered {(int)res.StatusCode}."));
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            var list = Parse(doc.RootElement);
+            lastRead = res.Headers.ETag?.ToString() is { Length: > 0 } tag ? (tag, list) : null;
+            Answered();
+            return list;
+        }
+    }
+
+    /// <summary>The last list read came from the site's feed (<see cref="FromFeed"/>): the newest version alone.</summary>
+    private static bool readFromFeed;
+    /// <summary>The run <see cref="FromFeed"/> last said it found, so it says so once.</summary>
+    private static int feedFound;
+
+    /// <summary>
+    /// (0.3.122) The versions when GitHub's list cannot be read — refused (403, 429: GitHub allows a network sixty
+    /// requests an hour without signing in, and a school's is shared by everyone on it, browsers and other apps too, so
+    /// it can be used up all day), waited for, failing or not reached. The site's feed (<see cref="CriticalFeed"/>)
+    /// names the newest version this copy may take and the newest Critical Update, as the half-minute look reads it; and
+    /// that version's installer is found at its release's own download link on github.com, which GitHub's limit does
+    /// not cover — under the usual tag, else a beta's, else (Get canary updates on) a canary's. The one listed is that
+    /// version alone (its size the link's; no notes, no digest — <see cref="Verify"/> still holds it to Simpl's
+    /// publisher), marked a Critical Update when the feed names one newer than this copy; nothing when it names
+    /// nothing newer. Thrown when the feed cannot be read: <paramref name="why"/>, GitHub's own answer, when there is one.
+    /// </summary>
+    private static async Task<List<Release>> FromFeed(Exception? why)
+    {
+        readFromFeed = true;
+        string? body;
+        try { body = await ReadFeed(); }
+        catch (Exception e) { throw why ?? e; }
+        if (body == null) throw why ?? new Exception("simplcourses.com did not give the list of versions.");
+        int run, critical;
+        using (var doc = JsonDocument.Parse(body))
+        {
+            critical = CriticalRun(doc.RootElement, true);
+            run = Math.Max(critical, NewestRun(doc.RootElement, true, Canary));
+        }
+        if (run <= 0) throw why ?? new Exception("simplcourses.com's list of versions is empty.");
+        var notes = critical > CurrentRun ? CriticalMark : null;
+        if (run <= CurrentRun) { answeredAt = DateTime.UtcNow; return new(); }
+        // (GitHub's list read before, and that version in it: taken as it gave it, its digest and notes too)
+        if (lastRead?.List.FirstOrDefault(r => r.Run == run && r.Setup != null) is { } known)
+        {
+            answeredAt = DateTime.UtcNow;
+            return new() { known with { Notes = notes ?? known.Notes } };
+        }
+        foreach (var tag in FeedTags(run, Canary))
+        {
+            var url = $"https://github.com/26VirenS/BetterCourseViewer/releases/download/{tag}/{SetupName}";
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.TryAddWithoutValidation("User-Agent", "Simpl-for-Windows");
+            // (its first byte alone: whether it is there, and — in the answer's range — its size)
+            req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 0);
+            using var cut = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cut.Token);
+            if (res.StatusCode == HttpStatusCode.NotFound) continue;
+            if (!res.IsSuccessStatusCode) throw why ?? new Exception($"GitHub answered {(int)res.StatusCode}.");
+            // (the range kept to: the whole file's size after the slash; else the whole file sent, its length)
+            var size = res.StatusCode == HttpStatusCode.PartialContent ? res.Content.Headers.ContentRange?.Length ?? 0 : res.Content.Headers.ContentLength ?? 0;
+            answeredAt = DateTime.UtcNow;
+            if (feedFound != run) Log.Write($"update: GitHub's list not read ({why?.Message ?? "it asked Simpl to wait"}); v{run:000} found from simplcourses.com's feed, under {tag}");
+            feedFound = run;
+            return new()
+            {
+                new(tag, run, $"v{run:000}", tag.Contains("-beta-", StringComparison.Ordinal), null, size,
+                    $"https://github.com/26VirenS/BetterCourseViewer/releases/tag/{tag}", notes, new Asset(url, size, null), IsCanary(tag)),
+            };
+        }
+        // (the feed a step ahead of the installer — still going up): nothing yet, and the next look asks again
+        if (feedFound != -run) Log.Write($"update: v{run:000} named by simplcourses.com's feed, its installer not up yet");
+        feedFound = -run;
+        return new();
     }
 
     /// <summary>When GitHub last answered the list (200 or 304), for the look to tell a check that reached it.</summary>
@@ -564,10 +646,10 @@ public static partial class Updates
     }
 
     /// <summary>
-    /// GitHub refused (403, 429 — too many requests from this network, which may be a school's, shared by many): the
-    /// automatic looks wait as long as it says (Retry-After, or its limit's reset when none is left), else ten minutes,
-    /// then twenty, forty and an hour as refusals come in a row; a minute at least, two hours at most. Check for updates
-    /// pressed still asks.
+    /// GitHub refused (403, 429 — too many requests from this network, which may be a school's, shared by many): its
+    /// list is not asked for as long as it says (Retry-After, or its limit's reset when none is left), else ten minutes,
+    /// then twenty, forty and an hour as refusals come in a row; a minute at least, two hours at most. Meanwhile the
+    /// versions come from the site's feed (0.3.122, <see cref="FromFeed"/>), Check for updates pressed too.
     /// </summary>
     private static void Refused(HttpResponseMessage res)
     {
@@ -583,7 +665,7 @@ public static partial class Updates
             wait = DateTimeOffset.FromUnixTimeSeconds(epoch) - DateTimeOffset.UtcNow;
         wait = TimeSpan.FromMinutes(Math.Clamp(wait.TotalMinutes, 1, 2 * Hour));
         waitUntil = DateTime.UtcNow + wait;
-        Log.Write($"update: GitHub answered {(int)res.StatusCode}; the automatic looks wait {wait.TotalMinutes:0} minutes");
+        Log.Write($"update: GitHub answered {(int)res.StatusCode}; its list not asked for {wait.TotalMinutes:0} minutes, simplcourses.com's feed read instead");
     }
 
     /// <summary>The version an update played through finds: the next run, its installer the file given (its SHA-256

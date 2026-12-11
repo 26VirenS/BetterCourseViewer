@@ -113,6 +113,18 @@ public static partial class Updates
         Math.Max(betas ? Math.Max(FeedRun(feed, "newest"), FeedRun(feed, "newestBeta")) : FeedRun(feed, "newest"),
                  canaries ? FeedRun(feed, "newestCanary") : 0);
 
+    /// <summary>
+    /// (0.3.122) The tags a run the site's feed names may be published under, in the order they are tried when GitHub's
+    /// list cannot be read (Updates.FromFeed): the usual release's first — a run published as a beta and promoted is
+    /// the usual one, as <see cref="Parse"/> keeps it — then a beta's, and a canary's only for a copy taking canaries.
+    /// </summary>
+    internal static IEnumerable<string> FeedTags(int run, bool canaries)
+    {
+        yield return $"windows-fluent-v{run}";
+        yield return $"windows-fluent-beta-v{run}";
+        if (canaries) yield return $"windows-fluent-canary-v{run}";
+    }
+
     private static int FeedRun(JsonElement feed, string name) =>
         feed.ValueKind == JsonValueKind.Object && feed.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var run) ? run : 0;
 

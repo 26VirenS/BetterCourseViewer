@@ -253,4 +253,13 @@ public class UpdatesTests
         Assert.Null(Updates.NotTaken("", 123));
         Assert.Null(Updates.NotTaken("v124", 0));
     }
+
+    /// <summary>(0.3.122) GitHub's list not read: the run the site's feed names looked for under the usual tag first,
+    /// then a beta's, and a canary's only for a copy taking canaries — as GitHub's tags are written, unpadded.</summary>
+    [Fact]
+    public void FeedTagsTriedInOrder()
+    {
+        Assert.Equal(new[] { "windows-fluent-v442", "windows-fluent-beta-v442" }, Updates.FeedTags(442, canaries: false));
+        Assert.Equal(new[] { "windows-fluent-v442", "windows-fluent-beta-v442", "windows-fluent-canary-v442" }, Updates.FeedTags(442, canaries: true));
+    }
 }

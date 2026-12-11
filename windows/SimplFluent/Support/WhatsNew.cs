@@ -30,7 +30,8 @@ public static class WhatsNew
     {
         R("0.3.122", "2026-12-11",
             ("new", "Tabs", "Tools, pages and files open in tabs beside your courses, not in windows of their own. Ctrl+W closes one, Ctrl+Tab moves between them, and Ctrl+Shift+T brings back the last one closed."),
-            ("new", "Files open at the click", "A file's tab opens as soon as you click it and fills its line as it downloads. Ctrl+click opens it behind, so you can open several at once.")),
+            ("new", "Files open at the click", "A file's tab opens as soon as you click it and fills its line as it downloads. Ctrl+click opens it behind, so you can open several at once."),
+            ("fixed", "Updates on busy networks", "When GitHub turns away a school's network (\"GitHub answered 403\"), Simpl finds and downloads its update another way.")),
         R("0.3.121", "2026-12-11",
             ("fixed", "Updates that stop halfway", "An update that can't finish puts Simpl back as it was, so it still loads your courses."),
             ("improved", "Repairs itself", "If Simpl's own files are missing, it offers to download itself again and put them back."),
