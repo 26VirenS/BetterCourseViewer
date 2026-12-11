@@ -31,7 +31,8 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
-        .overlay { LoginLayer(assist: engine.web.login, pageShown: engine.phase != .native) }
+        // (1.4.4: the sign-in's covers — or, signing in behind the screens, the line at the top and the sign-in's sheet)
+        .overlay { SignInLayer(engine: engine, status: engine.signIn) }
         .tint(appearance.accentColor) // (1.3) one accent throughout: the theme's, or the Mac's own
         .overlay(alignment: .bottom) { FileToast(files: files) }
         .environmentObject(engine)

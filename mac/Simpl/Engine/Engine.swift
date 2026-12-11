@@ -218,6 +218,27 @@ final class Engine: ObservableObject, ShellListener {
 
     private var ready = false
     private var shownNative = false
+    /// (1.4.4) Signing in behind the app's screens, as the iPhone has since 1.9: the screens stay up on what was kept
+    /// while the school's sign-in goes on underneath, a line at the top of the window saying how it goes
+    /// (Shell/SignInBehind.swift) — Finish Login when it needs the student, Login Failed when it did not go through.
+    /// So once this account has been signed in here before; the very first sign-in is the school's page itself.
+    @Published private(set) var background = false
+    /// (1.4.4) Where the sign-in behind the screens has got, and whether its page is up in a sheet.
+    let signIn = SignInStatus()
+    /// (1.4.4) Where the window was when Simpl last quit, put back as it opens (Support/WindowResume.swift).
+    private(set) lazy var resume = WindowResume(engine: self)
+    /// (1.4.4) A screen's read gave up waiting while the sign-in went on: every screen reads again once it is done.
+    private var waitedOut = false
+    /// (1.4.4) The sign-in has gone on too long for anything to come of it: Login Failed, until the next page is asked for.
+    private var tooLong = false
+    private var signInTimer: DispatchWorkItem?
+    /// (1.4.4) Since when the school's sign-in has stood still with nothing being done to it, and since when Canvas's own
+    /// page has stood loaded with the app's screens not on it (updateLink).
+    private var schoolStillSince: Date?
+    private var canvasStillSince: Date?
+    /// (1.4.4) When the page last began or finished loading: Finish Login waits until it has stood still a while.
+    private var pageMovedAt = Date()
+    private var linkRecheck: DispatchWorkItem?
     /// The window went straight to the app's screens on what was kept (1.2), before the page has said it is signed in:
     /// if it turns out not to be, the sign-in is shown after all.
     private var openedOnKept = false
@@ -245,12 +266,15 @@ final class Engine: ObservableObject, ShellListener {
         Bridge.shared.shell = self
         hostView.take(web.webView)
         web.onFinish = { [weak self] url in self?.pageFinished(url) }
-        web.onNavigationStart = { [weak self] in self?.ready = false }
+        web.onNavigationStart = { [weak self] in self?.navigationStarted() }
         web.onOpenInShell = { [weak self] url in self?.openWeb(url.absoluteString, title: "") }
         web.onOpenInApp = { [weak self] url in self?.openBrowser(url) } // (1.3.13: another site in Simpl's own window)
         // the sign-in moving on (its cover lifting, "Stay logged in?" answered): a popup waiting may go up now
         loginWatch = web.login.objectWillChange.sink { [weak self] _ in
-            DispatchQueue.main.async { self?.schedulePopups() }
+            DispatchQueue.main.async {
+                self?.schedulePopups()
+                self?.updateLink() // (1.4.4: signing in behind the screens, the line at the top says where it has got)
+            }
         }
     }
 
@@ -311,6 +335,13 @@ final class Engine: ObservableObject, ShellListener {
         more = kept("moreFromCanvas", as: MoreNav.self)
         openedOnKept = true
         takeLaunchPlace()
+        resume.restore() // (1.4.4: where the window was when Simpl last quit)
+        // (1.4.4) the sign-in goes on behind the screens — unless Simpl's own interface is off, when the page is the window
+        if Bridge.shared.interfaceOn {
+            background = true
+            signIn.link = .signingIn
+            armSignInTimer()
+        }
         setPhase(.native)
     }
 
@@ -342,10 +373,18 @@ final class Engine: ObservableObject, ShellListener {
                     shownNative = true
                     Task { await self.firstNative() }
                 }
+                // (1.4.4) signed in: the sign-in's tries by itself start afresh; a screen that gave up waiting on the
+                // sign-in behind it reads again, as does every other
+                web.login.signedIn()
+                if waitedOut {
+                    waitedOut = false
+                    changed()
+                }
+                updateLink()
             } else {
                 ready = false
                 openedOnKept = false
-                setPhase(.web)
+                if background { updateLink() } else { setPhase(.web) } // (1.4.4: the screens stay; the line says it)
             }
         case "shell.open":
             if let url = body["url"] as? String { openWeb(url, title: body["title"] as? String ?? "") }
@@ -359,7 +398,7 @@ final class Engine: ObservableObject, ShellListener {
     /// (1.2.14) The page under the app's own screens is never seen while they are up: it keeps its code and its data but
     /// lays out, paints and animates nothing (content-visibility skips its whole body), so it costs next to no CPU, GPU
     /// or memory for pictures; shown again (a sign-in, a page to finish by hand), it draws as before.
-    private func idlePage(_ idle: Bool) {
+    func idlePage(_ idle: Bool) {
         let js = """
         (function (on) {
           var d = document.documentElement; if (!d) return;
@@ -376,7 +415,7 @@ final class Engine: ObservableObject, ShellListener {
     }
 
     private func setPhase(_ p: Phase) {
-        idlePage(p == .native)
+        idlePage(p == .native && !signIn.sheetOpen)
         guard phase != p else { return }
         // (1.3.78: in the screenshot suite and developer mode, when the window goes from the school's page to the app's
         // screens and back, and why — a picture taken as it changes is explained by it)
@@ -397,13 +436,179 @@ final class Engine: ObservableObject, ShellListener {
         // the school's sign-in, on its own host (nothing of ours runs there to say so), or the school site's own login:
         // the page is what the window shows — at the start, after signing out, or a session that ran out while the
         // app's screens were up (1.2.8: they no longer stay over a sign-in, hiding its code prompts and next steps)
+        pageMovedAt = Date()
+        defer { updateLink() } // (1.4.4)
         guard let u = url, let h = u.host?.lowercased() else { return }
-        if phase == .native { idlePage(true) } // (a page loaded afresh under the app's screens: idle again)
+        // (a page loaded afresh under the app's screens: idle again — not while it is up in the sign-in's sheet)
+        if phase == .native && !signIn.sheetOpen { idlePage(true) }
         if h != host.lowercased() || LoginAssist.isSignIn(u.path), phase != .web {
             openedOnKept = false
             ready = false
-            setPhase(.web)
+            // (1.4.4) signing in behind the screens: they stay, and the line at the top says how it goes
+            if !background { setPhase(.web) }
         }
+    }
+
+    private func navigationStarted() {
+        ready = false
+        pageMovedAt = Date()
+        tooLong = false // (a page on its way: the sign-in is going somewhere again)
+        updateLink()
+    }
+
+    // MARK: - Signing in behind the screens (1.4.4, as the iPhone's 1.9)
+
+    /// Where the sign-in has got, for the line at the top (only while the app signs in behind its own screens): signed
+    /// in; on its way (the page loading, the saved details going in); waiting on the student (a form with nothing saved
+    /// for it, a two-step code, a school page standing still with nothing to fill); or failed (the saved details refused,
+    /// the school not reached, too long).
+    func updateLink() {
+        guard background else { return }
+        if ready && web.shellOn {
+            schoolStillSince = nil
+            canvasStillSince = nil
+            tooLong = false
+            setLink(.on)
+            return
+        }
+        let l = web.login
+        if let why = l.failure { setLink(.failed(why)); return }
+        // (a try again by itself on its way: still signing in, not Finish Login over a page about to be left)
+        if l.retryPending {
+            schoolStillSince = nil
+            setLink(.signingIn)
+            return
+        }
+        if case .capture(_, let error) = l.phase {
+            if let error { setLink(.failed(error)); return }
+            // (a form with nothing saved for it: Finish Login once the page has stopped moving)
+            setLink(stoodStill(for: 3) ? .needsInput : .signingIn)
+            return
+        }
+        // (the page handed to the student — a two-step code, a page with nothing to fill: the same)
+        if l.handoff { setLink(stoodStill(for: 4) ? .needsInput : .signingIn); return }
+        if l.phase == .working {
+            schoolStillSince = nil
+            setLink(.signingIn)
+            return
+        }
+        if tooLong { setLink(.failed("Signing in is taking longer than it should.")); return }
+        // the school's page, loaded and left as it is: the student's to finish — after a moment, so a page that only
+        // passes through on its way to Canvas is not taken for one
+        if l.onSchoolPage && !web.webView.isLoading {
+            let since = schoolStillSince ?? Date()
+            schoolStillSince = since
+            if Date().timeIntervalSince(since) >= 6, stoodStill(for: 6) {
+                setLink(.needsInput)
+            } else {
+                recheckLink(after: 1)
+                setLink(.signingIn)
+            }
+            return
+        }
+        schoolStillSince = nil
+        // Canvas's own page, loaded, and the app's screens never coming on over it (Simpl turned off on it): the page
+        // shown as it is, rather than a sign-in that never ends
+        if let u = web.webView.url, u.host?.lowercased() == host.lowercased(), !LoginAssist.isSignIn(u.path), !web.webView.isLoading {
+            // (Canvas reached only to answer with an error: the sign-in begun again by itself, not the page shown)
+            if web.login.canvasErrored {
+                canvasStillSince = nil
+                setLink(web.login.retry("\(lmsName) answered with an error.") ? .signingIn : .failed("\(lmsName) answered with an error."))
+                return
+            }
+            let since = canvasStillSince ?? Date()
+            canvasStillSince = since
+            if Date().timeIntervalSince(since) >= 12 {
+                leaveBackground()
+                return
+            }
+            recheckLink(after: 12.1 - Date().timeIntervalSince(since))
+        } else {
+            canvasStillSince = nil
+        }
+        setLink(.signingIn)
+    }
+
+    /// Back to the way before 1.4.4: the page is what shows while the app's screens are not on (Simpl turned off).
+    private func leaveBackground() {
+        guard background else { return }
+        background = false
+        signInTimer?.cancel()
+        linkRecheck?.cancel()
+        canvasStillSince = nil
+        signIn.link = .on
+        signIn.sheetOpen = false
+        setPhase(.web)
+    }
+
+    private func setLink(_ l: SignInStatus.Link) {
+        guard signIn.link != l else { return }
+        withAnimation(.easeInOut(duration: 0.3)) { signIn.link = l }
+        if l == .signingIn { armSignInTimer() } else { signInTimer?.cancel() }
+    }
+
+    /// Whether the page has stood still — not loading, and no page begun or finished — for this long; if not yet, the
+    /// line is looked at again once it may have.
+    private func stoodStill(for seconds: Double) -> Bool {
+        let still = Date().timeIntervalSince(pageMovedAt)
+        if !web.webView.isLoading && still >= seconds { return true }
+        recheckLink(after: web.webView.isLoading ? 1 : max(0.2, seconds - still + 0.1))
+        return false
+    }
+
+    /// The line looked at again in a moment — once, however many times it is asked for meanwhile.
+    private func recheckLink(after seconds: Double) {
+        linkRecheck?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.updateLink() }
+        linkRecheck = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    /// Signing in for 45 seconds with nothing to show for it: begun again by itself, as any sign-in gone wrong is
+    /// (LoginAssist.retry); once those tries are spent, Login Failed (Try Again, or the page to see why).
+    private func armSignInTimer() {
+        signInTimer?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.background, !(self.ready && self.web.shellOn), self.signIn.link == .signingIn else { return }
+            if self.web.login.retry("Signing in was taking too long.") {
+                self.armSignInTimer()
+                return
+            }
+            self.tooLong = true
+            self.updateLink()
+        }
+        signInTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45, execute: work)
+    }
+
+    /// Try Again and Start Over: the sign-in begun afresh from Canvas.
+    func retrySignIn() {
+        if let primary { primary.retrySignIn(); return }
+        tooLong = false
+        schoolStillSince = nil
+        web.login.restart() // (Canvas loaded afresh: it sends the school a new request; saved details are tried again)
+        if background { setLink(.signingIn) }
+    }
+
+    /// The line's notice pressed: the sign-in's page up in a sheet over the window (Shell/SignInBehind.swift).
+    func showSignIn() {
+        if let primary { primary.showSignIn(); return }
+        signIn.sheetOpen = true
+    }
+
+    /// The sign-in's sheet up or gone: the page under the app's screens drawn while it is up, idle again after.
+    func signInSheetShown(_ shown: Bool) {
+        idlePage(!shown && phase == .native)
+        if !shown { updateLink() }
+    }
+
+    /// (1.4.4) Once this account is signed in and set up here, a sign-in asked again later (the session ran out) goes on
+    /// behind the screens too, as the next launch's will.
+    private func signInBehindFromNow(_ s: Snapshot) {
+        guard primary == nil, !background, s.setupDone == true, s.me != nil, Bridge.shared.interfaceOn,
+              !UserDefaults.standard.bool(forKey: "SimplNoKept") else { return }
+        background = true
+        signIn.link = .on
     }
 
     /// (1.2.8) Signed out: the window shows the school's sign-in page at once — not the app's screens over it — and the
@@ -420,6 +625,15 @@ final class Engine: ObservableObject, ShellListener {
         ready = false
         openedOnKept = false
         shownNative = false
+        // (1.4.4) the next account's first sign-in is the school's page itself, and nothing of where this one was is kept
+        background = false
+        signInTimer?.cancel()
+        linkRecheck?.cancel()
+        waitedOut = false
+        tooLong = false
+        signIn.link = .on
+        signIn.sheetOpen = false
+        resume.forget()
         snapshot = nil
         courses = []
         groups = []
@@ -446,9 +660,20 @@ final class Engine: ObservableObject, ShellListener {
         }
     }
 
+    /// (1.4.4) The window put back where it was (WindowResume): its place, and the screens that were on it — nothing
+    /// behind it to go Back to.
+    func resumeAt(_ place: Place, path: [Route]) {
+        whereabouts.nav.restore(Location(place: place, path: path))
+        if let ctx = place.ctx {
+            if sections[ctx] == nil, let h = kept("home", ["ctx": ctx], as: HomeData.self) { sections[ctx] = h.sections }
+            Task { await loadSections(ctx) }
+        }
+    }
+
     private func firstNative() async {
         // (the screenshot suite: -SimplPush /courses/101/assignments/1001)
         takeLaunchPlace()
+        resume.restore() // (1.4.4: where the window was when Simpl last quit — once, if not already on what was kept)
         if let push = UserDefaults.standard.string(forKey: "SimplPush"), !push.isEmpty { openWeb(push, title: "") }
         Walk.startIfAsked(self) // (1.3.78: the screenshot suite's walk, -SimplWalk)
         MenuBarShot.openIfAsked() // (1.3.241: the screenshot suite's look at a menu of the menu bar, -SimplMenuBar)
@@ -675,6 +900,7 @@ final class Engine: ObservableObject, ShellListener {
         if let primary { await primary.refreshSnapshot(); return }
         if let s = try? await call("snapshot", as: Snapshot.self) {
             snapshot = s
+            signInBehindFromNow(s) // (1.4.4)
             liveMarks.shown("snapshot", by: self) // (1.3.80: the counts shown are this read's, the answer a live check asks after)
             if !countsLive { withAnimation(Motion.gentle) { countsLive = true } }
             if let k = s.lms, k != lms { lms = k; NotificationCenter.default.post(name: .simplLMSKnown, object: nil, userInfo: ["lms": k]) }
@@ -825,7 +1051,10 @@ final class Engine: ObservableObject, ShellListener {
         var lastError: Error = EngineError.notReady(lmsName)
         for attempt in 0..<3 {
             await whenReady()
-            guard ready else { throw EngineError.notReady(lmsName) }
+            guard ready else {
+                if background { waitedOut = true } // (1.4.4: read again once the sign-in behind the screens is done)
+                throw EngineError.notReady(lmsName)
+            }
             do {
                 let raw = try await web.webView.callAsyncJavaScript("return JSON.stringify(await BCVNative.call(name, args))", arguments: ["name": name, "args": args], in: nil, contentWorld: .defaultClient)
                 guard let text = raw as? String else { throw EngineError.unreadable }

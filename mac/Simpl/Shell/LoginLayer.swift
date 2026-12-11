@@ -7,6 +7,13 @@ struct LoginLayer: View {
     @ObservedObject var assist: LoginAssist
     /// The school's page is what the window shows (the app's own screens are not up over it).
     var pageShown = true
+    /// (1.4.4) "Logging you in" and the sign-in card cover the window — not while the app signs in behind its own
+    /// screens, when they are in the sign-in's sheet instead (Shell/SignInBehind.swift).
+    var covers = true
+    /// (1.4.4) "Stay logged in?" is asked from here (not while the sign-in's sheet is up: it asks it).
+    var alerts = true
+    /// (1.4.4) Start Over at the top right of the school's page (the sign-in's sheet has its own).
+    var startOver = true
 
     private static let shotLoggingIn = UserDefaults.standard.bool(forKey: "SimplShowLoggingIn")
 
@@ -19,18 +26,24 @@ struct LoginLayer: View {
                 if pageShown && assist.handoff {
                     HandoffNote(restart: assist.restart) { assist.handoff = false }
                         .transition(.move(edge: .top).combined(with: .opacity))
-                } else if pageShown && assist.onSchoolPage {
+                } else if pageShown && startOver && assist.onSchoolPage {
                     StartOverButton(action: assist.restart)
                         .transition(.opacity)
                 }
             case .working:
-                LoggingInView(showPage: { assist.showPage() }, restart: { assist.restart() })
-                    .transition(.opacity)
+                if covers {
+                    LoggingInView(showPage: { assist.showPage() }, restart: { assist.restart() })
+                        .transition(.opacity)
+                } else {
+                    Color.clear.allowsHitTesting(false)
+                }
             case .capture(let host, let error):
                 // (not under the suite's "Logging you in": its focused field's ring showed through the cover)
-                if !LoginLayer.shotLoggingIn {
+                if covers && !LoginLayer.shotLoggingIn {
                     LoginForm(assist: assist, host: host, error: error)
                         .transition(.opacity)
+                } else {
+                    Color.clear.allowsHitTesting(false)
                 }
             }
             // (the screenshot suite: -SimplShowLoggingIn YES puts "Logging you in" over the window for the run, its
@@ -42,7 +55,7 @@ struct LoginLayer: View {
         .animation(.easeInOut(duration: 0.22), value: assist.phase)
         .animation(Motion.gentle, value: assist.handoff)
         .animation(.easeOut(duration: 0.2), value: assist.onSchoolPage)
-        .alert("Stay logged in?", isPresented: $assist.askStay) {
+        .alert("Stay logged in?", isPresented: Binding(get: { alerts && assist.askStay }, set: { if alerts && !$0 { assist.askStay = false } })) {
             Button("Not Now", role: .cancel) { assist.stay(false) }
             Button("Stay Logged In") { assist.stay(true) }
         } message: {

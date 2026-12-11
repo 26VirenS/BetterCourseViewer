@@ -153,11 +153,7 @@ final class AppTabs: ObservableObject {
             lastOpened = Date()
             return
         }
-        var t = Tab(kind: .screen(route))
-        if !title.isEmpty { t.title = title }
-        if case .assignment(let course, let id) = route {
-            t.group = Group(id: "\(course)/\(id)", title: title.isEmpty ? "Assignment" : title, route: route)
-        }
+        let t = Self.screenTab(route, title: title)
         if let r = replacing, let i = tabs.firstIndex(where: { $0.id == r }) {
             replacing = nil
             let old = tabs[i]
@@ -175,6 +171,25 @@ final class AppTabs: ObservableObject {
 
     /// (1.4.3) The tab whose Previous or Next is opening another screen: the next screen opened takes its place.
     var replacing: UUID?
+
+    /// (1.4.4) A screen's tab as `open(route:title:)` makes it: an assignment's heads a group of its own.
+    static func screenTab(_ route: Route, title: String?) -> Tab {
+        var t = Tab(kind: .screen(route))
+        if let title, !title.isEmpty { t.title = title }
+        if case .assignment(let course, let id) = route {
+            t.group = Group(id: "\(course)/\(id)", title: t.title ?? "Assignment", route: route)
+        }
+        return t
+    }
+
+    /// (1.4.4) The tabs the window had when Simpl last quit, put back as they were (Support/WindowResume.swift) — only
+    /// into a window with none yet.
+    func restore(_ list: [Tab], selected index: Int?) {
+        guard tabs.isEmpty, !list.isEmpty else { return }
+        tabs = list
+        selected = index.flatMap { list.indices.contains($0) ? list[$0].id : nil }
+        lastOpened = Date()
+    }
 
     /// (1.4.3) A screen's name, told by the screen in its tab (its chip and the window's title; an assignment's, its
     /// group's label too).

@@ -104,6 +104,13 @@ struct Navigator: Equatable {
         current = Location(place: place)
     }
 
+    /// (1.4.4) Where the window was when Simpl last quit, put back as it opens (WindowResume): no history behind it.
+    mutating func restore(_ location: Location) {
+        current = location
+        back = []
+        forward = []
+    }
+
     /// Back to a place's root (its sidebar row pressed again).
     mutating func popToRoot() {
         guard !current.path.isEmpty else { return }

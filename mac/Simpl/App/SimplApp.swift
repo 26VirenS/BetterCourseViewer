@@ -121,6 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// (1.3.146) Quit as asked (Quit, an update's restart, logging out): no crash to keep (CrashLog).
     func applicationWillTerminate(_ notification: Notification) {
+        AppModel.shared.engine?.resume.saveNow() // (1.4.4: where the window was, for the next opening)
         CrashLog.quitting()
     }
 
