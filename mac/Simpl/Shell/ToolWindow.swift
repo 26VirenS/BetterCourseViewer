@@ -12,11 +12,25 @@ struct LaunchAnswer: Decodable {
 /// An external tool (an assignment's, a New Quizzes quiz's, a module item's, a course's own), or a page of Canvas's own
 /// the app has no screen for, in a window of its own: Canvas's one-time launch opens the tool on its own page, in a web
 /// view with the Canvas session — its alerts, file pickers, sign-in windows and video all work — under the Mac's own
-/// toolbar: Back and Forward, Reload, and Open in Browser, Copy Link and Share.
+/// toolbar: Back and Forward, Reload, and Open in Browser, Copy Link and Share. (1.3.241) Opened in a tab of the window
+/// now (Shell/AppTabs.swift); a window of its own only for a tab moved to one (its Move Tab to New Window).
 struct ToolWindow: View {
     let launch: ToolLaunch?
-    @EnvironmentObject private var model: AppModel
     @StateObject private var browser = ToolBrowser()
+
+    var body: some View {
+        SitePage(launch: launch, browser: browser)
+    }
+}
+
+/// The tool's page: in a window of its own (`ToolWindow`), with the window's toolbar and title, or (1.3.241) in a tab of
+/// the main window (`inTab`), where the window's own toolbar does Back, Forward and Reload for it and the tab's ⋯ menu
+/// the rest (AppTabs).
+struct SitePage: View {
+    let launch: ToolLaunch?
+    @ObservedObject var browser: ToolBrowser
+    var inTab = false
+    @EnvironmentObject private var model: AppModel
     @ObservedObject private var tools = ToolsCenter.shared
     @ObservedObject private var focus = FocusTimer.shared
     /// (1.3.196) Developer mode's Record button: the page's code, data and a picture saved each time it changes.
@@ -81,94 +95,13 @@ struct ToolWindow: View {
         }
         .animation(Motion.gentle, value: url)
         .animation(.easeOut(duration: 0.2), value: browser.loading)
-        .frame(minWidth: 640, minHeight: 480)
+        .frame(minWidth: inTab ? 0 : 640, minHeight: inTab ? 0 : 480)
         .background(Color(nsColor: .windowBackgroundColor))
         .modifier(UpdateHold()) // (1.2.19: no update relaunches Simpl while a tool is open)
-        .navigationTitle(title)
-        .navigationSubtitle(recorder.on ? "Recording · \(recorder.steps) saved" : browser.current?.host ?? "")
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                ControlGroup {
-                    Button { browser.back() } label: { Label("Back", systemImage: "chevron.left") }
-                        .disabled(!browser.canGoBack)
-                        .help("Back")
-                    Button { browser.forward() } label: { Label("Forward", systemImage: "chevron.right") }
-                        .disabled(!browser.canGoForward)
-                        .help("Forward")
-                }
-                .controlGroupStyle(.navigation)
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button { browser.reload() } label: { Label("Reload", systemImage: "arrow.clockwise") }
-                    .keyboardShortcut("r")
-                    .help("Reload")
-                    .disabled(url == nil)
-                if let u = browser.current ?? url {
-                    ShareLink(item: u) { Label("Share", systemImage: "square.and.arrow.up") }
-                        .help("Share")
-                    Menu {
-                        Button("Open in Browser") { NSWorkspace.shared.open(u) }
-                        Button("Copy Link") { copyToPasteboard(u.absoluteString) }
-                    } label: {
-                        Label("More", systemImage: "ellipsis.circle")
-                    }
-                    .menuIndicator(.hidden)
-                    .help("More")
-                }
-            }
-            // (1.3.196) developer mode: Record — each change of the page saved into a folder in Downloads until Stop
-            if dev.unlocked && url != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { recorder.toggle(browser.webView, name: title) } label: {
-                        Label(recorder.on ? "Stop Recording" : "Record", systemImage: recorder.on ? "stop.circle.fill" : "record.circle")
-                            .foregroundStyle(recorder.on ? Color.red : Color.primary)
-                    }
-                    .help(recorder.on
-                        ? "Stop recording: \(recorder.steps) saved, \(ByteCountFormatter.string(fromByteCount: Int64(recorder.bytes), countStyle: .file)) (developer mode)"
-                        : "Record this page: its code, data and a screenshot each time it changes, into a folder in Downloads (developer mode)")
-                    .toolbarFit(fit, .own)
-                }
-            }
-            // (1.2.16) the tools pinned in the main window, here too — (tools-6) the rest in the Tools pull-down, (1.3.79)
-            // only those past the toolbar's room (ToolbarFit: no search field here, so as many as put nothing into the
-            // toolbar's » menu)
-            if let engine = model.engine, !tools.toolbarPins(timerActive: focus.active).isEmpty {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    ForEach(fit.split(timerActive: focus.active).shown) { kind in
-                        PinnedToolButton(kind: kind, engine: engine)
-                            .environmentObject(engine)
-                            .toolbarFit(fit, .pin, kind)
-                    }
-                    if !fit.split(timerActive: focus.active).more.isEmpty {
-                        MorePinsMenu(kinds: fit.split(timerActive: focus.active).more, engine: engine)
-                            .environmentObject(engine)
-                            .toolbarFit(fit, .more)
-                    }
-                }
-            }
-            // (1.3.197) on Macmillan Learning's pages, (1.3.198) and ALEKS's: Simpl's look over the page, or the page as the
-            // tool draws it
-            if let look = PageLook.applying(to: browser.current ?? url) {
-                ToolbarItem(placement: .primaryAction) {
-                    Toggle(isOn: lookOn(look)) { Label("Simpl Look", systemImage: "sparkles") }
-                        .toggleStyle(.button)
-                        .help(lookOn(look).wrappedValue
-                            ? "Simpl's look is on: \(look.title)'s page laid out as an Alta question is. Click to show it as \(look.title) draws it."
-                            : "Show \(look.title)'s page in Simpl's look, laid out as an Alta question is")
-                        .toolbarFit(fit, .own)
-                }
-            }
-            // (courses-33: only in Dark Mode, the one time it does anything — in Light Mode a lit moon over a white page
-            // read as "dark mode is on", the loudest control in the bar)
-            if scheme == .dark {
-                ToolbarItem(placement: .primaryAction) {
-                    Toggle(isOn: $darkPage) { Label("Dark Page", systemImage: darkPage ? "moon.fill" : "moon") }
-                        .toggleStyle(.button)
-                        .help(darkPage ? "Light pages are drawn dark in Dark Mode. Click to show them as they are." : "Draw light pages dark in Dark Mode")
-                        .toolbarFit(fit, .own) // (1.3.79: never pushed into the » menu by a pin)
-                }
-            }
-        }
+        // (1.3.241: in a tab, the window's title is the tab's — AppTabs — and its toolbar the window's own)
+        .modifier(WindowTitle(on: !inTab, title: title, subtitle: recorder.on ? "Recording · \(recorder.steps) saved" : browser.current?.host ?? ""))
+        .onChange(of: name) { _, n in browser.name = n }
+        .toolbar { if !inTab { windowToolbar } }
         .task(id: model.engine == nil) { await start() }
         .onChange(of: darkPage) { _, on in ToolDarkPage.set(on, in: browser.webView) }
         .onChange(of: macmillanLook) { _, on in PageLook.macmillan.set(on, in: browser.webView) }
@@ -180,6 +113,92 @@ struct ToolWindow: View {
             recorder.start(browser.webView!, name: title)
         }
         .onDisappear { recorder.stop(reveal: false) } // (the window closed: the recording ends where it is)
+    }
+
+    /// The window's toolbar, for the page in a window of its own.
+    @ToolbarContentBuilder
+    private var windowToolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            ControlGroup {
+                Button { browser.back() } label: { Label("Back", systemImage: "chevron.left") }
+                    .disabled(!browser.canGoBack)
+                    .help("Back")
+                Button { browser.forward() } label: { Label("Forward", systemImage: "chevron.right") }
+                    .disabled(!browser.canGoForward)
+                    .help("Forward")
+            }
+            .controlGroupStyle(.navigation)
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button { browser.reload() } label: { Label("Reload", systemImage: "arrow.clockwise") }
+                .keyboardShortcut("r")
+                .help("Reload")
+                .disabled(url == nil)
+            if let u = browser.current ?? url {
+                ShareLink(item: u) { Label("Share", systemImage: "square.and.arrow.up") }
+                    .help("Share")
+                Menu {
+                    Button("Open in Browser") { NSWorkspace.shared.open(u) }
+                    Button("Copy Link") { copyToPasteboard(u.absoluteString) }
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle")
+                }
+                .menuIndicator(.hidden)
+                .help("More")
+            }
+        }
+        // (1.3.196) developer mode: Record — each change of the page saved into a folder in Downloads until Stop
+        if dev.unlocked && url != nil {
+            ToolbarItem(placement: .primaryAction) {
+                Button { recorder.toggle(browser.webView, name: title) } label: {
+                    Label(recorder.on ? "Stop Recording" : "Record", systemImage: recorder.on ? "stop.circle.fill" : "record.circle")
+                        .foregroundStyle(recorder.on ? Color.red : Color.primary)
+                }
+                .help(recorder.on
+                    ? "Stop recording: \(recorder.steps) saved, \(ByteCountFormatter.string(fromByteCount: Int64(recorder.bytes), countStyle: .file)) (developer mode)"
+                    : "Record this page: its code, data and a screenshot each time it changes, into a folder in Downloads (developer mode)")
+                .toolbarFit(fit, .own)
+            }
+        }
+        // (1.2.16) the tools pinned in the main window, here too — (tools-6) the rest in the Tools pull-down, (1.3.79)
+        // only those past the toolbar's room (ToolbarFit: no search field here, so as many as put nothing into the
+        // toolbar's » menu)
+        if let engine = model.engine, !tools.toolbarPins(timerActive: focus.active).isEmpty {
+            ToolbarItemGroup(placement: .primaryAction) {
+                ForEach(fit.split(timerActive: focus.active).shown) { kind in
+                    PinnedToolButton(kind: kind, engine: engine)
+                        .environmentObject(engine)
+                        .toolbarFit(fit, .pin, kind)
+                }
+                if !fit.split(timerActive: focus.active).more.isEmpty {
+                    MorePinsMenu(kinds: fit.split(timerActive: focus.active).more, engine: engine)
+                        .environmentObject(engine)
+                        .toolbarFit(fit, .more)
+                }
+            }
+        }
+        // (1.3.197) on Macmillan Learning's pages, (1.3.198) and ALEKS's: Simpl's look over the page, or the page as the
+        // tool draws it
+        if let look = PageLook.applying(to: browser.current ?? url) {
+            ToolbarItem(placement: .primaryAction) {
+                Toggle(isOn: lookOn(look)) { Label("Simpl Look", systemImage: "sparkles") }
+                    .toggleStyle(.button)
+                    .help(lookOn(look).wrappedValue
+                        ? "Simpl's look is on: \(look.title)'s page laid out as an Alta question is. Click to show it as \(look.title) draws it."
+                        : "Show \(look.title)'s page in Simpl's look, laid out as an Alta question is")
+                    .toolbarFit(fit, .own)
+            }
+        }
+        // (courses-33: only in Dark Mode, the one time it does anything — in Light Mode a lit moon over a white page
+        // read as "dark mode is on", the loudest control in the bar)
+        if scheme == .dark {
+            ToolbarItem(placement: .primaryAction) {
+                Toggle(isOn: $darkPage) { Label("Dark Page", systemImage: darkPage ? "moon.fill" : "moon") }
+                    .toggleStyle(.button)
+                    .help(darkPage ? "Light pages are drawn dark in Dark Mode. Click to show them as they are." : "Draw light pages dark in Dark Mode")
+                    .toolbarFit(fit, .own) // (1.3.79: never pushed into the » menu by a pin)
+            }
+        }
     }
 
     /// (1.3.198) The setting of the look on this page's tool.
@@ -201,6 +220,23 @@ struct ToolWindow: View {
             url = u
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+}
+
+/// (1.3.241) The window's title and the line under it, for a page in a window of its own — none from a page in a tab,
+/// whose window's title is its tab's.
+private struct WindowTitle: ViewModifier {
+    let on: Bool
+    let title: String
+    let subtitle: String
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if on {
+            content.navigationTitle(title).navigationSubtitle(subtitle)
+        } else {
+            content
         }
     }
 }
@@ -450,6 +486,8 @@ final class ToolBrowser: ObservableObject {
     @Published var canGoBack = false
     @Published var canGoForward = false
     @Published var current: URL?
+    /// (1.3.241) The tool's name as Canvas's launch gave it, for its tab while the page has no title yet.
+    @Published var name = ""
     weak var webView: WKWebView?
     private var watchers: [NSKeyValueObservation] = []
 

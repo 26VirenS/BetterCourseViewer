@@ -265,7 +265,7 @@ final class SearchPalette: ObservableObject {
     private func emptySections(_ engine: Engine) -> (sections: [PaletteSection], job: Job?) {
         guard let scope else {
             let rows = SearchScope.allCases.map { k in
-                PaletteItem(id: "scope.\(k.rawValue)", title: k.title, sub: k.hint, symbol: k.symbol, trailing: k.key, action: .scope(k.rawValue))
+                PaletteItem(id: "scope.\(k.rawValue)", title: k.title, sub: nil, symbol: k.symbol, trailing: k.key, action: .scope(k.rawValue))
             }
             return ([PaletteSection(title: "Search In", items: rows)], nil)
         }
@@ -389,7 +389,7 @@ final class SearchPalette: ObservableObject {
         if canvas {
             c.append(PaletteCommand(name: "inbox", aliases: ["messages", "mail", "conversations"], title: "Inbox", hint: "Your messages", symbol: "tray", key: "⌘6", action: .go(.inbox)))
         }
-        c.append(PaletteCommand(name: "courses", aliases: ["classes"], title: "All Courses", hint: "Every course you are in", symbol: "books.vertical", action: .go(.courses)))
+        c.append(PaletteCommand(name: "courses", aliases: ["classes"], title: "All Courses", hint: "Every course you are in", symbol: "books.vertical", key: "⌘3", action: .go(.courses)))
         c.append(PaletteCommand(name: "course", aliases: ["class", "go"], title: "Open a Course", hint: "A course — or one of its sections: /course bio files", symbol: "book", takes: "a course, then a section", lists: .courses))
         if canvas {
             c.append(PaletteCommand(name: "groups", title: "Groups", hint: "Your groups", symbol: "person.2", action: .go(.groups)))

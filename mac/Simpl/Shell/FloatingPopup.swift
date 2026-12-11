@@ -43,6 +43,9 @@ enum PopupLayout {
 /// SwiftUI's `dismiss` is — and moved by its head. Outside a popup it does nothing.
 struct PopupHandle {
     fileprivate weak var panel: PopupPanel?
+    /// (1.3.241) Shown in a tab of its window instead (Shell/AppTabs.swift): closed by closing the tab.
+    private(set) weak var tabs: AppTabs?
+    private(set) var tab: UUID?
 
     init() {}
 
@@ -50,18 +53,40 @@ struct PopupHandle {
         self.panel = panel
     }
 
+    /// (1.3.241) A tab's: what it shows closes its tab, as it closed its popup.
+    init(tabs: AppTabs, tab: UUID) {
+        self.tabs = tabs
+        self.tab = tab
+    }
+
     /// Shown in a popup over the window.
     var inPopup: Bool { panel != nil }
 
+    /// (1.3.241) Shown in a tab of the window: its own × and Escape give way to the tab's ×, ⌘W and the toolbar's pins
+    /// are in sight over it.
+    var inTab: Bool { tab != nil }
+
     /// Closed by what it shows (its Close, Cancel or Done, a hand-in sent) — even while it is held.
     @MainActor
-    func close() { panel?.closePopup(force: true) }
+    func close() {
+        if let tab { tabs?.close(tab, force: true); return }
+        panel?.closePopup(force: true)
+    }
 
     @MainActor
     func callAsFunction() { close() }
 
     @MainActor
-    fileprivate func hold(_ on: Bool) { panel?.held = on }
+    fileprivate func hold(_ on: Bool) {
+        if let tab { tabs?.hold(tab, on); return }
+        panel?.held = on
+    }
+
+    /// (1.3.241) In a tab: what its × (and ⌘W) asks first — false keeps the tab open (a quiz's attempt asks to be left).
+    @MainActor
+    func asksBeforeClosing(_ ask: (() -> Bool)?) {
+        if let tab { tabs?.setAsk(tab, ask) }
+    }
 
     /// (1.3.79) What it shows, measured by itself: the popup made that size, and no longer measured from outside — for
     /// one as large as what it shows asks that draws its own glass (a counter's list, a work's card) and knows its own
@@ -76,7 +101,10 @@ struct PopupHandle {
 
     /// Closed by the student — its ×, as Escape and ⌘W — unless what it shows holds it open for now.
     @MainActor
-    func userClose() { panel?.closePopup() }
+    func userClose() {
+        if let tab { tabs?.close(tab); return }
+        panel?.closePopup()
+    }
 
     @MainActor
     fileprivate func dragged() { panel?.dragged() }
@@ -120,6 +148,11 @@ extension View {
         modifier(PopupHold(held: held))
     }
 
+    /// (1.3.241) In a tab, its × and ⌘W ask this first: false keeps the tab open (what it shows asks the student instead).
+    func tabCloseAsks(_ ask: @escaping () -> Bool) -> some View {
+        modifier(TabCloseAsk(ask: ask))
+    }
+
     /// (1.3.79) A popup over the window while `item` is set, as `.sheet(item:)` puts one up — but never blocking the
     /// window (FloatingPopups); closed however it is closed, `item` is set to nil. `engine`: the window's (else the
     /// one this view is in).
@@ -157,6 +190,11 @@ struct PopupCloseButton: View {
     static let size: CGFloat = 30
 
     var body: some View {
+        // (1.3.241) none in a tab: the tab's own × closes it, as ⌘W does — and Escape no longer closes a page
+        if !popup.inTab { button }
+    }
+
+    private var button: some View {
         Button {
             if let action { action() } else { popup.userClose() }
         } label: {
@@ -261,6 +299,17 @@ private struct PopupHold: ViewModifier {
         content
             .onAppear { popup.hold(held) }
             .onChange(of: held) { _, now in popup.hold(now) }
+    }
+}
+
+private struct TabCloseAsk: ViewModifier {
+    let ask: () -> Bool
+    @Environment(\.popup) private var popup
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { popup.asksBeforeClosing(ask) }
+            .onDisappear { popup.asksBeforeClosing(nil) }
     }
 }
 

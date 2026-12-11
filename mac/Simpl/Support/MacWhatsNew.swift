@@ -14,6 +14,12 @@ import Foundation
 /// both unless developer mode is on; a version with nothing else is left out whole.
 enum MacWhatsNew {
     static let releases: [Release] = [
+        Release(version: "1.4.1", date: "2026-12-11", notes: [
+            ReleaseNote(kind: "new", title: "Tabs, as in Safari", body: "Tools, quizzes and links open in tabs in the window."),
+            ReleaseNote(kind: "new", title: "A Tools Menu", body: "Every tool is a click away in the menu bar."),
+            ReleaseNote(kind: "improved", title: "Spotlight-Style Search", body: "⌘K opens search in the middle, as on macOS."),
+            ReleaseNote(kind: "improved", title: "A Tidier Menu Bar", body: "Menus sorted by what Simpl does, with ⌘3 for Courses."),
+        ]),
         Release(version: "1.4.0", date: "2026-12-11", notes: [
             ReleaseNote(kind: "improved", title: "No Training Courses", body: "Setup leaves out courses with “training” in the name."),
             ReleaseNote(kind: "fixed", title: "GPA History, Kept Safe", body: "Recording today’s GPA never replaces the days before."),

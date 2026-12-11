@@ -181,8 +181,10 @@ enum Shot {
         // (1.3.165: the plan rail on To Do, -SimplPlanFirst, is a popover too; 1.3.170: and To Do's ⋯ menu, -SimplTodoMenu,
         //  a menu, closes the same way; 1.3.178: and a tool's list on External Tools, -SimplExternalToolList)
         let d = UserDefaults.standard
+        // (1.3.241: and a menu of the menu bar, -SimplMenuBar, as To Do's ⋯ menu — Shell/MenuBarShot.swift)
+        let barMenu = d.string(forKey: "SimplMenuBar") != nil
         let popover = d.string(forKey: "SimplPinOpen") != nil || d.bool(forKey: "SimplPlanFirst") || d.bool(forKey: "SimplTodoMenu")
-            || d.string(forKey: "SimplExternalToolList") != nil
+            || d.string(forKey: "SimplExternalToolList") != nil || barMenu
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
             let waited = Date().timeIntervalSince(since)
             if NSApp.isActive || (popover ? waited > 8 : (!again || waited > 2)) {
@@ -190,7 +192,7 @@ enum Shot {
                 // came back — the plan rail's dark picture was taken as it was still opening, the window alone; (1.3.168)
                 // and then until what it reads again as it opens has come (the plan rail's free times: its dark picture
                 // was taken as it was still finding them)
-                if d.bool(forKey: "SimplTodoMenu") {
+                if d.bool(forKey: "SimplTodoMenu") || barMenu {
                     menuOpen(file, until: Date().addingTimeInterval(8))
                 } else if popover && !again && NSApp.isActive {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { whenIdle(file, until: Date().addingTimeInterval(8)) }
@@ -212,7 +214,7 @@ enum Shot {
     /// (1.3.170) To Do's ⋯ menu pictured once it is open (it opens a moment after its app is in front, and again each
     /// time the app comes back in front), or at `until` whatever it is.
     private static func menuOpen(_ file: String, until: Date) {
-        let open = MainActor.assumeIsolated { PopMenu.isOpen }
+        let open = MainActor.assumeIsolated { PopMenu.isOpen || MenuBarShot.isOpen }
         if open || Date() >= until {
             DispatchQueue.main.asyncAfter(deadline: .now() + (open ? 0.5 : 0)) { capture(file) }
             return

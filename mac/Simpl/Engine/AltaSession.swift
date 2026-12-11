@@ -2051,7 +2051,7 @@ final class AltaSession: ObservableObject {
         Task {
             guard let href = await run("return window.__simplDialog ? window.__simplDialog.link(\(index)) : null", in: nil) as? String,
                   let url = URL(string: href), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
-            NSWorkspace.shared.open(url)
+            InApp.open(url) // (1.3.241: in a tab of the window)
         }
     }
 
