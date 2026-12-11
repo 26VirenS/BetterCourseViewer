@@ -276,7 +276,7 @@ begin
     WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
 end;
 
-{ (0.3.121) One of the earlier version's own folders ({app}\extension, {app}\Web) moved aside as the installing starts,
+{ (0.3.121) One of the earlier version's own folders (extension, Web, in the app's folder) moved aside as the installing starts,
   so nothing it had and this one has not is left to be read -- not deleted: Setup never undoes a delete, and an update
   that failed after one left Simpl with no page scripts. Left in place (and its files written over) if it cannot be
   moved. }
