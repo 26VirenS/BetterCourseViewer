@@ -94,6 +94,11 @@ public static partial class Updates
     public const string SetupName = "Simpl-Setup.exe";
     public static readonly string[] SilentArguments = { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/LAUNCH" };
 
+    /// <summary>(0.3.124) Simpl-Setup.exe's word for "show the update as it goes" (windows/SetupFront): its window while
+    /// Simpl is away — Updating Simpl, the line, Simpl is up to date — when Simpl was on screen or the student asked. The
+    /// installer inside never sees it.</summary>
+    public const string WindowArgument = "/SIMPLWINDOW";
+
     /// <summary>The installer's AppId (Installer/Simpl.iss): its entry in Settings ▸ Apps is the uninstall key named by it.</summary>
     public const string InstallerAppId = "{B65F70B7-E13E-4CCC-9E1C-0B659660D130}";
     /// <summary>That entry, the current user's (Inno Setup names it by the AppId and "_is1"): where Simpl is installed, and
@@ -1197,7 +1202,7 @@ public static partial class Updates
             Proceed();
             return;
         }
-        InstallNow();
+        InstallNow(WindowShown?.Invoke() == true);
     }
 
     /// <summary>
@@ -1210,7 +1215,7 @@ public static partial class Updates
         restarting = true;
         State = Mode.Installing;
         Changed?.Invoke();
-        InstallNow();
+        InstallNow(true);
     }
 
     /// <summary>
@@ -1235,9 +1240,11 @@ public static partial class Updates
     /// <summary>
     /// The installer started quietly (it waits for Simpl to have quit, puts the new version in its place and opens it
     /// again), where the window is noted first, and Simpl quits as Quit Simpl does — what it keeps written out as it
-    /// goes — so nothing of it holds the files. An update played through for a picture stops short of it.
+    /// goes — so nothing of it holds the files. An update played through for a picture stops short of it. (0.3.124)
+    /// <paramref name="shown"/>: Simpl was on screen, or the student asked — Setup shows the update as it goes, until the
+    /// new Simpl is open.
     /// </summary>
-    private static void InstallNow()
+    private static void InstallNow(bool shown)
     {
         if (downloaded is not { } file || !File.Exists(file))
         {
@@ -1264,7 +1271,8 @@ public static partial class Updates
             // (through the shell, so it inherits nothing of Simpl's — no handle of it keeps Simpl "open" for the installer)
             var dir = Path.GetDirectoryName(file)!;
             var log = Path.Combine(dir, "Setup.log");
-            Process.Start(new ProcessStartInfo(file, string.Join(' ', SilentArguments) + $" \"/LOG={log}\"") { UseShellExecute = true, WorkingDirectory = dir });
+            var arguments = string.Join(' ', SilentArguments) + $" \"/LOG={log}\"" + (shown ? " " + WindowArgument : "");
+            Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true, WorkingDirectory = dir });
         }
         catch (Exception e)
         {
@@ -1276,7 +1284,7 @@ public static partial class Updates
             Changed?.Invoke();
             return;
         }
-        Log.Write("update: installing " + file + ", and quitting");
+        Log.Write("update: installing " + file + (shown ? ", its progress shown," : "") + " and quitting");
         EraseAll.Quit();
     }
 

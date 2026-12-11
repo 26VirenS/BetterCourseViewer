@@ -5,8 +5,11 @@
 // The installing itself is Inno Setup's, as before (windows/SimplFluent/Installer/Simpl.iss, built as Simpl-Install.exe
 // and carried in this file as resource 101): written to a folder of its own in %TEMP% and run silently. Started with
 // any arguments at all -- Simpl's own updates run Simpl-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-// /CLOSEAPPLICATIONS /LAUNCH (Support/Updates.cs) -- this window never shows: the installer inside is run with those
-// same arguments, and its exit code is this one's.
+// /CLOSEAPPLICATIONS /LAUNCH (Support/Updates.cs) -- the installer inside is run with those same arguments, and its exit
+// code is this one's. (0.3.124) An update Simpl starts while its window is on screen (/SIMPLWINDOW, which the installer
+// never sees), or one an earlier Simpl starts while its window is up, shows this window as it goes: "Updating Simpl",
+// the line following the files, then "Simpl is up to date" until the new Simpl is open -- so the time Simpl is away is
+// never a blank. Otherwise it stays as quiet as ever.
 #include <windows.h>
 #include <shellapi.h>
 #include <shlwapi.h>
@@ -17,12 +20,19 @@
 
 #include <atomic>
 #include <cmath>
+#include <cwctype>
 #include <cstring>
 #include <string>
 #include <thread>
 
 #ifndef SIMPL_FILE_COUNT
 #define SIMPL_FILE_COUNT 0
+#endif
+#if __has_include("version.h")
+#include "version.h" // (SIMPL_DISPLAY_VERSION_TEXT, written by CMake: "0.3.124 (v460)")
+#endif
+#ifndef SIMPL_DISPLAY_VERSION_TEXT
+#define SIMPL_DISPLAY_VERSION_TEXT L""
 #endif
 
 namespace {
@@ -46,8 +56,10 @@ constexpr int kLogoResource = 102;
 constexpr wchar_t kUninstallKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{B65F70B7-E13E-4CCC-9E1C-0B659660D130}_is1";
 constexpr wchar_t kAppMutex[] = L"SimplCourses.Simpl.App";
 constexpr wchar_t kTitle[] = L"Simpl Setup";
+constexpr wchar_t kUpdateTitle[] = L"Updating Simpl";
+constexpr wchar_t kWindowFlag[] = L"/SIMPLWINDOW";
 constexpr UINT WM_INSTALLED = WM_APP + 1; // wParam: the installer's exit code
-constexpr UINT_PTR kFrameTimer = 1, kCloseTimer = 2, kTestTimer = 3;
+constexpr UINT_PTR kFrameTimer = 1, kCloseTimer = 2, kTestTimer = 3, kOpenedTimer = 4;
 
 // The window, in DIPs.
 constexpr float kWidth = 420, kHeight = 300, kCloseW = 46, kCloseH = 32;
@@ -125,6 +137,45 @@ std::wstring ArgumentsAsTyped() {
     return s;
 }
 
+std::wstring Lower(std::wstring s) {
+    for (auto& c : s) c = static_cast<wchar_t>(towlower(c));
+    return s;
+}
+
+// `flag` taken out of `args` (any case, as a word of its own); whether it was there.
+bool TakeFlag(std::wstring& args, const wchar_t* flag) {
+    std::wstring low = Lower(args), want = Lower(flag);
+    for (size_t at = low.find(want); at != std::wstring::npos; at = low.find(want, at + 1)) {
+        size_t end = at + want.size();
+        bool starts = at == 0 || low[at - 1] == L' ' || low[at - 1] == L'\t';
+        bool ends = end == low.size() || low[end] == L' ' || low[end] == L'\t';
+        if (!starts || !ends) continue;
+        while (end < args.size() && (args[end] == L' ' || args[end] == L'\t')) end++;
+        args.erase(at, end - at);
+        while (!args.empty() && (args.back() == L' ' || args.back() == L'\t')) args.pop_back();
+        return true;
+    }
+    return false;
+}
+
+bool HasFlag(const std::wstring& args, const wchar_t* flag) {
+    std::wstring copy = args;
+    return TakeFlag(copy, flag);
+}
+
+// The log the installer is told to write (/LOG="..." or /LOG=...), or "".
+std::wstring LogFromArgs(const std::wstring& args) {
+    std::wstring low = Lower(args);
+    size_t at = low.find(L"/log=");
+    if (at == std::wstring::npos) return L"";
+    bool quoted = at > 0 && args[at - 1] == L'"';
+    size_t from = at + 5, to = quoted ? args.find(L'"', from) : args.find_first_of(L" \t", from);
+    std::wstring path = args.substr(from, to == std::wstring::npos ? std::wstring::npos : to - from);
+    if (!path.empty() && path.front() == L'"') path.erase(0, 1);
+    if (!path.empty() && path.back() == L'"') path.pop_back();
+    return path;
+}
+
 // Where Simpl is installed (Settings > Apps' entry, by the installer's AppId), else where it goes by default.
 std::wstring InstalledFolder() {
     wchar_t buf[MAX_PATH * 2] = {};
@@ -151,6 +202,41 @@ bool SimplOpen() {
     if (!m) return false;
     CloseHandle(m);
     return true;
+}
+
+// A window of Simpl's on screen now: shown, not minimized, not cloaked (another desktop), window-sized.
+BOOL CALLBACK FindSimplWindow(HWND h, LPARAM lp) {
+    if (!IsWindowVisible(h) || IsIconic(h) || GetWindow(h, GW_OWNER)) return TRUE;
+    DWORD cloaked = 0;
+    if (SUCCEEDED(DwmGetWindowAttribute(h, 14 /* DWMWA_CLOAKED */, &cloaked, sizeof cloaked)) && cloaked) return TRUE;
+    RECT r;
+    if (!GetWindowRect(h, &r) || r.right - r.left < 200 || r.bottom - r.top < 150) return TRUE;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(h, &pid);
+    if (!pid || pid == GetCurrentProcessId()) return TRUE;
+    HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!p) return TRUE;
+    wchar_t path[MAX_PATH * 2] = {};
+    DWORD n = MAX_PATH * 2;
+    bool simpl = QueryFullProcessImageNameW(p, 0, path, &n) && lstrcmpiW(PathFindFileNameW(path), L"Simpl.exe") == 0;
+    CloseHandle(p);
+    if (!simpl) return TRUE;
+    *reinterpret_cast<bool*>(lp) = true;
+    return FALSE;
+}
+
+bool SimplOnScreen() {
+    bool found = false;
+    EnumWindows(FindSimplWindow, reinterpret_cast<LPARAM>(&found));
+    return found;
+}
+
+// The version going in, as a student reads it: "0.3.124" (of "0.3.124 (v460)").
+std::wstring ShortVersion() {
+    std::wstring v = SIMPL_DISPLAY_VERSION_TEXT;
+    size_t cut = v.find(L" (");
+    if (cut != std::wstring::npos) v.resize(cut);
+    return v == L"0.0.0" ? L"" : v;
 }
 
 // ---- how it looks ----------------------------------------------------------------------------------------------------
@@ -200,6 +286,9 @@ struct App {
     Stage stage = Stage::Ready;
     DWORD exitCode = 0;
     bool wasInstalled = false, wasOpen = false;
+    bool update = false;          // (0.3.124) an update Simpl started: shown as it goes, then gone once Simpl is open
+    std::wstring updateArgs;      // ...the installer's arguments, as Simpl gave them
+    ULONGLONG doneAt = 0;
 
     Com<ID2D1Factory> d2d;
     Com<IDWriteFactory> dw;
@@ -232,7 +321,7 @@ D2D1_RECT_F ButtonRect() {
     return D2D1::RectF((kWidth - w) / 2, top, (kWidth + w) / 2, top + h);
 }
 D2D1_RECT_F CloseRect() { return D2D1::RectF(kWidth - kCloseW, 0, kWidth, kCloseH); }
-bool ButtonShown() { return g.stage == Stage::Ready || g.stage == Stage::Failed; }
+bool ButtonShown() { return !g.update && (g.stage == Stage::Ready || g.stage == Stage::Failed); }
 bool Inside(const D2D1_RECT_F& r, float x, float y) { return x >= r.left && x < r.right && y >= r.top && y < r.bottom; }
 
 void Animate() { SetTimer(g.hwnd, kFrameTimer, 15, nullptr); }
@@ -353,10 +442,12 @@ void Paint() {
         float top = (kHeight - 206) / 2;
         Logo(top, 1);
         top += 72 + 18;
-        Text(failed ? L"Simpl couldn’t be installed" : L"Simpl", g.titleFmt.p, p.ink, top + rise, 30, arrive);
+        Text(failed ? (g.update ? L"Simpl couldn’t be updated" : L"Simpl couldn’t be installed") : L"Simpl", g.titleFmt.p, p.ink, top + rise, 30, arrive);
         top += 30 + 6;
         std::wstring sub;
-        if (failed) {
+        if (failed && g.update) {
+            sub = L"Simpl stays as it was, and tries again later.";
+        } else if (failed) {
             sub = g.exitCode == 2 || g.exitCode == 5 ? L"It was stopped before it finished."
                 : g.exitCode == 1 ? L"Setup couldn’t start. Try again in a moment."
                 : L"Something went wrong (code " + std::to_wstring(g.exitCode) + L").";
@@ -364,6 +455,7 @@ void Paint() {
             sub = g.wasOpen ? L"Simpl is open. It closes, and opens again once it’s done." : L"Canvas and Brightspace, simply.";
         }
         Text(sub.c_str(), g.subFmt.p, p.ink2, top + rise, 20, arrive);
+        if (!ButtonShown()) break; // (an update's: it closes by itself, Simpl opened as it was)
         D2D1_RECT_F b = ButtonRect();
         g.brush->SetColor(g.pressingButton && g.overButton ? p.accentPress : g.overButton ? p.accentHover : p.accent);
         g.rt->FillRoundedRectangle(D2D1::RoundedRect(b, 18, 18), g.brush.p);
@@ -375,10 +467,10 @@ void Paint() {
         break;
     }
     case Stage::Installing: {
-        float top = (kHeight - 153) / 2;
+        float top = (kHeight - (g.update ? 196 : 153)) / 2;
         Logo(top, 1);
         top += 72 + 18;
-        Text(g.wasInstalled ? L"Updating…" : L"Installing…", g.titleFmt.p, p.ink, top + rise, 30, arrive);
+        Text(g.update ? L"Updating Simpl…" : g.wasInstalled ? L"Updating…" : L"Installing…", g.titleFmt.p, p.ink, top + rise, 30, arrive);
         top += 30 + 30;
         const float w = 220, x = (kWidth - w) / 2;
         g.brush->SetColor(p.track);
@@ -386,6 +478,12 @@ void Paint() {
         float fill = 4 + (w - 4) * (g.shown < 0 ? 0 : g.shown > 1 ? 1 : g.shown);
         g.brush->SetColor(p.accent);
         g.rt->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x, top, x + fill, top + 4), 2, 2), g.brush.p);
+        if (g.update) {
+            // (what the student is waiting for, said once: Simpl is away until this is done)
+            std::wstring v = ShortVersion();
+            std::wstring line = v.empty() ? L"Simpl opens again when it’s done." : L"To " + v + L" · Simpl opens again when it’s done.";
+            Text(line.c_str(), g.fineFmt.p, p.ink3, top + 4 + 19, 20, arrive);
+        }
         break;
     }
     case Stage::Done: {
@@ -405,8 +503,15 @@ void Paint() {
         g.rt->DrawLine(D2D1::Point2F(cx - 5.5f * s, cy + .5f * s), D2D1::Point2F(cx - 1.5f * s, cy + 4.5f * s), g.brush.p, 2.2f * s);
         g.rt->DrawLine(D2D1::Point2F(cx - 1.5f * s, cy + 4.5f * s), D2D1::Point2F(cx + 6 * s, cy - 4.5f * s), g.brush.p, 2.2f * s);
         top += 72 + 18;
-        Text(L"Simpl is ready", g.titleFmt.p, p.ink, top + rise, 30, arrive);
-        Text(L"Opening now…", g.subFmt.p, p.ink2, top + 36 + rise, 20, arrive);
+        if (g.update) {
+            std::wstring v = ShortVersion();
+            std::wstring sub = v.empty() ? L"Opening Simpl…" : L"Version " + v + L" · Opening Simpl…";
+            Text(L"Simpl is up to date", g.titleFmt.p, p.ink, top + rise, 30, arrive);
+            Text(sub.c_str(), g.subFmt.p, p.ink2, top + 36 + rise, 20, arrive);
+        } else {
+            Text(L"Simpl is ready", g.titleFmt.p, p.ink, top + rise, 30, arrive);
+            Text(L"Opening now…", g.subFmt.p, p.ink2, top + 36 + rise, 20, arrive);
+        }
         break;
     }
     }
@@ -493,17 +598,25 @@ void Install() {
     if (g.worker.joinable()) g.worker.join();
     g.folder = TempFolder();
     g.logPath = g.folder + L"\\Setup.log";
+    // silently, as an update does, but with no /LAUNCH: Simpl is opened from here, once it is in place -- or (an update
+    // Simpl started) with Simpl's own arguments, its /LAUNCH opening it, its log followed
+    std::wstring args = L"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /LOG=\"" + g.logPath + L"\"";
+    bool opensItself = false;
+    if (g.update) {
+        args = g.updateArgs;
+        std::wstring given = LogFromArgs(args);
+        if (given.empty()) args += L" /LOG=\"" + g.logPath + L"\"";
+        else g.logPath = given;
+        opensItself = HasFlag(args, L"/LAUNCH");
+    }
     HWND hwnd = g.hwnd;
-    std::wstring folder = g.folder, log = g.logPath;
-    g.worker = std::thread([hwnd, folder, log] {
+    std::wstring folder = g.folder;
+    g.worker = std::thread([hwnd, folder, args, opensItself] {
         CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE); // (ShellExecute, to open Simpl)
         DWORD code = 1;
         std::wstring exe = WriteInner(folder);
-        if (!exe.empty()) {
-            // silently, as an update does, but with no /LAUNCH: Simpl is opened from here, once it is in place
-            code = RunInner(exe, L"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /LOG=\"" + log + L"\"", folder);
-        }
-        if (code == 0) OpenSimpl();
+        if (!exe.empty()) code = RunInner(exe, args, folder);
+        if (code == 0 && !opensItself) OpenSimpl();
         PostMessageW(hwnd, WM_INSTALLED, code, 0);
         CoUninitialize();
     });
@@ -575,15 +688,25 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         if (wp == kFrameTimer) Frame();
         else if (wp == kCloseTimer) { KillTimer(hwnd, kCloseTimer); DestroyWindow(hwnd); }
         else if (wp == kTestTimer) { KillTimer(hwnd, kTestTimer); Install(); }
+        else if (wp == kOpenedTimer) {
+            // (an update's "Simpl is up to date": up until the new Simpl's window is, a moment at least, ten seconds at most
+            //  -- one opened minimized or to the notification area has no window to wait for)
+            ULONGLONG since = GetTickCount64() - g.doneAt;
+            bool open = SimplOpen() && (SimplOnScreen() || since > 4000);
+            if ((open && since > 1200) || since > 10000) { KillTimer(hwnd, kOpenedTimer); DestroyWindow(hwnd); }
+        }
         return 0;
     case WM_INSTALLED:
         g.exitCode = static_cast<DWORD>(wp);
         if (g.exitCode == 0) {
             g.shown = 1;
             SetStage(Stage::Done);
-            SetTimer(hwnd, kCloseTimer, 1400, nullptr); // (long enough to read; Simpl is opening behind it)
+            g.doneAt = GetTickCount64();
+            if (g.update) SetTimer(hwnd, kOpenedTimer, 200, nullptr);
+            else SetTimer(hwnd, kCloseTimer, 1400, nullptr); // (long enough to read; Simpl is opening behind it)
         } else {
             SetStage(Stage::Failed);
+            if (g.update) SetTimer(hwnd, kCloseTimer, 6000, nullptr); // (Simpl opens as it was: nothing to press)
         }
         return 0;
     case WM_CLOSE:
@@ -626,14 +749,16 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 
-int RunWindow(HINSTANCE inst, int show) {
+int RunWindow(HINSTANCE inst, int show, const std::wstring& updateArgs = L"") {
+    g.update = !updateArgs.empty();
+    g.updateArgs = updateArgs;
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, __uuidof(ID2D1Factory), nullptr, reinterpret_cast<void**>(g.d2d.put()));
     DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(g.dw.put()));
     if (!g.d2d || !g.dw) return 1;
     MakeTextFormats();
     LoadLogo();
-    g.wasInstalled = Installed();
+    g.wasInstalled = g.update || Installed();
     g.wasOpen = SimplOpen();
 
     WNDCLASSEXW wc = {sizeof wc};
@@ -659,13 +784,16 @@ int RunWindow(HINSTANCE inst, int show) {
     int w = static_cast<int>(std::lround(kWidth * Scale())), h = static_cast<int>(std::lround(kHeight * Scale()));
     int x = mi.rcWork.left + (mi.rcWork.right - mi.rcWork.left - w) / 2, y = mi.rcWork.top + (mi.rcWork.bottom - mi.rcWork.top - h) / 2;
 
-    g.hwnd = CreateWindowExW(0, wc.lpszClassName, kTitle, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, x, y, w, h, nullptr, nullptr, inst, nullptr);
+    // (an update's: over the Simpl that opens at its end, so "Simpl is up to date" is seen; it goes a moment later)
+    g.hwnd = CreateWindowExW(g.update ? WS_EX_TOPMOST : 0, wc.lpszClassName, g.update ? kUpdateTitle : kTitle,
+                             WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, x, y, w, h, nullptr, nullptr, inst, nullptr);
     if (!g.hwnd) return 1;
     if (UINT actual = GetDpiForWindow(g.hwnd)) g.dpi = actual;
     ApplyLook();
     // (the frame recalculated now that WM_NCCALCSIZE takes the title bar away)
     SetWindowPos(g.hwnd, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
     g.stageAt = GetTickCount64();
+    if (g.update) Install(); // (under way from the first frame: nothing to press)
     ShowWindow(g.hwnd, show);
     UpdateWindow(g.hwnd);
     Animate();
@@ -680,7 +808,7 @@ int RunWindow(HINSTANCE inst, int show) {
         DispatchMessageW(&m);
     }
     if (g.worker.joinable()) g.worker.join();
-    if (!g.folder.empty()) RemoveFolder(g.folder, g.stage == Stage::Failed);
+    if (!g.folder.empty()) RemoveFolder(g.folder, g.stage == Stage::Failed && !g.update); // (an update's log is Simpl's)
     return g.stage == Stage::Done ? 0 : g.stage == Stage::Failed ? static_cast<int>(g.exitCode) : 0;
 }
 
@@ -689,6 +817,11 @@ int RunWindow(HINSTANCE inst, int show) {
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     std::wstring args = ArgumentsAsTyped();
     if (!args.empty()) {
+        // (0.3.124) an update Simpl started with its window on screen: this window, as it goes (/SIMPLWINDOW is Simpl's
+        // word for it; an earlier Simpl, which does not say it, is looked for on screen instead)
+        bool shown = TakeFlag(args, kWindowFlag);
+        if (!shown && HasFlag(args, L"/LAUNCH") && HasFlag(args, L"/VERYSILENT")) shown = SimplOnScreen();
+        if (shown && !args.empty()) return RunWindow(inst, SW_SHOWNORMAL, args);
         // Simpl's own update, or anyone's command line: the installer inside, as it is, with every argument given
         std::wstring folder = TempFolder();
         std::wstring exe = WriteInner(folder);

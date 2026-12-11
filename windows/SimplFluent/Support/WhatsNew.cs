@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.124", "2026-12-11",
+            ("new", "See your update finish", "While Simpl updates, a small window shows its progress, then says when Simpl is up to date and opening again.")),
         R("0.3.123", "2026-12-11",
             ("new", "Quizzes and popups in tabs", "A quiz, Knewton Alta, Macmillan, ALEKS, a tool, feedback and a rubric open in tabs too, so you can keep them open beside your courses. Closing a quiz's tab during an attempt asks first.")),
         R("0.3.122", "2026-12-11",

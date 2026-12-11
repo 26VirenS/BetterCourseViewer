@@ -2322,10 +2322,11 @@ jobs:
           function Has($file, $pattern) { (Test-Path $file) -and (Select-String -Path $file -Pattern $pattern -Quiet) }
           # (the copies of the installed Simpl.exe running now; one ending as it is looked at is not one)
           function Get-InstalledSimpl { @(Get-Process Simpl -ErrorAction SilentlyContinue | Where-Object { try { $_.Path -eq $exe } catch { $false } }) }
-          # (Setup run as Restart to Update runs it, Support/Updates.cs: no /DIR, so where it is installed; -PassThru
-          # and WaitForExit, never -Wait, which also waits for what Setup starts, and the Simpl it opens stays open)
+          # (Setup run as Restart to Update runs it, Support/Updates.cs: no /DIR, so where it is installed, and (0.3.124)
+          # /SIMPLWINDOW, its window showing the update as it goes; -PassThru and WaitForExit, never -Wait, which also
+          # waits for what Setup starts, and the Simpl it opens stays open)
           function Start-Update($log) {
-            $p = Start-Process -FilePath dist\Simpl-Setup.exe -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/LAUNCH', "/LOG=`"$log`"") -PassThru
+            $p = Start-Process -FilePath dist\Simpl-Setup.exe -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/LAUNCH', "/LOG=`"$log`"", '/SIMPLWINDOW') -PassThru
             $null = $p.Handle   # (held, so its exit code can be read once it has gone)
             return $p
           }
@@ -2434,6 +2435,27 @@ jobs:
           if ($shown -eq '0' -or $shown -like 'none*') { Fail "Simpl, opened again after the update, showed no window ($shown): it opens in front" }
           Write-Host "opened again after the update: at the Grades, as its window was left, its engine running"
 
+          # (Simpl-Setup.exe's windows pictured: the update's below, the one a student opens in 7)
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public static class SetupShot {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+          }
+          "@
+          # (PrintWindow's whole content, PW_RENDERFULLCONTENT: what Direct2D drew, whatever the desktop shows)
+          function Save-SetupShot($hwnd, $path) {
+            $r = New-Object SetupShot+RECT
+            [void][SetupShot]::GetWindowRect($hwnd, [ref]$r)
+            $bmp = New-Object System.Drawing.Bitmap ([Math]::Max(1, $r.Right - $r.Left)), ([Math]::Max(1, $r.Bottom - $r.Top))
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            [void][SetupShot]::PrintWindow($hwnd, $dc, 2)
+            $g.ReleaseHdc($dc); $g.Dispose()
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+          }
           # 3. an update over a Simpl left open, exactly as Restart to Update runs it: Setup asks Simpl to quit (the quit
           #    event), Simpl takes it and goes, Setup sees it gone, puts the new version in place, and /LAUNCH opens it again
           $open = Start-Process -FilePath $exe -ArgumentList @('--profile', $prof2, '--base-url', 'http://localhost:8800', '--demo', '--appearance', 'light') -PassThru
@@ -2445,6 +2467,14 @@ jobs:
           Write-Host "the Simpl to update over: up in $([math]::Round(30 - ($until - (Get-Date)).TotalSeconds, 1)) s"
           if ($open.HasExited) { Fail "the installed Simpl did not stay open (it exited with $($open.ExitCode))" }
           $up = Start-Update $updateLog
+          # (0.3.124) its window while Simpl is away -- Updating Simpl, the line -- up at once, pictured as it goes
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          while ($up.MainWindowHandle -eq 0 -and -not $up.HasExited -and $clock.ElapsedMilliseconds -lt 10000) { Start-Sleep -Milliseconds 50; $up.Refresh() }
+          if ($up.MainWindowHandle -eq 0) { Fail "the update showed no window in 10 s (Updating Simpl, while Simpl is away)" }
+          if ($up.MainWindowTitle -ne 'Updating Simpl') { Fail "the update's window is called '$($up.MainWindowTitle)', not Updating Simpl" }
+          Write-Host "the update's window was up $($clock.ElapsedMilliseconds) ms after it was started"
+          Start-Sleep -Milliseconds 1500
+          if (-not $up.HasExited) { Save-SetupShot $up.MainWindowHandle 'shots/update-window.png' }
           if (-not $up.WaitForExit(180000)) { Fail "the update did not finish in three minutes" }
           if ($up.ExitCode -ne 0) { Fail "the update exited with $($up.ExitCode)" }
           if (-not $open.WaitForExit(10000)) { Fail "the update did not close the Simpl that was open" }
@@ -2553,26 +2583,6 @@ jobs:
           # 7. (0.3.117) the window a student opens: Simpl-Setup.exe with no arguments -- up at once, pictured, Install
           #    pressed (SIMPL_SETUP_TEST=install: as a student would, 1.5 s after it is up), Simpl installed where it goes
           #    for a student and opened by it, then the window gone by itself; then uninstalled again
-          Add-Type -AssemblyName System.Drawing
-          Add-Type @"
-          using System; using System.Runtime.InteropServices;
-          public static class SetupShot {
-            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
-            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
-          }
-          "@
-          # (PrintWindow's whole content, PW_RENDERFULLCONTENT: what Direct2D drew, whatever the desktop shows)
-          function Save-SetupShot($hwnd, $path) {
-            $r = New-Object SetupShot+RECT
-            [void][SetupShot]::GetWindowRect($hwnd, [ref]$r)
-            $bmp = New-Object System.Drawing.Bitmap ([Math]::Max(1, $r.Right - $r.Left)), ([Math]::Max(1, $r.Bottom - $r.Top))
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $dc = $g.GetHdc()
-            [void][SetupShot]::PrintWindow($hwnd, $dc, 2)
-            $g.ReleaseHdc($dc); $g.Dispose()
-            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
-          }
           $studentDir = Join-Path $env:LOCALAPPDATA 'Programs\Simpl'
           $studentExe = Join-Path $studentDir 'Simpl.exe'
           $env:SIMPL_SETUP_TEST = 'install'
