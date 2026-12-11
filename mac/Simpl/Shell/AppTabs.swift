@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WebKit
 
 // (1.3.241) Tabs, as Safari has them. What opened in a window or a popup of its own — an external tool, a page of the
 // school's own the app has no screen for, another site's link, a quiz, a Knewton Alta assignment, a Macmillan Learning or
