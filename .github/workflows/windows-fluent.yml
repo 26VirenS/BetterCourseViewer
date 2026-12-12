@@ -413,6 +413,8 @@ jobs:
           Shot 'developer-crashes' '1280x820' 45 ($mock + @('--appearance', 'dark', '--open', 'developer:crashes'))
           # (0.3.121) the Updates page: Get canary updates among its switches, and nowhere else
           Shot 'developer-updates' '1280x820' 45 ($mock + @('--appearance', 'light', '--open', 'developer:updates'))
+          # (0.3.125) Get canary updates turned on without a code: the popup that asks for one, and says what is recorded
+          Shot 'developer-canary-join' '1280x820' 45 ($mock + @('--appearance', 'dark', '--open', 'developer:canary-join'))
           Shot 'theme-dusk' '1366x778' 45 ($mock + @('--appearance', 'dark', '--theme', 'Dusk'))
           # To Do, Calendar, Notifications
           Shot 'todo' '1024x681' 45 ($mock + @('--appearance', 'light', '--place', 'todo'))

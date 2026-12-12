@@ -170,8 +170,20 @@ public static partial class Updates
     public static bool Paused { get => Prefs.Bool("updates:paused"); set { Prefs.Set("updates:paused", value ? true : null); Changed?.Invoke(); } }
     /// <summary>(0.3.121) Get canary updates, found only in the Developer window: the canaries (windows-fluent-canary-v&lt;run&gt;),
     /// builds published before the betas, taken too. Turned off, a copy on a canary stays on it until a newer version
-    /// comes (a version is never taken back by this switch).</summary>
-    public static bool Canary { get => Prefs.Bool("updates:canary"); set { Prefs.Set("updates:canary", value ? true : null); Changed?.Invoke(); _ = Check(); } }
+    /// comes (a version is never taken back by this switch). (0.3.125) Only for a copy that joined canary testing with a
+    /// code from Simpl's maker (CanaryTesting): without one it reads off, and cannot be turned on.</summary>
+    public static bool Canary
+    {
+        get => Prefs.Bool(CanaryKey) && CanaryTesting.Joined;
+        set
+        {
+            if (value && !CanaryTesting.Joined) { Log.Write("update: canary updates need a code from Simpl's maker (Developer ▸ Updates)"); return; }
+            Prefs.Set(CanaryKey, value ? true : null);
+            Changed?.Invoke();
+            _ = Check();
+        }
+    }
+    internal const string CanaryKey = "updates:canary";
 
     public static DateTime? LastCheck
     {

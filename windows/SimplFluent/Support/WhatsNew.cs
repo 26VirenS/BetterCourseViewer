@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.125", "2026-12-12",
+            ("new", "Canary testing by invitation", "Canary updates now need a code from Simpl's maker. While Simpl's maker has recording on, a canary tester's copy sends what they click and pictures of Simpl's own windows, encrypted, to help fix it. Copies that had canary updates on are back on beta updates.")),
         R("0.3.124", "2026-12-11",
             ("new", "See your update finish", "While Simpl updates, a small window shows its progress, then says when Simpl is up to date and opening again.")),
         R("0.3.123", "2026-12-11",

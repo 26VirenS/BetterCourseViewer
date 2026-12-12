@@ -123,7 +123,11 @@ public sealed class DeveloperWindow : FluentWindow
         };
         SizeChanged += (_, _) => Placement.Save(this, "developer");
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
-        Go(Prefs.String("developer:page") ?? "overview");
+        // (0.3.125, the screenshot suite's developer:canary-join: the Updates page, the popup joining canary testing over it)
+        var start = Prefs.String("developer:page") ?? "overview";
+        Go(start == "canary-join" ? "updates" : start);
+        if (start == "canary-join")
+            ContentRendered += (_, _) => Dispatcher.BeginInvoke(() => CanaryJoinWindow.Open(this, _ => { }), DispatcherPriority.ApplicationIdle);
     }
 
     private void OnDevMode() => Dispatcher.BeginInvoke(() => { if (!DevMode.On) Close(); });
@@ -792,10 +796,50 @@ public sealed class DeveloperWindow : FluentWindow
         var paused = new ToggleSwitch { IsChecked = Updates.Paused };
         paused.Checked += (_, _) => Updates.Paused = true;
         paused.Unchecked += (_, _) => Updates.Paused = false;
-        // (0.3.121) the canary channel, found here and nowhere else
+        // (0.3.121) the canary channel, found here and nowhere else; (0.3.125) only with a code from Simpl's maker, and
+        // the agreement to what is recorded (Shell/CanaryJoinWindow.cs)
         var canary = new ToggleSwitch { IsChecked = Updates.Canary };
-        canary.Checked += (_, _) => Updates.Canary = true;
-        canary.Unchecked += (_, _) => Updates.Canary = false;
+        var asking = false;
+        var popup = false;
+        void Settle() { asking = true; canary.IsChecked = Updates.Canary; asking = false; }
+        canary.Checked += (_, _) =>
+        {
+            if (asking || Updates.Canary) return;
+            if (CanaryTesting.Joined) { Updates.Canary = true; Settle(); return; }
+            Settle();
+            if (popup) return;
+            popup = true;
+            CanaryJoinWindow.Open(this, _ => { popup = false; Settle(); });
+        };
+        canary.Unchecked += (_, _) =>
+        {
+            if (asking || !Updates.Canary) return;
+            Settle();
+            if (popup) return;
+            popup = true;
+            CanaryJoinWindow.ConfirmLeave(this, leave =>
+            {
+                popup = false;
+                if (leave) CanaryTesting.Leave();
+                Settle();
+            });
+        };
+        var testing = Value("");
+        var testingRow = K.Row(SymbolRegular.Record24, "Canary testing", null, testing);
+        var moved = K.Wrapped("Canary updates now need a code from Simpl’s maker, so this copy went back to beta updates.", Ty.Caption, B.Text2).Margin(2, 8, 0, 0);
+        void Testing()
+        {
+            testingRow.Visibility = CanaryTesting.Joined ? Visibility.Visible : Visibility.Collapsed;
+            moved.Visibility = CanaryTesting.MovedToBeta && !CanaryTesting.Joined ? Visibility.Visible : Visibility.Collapsed;
+            if (!CanaryTesting.Joined) return;
+            var parts = new List<string> { CanaryTesting.Recording ? "Recording on" : "Recording off" };
+            if (CanaryTesting.Sent > 0) parts.Add($"{Size(CanaryTesting.Sent)} sent" + (CanaryTesting.LastSent is { } at ? $" (last {at.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)})" : ""));
+            if (CanaryTesting.Waiting > 0) parts.Add($"{CanaryTesting.Waiting} waiting");
+            if (CanaryTesting.Problem is { Length: > 0 } p) parts.Add(p);
+            testing.Text = string.Join(" · ", parts);
+            testing.ToolTip = $"Simpl’s maker’s key: {CanaryTesting.Spaced(CanaryTesting.Fingerprint)}";
+            if (!asking && canary.IsChecked != Updates.Canary) Settle();
+        }
 
         // (0.3.83) an update played through, as from any earlier version (Support/UpdateRehearsal.cs)
         var older = WhatsNew.Older();
@@ -843,9 +887,11 @@ public sealed class DeveloperWindow : FluentWindow
             K.SectionHeader("Channel"),
             K.Group(
                 K.Row(SymbolRegular.Beaker24, "Betas", "Every copy takes the newest version, a beta or not (0.3.103).", Value(Updates.WaitingText)),
-                K.Row(SymbolRegular.Flash24, "Get canary updates", "Builds published before the betas, as soon as they are made. They may not work. Turned off, Simpl stays on a canary until a newer version.", canary),
+                K.Row(SymbolRegular.Flash24, "Get canary updates", "Builds published before the betas. They may not work. Needs a code from Simpl’s maker, and while Simpl’s maker has recording on, Simpl records what you do in it to help fix it.", canary),
+                testingRow,
                 K.Row(SymbolRegular.Pause24, "Pause updates", "Looked for all the same, but nothing installs by itself (a critical update still does).", paused),
                 K.Row(SymbolRegular.ArrowDownload24, "Look now", Updates.Off ? "A development run never updates." : null, K.Button("Check for updates", () => _ = Updates.Check()))),
+            moved,
             K.SectionHeader("Simulate an update"),
             K.Group(
                 K.Row(SymbolRegular.History24, "From version", "Simpl acts as if it was just updated from this version to this one. Nothing is downloaded or installed.", from),
@@ -854,7 +900,8 @@ public sealed class DeveloperWindow : FluentWindow
                 K.Row(SymbolRegular.Play24, "Play it through", "The download, the notice as it goes in, then the popups that version would see.", K.H(12, step, go))),
             brings.Margin(2, 8, 0, 0));
         Draw();
-        onTick = () => { Draw(); Moved(); };
+        Testing();
+        onTick = () => { Draw(); Moved(); Testing(); };
         return Scrolled(v);
     }
 

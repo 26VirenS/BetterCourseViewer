@@ -66,7 +66,10 @@ public static class UpdateWatch
         {
             if (began) return;
             began = true;
+            // (0.3.125: canary testing first — the one move back to beta comes before the first look for updates)
+            CanaryTesting.Start();
             Updates.Start();
+            CanaryRecorder.Init();
             Test(main);
         };
     }
