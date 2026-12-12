@@ -1153,6 +1153,24 @@ share_check() {
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::community share: /'; return 1; fi
 }
 
+# (1.4.11) select_check: what light-13s-page-select-scroll's probe said (Components/RichText.swift EdgeScroll), as
+# select-check.txt — the screen still while the drag stayed clear of its foot, scrolled once the drag was held in it, and
+# the selection longer after the hold than before it
+select_check() {
+  local out="$OUT_ABS/select-check.txt" f="$OUT_ABS/console-light-13s-page-select-scroll.txt" line a b
+  : > "$out"
+  line="$(grep -o 'SimplSelectProbe: .*' "$f" 2>/dev/null | head -1)"
+  a="$(printf '%s' "$line" | sed -n 's/.*selection \(-\{0,1\}[0-9]*\) → \(-\{0,1\}[0-9]*\).*/\1/p')"
+  b="$(printf '%s' "$line" | sed -n 's/.*selection \(-\{0,1\}[0-9]*\) → \(-\{0,1\}[0-9]*\).*/\2/p')"
+  if printf '%s' "$line" | grep -q 'scrolled yes' && printf '%s' "$line" | grep -q 'still yes' && [ "${a:-0}" -gt 0 ] && [ "${b:-0}" -gt "${a:-0}" ]; then
+    echo "ok   held at the foot, the page scrolled and the selection went on ($line)" >> "$out"
+  else
+    echo "FAIL selecting into the foot of the page did not scroll it and select on (${line:-nothing said})" >> "$out"
+  fi
+  cat "$out"
+  if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::select scroll: /'; return 1; fi
+}
+
 # (1.3.207) update_prompt_check: an update kept waiting a day put to the student over the window
 # (light-23h-update-prompt, dark-23h-update-prompt: the prompt asked for with -SimplForceUpdateShot), as
 # update-prompt-check.txt
@@ -1390,6 +1408,9 @@ push_set() {
   # to the mock's gallery as Share sends it (-SimplCommunityShare), the form saying it went (checked: share_check)
   shoot light-51s-community-share 24 -SimplAppearanceMode YES -SimplAppearanceTab community -SimplCommunityBase http://localhost:8800 -SimplTheme Ocean -SimplThemePhoto "$PWD/scripts/dev/fixtures/photo.jpg" -SimplCommunityShare "Ocean Notes"
   shoot light-12b-hand-in-preview 30 -SimplPlace course:101 -SimplPush /courses/101/assignments/1012 -SimplOpen handin -SimplHandInPreview "$PWD/docs/screenshots/calendar.png"
+  # (1.4.11) words selected from a course page's first line into the foot of a short window, and held there: the screen
+  # scrolls on and the selection with it (SimplSelectProbe; checked: select_check)
+  MODE=light SIZE=1000x460 shoot light-13s-page-select-scroll 26 -SimplPlace course:101 -SimplPush /courses/101/pages/course-information -SimplSelectProbe YES
   # (1.3.145) a preview scrolled by a posted wheel: the console says whether it reached the preview (SimplScrollProbe)
   shoot light-12e-hand-in-preview-scroll 30 -SimplPlace course:101 -SimplPush /courses/101/assignments/1012 -SimplOpen handin -SimplScrollProbe YES -SimplHandInPreview "$PWD/scripts/dev/fixtures/long-reading.pdf"
   # (1.3.145) several files added at once, as the file chooser hands them back: the hand-in stays up, all of them in
@@ -1481,6 +1502,7 @@ if [ "${SHOTS:-full}" = check ]; then
   month_check || exit 1 # (M5)
   whatif_check || exit 1 # (M11)
   whatsnew_check || exit 1 # (M16)
+  select_check || exit 1 # (1.4.11)
   exit 0
 fi
 
@@ -1664,6 +1686,7 @@ if [ "$SHARDS" = 1 ]; then
   month_check || true # (M5)
   whatif_check || true # (M11)
   whatsnew_check || true # (M16)
+  select_check || true # (1.4.11)
 fi
 keep_crashes
 exit 0

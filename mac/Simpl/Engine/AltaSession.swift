@@ -1507,10 +1507,24 @@ struct AltaObjective: Identifiable, Equatable {
 /// the glass panels behind its parts scrolling with it).
 final class AltaWebView: WKWebView {
     var forwardsScroll = false
+    /// (1.4.11) While the popup scrolls the page, words selected past its edge scroll the popup on (EdgeScroll).
+    private lazy var edge = EdgeScroll(self) { [weak self] e in self?.passDrag(e) }
 
     override func scrollWheel(with event: NSEvent) {
         if forwardsScroll, let outer = enclosingScrollView { outer.scrollWheel(with: event) } else { super.scrollWheel(with: event) }
     }
+
+    override func mouseDragged(with event: NSEvent) {
+        super.mouseDragged(with: event)
+        if forwardsScroll { edge.dragged(event) } else { edge.ended() }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        edge.ended()
+        super.mouseUp(with: event)
+    }
+
+    private func passDrag(_ e: NSEvent) { super.mouseDragged(with: e) }
 }
 
 /// (1.3.53) A part of Alta's question as the page lays it out (in its own coordinates): what it asks, its answer, or a

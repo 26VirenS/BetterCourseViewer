@@ -62,9 +62,179 @@ struct RichText: View {
 }
 
 /// A web view that never takes the scroll wheel: what it holds is as tall as it is, so a scroll over it is the page's.
+/// (1.4.11) Words selected past the edge of what the screen shows scroll the screen on (EdgeScroll).
 final class PassThroughWebView: WKWebView {
+    private lazy var edge = EdgeScroll(self) { [weak self] e in self?.passDrag(e) }
+
     override func scrollWheel(with event: NSEvent) {
         nextResponder?.scrollWheel(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        super.mouseDragged(with: event)
+        edge.dragged(event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        edge.ended()
+        super.mouseUp(with: event)
+    }
+
+    private func passDrag(_ e: NSEvent) { super.mouseDragged(with: e) }
+}
+
+/// (1.4.11) A drag held at or past the top or bottom of the scroll view around a web view — words being selected —
+/// scrolls that scroll view, as a text view's selection does, and goes on while the pointer is held there. A web view as
+/// tall as what it holds has nothing of its own to scroll, so WebKit's own scrolling while selecting did nothing and
+/// the selection stopped at the window's edge. Once scrolled, the drag is told to the page again where the pointer now
+/// is over it, so the selection reaches the words just brought into view.
+///
+/// It starts 20 points inside the edge (as WebKit's own does, so a window against the foot of the screen still
+/// scrolls) and the further past it the pointer goes, the faster: slow at the edge, quick well beyond it.
+@MainActor
+final class EdgeScroll {
+    private weak var view: NSView?
+    private let redrag: (NSEvent) -> Void
+    private var last: NSEvent?
+    private var timer: Timer?
+    private var tickedAt: TimeInterval = 0
+    static let belt: CGFloat = 20
+
+    init(_ view: NSView, redrag: @escaping (NSEvent) -> Void) {
+        self.view = view
+        self.redrag = redrag
+    }
+
+    /// The pointer moved with the button down: scrolling started if it is in the edge's belt, stopped if it left it.
+    func dragged(_ e: NSEvent) {
+        last = e
+        if speed(e) == 0 { stop(); return }
+        guard timer == nil else { return }
+        tickedAt = ProcessInfo.processInfo.systemUptime
+        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        RunLoop.main.add(t, forMode: .common) // (it runs while a drag is being tracked too)
+        timer = t
+    }
+
+    /// The button let go (or the view gone): no more scrolling.
+    func ended() {
+        stop()
+        last = nil
+    }
+
+    private func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    /// Points a second to scroll for where the pointer is: negative towards the top, positive towards the foot, 0 when
+    /// it is clear of both edges (the scroll view's insets — the toolbar over the content — count as past the top).
+    private func speed(_ e: NSEvent) -> CGFloat {
+        guard let v = view, v.window != nil, let sv = v.enclosingScrollView else { return 0 }
+        let p = sv.convert(e.locationInWindow, from: nil)
+        let h = sv.bounds.height
+        let fromTop = sv.isFlipped ? p.y : h - p.y
+        let top = sv.contentInsets.top + EdgeScroll.belt
+        let foot = h - sv.contentInsets.bottom - EdgeScroll.belt
+        guard foot > top else { return 0 }
+        let rate = { (d: CGFloat) in min(3000, 90 + d * 30) } // (90 pt/s at the belt's start, 690 at the edge, 3000 at most)
+        if fromTop < top { return -rate(top - fromTop) }
+        if fromTop > foot { return rate(fromTop - foot) }
+        return 0
+    }
+
+    private func tick() {
+        let now = ProcessInfo.processInfo.systemUptime
+        let dt = min(0.05, max(0, now - tickedAt))
+        tickedAt = now
+        guard let e = last, let v = view, v.window != nil, NSEvent.pressedMouseButtons & 1 != 0 || EdgeScroll.probing,
+              let sv = v.enclosingScrollView, let doc = sv.documentView else { ended(); return }
+        let s = speed(e)
+        guard s != 0 else { stop(); return }
+        let clip = sv.contentView
+        var b = clip.bounds
+        b.origin.y += (doc.isFlipped ? 1 : -1) * s * CGFloat(dt)
+        b = clip.constrainBoundsRect(b) // (held at the top and the foot, the insets allowed for)
+        guard abs(b.origin.y - clip.bounds.origin.y) >= 0.25 else { return } // (at the end already: the drag waits)
+        clip.scroll(to: b.origin)
+        sv.reflectScrolledClipView(clip)
+        if let again = NSEvent.mouseEvent(with: .leftMouseDragged, location: e.locationInWindow, modifierFlags: e.modifierFlags,
+                                          timestamp: now, windowNumber: e.windowNumber, context: nil,
+                                          eventNumber: e.eventNumber, clickCount: e.clickCount, pressure: e.pressure) {
+            redrag(again)
+        }
+    }
+
+    /// (the screenshot suite's probe: its button is down though no hand holds the mouse)
+    static var probing = false
+    private static var probed = false
+
+    /// (1.4.11, the screenshot suite: -SimplSelectProbe YES) Eight seconds after a rich text first measures, the top one
+    /// on show is selected as a hand would: pressed on its first line, dragged to just above the foot of its screen, then
+    /// into the foot and held there. The console says how far the screen scrolled and how many characters were selected
+    /// before and after the hold ("SimplSelectProbe: scrolled yes (0 → 412, …), selection 180 → 655").
+    static func probe(_ first: WKWebView) {
+        guard !probed else { return }
+        probed = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { MainActor.assumeIsolated {
+            func texts(_ v: NSView?) -> [PassThroughWebView] {
+                guard let v, !v.isHidden else { return [] }
+                if let w = v as? PassThroughWebView { return [w] }
+                return v.subviews.flatMap { texts($0) }
+            }
+            let shown = NSApp.windows.filter { $0.isVisible }.flatMap { texts($0.contentView) }.filter { w in
+                guard let sv = w.enclosingScrollView else { return false }
+                return w.convert(w.bounds, to: nil).intersects(sv.convert(sv.bounds, to: nil))
+            }
+            guard let web = shown.max(by: { $0.convert($0.bounds, to: nil).maxY < $1.convert($1.bounds, to: nil).maxY }),
+                  let window = web.window, let sv = web.enclosingScrollView else {
+                NSLog("SimplSelectProbe: no rich text on show in a scroll view")
+                return
+            }
+            let clip = sv.contentView
+            let before = clip.bounds.origin.y
+            let seen = sv.convert(sv.bounds, to: nil) // (in the window: its top is maxY)
+            let top = seen.maxY - sv.contentInsets.top, foot = seen.minY + sv.contentInsets.bottom
+            let words = web.convert(web.bounds, to: nil)
+            let start = NSPoint(x: words.minX + 12, y: min(words.maxY, top) - 10)
+            let near = NSPoint(x: words.minX + 60, y: foot + EdgeScroll.belt + 40)
+            let edge = NSPoint(x: words.minX + 60, y: foot + 6)
+            func event(_ type: NSEvent.EventType, _ p: NSPoint) -> NSEvent? {
+                NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                   windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+            }
+            func selected(_ done: @escaping (Int) -> Void) {
+                web.evaluateJavaScript("String(getSelection()).length") { r, _ in done((r as? NSNumber)?.intValue ?? -1) }
+            }
+            guard start.y > near.y, let down = event(.leftMouseDown, start) else {
+                NSLog("SimplSelectProbe: no room (the rich text's top %.0f, the screen's foot %.0f)", Double(start.y), Double(foot))
+                return
+            }
+            EdgeScroll.probing = true
+            web.mouseDown(with: down)
+            for i in 1...4 { // (a few steps down to just above the foot: no scrolling yet)
+                let p = NSPoint(x: start.x + (near.x - start.x) * CGFloat(i) / 4, y: start.y + (near.y - start.y) * CGFloat(i) / 4)
+                if let d = event(.leftMouseDragged, p) { web.mouseDragged(with: d) }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { MainActor.assumeIsolated {
+                selected { chars in
+                    let still = clip.bounds.origin.y
+                    if let d = event(.leftMouseDragged, edge) { web.mouseDragged(with: d) } // (into the foot, and held)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { MainActor.assumeIsolated {
+                        selected { after in
+                            let moved = clip.bounds.origin.y
+                            if let up = event(.leftMouseUp, edge) { web.mouseUp(with: up) }
+                            EdgeScroll.probing = false
+                            NSLog("SimplSelectProbe: scrolled %@ (%.0f → %.0f, still %@ before the foot), selection %d → %d",
+                                  abs(moved - still) > 20 ? "yes" : "no", Double(before), Double(moved),
+                                  abs(still - before) < 1 ? "yes" : "no", chars, after)
+                        }
+                    } }
+                }
+            } }
+        } }
     }
 }
 
@@ -209,6 +379,9 @@ struct HTMLBlock: NSViewRepresentable {
             }
             if let m = parent.measured, !m.wrappedValue {
                 DispatchQueue.main.async { m.wrappedValue = true } // (after the height above: the view grows, then shows)
+            }
+            if UserDefaults.standard.bool(forKey: "SimplSelectProbe"), let web = message.webView { // (1.4.11, the screenshot suite)
+                DispatchQueue.main.async { MainActor.assumeIsolated { EdgeScroll.probe(web) } }
             }
         }
 
