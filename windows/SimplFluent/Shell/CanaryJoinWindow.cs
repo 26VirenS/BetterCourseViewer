@@ -33,7 +33,7 @@ public static class CanaryJoinWindow
             Point(SymbolRegular.DocumentText24, "It sends Simpl’s log, and how much memory and processor it uses."),
             Point(SymbolRegular.LockClosed24, "Everything is encrypted on this PC so only Simpl’s maker can open it, and sent over HTTPS. It is used only to fix Simpl, never sold or shared, and deleted after 30 days."),
             Point(SymbolRegular.ArrowExit20, "Turning canary updates off stops it at once and deletes what was sent. This copy then goes back to beta updates."));
-        var privacy = K.Link("Read “Canary testers” in the privacy policy", () => OpenUrl(PrivacyUrl), Ty.Caption).Margin(-6, 0, 0, 0);
+        var privacy = K.Link("Read about canary testing in the privacy policy", () => OpenUrl(PrivacyUrl), Ty.Caption).Margin(-6, 0, 0, 0);
         privacy.HorizontalAlignment = HorizontalAlignment.Left;
 
         var code = new TextBox { PlaceholderText = "XXXXX-XXXXX", MaxLength = 13, CharacterCasing = CharacterCasing.Upper, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas") };
