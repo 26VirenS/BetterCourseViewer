@@ -955,17 +955,17 @@ live_check() {
 
 # (1.3.92: the lists' pictures wait 16 s like 36d's — at 12 s, with the app grown by the tools of 1.3.89–1.3.91, a list
 # had not always reckoned its room before its picture on GitHub's Macs, and this check failed three runs out of four)
-# (1.3.102) again_check: what light-01x-sidebar-again's walk said (Support/OpenClock.swift), as again-check.txt — the
-# assignment pushed on the Dashboard ("walk: at dashboard, 1 pushed"), then the Dashboard's row pressed again and the
+# (1.3.102) again_check: what light-01x-sidebar-again's walk said (Support/OpenClock.swift), as again-check.txt — a
+# screen (a course's Files, 1.4.10) pushed on the Dashboard ("walk: at dashboard, 1 pushed"), then the Dashboard's row pressed again and the
 # Dashboard at its root with nothing pushed ("walk: at dashboard, 0 pushed"). A FAIL fails the check (SHOTS=check: the
 # workflow's "What the apps said").
 again_check() {
   local out="$OUT_ABS/again-check.txt" f="$OUT_ABS/console-light-01x-sidebar-again.txt"
   : > "$out"
   if awk 'index($0, "walk: at dashboard, 1 pushed") { seen = 1 } seen && index($0, "walk: at dashboard, 0 pushed") { found = 1 } END { exit !found }' "$f" 2>/dev/null; then
-    echo "ok   the Dashboard's row pressed again with an assignment on it: back to the Dashboard, nothing pushed" >> "$out"
+    echo "ok   the Dashboard's row pressed again with a screen pushed on it: back to the Dashboard, nothing pushed" >> "$out"
   else
-    echo "FAIL the Dashboard's row pressed again with an assignment on it did not go back to the Dashboard: $(grep -o 'walk: at .*' "$f" 2>/dev/null | tr '\n' ';')" >> "$out"
+    echo "FAIL the Dashboard's row pressed again with a screen pushed on it did not go back to the Dashboard: $(grep -o 'walk: at .*' "$f" 2>/dev/null | tr '\n' ';')" >> "$out"
   fi
   cat "$out"
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::sidebar: /'; return 1; fi
@@ -1344,8 +1344,9 @@ push_set() {
   shoot light-01p-dashboard-preview 16 -SimplOpen preview
   # (1.3.102) an assignment pushed on the Dashboard (as Hand In or See Feedback pushes one), then the Dashboard's row in
   # the sidebar pressed again: the Dashboard at its root, nothing pushed (again_check) — (1.3.133) 45 s: on a slow GitHub
-  # Mac the Dashboard took 14.5 s to open and 30 s cut the walk off before it said where it ended
-  shoot light-01x-sidebar-again 45 -SimplWalk "on:/courses/101/assignments/1001,again" -SimplWalkWait 2
+  # Mac the Dashboard took 14.5 s to open and 30 s cut the walk off before it said where it ended — (1.4.10) a course's
+  # Files now: since 1.4.3 an assignment opens in a tab of its own (Engine.opensInTab) and is never pushed
+  shoot light-01x-sidebar-again 45 -SimplWalk "on:/courses/101/files,again" -SimplWalkWait 2
   # (1.3.104) a tool Canvas opens in a new window, its one-time launch refused by the mock (as Smartwork's is at the
   # owner's school): Canvas's page for it, its launch sent on in the tool window (newwin_check)
   shoot light-21k-tool-new-window 24 -SimplOpen tool:101:20
