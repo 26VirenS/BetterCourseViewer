@@ -1103,7 +1103,7 @@ look_check() {
 # (1.3.103) quicklook_check: what light-14e-instructions-file-open's walk and its preview said (Support/OpenClock.swift,
 # Engine/FilePreview.swift), as quicklook-check.txt — the file link in the assignment's instructions found and clicked,
 # and the file shown ("[files] Preview: 1 item, …" from Simpl's preview window since 1.3.191, "[files] Quick Look: 1
-# item, …" from Quick Look's panel before), not empty; and no picture's app saying its panel was taken by no window
+# item, …" from Quick Look's panel before; since 1.4.9 a file goes into its tab as it arrives: "[files] Tab: <file> in"), not empty; and no picture's app saying its panel was taken by no window
 # ("Quick Look: 0 items"). The module's file (light-14d) is said, not failed: opened at
 # launch, its app may still be behind another copy when its picture is taken. A FAIL fails the check (SHOTS=check: the
 # workflow's "What the apps said").
@@ -1115,10 +1115,10 @@ quicklook_check() {
   else
     echo "FAIL the instructions' file link was not clicked: $(grep -o 'walk: file link .*' "$f" 2>/dev/null | head -1)" >> "$out"
   fi
-  if grep -qE '\[files\] (Quick Look|Preview): 1 item' "$f" 2>/dev/null; then
-    echo "ok   its file shown: $(grep -oE '(Quick Look|Preview): 1 item.*' "$f" | head -1)" >> "$out"
+  if grep -qE '\[files\] ((Quick Look|Preview): 1 item|Tab: .+ in)' "$f" 2>/dev/null; then
+    echo "ok   its file shown: $(grep -oE '(Quick Look|Preview): 1 item.*|Tab: .+ in' "$f" | head -1)" >> "$out"
   else
-    echo "FAIL its file was not seen shown: $(grep -oE '\[files\] (Quick Look|Preview): .*' "$f" 2>/dev/null | head -1)" >> "$out"
+    echo "FAIL its file was not seen shown: $(grep -oE '\[files\] (Quick Look|Preview|Tab): .*' "$f" 2>/dev/null | head -1)" >> "$out"
   fi
   empty="$(grep -l 'Quick Look: 0 items' "$OUT_ABS"/console-*.txt 2>/dev/null | sed 's|.*/console-||; s|\.txt$||' | tr '\n' ' ')"
   if [ -z "$empty" ]; then
@@ -1126,8 +1126,8 @@ quicklook_check() {
   else
     echo "FAIL Quick Look taken by no window (0 items) in: $empty" >> "$out"
   fi
-  if grep -qE '\[files\] (Quick Look|Preview): 1 item' "$m" 2>/dev/null; then
-    echo "ok   the module's file shown: $(grep -oE '(Quick Look|Preview): 1 item.*' "$m" | head -1)" >> "$out"
+  if grep -qE '\[files\] ((Quick Look|Preview): 1 item|Tab: .+ in)' "$m" 2>/dev/null; then
+    echo "ok   the module's file shown: $(grep -oE '(Quick Look|Preview): 1 item.*|Tab: .+ in' "$m" | head -1)" >> "$out"
   else
     echo "note the module's file was not seen shown before its picture (its app behind another copy?)" >> "$out"
   fi
