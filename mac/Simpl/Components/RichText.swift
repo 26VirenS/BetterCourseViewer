@@ -170,15 +170,20 @@ final class EdgeScroll {
     /// (the screenshot suite's probe: its button is down though no hand holds the mouse)
     static var probing = false
     private static var probed = false
+    private static var asked = 0
 
-    /// (1.4.11, the screenshot suite: -SimplSelectProbe YES) Eight seconds after a rich text first measures, the top one
-    /// on show is selected as a hand would: pressed on its first line, dragged to just above the foot of its screen, then
-    /// into the foot and held there. The console says how far the screen scrolled and how many characters were selected
-    /// before and after the hold ("SimplSelectProbe: scrolled yes (0 → 412, …), selection 180 → 655").
-    static func probe(_ first: WKWebView) {
+    /// (1.4.11, the screenshot suite: -SimplSelectProbe YES) Six seconds after the last rich text measures (the screen
+    /// pushed over the course's home, its words drawn), the top one on show is selected as a hand would: pressed on its
+    /// first line, dragged to just above the foot of its screen, then into the foot and held there. The console says how
+    /// far the screen scrolled and how many characters were selected before and after the hold ("SimplSelectProbe:
+    /// scrolled yes (0 → 412, …), selection 180 → 655").
+    static func probe() {
         guard !probed else { return }
-        probed = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { MainActor.assumeIsolated {
+        asked += 1
+        let mine = asked
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { MainActor.assumeIsolated {
+            guard mine == EdgeScroll.asked, !EdgeScroll.probed else { return } // (another measured since: its own wait)
+            EdgeScroll.probed = true
             func texts(_ v: NSView?) -> [PassThroughWebView] {
                 guard let v, !v.isHidden else { return [] }
                 if let w = v as? PassThroughWebView { return [w] }
@@ -380,8 +385,8 @@ struct HTMLBlock: NSViewRepresentable {
             if let m = parent.measured, !m.wrappedValue {
                 DispatchQueue.main.async { m.wrappedValue = true } // (after the height above: the view grows, then shows)
             }
-            if UserDefaults.standard.bool(forKey: "SimplSelectProbe"), let web = message.webView { // (1.4.11, the screenshot suite)
-                DispatchQueue.main.async { MainActor.assumeIsolated { EdgeScroll.probe(web) } }
+            if UserDefaults.standard.bool(forKey: "SimplSelectProbe") { // (1.4.11, the screenshot suite)
+                DispatchQueue.main.async { MainActor.assumeIsolated { EdgeScroll.probe() } }
             }
         }
 

@@ -161,7 +161,8 @@ shoot() {
   # (What's New comes up once the page is loaded and the app is quiet — 20 s on, with four copies of the app at work: a
   # settled picture caught it on its way in, faint, so its picture waits its whole time)
   # ((1.3.83) Desmos in a pin's panel, and a pin's Open Full Screen pressed a few seconds in: their whole time too)
-  case " $* " in *PickerConfirm*|*" tool:"*|*" more:tool "*|*" alta:"*|*" macmillan:"*|*" aleks:"*|*" file:"*|*" modulefile:"*|*SimplHandInPreview*|*"SimplOpen whatsnew"*|*"SimplOpen mergedintro"*|*SimplPinGraph*|*SimplPinFull*) settle=NO ;; esac
+  # ((1.4.11) the select probe, eight seconds after the page measures and two more held: its whole time too)
+  case " $* " in *PickerConfirm*|*" tool:"*|*" more:tool "*|*" alta:"*|*" macmillan:"*|*" aleks:"*|*" file:"*|*" modulefile:"*|*SimplHandInPreview*|*"SimplOpen whatsnew"*|*"SimplOpen mergedintro"*|*SimplPinGraph*|*SimplPinFull*|*SimplSelectProbe*) settle=NO ;; esac
   (
     rm -f "$OUT_ABS/$name.rect" "$OUT_ABS/$name.png" "$OUT_ABS/$name-app.png"
     local start=$SECONDS took=0 sampled="" home="$HOMES/home$slot"
