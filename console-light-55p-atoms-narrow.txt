@@ -1,0 +1,20 @@
+2026-12-12 01:34:58.567 Simpl[25803:72407] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:34:59.589 Simpl[25803:72407] Session: putting back 1 cookies
+2026-12-12 01:34:59.740 Simpl[25803:72407] [Simpl] window: the app's screens (no page)
+2026-12-12 01:35:04.106 Simpl[25803:72407] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:35:06.915 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 666 × 244, model 84% across, 62% up
+2026-12-12 01:35:09.247 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 666 × 224, model 84% across, 66% up
+2026-12-12 01:35:13.355 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 649 × 224, model 84% across, 65% up
+2026-12-12 01:35:15.531 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 649 × 226, model 84% across, 65% up
+2026-12-12 01:35:15.933 Simpl[25803:72407] Session: kept 1 cookies
+2026-12-12 01:35:16.701 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 618 × 226, model 84% across, 62% up
+2026-12-12 01:35:17.222 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 345 × 226, model 84% across, 38% up
+2026-12-12 01:35:17.980 Simpl[25803:72407] Session: kept 1 cookies
+2026-12-12 01:35:18.239 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 420 × 226, model 84% across, 45% up
+2026-12-12 01:35:18.652 Simpl[25803:72407] [Simpl] atom frame 8-orbitals-2p: view 624 × 226, model 84% across, 63% up
+2026-12-12 01:35:19.345 Simpl[25803:72407] [Simpl] call quietColors: 17641 ms
+2026-12-12 01:35:19.345 Simpl[25803:72407] [Simpl] call snapshot: 264 ms
+2026-12-12 01:35:20.362 Simpl[25803:72407] Session: kept 1 cookies
+2026-12-12 01:35:20.363 Simpl[25803:72407] [Simpl] call courses: 943 ms
+2026-12-12 01:35:20.573 Simpl[25803:72407] [Simpl] call groups: 210 ms
+2026-12-12 01:35:21.509 Simpl[25803:72407] [Simpl] call moreFromCanvas: 936 ms

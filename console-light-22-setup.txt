@@ -1,0 +1,28 @@
+2026-12-12 01:25:38.570 Simpl[5152:18134] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:39.625 Simpl[5152:18134] Session: putting back 1 cookies
+2026-12-12 01:25:39.812 Simpl[5152:18134] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:40.348 Simpl[5152:18134] [Simpl] appear Dashboard: 724 ms
+2026-12-12 01:25:40.810 Simpl[5152:18134] [Simpl] appear Dashboard: 1185 ms
+2026-12-12 01:25:43.916 Simpl[5152:18134] Session: kept 1 cookies
+2026-12-12 01:25:46.601 Simpl[5152:18134] [Simpl] open Dashboard: 6976 ms (kept)
+2026-12-12 01:25:46.627 Simpl[5152:18134] Session: kept 1 cookies
+2026-12-12 01:25:47.582 Simpl[5152:18134] [Simpl] call quietColors: 7235 ms
+2026-12-12 01:25:47.586 Simpl[5152:18134] [Simpl] call today: 3526 ms
+2026-12-12 01:25:47.587 Simpl[5152:18134] [Simpl] call today: 3551 ms
+2026-12-12 01:25:47.588 Simpl[5152:18134] [Simpl] call dashList: 3701 ms
+2026-12-12 01:25:47.588 Simpl[5152:18134] [Simpl] call dashList: 3732 ms
+2026-12-12 01:25:49.004 Simpl[5152:18134] [Simpl] call todayCounts: 2418 ms
+2026-12-12 01:25:49.006 Simpl[5152:18134] [Simpl] call todayCounts: 2435 ms
+2026-12-12 01:25:49.008 Simpl[5152:18134] [Simpl] call dashSkyline: 5122 ms
+2026-12-12 01:25:49.010 Simpl[5152:18134] [Simpl] call dashSkyline: 5154 ms
+2026-12-12 01:25:49.010 Simpl[5152:18134] [Simpl] call todayCounts: 2425 ms
+2026-12-12 01:25:49.010 Simpl[5152:18134] [Simpl] call todayCounts: 2439 ms
+2026-12-12 01:25:49.010 Simpl[5152:18134] [Simpl] call snapshot: 2067 ms
+2026-12-12 01:25:49.797 Simpl[5152:18134] [Simpl] open Dashboard: 10173 ms (live)
+2026-12-12 01:25:51.713 Simpl[5152:18134] Session: kept 1 cookies
+2026-12-12 01:25:52.424 Simpl[5152:18134] [Simpl] call courses: 2636 ms
+2026-12-12 01:25:53.259 Simpl[5152:18134] [Simpl] call groups: 834 ms
+2026-12-12 01:25:54.801 Simpl[5152:18134] [Simpl] call moreFromCanvas: 1541 ms
+2026-12-12 01:25:57.448 Simpl[5152:18134] NSQuitAlwaysKeepsWindows=NO
+2026-12-12 01:25:58.007 Simpl[5152:18134] [Simpl] call setupInfo: 1682 ms
+2026-12-12 01:26:02.084 Simpl[5152:18134] Session: kept 1 cookies

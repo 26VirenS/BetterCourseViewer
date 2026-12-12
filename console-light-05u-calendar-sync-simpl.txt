@@ -1,0 +1,27 @@
+2026-12-12 01:33:14.000 Simpl[21447:61319] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:33:16.307 Simpl[21447:61319] Session: putting back 1 cookies
+2026-12-12 01:33:17.028 Simpl[21447:61319] [Simpl] window: the app's screens (no page)
+2026-12-12 01:33:21.074 Simpl[21447:61319] [Simpl] appear Calendar: 4767 ms
+2026-12-12 01:33:21.623 Simpl[21447:61319] [Simpl] appear Calendar: 5316 ms
+2026-12-12 01:33:24.078 Simpl[21447:61319] [Simpl] popup sync: 560 × 600
+2026-12-12 01:33:24.353 Simpl[21447:61319] Session: kept 1 cookies
+2026-12-12 01:33:25.511 Simpl[21447:61319] [Simpl] call quietColors: 4438 ms
+2026-12-12 01:33:25.514 Simpl[21447:61319] [Simpl] call calView: 3889 ms
+2026-12-12 01:33:25.527 Simpl[21447:61319] [Simpl] call calView: 4359 ms
+2026-12-12 01:33:25.665 Simpl[21447:61319] [Simpl] call snapshot: 256 ms
+2026-12-12 01:33:26.520 Simpl[21447:61319] Session: kept 1 cookies
+2026-12-12 01:33:26.520 Simpl[21447:61319] [Simpl] call calSync: 5352 ms
+2026-12-12 01:33:26.671 Simpl[21447:61319] [Simpl] call calendar: 1104 ms
+2026-12-12 01:33:26.677 Simpl[21447:61319] [Simpl] call calendar: 1162 ms
+2026-12-12 01:33:27.257 Simpl[21447:61319] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-12 01:33:27.257 Simpl[21447:61319] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-12 01:33:27.257 Simpl[21447:61319] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-12 01:33:28.089 Simpl[21447:61319] [Simpl] open Calendar: 11782 ms (fetched)
+2026-12-12 01:33:28.092 Simpl[21447:61319] [Simpl] call courses: 2234 ms
+2026-12-12 01:33:29.279 Simpl[21447:61319] [Simpl] call groups: 1185 ms
+2026-12-12 01:33:29.811 Simpl[21447:61319] [Simpl] call feedOn: 3290 ms
+2026-12-12 01:33:29.811 Simpl[21447:61319] [Simpl] sync: simpl calendar made, 34 events sent
+2026-12-12 01:33:30.596 Simpl[21447:61319] [Simpl] call moreFromCanvas: 1316 ms
+2026-12-12 01:33:34.121 Simpl[21447:61319] Session: kept 1 cookies
+2026-12-12 01:33:34.124 Simpl[21447:61319] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:33:35.019 Simpl[21447:61319] Session: kept 1 cookies

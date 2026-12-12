@@ -1,0 +1,16 @@
+2026-12-12 01:29:48.715 Simpl[14082:42288] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:50.215 Simpl[14082:42288] Session: putting back 1 cookies
+2026-12-12 01:29:50.990 Simpl[14082:42288] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:54.926 Simpl[14082:42288] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:30:03.870 Simpl[14082:42288] Session: kept 1 cookies
+2026-12-12 01:30:04.371 Simpl[14082:42288] [Simpl] bio scene: lipid/OLA/ballStick/true/true/element/true/false made in 7262 ms, 108 objects
+2026-12-12 01:30:04.371 Simpl[14082:42288] [Simpl] bio scene: lipid/OLA/ballStick/true/true/element/true/false made in 8025 ms, 108 objects
+2026-12-12 01:30:04.841 Simpl[14082:42288] [Simpl] call quietColors: 12657 ms
+2026-12-12 01:30:04.950 Simpl[14082:42288] [Simpl] call snapshot: 289 ms
+2026-12-12 01:30:05.878 Simpl[14082:42288] Session: kept 1 cookies
+2026-12-12 01:30:05.880 Simpl[14082:42288] [Simpl] call courses: 824 ms
+2026-12-12 01:30:06.207 Simpl[14082:42288] [Simpl] bio scene: lipid/POV/ballStick/true/true/part/true/false made in 8400 ms, 274 objects
+2026-12-12 01:30:06.739 Simpl[14082:42288] [Simpl] bio frame lipid/POV/ballStick/true/true/part/true/false: view 650 × 183, model 20% across, 84% up
+2026-12-12 01:30:08.943 Simpl[14082:42288] [Simpl] call groups: 3063 ms
+2026-12-12 01:30:10.727 Simpl[14082:42288] [Simpl] call moreFromCanvas: 1783 ms
+2026-12-12 01:30:14.844 Simpl[14082:42288] Session: kept 1 cookies

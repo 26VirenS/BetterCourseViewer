@@ -1,0 +1,31 @@
+2026-12-12 01:28:46.825 Simpl[12631:37679] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:28:47.675 Simpl[12631:37679] Session: putting back 1 cookies
+2026-12-12 01:28:47.893 Simpl[12631:37679] [Simpl] window: the app's screens (no page)
+2026-12-12 01:28:48.250 Simpl[12631:37679] [Simpl] appear Dashboard: 576 ms
+2026-12-12 01:28:48.608 Simpl[12631:37679] [Simpl] appear Dashboard: 935 ms
+2026-12-12 01:28:51.064 Simpl[12631:37679] Session: kept 1 cookies
+2026-12-12 01:28:53.819 Simpl[12631:37679] [Simpl] open Dashboard: 6143 ms (kept)
+2026-12-12 01:28:53.845 Simpl[12631:37679] Session: kept 1 cookies
+2026-12-12 01:28:57.358 Simpl[12631:37679] Session: kept 1 cookies
+2026-12-12 01:28:58.875 Simpl[12631:37679] [Simpl] call quietColors: 10622 ms
+2026-12-12 01:28:58.878 Simpl[12631:37679] [Simpl] call todayCounts: 5157 ms
+2026-12-12 01:28:58.878 Simpl[12631:37679] [Simpl] call todayCounts: 5158 ms
+2026-12-12 01:28:58.878 Simpl[12631:37679] [Simpl] call todayCounts: 5157 ms
+2026-12-12 01:28:58.878 Simpl[12631:37679] [Simpl] call todayCounts: 5158 ms
+2026-12-12 01:28:59.016 Simpl[12631:37679] [Simpl] call today: 7646 ms
+2026-12-12 01:28:59.017 Simpl[12631:37679] [Simpl] call today: 7785 ms
+2026-12-12 01:28:59.017 Simpl[12631:37679] [Simpl] call dashSkyline: 7966 ms
+2026-12-12 01:28:59.017 Simpl[12631:37679] [Simpl] call dashSkyline: 8922 ms
+2026-12-12 01:28:59.017 Simpl[12631:37679] [Simpl] call dashList: 7966 ms
+2026-12-12 01:28:59.020 Simpl[12631:37679] [Simpl] call dashList: 8925 ms
+2026-12-12 01:28:59.345 Simpl[12631:37679] [Simpl] open Dashboard: 11666 ms (live)
+2026-12-12 01:29:00.206 Simpl[12631:37679] [Simpl] call snapshot: 3730 ms
+2026-12-12 01:29:05.775 Simpl[12631:37679] [Simpl] call courses: 3311 ms
+2026-12-12 01:29:06.240 Simpl[12631:37679] [Simpl] graph: drew y=x^2 for the picture
+2026-12-12 01:29:06.246 Simpl[12631:37679] [Simpl] call groups: 471 ms
+2026-12-12 01:29:07.125 Simpl[12631:37679] [Simpl] call moreFromCanvas: 878 ms
+2026-12-12 01:29:09.920 Simpl[12631:37679] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:09.921 Simpl[12631:37679] [Simpl] pin full screen: graph (carried: nothing)
+2026-12-12 01:29:10.640 Simpl[12631:37679] [Simpl] graph: the pin's graph read (463 characters)
+2026-12-12 01:29:13.033 Simpl[12631:37679] [Simpl] graph: the pin's graph put in the whole one
+2026-12-12 01:29:40.413 Simpl[12631:37679] Session: kept 1 cookies

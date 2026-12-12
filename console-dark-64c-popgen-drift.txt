@@ -1,0 +1,11 @@
+2026-12-12 01:26:56.294 Simpl[10007:31302] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:26:56.696 Simpl[10007:31302] Session: putting back 1 cookies
+2026-12-12 01:26:56.805 Simpl[10007:31302] [Simpl] window: the app's screens (no page)
+2026-12-12 01:26:58.158 Simpl[10007:31302] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:27:01.321 Simpl[10007:31302] Session: kept 1 cookies
+2026-12-12 01:27:01.751 Simpl[10007:31302] [Simpl] call quietColors: 4238 ms
+2026-12-12 01:27:01.760 Simpl[10007:31302] [Simpl] call snapshot: 138 ms
+2026-12-12 01:27:02.001 Simpl[10007:31302] [Simpl] call courses: 223 ms
+2026-12-12 01:27:02.184 Simpl[10007:31302] [Simpl] call groups: 183 ms
+2026-12-12 01:27:02.510 Simpl[10007:31302] Session: kept 1 cookies
+2026-12-12 01:27:02.581 Simpl[10007:31302] [Simpl] call moreFromCanvas: 396 ms

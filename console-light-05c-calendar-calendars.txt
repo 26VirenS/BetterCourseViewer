@@ -1,0 +1,25 @@
+2026-12-12 01:27:55.163 Simpl[12768:38522] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:27:56.628 Simpl[12768:38522] Session: putting back 1 cookies
+2026-12-12 01:27:56.702 Simpl[12768:38522] [Simpl] window: the app's screens (no page)
+2026-12-12 01:27:56.981 Simpl[12768:38522] [Simpl] appear Calendar: 354 ms
+2026-12-12 01:27:57.166 Simpl[12768:38522] [Simpl] appear Calendar: 539 ms
+2026-12-12 01:27:58.005 Simpl[12768:38522] Session: kept 1 cookies
+2026-12-12 01:27:58.472 Simpl[12768:38522] [Simpl] call quietColors: 1492 ms
+2026-12-12 01:27:58.479 Simpl[12768:38522] [Simpl] call calView: 1312 ms
+2026-12-12 01:27:58.481 Simpl[12768:38522] [Simpl] call calView: 1498 ms
+2026-12-12 01:27:58.523 Simpl[12768:38522] [Simpl] call snapshot: 224 ms
+2026-12-12 01:27:58.739 Simpl[12768:38522] [Simpl] call calendar: 257 ms
+2026-12-12 01:27:58.741 Simpl[12768:38522] [Simpl] call calendar: 261 ms
+2026-12-12 01:27:59.180 Simpl[12768:38522] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-12 01:27:59.180 Simpl[12768:38522] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-12 01:27:59.180 Simpl[12768:38522] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-12 01:27:59.795 Simpl[12768:38522] [Simpl] open Calendar: 3168 ms (fetched)
+2026-12-12 01:27:59.802 Simpl[12768:38522] Session: kept 1 cookies
+2026-12-12 01:27:59.810 Simpl[12768:38522] [Simpl] call calSync: 630 ms
+2026-12-12 01:27:59.810 Simpl[12768:38522] [Simpl] call calSync: 631 ms
+2026-12-12 01:27:59.811 Simpl[12768:38522] [Simpl] call courses: 1184 ms
+2026-12-12 01:28:00.144 Simpl[12768:38522] [Simpl] call groups: 332 ms
+2026-12-12 01:28:00.739 Simpl[12768:38522] [Simpl] call moreFromCanvas: 595 ms
+2026-12-12 01:28:01.976 Simpl[12768:38522] Session: kept 1 cookies
+2026-12-12 01:28:02.723 Simpl[12768:38522] Session: kept 1 cookies
+2026-12-12 01:28:02.956 Simpl[12768:38522] [Simpl] shot: another copy of the app is in front; brought forward again

@@ -1,0 +1,32 @@
+2026-12-12 01:24:55.151 Simpl[3196:12581] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:56.249 Simpl[3196:12581] Session: putting back 1 cookies
+2026-12-12 01:24:56.470 Simpl[3196:12581] [Simpl] window: the app's screens (no page)
+2026-12-12 01:24:57.572 Simpl[3196:12581] [Simpl] appear Dashboard: 1323 ms
+2026-12-12 01:24:58.170 Simpl[3196:12581] [Simpl] appear Dashboard: 1921 ms
+2026-12-12 01:25:03.954 Simpl[3196:12581] Session: kept 1 cookies
+2026-12-12 01:25:06.360 Simpl[3196:12581] [Simpl] open Dashboard: 10106 ms (kept)
+2026-12-12 01:25:07.856 Simpl[3196:12581] [Simpl] calculator: its page loaded
+2026-12-12 01:25:08.726 Simpl[3196:12581] [Simpl] tabs: Alta opened, 1 open
+2026-12-12 01:25:09.222 Simpl[3196:12581] Session: kept 1 cookies
+2026-12-12 01:25:11.442 Simpl[3196:12581] [Simpl] calculator: GeoGebra is ready
+2026-12-12 01:25:11.495 Simpl[3196:12581] [Simpl] call quietColors: 13916 ms
+2026-12-12 01:25:11.668 Simpl[3196:12581] [Simpl] call todayCounts: 5371 ms
+2026-12-12 01:25:11.669 Simpl[3196:12581] [Simpl] call todayCounts: 5373 ms
+2026-12-12 01:25:11.669 Simpl[3196:12581] [Simpl] call todayCounts: 5374 ms
+2026-12-12 01:25:11.669 Simpl[3196:12581] [Simpl] call todayCounts: 5374 ms
+2026-12-12 01:25:11.670 Simpl[3196:12581] [Simpl] call today: 7708 ms
+2026-12-12 01:25:11.670 Simpl[3196:12581] [Simpl] call today: 7709 ms
+2026-12-12 01:25:11.677 Simpl[3196:12581] [Simpl] call dashList: 9767 ms
+2026-12-12 01:25:11.678 Simpl[3196:12581] [Simpl] call dashList: 9774 ms
+2026-12-12 01:25:11.678 Simpl[3196:12581] [Simpl] call dashSkyline: 9774 ms
+2026-12-12 01:25:11.679 Simpl[3196:12581] [Simpl] call dashSkyline: 9775 ms
+2026-12-12 01:25:11.923 Simpl[3196:12581] [Simpl] call toolLaunch: 1225 ms
+2026-12-12 01:25:11.949 Simpl[3196:12581] [Simpl] open Dashboard: 15693 ms (live)
+2026-12-12 01:25:12.381 Simpl[3196:12581] [Simpl] call snapshot: 3811 ms
+2026-12-12 01:25:13.420 Simpl[3196:12581] [Simpl] alta: view made 18 ms · asked 2415 ms · launch 3641 ms · page 4084 ms · overview 4220 ms · shown 4221 ms (overview, quiet 123 ms, 135 ms after DOMContentLoaded)
+2026-12-12 01:25:15.358 Simpl[3196:12581] [Simpl] call courses: 2730 ms
+2026-12-12 01:25:20.360 Simpl[3196:12581] [Simpl] call assignment: 5837 ms
+2026-12-12 01:25:20.467 Simpl[3196:12581] [Simpl] call groups: 5105 ms
+2026-12-12 01:25:22.991 Simpl[3196:12581] [Simpl] call moreFromCanvas: 2522 ms
+2026-12-12 01:25:30.134 Simpl[3196:12581] Session: kept 1 cookies
+2026-12-12 01:25:30.471 Simpl[3196:12581] [Simpl] shot: another copy of the app is in front; brought forward again

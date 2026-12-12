@@ -1,0 +1,25 @@
+2026-12-12 01:32:58.416 Simpl[21397:60074] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:59.904 Simpl[21397:60074] Session: putting back 1 cookies
+2026-12-12 01:33:00.106 Simpl[21397:60074] [Simpl] window: the app's screens (no page)
+2026-12-12 01:33:00.653 Simpl[21397:60074] [Simpl] appear Dashboard: 764 ms
+2026-12-12 01:33:00.832 Simpl[21397:60074] [Simpl] appear Dashboard: 944 ms
+2026-12-12 01:33:02.103 Simpl[21397:60074] Session: kept 1 cookies
+2026-12-12 01:33:04.805 Simpl[21397:60074] [Simpl] open Dashboard: 4917 ms (kept)
+2026-12-12 01:33:04.821 Simpl[21397:60074] Session: kept 1 cookies
+2026-12-12 01:33:07.321 Simpl[21397:60074] Session: kept 1 cookies
+2026-12-12 01:33:07.403 Simpl[21397:60074] [Simpl] call quietColors: 6754 ms
+2026-12-12 01:33:07.403 Simpl[21397:60074] [Simpl] call todayCounts: 2619 ms
+2026-12-12 01:33:07.403 Simpl[21397:60074] [Simpl] call todayCounts: 2619 ms
+2026-12-12 01:33:07.403 Simpl[21397:60074] [Simpl] call todayCounts: 2619 ms
+2026-12-12 01:33:07.404 Simpl[21397:60074] [Simpl] call today: 5107 ms
+2026-12-12 01:33:07.404 Simpl[21397:60074] [Simpl] call today: 5107 ms
+2026-12-12 01:33:07.404 Simpl[21397:60074] [Simpl] call dashSkyline: 5372 ms
+2026-12-12 01:33:07.405 Simpl[21397:60074] [Simpl] call dashSkyline: 5360 ms
+2026-12-12 01:33:07.405 Simpl[21397:60074] [Simpl] call dashList: 5361 ms
+2026-12-12 01:33:07.405 Simpl[21397:60074] [Simpl] call todayCounts: 2620 ms
+2026-12-12 01:33:07.771 Simpl[21397:60074] [Simpl] call dashList: 5738 ms
+2026-12-12 01:33:07.775 Simpl[21397:60074] [Simpl] open Dashboard: 7887 ms (live)
+2026-12-12 01:33:07.986 Simpl[21397:60074] [Simpl] call snapshot: 2950 ms
+2026-12-12 01:33:08.981 Simpl[21397:60074] [Simpl] call courses: 596 ms
+2026-12-12 01:33:09.326 Simpl[21397:60074] [Simpl] call groups: 345 ms
+2026-12-12 01:33:10.978 Simpl[21397:60074] [Simpl] call moreFromCanvas: 1650 ms

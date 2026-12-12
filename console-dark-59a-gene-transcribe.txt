@@ -1,0 +1,14 @@
+2026-12-12 01:28:53.211 Simpl[12011:36864] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:28:54.588 Simpl[12011:36864] Session: putting back 1 cookies
+2026-12-12 01:28:54.923 Simpl[12011:36864] [Simpl] window: the app's screens (no page)
+2026-12-12 01:28:59.782 Simpl[12011:36864] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:01.378 Simpl[12011:36864] [Simpl] bio launch: gene express:eukaryote:gene=teaching:step=22: teaching gene, eukaryote, codons as a grid, lookup none, step 22 of 99
+2026-12-12 01:29:06.439 Simpl[12011:36864] Session: kept 1 cookies
+2026-12-12 01:29:08.015 Simpl[12011:36864] Session: kept 1 cookies
+2026-12-12 01:29:08.017 Simpl[12011:36864] [Simpl] call quietColors: 11259 ms
+2026-12-12 01:29:08.030 Simpl[12011:36864] [Simpl] call snapshot: 103 ms
+2026-12-12 01:29:09.008 Simpl[12011:36864] [Simpl] call courses: 665 ms
+2026-12-12 01:29:09.424 Simpl[12011:36864] [Simpl] call groups: 416 ms
+2026-12-12 01:29:10.430 Simpl[12011:36864] NSQuitAlwaysKeepsWindows=NO
+2026-12-12 01:29:12.125 Simpl[12011:36864] [Simpl] call moreFromCanvas: 2700 ms
+2026-12-12 01:29:19.194 Simpl[12011:36864] Session: kept 1 cookies

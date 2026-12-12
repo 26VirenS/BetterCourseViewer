@@ -1,0 +1,49 @@
+2026-12-12 01:31:22.660 Simpl[23382:65885] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:23.089 Simpl[23382:65885] Session: putting back 1 cookies
+2026-12-12 01:31:23.185 Simpl[23382:65885] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:23.370 Simpl[23382:65885] [Simpl] appear Course home: 282 ms
+2026-12-12 01:31:23.490 Simpl[23382:65885] [Simpl] appear Course home: 402 ms
+2026-12-12 01:31:24.032 Simpl[23382:65885] Session: kept 1 cookies
+2026-12-12 01:31:24.228 Simpl[23382:65885] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:31:24.421 Simpl[23382:65885] [Simpl] appear Assignment: 1333 ms
+2026-12-12 01:31:24.585 Simpl[23382:65885] Session: kept 1 cookies
+2026-12-12 01:31:24.632 Simpl[23382:65885] [Simpl] call quietColors: 1262 ms
+2026-12-12 01:31:24.644 Simpl[23382:65885] [Simpl] call snapshot: 416 ms
+2026-12-12 01:31:24.723 Simpl[23382:65885] [Simpl] call neighbours: 301 ms
+2026-12-12 01:31:24.724 Simpl[23382:65885] [Simpl] call home: 720 ms
+2026-12-12 01:31:24.724 Simpl[23382:65885] [Simpl] call assignment: 131 ms
+2026-12-12 01:31:24.871 Simpl[23382:65885] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 13 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-12 01:31:24.871 Simpl[23382:65885] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-12 01:31:24.872 Simpl[23382:65885] [Simpl] call home: 872 ms
+2026-12-12 01:31:24.900 Simpl[23382:65885] [Simpl] call home: 1410 ms
+2026-12-12 01:31:25.391 Simpl[23382:65885] [Simpl] open Assignment: 2301 ms (fetched)
+2026-12-12 01:31:25.394 Simpl[23382:65885] [Simpl] open Course home: 2306 ms (fetched)
+2026-12-12 01:31:25.459 Simpl[23382:65885] [Simpl] call courses: 792 ms
+2026-12-12 01:31:25.544 Simpl[23382:65885] [Simpl] call neighbours: 673 ms
+2026-12-12 01:31:25.571 Simpl[23382:65885] [Simpl] call groups: 111 ms
+2026-12-12 01:31:25.867 Simpl[23382:65885] [Simpl] call moreFromCanvas: 296 ms
+2026-12-12 01:31:26.093 Simpl[23382:65885] Session: kept 1 cookies
+2026-12-12 01:31:27.158 Simpl[23382:65885] [Simpl] read ahead todayCounts: 3 ms
+2026-12-12 01:31:27.158 Simpl[23382:65885] [Simpl] read ahead today: 3 ms
+2026-12-12 01:31:27.282 Simpl[23382:65885] [Simpl] read ahead dashSkyline: 3 ms
+2026-12-12 01:31:27.284 Simpl[23382:65885] [Simpl] read ahead dashList: 5 ms
+2026-12-12 01:31:27.404 Simpl[23382:65885] [Simpl] walk: filelink
+2026-12-12 01:31:27.455 Simpl[23382:65885] [Simpl] tabs: a file opened, 2 open
+2026-12-12 01:31:27.855 Simpl[23382:65885] [Simpl] read ahead calView: 451 ms
+2026-12-12 01:31:27.856 Simpl[23382:65885] [Simpl] call fileInfo: 344 ms
+2026-12-12 01:31:28.025 Simpl[23382:65885] [files] Tab: download.pdf in
+2026-12-12 01:31:28.042 Simpl[23382:65885] SimplPreview: download.pdf in PDFKit (3 pages)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-12 01:31:28.155 Simpl[23382:65885] [Simpl] walk: file link http://localhost:8800/courses/101/files/f1?wrap=1, Quick Look checked
+2026-12-12 01:31:28.155 Simpl[23382:65885] [Simpl] walk: done
+2026-12-12 01:31:28.159 Simpl[23382:65885] [Simpl] read ahead calendar: 303 ms
+2026-12-12 01:31:28.167 Simpl[23382:65885] [Simpl] read ahead todo: 12 ms
+2026-12-12 01:31:28.371 Simpl[23382:65885] [Simpl] read ahead notifications: 67 ms
+2026-12-12 01:31:28.372 Simpl[23382:65885] [Simpl] read ahead grades: 68 ms
+2026-12-12 01:31:28.511 Simpl[23382:65885] [Simpl] read ahead inbox: 15 ms
+2026-12-12 01:31:28.514 Simpl[23382:65885] [Simpl] read ahead allCourses: 17 ms
+2026-12-12 01:31:28.645 Simpl[23382:65885] [Simpl] read ahead coursesProgress: 8 ms
+2026-12-12 01:31:28.648 Simpl[23382:65885] [Simpl] read ahead home: 11 ms
+2026-12-12 01:31:28.776 Simpl[23382:65885] [Simpl] read ahead home: 5 ms
+2026-12-12 01:31:28.778 Simpl[23382:65885] [Simpl] read ahead home: 7 ms
+2026-12-12 01:31:28.903 Simpl[23382:65885] [Simpl] read ahead home: 4 ms

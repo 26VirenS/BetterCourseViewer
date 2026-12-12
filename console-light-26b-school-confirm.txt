@@ -1,0 +1,4 @@
+2026-12-12 01:24:57.951 Simpl[4110:15920] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:59.424 Simpl[4110:15920] NSQuitAlwaysKeepsWindows=NO
+2026-12-12 01:25:02.923 Simpl[4110:16090] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-12 01:25:19.183 Simpl[4110:15920] [Simpl] shot: another copy of the app is in front; brought forward again

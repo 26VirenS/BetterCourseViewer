@@ -1,0 +1,15 @@
+2026-12-12 01:29:20.374 Simpl[13043:38675] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:21.571 Simpl[13043:38675] Session: putting back 1 cookies
+2026-12-12 01:29:21.962 Simpl[13043:38675] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:24.819 Simpl[13043:38675] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:30.863 Simpl[13043:38675] Session: kept 1 cookies
+2026-12-12 01:29:31.566 Simpl[13043:38675] [Simpl] bio scene: quaternary/true/true made in 4499 ms, 58 objects
+2026-12-12 01:29:31.663 Simpl[13043:38675] [Simpl] bio frame quaternary/true/true: view 649 × 182, model 30% across, 84% up
+2026-12-12 01:29:34.863 Simpl[13043:38675] Session: kept 1 cookies
+2026-12-12 01:29:34.881 Simpl[13043:38675] [Simpl] call snapshot: 3330 ms
+2026-12-12 01:29:35.366 Simpl[13043:38675] [Simpl] call quietColors: 11644 ms
+2026-12-12 01:29:35.379 Simpl[13043:38675] [Simpl] call courses: 411 ms
+2026-12-12 01:29:35.816 Simpl[13043:38675] [Simpl] call groups: 435 ms
+2026-12-12 01:29:36.627 Simpl[13043:38675] [Simpl] call moreFromCanvas: 811 ms
+2026-12-12 01:29:40.264 Simpl[13043:38675] Session: kept 1 cookies
+2026-12-12 01:29:40.471 Simpl[13043:38675] [Simpl] shot: another copy of the app is in front; brought forward again

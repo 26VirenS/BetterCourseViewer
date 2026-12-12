@@ -1,0 +1,18 @@
+2026-12-12 01:29:22.404 Simpl[14272:42093] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:23.443 Simpl[14272:42093] Session: putting back 1 cookies
+2026-12-12 01:29:23.739 Simpl[14272:42093] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:24.749 Simpl[14272:42093] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:28.737 Simpl[14272:42093] Session: kept 1 cookies
+2026-12-12 01:29:29.666 Simpl[14272:42093] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|false made in 4014 ms, 108 objects
+2026-12-12 01:29:29.666 Simpl[14272:42093] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|false made in 4304 ms, 108 objects
+2026-12-12 01:29:29.706 Simpl[14272:42093] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 351 × 141, model 9% across, 84% up
+2026-12-12 01:29:29.871 Simpl[14272:42093] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 441 × 158, model 8% across, 84% up
+2026-12-12 01:29:30.489 Simpl[14272:42093] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 623 × 184, model 6% across, 84% up
+2026-12-12 01:29:31.872 Simpl[14272:42093] Session: kept 1 cookies
+2026-12-12 01:29:32.914 Simpl[14272:42093] [Simpl] call quietColors: 8650 ms
+2026-12-12 01:29:32.918 Simpl[14272:42093] [Simpl] call snapshot: 238 ms
+2026-12-12 01:29:34.980 Simpl[14272:42093] Session: kept 1 cookies
+2026-12-12 01:29:34.984 Simpl[14272:42093] [Simpl] call courses: 2000 ms
+2026-12-12 01:29:35.164 Simpl[14272:42093] [Simpl] call groups: 180 ms
+2026-12-12 01:29:36.114 Simpl[14272:42093] [Simpl] call moreFromCanvas: 949 ms
+2026-12-12 01:29:40.839 Simpl[14272:42093] Session: kept 1 cookies

@@ -1,0 +1,18 @@
+2026-12-12 01:31:02.084 Simpl[22333:63249] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:02.631 Simpl[22333:63249] Session: putting back 1 cookies
+2026-12-12 01:31:02.728 Simpl[22333:63249] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:02.926 Simpl[22333:63249] [Simpl] appear External Tools: 296 ms
+2026-12-12 01:31:03.046 Simpl[22333:63249] [Simpl] appear External Tools: 416 ms
+2026-12-12 01:31:04.910 Simpl[22333:63249] Session: kept 1 cookies
+2026-12-12 01:31:05.601 Simpl[22333:63249] [Simpl] call quietColors: 2676 ms
+2026-12-12 01:31:05.707 Simpl[22333:63249] Session: kept 1 cookies
+2026-12-12 01:31:05.716 Simpl[22333:63249] [Simpl] call snapshot: 405 ms
+2026-12-12 01:31:05.772 Simpl[22333:63249] [Simpl] call externalTools: 2844 ms
+2026-12-12 01:31:05.772 Simpl[22333:63249] [Simpl] tool list: opening Knewton Alta
+2026-12-12 01:31:05.772 Simpl[22333:63249] [Simpl] call externalTools: 2726 ms
+2026-12-12 01:31:06.148 Simpl[22333:63249] [Simpl] tool list: opening Knewton Alta
+2026-12-12 01:31:06.343 Simpl[22333:63249] [Simpl] tool list shown: Knewton Alta
+2026-12-12 01:31:06.996 Simpl[22333:63249] [Simpl] open External Tools: 4366 ms (fetched)
+2026-12-12 01:31:07.035 Simpl[22333:63249] [Simpl] call courses: 1266 ms
+2026-12-12 01:31:07.088 Simpl[22333:63249] [Simpl] call groups: 53 ms
+2026-12-12 01:31:07.946 Simpl[22333:63249] [Simpl] call moreFromCanvas: 858 ms

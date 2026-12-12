@@ -1,0 +1,28 @@
+2026-12-12 01:24:35.040 Simpl[3123:13016] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:36.059 Simpl[3123:13016] Session: putting back 1 cookies
+2026-12-12 01:24:36.254 Simpl[3123:13016] [Simpl] window: the app's screens (no page)
+2026-12-12 01:24:36.529 Simpl[3123:13016] [Simpl] appear Course home: 470 ms
+2026-12-12 01:24:36.793 Simpl[3123:13016] [Simpl] appear Course home: 734 ms
+2026-12-12 01:24:37.590 Simpl[3123:13016] Session: kept 1 cookies
+2026-12-12 01:24:38.618 Simpl[3123:13016] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:24:39.089 Simpl[3123:13016] [Simpl] appear Assignment: 3030 ms
+2026-12-12 01:24:39.444 Simpl[3123:13016] Session: kept 1 cookies
+2026-12-12 01:24:39.445 Simpl[3123:13016] [Simpl] call quietColors: 2916 ms
+2026-12-12 01:24:39.452 Simpl[3123:13016] [Simpl] call home: 2063 ms
+2026-12-12 01:24:39.453 Simpl[3123:13016] [Simpl] call home: 2065 ms
+2026-12-12 01:24:39.453 Simpl[3123:13016] [Simpl] call home: 2081 ms
+2026-12-12 01:24:40.796 Simpl[3123:13016] [Simpl] call neighbours: 1706 ms
+2026-12-12 01:24:40.796 Simpl[3123:13016] [Simpl] open Course home: 4737 ms (fetched)
+2026-12-12 01:24:40.796 Simpl[3123:13016] [Simpl] call snapshot: 2178 ms
+2026-12-12 01:24:41.447 Simpl[3123:13016] [Simpl] call assignment: 2128 ms
+2026-12-12 01:24:41.691 Simpl[3123:13016] SimplMore group=Effort
+2026-12-12 01:24:41.879 Simpl[3123:13016] [Simpl] open Assignment: 5819 ms (fetched)
+2026-12-12 01:24:42.028 Simpl[3123:13016] [Simpl] call quizIntro: 580 ms
+2026-12-12 01:24:42.028 Simpl[3123:13016] SimplAssignment 1001: files 0, comments 2, steps See Feedback+New Attempt, review 0, handIn 0, error -
+2026-12-12 01:24:42.106 Simpl[3123:13016] [Simpl] call courses: 1129 ms
+2026-12-12 01:24:42.295 Simpl[3123:13016] [Simpl] call neighbours: 604 ms
+2026-12-12 01:24:42.392 Simpl[3123:13016] [Simpl] call groups: 287 ms
+2026-12-12 01:24:42.855 Simpl[3123:13016] [Simpl] call moreFromCanvas: 462 ms
+2026-12-12 01:24:45.150 Simpl[3123:13016] Session: kept 1 cookies
+2026-12-12 01:24:45.152 Simpl[3123:13016] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:24:46.073 Simpl[3123:13016] NSQuitAlwaysKeepsWindows=NO

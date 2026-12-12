@@ -1,0 +1,23 @@
+2026-12-12 01:32:46.125 Simpl[20896:58685] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:50.445 Simpl[20896:58685] Session: putting back 1 cookies
+2026-12-12 01:32:50.747 Simpl[20896:58685] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:52.185 Simpl[20896:58685] [Simpl] appear Calendar: 1744 ms
+2026-12-12 01:32:52.703 Simpl[20896:58685] [Simpl] appear Calendar: 2261 ms
+2026-12-12 01:32:55.798 Simpl[20896:58685] Session: kept 1 cookies
+2026-12-12 01:32:56.971 Simpl[20896:58685] [Simpl] call quietColors: 4814 ms
+2026-12-12 01:32:56.971 Simpl[20896:58685] [Simpl] call calView: 4781 ms
+2026-12-12 01:32:56.975 Simpl[20896:58685] [Simpl] call calView: 4271 ms
+2026-12-12 01:32:56.979 Simpl[20896:58685] [Simpl] call snapshot: 198 ms
+2026-12-12 01:32:57.503 Simpl[20896:58685] Session: kept 1 cookies
+2026-12-12 01:32:57.511 Simpl[20896:58685] [Simpl] call calendar: 536 ms
+2026-12-12 01:32:57.513 Simpl[20896:58685] [Simpl] call courses: 282 ms
+2026-12-12 01:32:59.249 Simpl[20896:58685] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-12 01:32:59.249 Simpl[20896:58685] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-12 01:32:59.249 Simpl[20896:58685] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-12 01:32:59.717 Simpl[20896:58685] [Simpl] call calendar: 2744 ms
+2026-12-12 01:33:00.786 Simpl[20896:58685] [Simpl] open Calendar: 10345 ms (fetched)
+2026-12-12 01:33:00.794 Simpl[20896:58685] [Simpl] call groups: 1101 ms
+2026-12-12 01:33:01.502 Simpl[20896:58685] [Simpl] call moreFromCanvas: 707 ms
+2026-12-12 01:33:04.120 Simpl[20896:58685] Session: kept 1 cookies
+2026-12-12 01:33:04.136 Simpl[20896:58685] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:33:05.124 Simpl[20896:58685] Session: kept 1 cookies

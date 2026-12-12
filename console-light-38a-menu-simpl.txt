@@ -1,0 +1,25 @@
+2026-12-12 01:37:35.843 Simpl[31752:87550] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:37:37.291 Simpl[31752:87550] Session: putting back 1 cookies
+2026-12-12 01:37:37.445 Simpl[31752:87550] [Simpl] window: the app's screens (no page)
+2026-12-12 01:37:38.029 Simpl[31752:87550] [Simpl] appear Dashboard: 740 ms
+2026-12-12 01:37:38.345 Simpl[31752:87550] [Simpl] appear Dashboard: 1056 ms
+2026-12-12 01:37:43.169 Simpl[31752:87550] Session: kept 1 cookies
+2026-12-12 01:37:47.950 Simpl[31752:87550] [Simpl] open Dashboard: 10660 ms (kept)
+2026-12-12 01:37:47.990 Simpl[31752:87550] Session: kept 1 cookies
+2026-12-12 01:37:48.619 Simpl[31752:87550] [Simpl] call quietColors: 10592 ms
+2026-12-12 01:37:48.696 Simpl[31752:87550] [Simpl] call dashList: 5714 ms
+2026-12-12 01:37:48.698 Simpl[31752:87550] [Simpl] call today: 5377 ms
+2026-12-12 01:37:48.699 Simpl[31752:87550] [Simpl] call today: 5385 ms
+2026-12-12 01:37:48.700 Simpl[31752:87550] [Simpl] call dashList: 5576 ms
+2026-12-12 01:37:48.701 Simpl[31752:87550] [Simpl] call todayCounts: 800 ms
+2026-12-12 01:37:48.701 Simpl[31752:87550] [Simpl] call todayCounts: 800 ms
+2026-12-12 01:37:48.701 Simpl[31752:87550] [Simpl] call todayCounts: 801 ms
+2026-12-12 01:37:48.701 Simpl[31752:87550] [Simpl] call todayCounts: 801 ms
+2026-12-12 01:37:48.701 Simpl[31752:87550] [Simpl] call snapshot: 370 ms
+2026-12-12 01:37:50.894 Simpl[31752:87550] [Simpl] open Dashboard: 13604 ms (live)
+2026-12-12 01:37:51.658 Simpl[31752:87550] Session: kept 1 cookies
+2026-12-12 01:37:51.906 Simpl[31752:87550] [Simpl] call dashSkyline: 8781 ms
+2026-12-12 01:37:51.907 Simpl[31752:87550] [Simpl] call dashSkyline: 8925 ms
+2026-12-12 01:37:51.938 Simpl[31752:87550] [Simpl] call courses: 2498 ms
+2026-12-12 01:37:52.940 Simpl[31752:87550] [Simpl] call groups: 1001 ms
+2026-12-12 01:37:54.440 Simpl[31752:87550] [Simpl] call moreFromCanvas: 1499 ms

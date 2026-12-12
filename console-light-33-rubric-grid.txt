@@ -1,0 +1,28 @@
+2026-12-12 01:39:49.595 Simpl[37277:101348] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:39:50.464 Simpl[37277:101348] Session: putting back 1 cookies
+2026-12-12 01:39:50.689 Simpl[37277:101348] [Simpl] window: the app's screens (no page)
+2026-12-12 01:39:51.123 Simpl[37277:101348] [Simpl] appear Course home: 660 ms
+2026-12-12 01:39:51.664 Simpl[37277:101348] [Simpl] appear Course home: 1184 ms
+2026-12-12 01:39:53.639 Simpl[37277:101348] Session: kept 1 cookies
+2026-12-12 01:39:54.041 Simpl[37277:101348] [Simpl] open Course home: 3578 ms (kept)
+2026-12-12 01:39:54.447 Simpl[37277:101348] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:39:55.248 Simpl[37277:101348] [Simpl] appear Assignment: 4785 ms
+2026-12-12 01:39:57.243 Simpl[37277:101348] SimplMore group=Assignments
+2026-12-12 01:39:58.465 Simpl[37277:101348] [Simpl] open Assignment: 8002 ms (kept)
+2026-12-12 01:39:58.490 Simpl[37277:101348] [Simpl] call quietColors: 7367 ms
+2026-12-12 01:39:58.491 Simpl[37277:101348] [Simpl] call neighbours: 1248 ms
+2026-12-12 01:39:58.491 Simpl[37277:101348] [Simpl] call neighbours: 3242 ms
+2026-12-12 01:39:58.536 Simpl[37277:101348] [Simpl] call home: 5119 ms
+2026-12-12 01:39:58.583 Simpl[37277:101348] [Simpl] call snapshot: 4135 ms
+2026-12-12 01:39:58.840 Simpl[37277:101348] [Simpl] call home: 5434 ms
+2026-12-12 01:39:58.850 Simpl[37277:101348] [Simpl] call home: 5440 ms
+2026-12-12 01:39:59.530 Simpl[37277:101348] [Simpl] open Course home: 9065 ms (live)
+2026-12-12 01:39:59.606 Simpl[37277:101348] [Simpl] call assignment: 3482 ms
+2026-12-12 01:39:59.737 Simpl[37277:101348] [Simpl] tabs: rubric opened, 2 open
+2026-12-12 01:39:59.737 Simpl[37277:101348] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-12 01:40:01.115 Simpl[37277:101348] [Simpl] call courses: 2281 ms
+2026-12-12 01:40:01.116 Simpl[37277:101348] [Simpl] open Assignment: 10653 ms (live)
+2026-12-12 01:40:01.579 Simpl[37277:101348] [Simpl] call groups: 462 ms
+2026-12-12 01:40:02.652 Simpl[37277:101348] [Simpl] call moreFromCanvas: 1072 ms
+2026-12-12 01:40:05.565 Simpl[37277:101348] Session: kept 1 cookies
+2026-12-12 01:40:05.817 Simpl[37277:101348] [Simpl] shot: another copy of the app is in front; brought forward again

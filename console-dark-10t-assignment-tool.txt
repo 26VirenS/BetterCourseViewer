@@ -1,0 +1,24 @@
+2026-12-12 01:32:07.777 Simpl[19119:55141] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:08.763 Simpl[19119:55141] Session: putting back 1 cookies
+2026-12-12 01:32:09.337 Simpl[19119:55141] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:09.828 Simpl[19119:55141] [Simpl] appear Course home: 1065 ms
+2026-12-12 01:32:10.276 Simpl[19119:55141] [Simpl] appear Course home: 1513 ms
+2026-12-12 01:32:13.282 Simpl[19119:55141] Session: kept 1 cookies
+2026-12-12 01:32:13.883 Simpl[19119:55141] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:32:14.434 Simpl[19119:55141] [Simpl] appear Assignment: 5672 ms
+2026-12-12 01:32:14.976 Simpl[19119:55141] Session: kept 1 cookies
+2026-12-12 01:32:15.100 Simpl[19119:55141] [Simpl] call quietColors: 5240 ms
+2026-12-12 01:32:15.126 Simpl[19119:55141] [Simpl] call neighbours: 688 ms
+2026-12-12 01:32:15.127 Simpl[19119:55141] [Simpl] call home: 1878 ms
+2026-12-12 01:32:15.372 Simpl[19119:55141] [Simpl] call snapshot: 1488 ms
+2026-12-12 01:32:15.473 Simpl[19119:55141] [Simpl] call home: 2269 ms
+2026-12-12 01:32:15.475 Simpl[19119:55141] [Simpl] call home: 2354 ms
+2026-12-12 01:32:16.133 Simpl[19119:55141] [Simpl] open Course home: 7370 ms (fetched)
+2026-12-12 01:32:16.708 Simpl[19119:55141] [Simpl] call assignment: 1766 ms
+2026-12-12 01:32:16.709 Simpl[19119:55141] SimplAssignment 6001: files 0, comments 0, steps Open Tool, review 0, handIn 0, error -
+2026-12-12 01:32:17.298 Simpl[19119:55141] SimplMore group=Homework | tool=lmslink.bfwpub.com
+2026-12-12 01:32:17.827 Simpl[19119:55141] [Simpl] open Assignment: 9064 ms (fetched)
+2026-12-12 01:32:17.831 Simpl[19119:55141] [Simpl] call courses: 2359 ms
+2026-12-12 01:32:18.081 Simpl[19119:55141] [Simpl] call neighbours: 783 ms
+2026-12-12 01:32:18.129 Simpl[19119:55141] [Simpl] call groups: 297 ms
+2026-12-12 01:32:20.444 Simpl[19119:55141] [Simpl] call moreFromCanvas: 2314 ms

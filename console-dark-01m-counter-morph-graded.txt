@@ -1,0 +1,30 @@
+2026-12-12 01:37:38.566 Simpl[32525:88150] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:37:39.761 Simpl[32525:88150] Session: putting back 1 cookies
+2026-12-12 01:37:40.194 Simpl[32525:88150] [Simpl] window: the app's screens (no page)
+2026-12-12 01:37:40.784 Simpl[32525:88150] [Simpl] appear Dashboard: 1025 ms
+2026-12-12 01:37:41.247 Simpl[32525:88150] [Simpl] appear Dashboard: 1488 ms
+2026-12-12 01:37:43.634 Simpl[32525:88150] Session: kept 1 cookies
+2026-12-12 01:37:49.177 Simpl[32525:88150] Session: kept 1 cookies
+2026-12-12 01:37:49.204 Simpl[32525:88150] [Simpl] open Dashboard: 9444 ms (kept)
+2026-12-12 01:37:50.315 Simpl[32525:88150] [Simpl] call quietColors: 9535 ms
+2026-12-12 01:37:50.317 Simpl[32525:88150] [Simpl] call dashList: 6730 ms
+2026-12-12 01:37:50.317 Simpl[32525:88150] [Simpl] call dashList: 6765 ms
+2026-12-12 01:37:50.321 Simpl[32525:88150] [Simpl] call snapshot: 318 ms
+2026-12-12 01:37:51.668 Simpl[32525:88150] [Simpl] call today: 7930 ms
+2026-12-12 01:37:51.669 Simpl[32525:88150] [Simpl] call today: 7932 ms
+2026-12-12 01:37:51.858 Simpl[32525:88150] Session: kept 1 cookies
+2026-12-12 01:37:51.878 Simpl[32525:88150] [Simpl] counter: graded grows, held 0.4 of the way
+2026-12-12 01:37:51.883 Simpl[32525:88150] [Simpl] open Dashboard: 12121 ms (live)
+2026-12-12 01:37:51.887 Simpl[32525:88150] [Simpl] call todayCounts: 2707 ms
+2026-12-12 01:37:51.887 Simpl[32525:88150] [Simpl] call todayCounts: 2707 ms
+2026-12-12 01:37:51.887 Simpl[32525:88150] [Simpl] call todayCounts: 2707 ms
+2026-12-12 01:37:51.887 Simpl[32525:88150] [Simpl] call todayCounts: 2707 ms
+2026-12-12 01:37:51.888 Simpl[32525:88150] [Simpl] call dashSkyline: 8301 ms
+2026-12-12 01:37:51.888 Simpl[32525:88150] [Simpl] call dashSkyline: 8336 ms
+2026-12-12 01:37:52.137 Simpl[32525:88150] [Simpl] call courses: 1372 ms
+2026-12-12 01:37:52.599 Simpl[32525:88150] [Simpl] counter: graded grows, held 0.4 of the way
+2026-12-12 01:37:53.701 Simpl[32525:88150] [Simpl] call groups: 1560 ms
+2026-12-12 01:37:54.437 Simpl[32525:88150] [Simpl] call todaySheet: 1667 ms
+2026-12-12 01:37:56.760 Simpl[32525:88150] [Simpl] call moreFromCanvas: 3058 ms
+2026-12-12 01:38:00.198 Simpl[32525:88150] Session: kept 1 cookies
+2026-12-12 01:38:00.202 Simpl[32525:88150] [Simpl] shot: another copy of the app is in front; brought forward again

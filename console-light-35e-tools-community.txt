@@ -1,0 +1,14 @@
+2026-12-12 01:29:34.406 Simpl[17451:50805] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:35.144 Simpl[17451:50805] Session: putting back 1 cookies
+2026-12-12 01:29:35.240 Simpl[17451:50805] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:38.109 Simpl[17451:50805] Session: kept 1 cookies
+2026-12-12 01:29:38.447 Simpl[17451:50805] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-12 01:29:38.498 Simpl[17451:50805] community tools: added mockohms (Ohm’s Law, version 1)
+2026-12-12 01:29:38.562 Simpl[17451:50805] community tools: added mocktip (Tip Splitter, version 1)
+2026-12-12 01:29:40.533 Simpl[17451:50805] Session: kept 1 cookies
+2026-12-12 01:29:40.542 Simpl[17451:50805] [Simpl] call snapshot: 1298 ms
+2026-12-12 01:29:41.236 Simpl[17451:50805] Session: kept 1 cookies
+2026-12-12 01:29:41.238 Simpl[17451:50805] [Simpl] call quietColors: 5594 ms
+2026-12-12 01:29:41.259 Simpl[17451:50805] [Simpl] call courses: 423 ms
+2026-12-12 01:29:41.341 Simpl[17451:50805] [Simpl] call groups: 82 ms
+2026-12-12 01:29:41.657 Simpl[17451:50805] [Simpl] call moreFromCanvas: 315 ms

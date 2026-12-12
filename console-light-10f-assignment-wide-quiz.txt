@@ -1,0 +1,30 @@
+2026-12-12 01:30:20.145 Simpl[20025:57450] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:20.433 Simpl[20025:57450] Session: putting back 1 cookies
+2026-12-12 01:30:20.594 Simpl[20025:57450] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:20.796 Simpl[20025:57450] [Simpl] appear Course home: 364 ms
+2026-12-12 01:30:20.926 Simpl[20025:57450] [Simpl] appear Course home: 493 ms
+2026-12-12 01:30:21.688 Simpl[20025:57450] Session: kept 1 cookies
+2026-12-12 01:30:21.956 Simpl[20025:57450] [Simpl] open Course home: 1524 ms (kept)
+2026-12-12 01:30:22.172 Simpl[20025:57450] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:30:22.356 Simpl[20025:57450] [Simpl] appear Assignment: 1923 ms
+2026-12-12 01:30:23.044 Simpl[20025:57450] [Simpl] call quietColors: 2248 ms
+2026-12-12 01:30:23.058 Simpl[20025:57450] Session: kept 1 cookies
+2026-12-12 01:30:23.060 Simpl[20025:57450] [Simpl] call neighbours: 703 ms
+2026-12-12 01:30:23.060 Simpl[20025:57450] [Simpl] call home: 1520 ms
+2026-12-12 01:30:23.090 Simpl[20025:57450] [Simpl] call home: 1550 ms
+2026-12-12 01:30:23.091 Simpl[20025:57450] [Simpl] call snapshot: 919 ms
+2026-12-12 01:30:23.275 Simpl[20025:57450] [Simpl] call home: 1744 ms
+2026-12-12 01:30:23.275 Simpl[20025:57450] [Simpl] open Course home: 2843 ms (live)
+2026-12-12 01:30:23.811 Simpl[20025:57450] Session: kept 1 cookies
+2026-12-12 01:30:23.893 Simpl[20025:57450] [Simpl] call assignment: 1144 ms
+2026-12-12 01:30:24.279 Simpl[20025:57450] SimplMore group=Effort
+2026-12-12 01:30:24.638 Simpl[20025:57450] Session: kept 1 cookies
+2026-12-12 01:30:24.639 Simpl[20025:57450] [Simpl] open Assignment: 4207 ms (fetched)
+2026-12-12 01:30:24.644 Simpl[20025:57450] [Simpl] call courses: 1486 ms
+2026-12-12 01:30:24.792 Simpl[20025:57450] [Simpl] call quizIntro: 899 ms
+2026-12-12 01:30:24.792 Simpl[20025:57450] SimplAssignment 1001: files 0, comments 2, steps See Feedback+New Attempt, review 0, handIn 0, error -
+2026-12-12 01:30:24.906 Simpl[20025:57450] [Simpl] call neighbours: 627 ms
+2026-12-12 01:30:24.925 Simpl[20025:57450] [Simpl] call groups: 280 ms
+2026-12-12 01:30:25.768 Simpl[20025:57450] [Simpl] call moreFromCanvas: 843 ms
+2026-12-12 01:30:27.992 Simpl[20025:57450] Session: kept 1 cookies
+2026-12-12 01:30:28.080 Simpl[20025:57450] [Simpl] shot: another copy of the app is in front; brought forward again

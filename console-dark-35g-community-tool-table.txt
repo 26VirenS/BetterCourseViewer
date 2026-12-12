@@ -1,0 +1,17 @@
+2026-12-12 01:35:39.568 Simpl[27592:75775] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:35:40.634 Simpl[27592:75775] Session: putting back 1 cookies
+2026-12-12 01:35:40.872 Simpl[27592:75775] [Simpl] window: the app's screens (no page)
+2026-12-12 01:35:50.329 Simpl[27592:75775] Session: kept 1 cookies
+2026-12-12 01:35:50.464 Simpl[27592:75775] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-12 01:35:50.492 Simpl[27592:75775] community tools: added mockcook (Oven Temperatures, version 1)
+2026-12-12 01:35:50.914 Simpl[27592:75775] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:35:51.166 Simpl[27592:75775] community tools: mockcook worked out: In Celsius 218 °C
+2026-12-12 01:35:52.371 Simpl[27592:75775] Session: kept 1 cookies
+2026-12-12 01:35:52.900 Simpl[27592:75775] [Simpl] call quietColors: 9636 ms
+2026-12-12 01:35:53.562 Simpl[27592:75775] Session: kept 1 cookies
+2026-12-12 01:35:53.562 Simpl[27592:75775] [Simpl] call snapshot: 797 ms
+2026-12-12 01:35:54.511 Simpl[27592:75775] [Simpl] call courses: 895 ms
+2026-12-12 01:35:55.181 Simpl[27592:75775] [Simpl] call groups: 670 ms
+2026-12-12 01:35:55.735 Simpl[27592:75775] [Simpl] call moreFromCanvas: 554 ms
+2026-12-12 01:35:58.601 Simpl[27592:75775] Session: kept 1 cookies
+2026-12-12 01:35:58.657 Simpl[27592:75775] [Simpl] shot: another copy of the app is in front; brought forward again

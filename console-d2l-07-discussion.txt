@@ -1,0 +1,35 @@
+2026-12-12 01:38:23.600 Simpl[33986:92033] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:38:24.150 Simpl[33986:92033] Session: putting back 1 cookies
+2026-12-12 01:38:25.126 Simpl[33986:92033] [Simpl] window: the app's screens (/d2l/home)
+2026-12-12 01:38:25.415 Simpl[33986:92033] [Simpl] appear Dashboard: 1266 ms
+2026-12-12 01:38:25.454 Simpl[33986:92033] [Simpl] appear Dashboard: 1305 ms
+2026-12-12 01:38:25.515 Simpl[33986:92033] [Simpl] appear Course home: 1366 ms
+2026-12-12 01:38:25.516 Simpl[33986:92033] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:38:25.639 Simpl[33986:92033] [Simpl] appear Discussion: 1491 ms
+2026-12-12 01:38:25.739 Simpl[33986:92033] Session: kept 1 cookies
+2026-12-12 01:38:26.334 Simpl[33986:92033] [Simpl] call quietColors: 922 ms
+2026-12-12 01:38:26.341 Simpl[33986:92033] [Simpl] call dashSkyline: 130 ms
+2026-12-12 01:38:26.342 Simpl[33986:92033] [Simpl] call dashSkyline: 825 ms
+2026-12-12 01:38:26.342 Simpl[33986:92033] [Simpl] call dashList: 131 ms
+2026-12-12 01:38:26.342 Simpl[33986:92033] [Simpl] call dashList: 826 ms
+2026-12-12 01:38:26.380 Simpl[33986:92033] [Simpl] call today: 168 ms
+2026-12-12 01:38:26.381 Simpl[33986:92033] [Simpl] call today: 864 ms
+2026-12-12 01:38:26.382 Simpl[33986:92033] [Simpl] call snapshot: 867 ms
+2026-12-12 01:38:27.434 Simpl[33986:92033] Session: kept 1 cookies
+2026-12-12 01:38:27.450 Simpl[33986:92033] [Simpl] call home: 1195 ms
+2026-12-12 01:38:27.451 Simpl[33986:92033] [Simpl] call home: 1239 ms
+2026-12-12 01:38:27.598 Simpl[33986:92033] [Simpl] open Dashboard: 3450 ms (fetched)
+2026-12-12 01:38:27.920 Simpl[33986:92033] [Simpl] open Course home: 3771 ms (fetched)
+2026-12-12 01:38:27.935 Simpl[33986:92033] [Simpl] call todayCounts: 1601 ms
+2026-12-12 01:38:27.935 Simpl[33986:92033] [Simpl] call todayCounts: 1602 ms
+2026-12-12 01:38:27.935 Simpl[33986:92033] [Simpl] call todayCounts: 1602 ms
+2026-12-12 01:38:27.935 Simpl[33986:92033] [Simpl] call todayCounts: 1602 ms
+2026-12-12 01:38:27.936 Simpl[33986:92033] [Simpl] call dashSkyline: 1594 ms
+2026-12-12 01:38:27.936 Simpl[33986:92033] [Simpl] call dashSkyline: 1595 ms
+2026-12-12 01:38:27.937 Simpl[33986:92033] [Simpl] call topic: 1660 ms
+2026-12-12 01:38:28.336 Simpl[33986:92033] [Simpl] call courses: 1532 ms
+2026-12-12 01:38:28.385 Simpl[33986:92033] [Simpl] open Discussion: 4236 ms (fetched)
+2026-12-12 01:38:29.335 Simpl[33986:92033] [Simpl] call neighbours: 1192 ms
+2026-12-12 01:38:29.335 Simpl[33986:92033] [Simpl] call neighbours: 1192 ms
+2026-12-12 01:38:29.387 Simpl[33986:92033] [Simpl] call groups: 1012 ms
+2026-12-12 01:38:29.827 Simpl[33986:92033] [Simpl] call moreFromCanvas: 440 ms

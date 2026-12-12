@@ -1,0 +1,29 @@
+2026-12-12 01:34:26.573 Simpl[27705:77044] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:34:26.893 Simpl[27705:77044] Session: putting back 1 cookies
+2026-12-12 01:34:26.989 Simpl[27705:77044] [Simpl] window: the app's screens (no page)
+2026-12-12 01:34:27.226 Simpl[27705:77044] [Simpl] appear Calendar: 335 ms
+2026-12-12 01:34:27.325 Simpl[27705:77044] [Simpl] appear Calendar: 433 ms
+2026-12-12 01:34:29.073 Simpl[27705:77044] [Simpl] call quietColors: 1846 ms
+2026-12-12 01:34:29.079 Simpl[27705:77044] [Simpl] call calView: 1753 ms
+2026-12-12 01:34:29.080 Simpl[27705:77044] [Simpl] call calView: 1852 ms
+2026-12-12 01:34:29.174 Simpl[27705:77044] [Simpl] call snapshot: 322 ms
+2026-12-12 01:34:29.278 Simpl[27705:77044] [Simpl] call calendar: 198 ms
+2026-12-12 01:34:29.279 Simpl[27705:77044] [Simpl] call calendar: 198 ms
+2026-12-12 01:34:29.724 Simpl[27705:77044] [Simpl] calendar month: To Do beside the month
+2026-12-12 01:34:29.724 Simpl[27705:77044] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-12 01:34:29.725 Simpl[27705:77044] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-12 01:34:29.880 Simpl[27705:77044] [Simpl] open Calendar: 2987 ms (fetched)
+2026-12-12 01:34:29.890 Simpl[27705:77044] Session: kept 1 cookies
+2026-12-12 01:34:29.893 Simpl[27705:77044] [Simpl] call courses: 682 ms
+2026-12-12 01:34:30.075 Simpl[27705:77044] [Simpl] call groups: 181 ms
+2026-12-12 01:34:30.215 Simpl[27705:77044] [Simpl] call todo: 335 ms
+2026-12-12 01:34:30.602 Simpl[27705:77044] [Simpl] call moreFromCanvas: 526 ms
+2026-12-12 01:34:32.725 Simpl[27705:77044] [Simpl] live: calendar unchanged · 0 reads
+2026-12-12 01:34:33.745 Simpl[27705:77044] [Simpl] live: dev change task made (planner_note:note1)
+2026-12-12 01:34:34.721 Simpl[27705:77044] [Simpl] live: todo updated todo,sidebar · 8 reads
+2026-12-12 01:34:36.758 Simpl[27705:77044] [Simpl] live: calendar unchanged · 3 reads
+2026-12-12 01:34:38.508 Simpl[27705:77044] [Simpl] live: todo unchanged · 8 reads
+2026-12-12 01:34:40.804 Simpl[27705:77044] [Simpl] live: calendar unchanged · 3 reads
+2026-12-12 01:34:42.804 Simpl[27705:77044] [Simpl] live: todo unchanged · 8 reads
+2026-12-12 01:34:44.948 Simpl[27705:77044] [Simpl] live: calendar unchanged · 3 reads
+2026-12-12 01:34:46.916 Simpl[27705:77044] [Simpl] live: todo unchanged · 8 reads

@@ -1,0 +1,27 @@
+2026-12-12 01:38:31.884 Simpl[34077:93402] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:38:33.718 Simpl[34077:93402] Session: putting back 1 cookies
+2026-12-12 01:38:34.273 Simpl[34077:93402] [Simpl] window: the app's screens (no page)
+2026-12-12 01:38:34.914 Simpl[34077:93402] [Simpl] appear Dashboard: 1205 ms
+2026-12-12 01:38:35.755 Simpl[34077:93402] [Simpl] appear Dashboard: 2052 ms
+2026-12-12 01:38:46.431 Simpl[34077:93402] Session: kept 1 cookies
+2026-12-12 01:38:51.085 Simpl[34077:93402] Session: kept 1 cookies
+2026-12-12 01:38:51.121 Simpl[34077:93402] [Simpl] open Dashboard: 17418 ms (kept)
+2026-12-12 01:38:55.690 Simpl[34077:93402] [Simpl] call quietColors: 20783 ms
+2026-12-12 01:38:55.693 Simpl[34077:93402] [Simpl] call todayCounts: 4604 ms
+2026-12-12 01:38:55.693 Simpl[34077:93402] [Simpl] call todayCounts: 4606 ms
+2026-12-12 01:38:55.693 Simpl[34077:93402] [Simpl] call todayCounts: 4604 ms
+2026-12-12 01:38:55.693 Simpl[34077:93402] [Simpl] call todayCounts: 4604 ms
+2026-12-12 01:38:55.693 Simpl[34077:93402] [Simpl] call today: 16413 ms
+2026-12-12 01:38:55.694 Simpl[34077:93402] [Simpl] call today: 16413 ms
+2026-12-12 01:38:55.694 Simpl[34077:93402] [Simpl] call dashList: 16805 ms
+2026-12-12 01:38:55.695 Simpl[34077:93402] [Simpl] call dashList: 16878 ms
+2026-12-12 01:38:56.196 Simpl[34077:93402] [Simpl] open Dashboard: 22492 ms (live)
+2026-12-12 01:38:56.479 Simpl[34077:93402] Session: kept 1 cookies
+2026-12-12 01:38:56.610 Simpl[34077:93402] [Simpl] call snapshot: 1098 ms
+2026-12-12 01:38:57.200 Simpl[34077:93402] [Simpl] call dashSkyline: 18310 ms
+2026-12-12 01:38:57.200 Simpl[34077:93402] [Simpl] call dashSkyline: 18383 ms
+2026-12-12 01:38:57.848 Simpl[34077:93402] [Simpl] call courses: 649 ms
+2026-12-12 01:38:58.180 Simpl[34077:93402] [Simpl] call groups: 331 ms
+2026-12-12 01:38:59.354 Simpl[34077:93402] [Simpl] call moreFromCanvas: 1173 ms
+2026-12-12 01:39:01.331 Simpl[34077:93402] [Simpl] popup mergedintro: 460 × 456
+2026-12-12 01:39:16.107 Simpl[34077:93402] Session: kept 1 cookies

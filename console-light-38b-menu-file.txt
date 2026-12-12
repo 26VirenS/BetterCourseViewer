@@ -1,0 +1,25 @@
+2026-12-12 01:30:03.984 Simpl[19133:55146] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:04.438 Simpl[19133:55146] Session: putting back 1 cookies
+2026-12-12 01:30:04.495 Simpl[19133:55146] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:04.630 Simpl[19133:55146] [Simpl] appear Dashboard: 193 ms
+2026-12-12 01:30:04.752 Simpl[19133:55146] [Simpl] appear Dashboard: 315 ms
+2026-12-12 01:30:06.103 Simpl[19133:55146] [Simpl] open Dashboard: 1666 ms (kept)
+2026-12-12 01:30:06.416 Simpl[19133:55146] [Simpl] call quietColors: 1786 ms
+2026-12-12 01:30:06.460 Simpl[19133:55146] [Simpl] call dashList: 1093 ms
+2026-12-12 01:30:06.460 Simpl[19133:55146] [Simpl] call dashList: 1095 ms
+2026-12-12 01:30:06.469 Simpl[19133:55146] [Simpl] call today: 1073 ms
+2026-12-12 01:30:06.471 Simpl[19133:55146] [Simpl] call today: 1076 ms
+2026-12-12 01:30:06.472 Simpl[19133:55146] [Simpl] call todayCounts: 374 ms
+2026-12-12 01:30:06.547 Simpl[19133:55146] [Simpl] call todayCounts: 450 ms
+2026-12-12 01:30:06.549 Simpl[19133:55146] [Simpl] open Dashboard: 2111 ms (live)
+2026-12-12 01:30:06.633 Simpl[19133:55146] [Simpl] call todayCounts: 535 ms
+2026-12-12 01:30:06.633 Simpl[19133:55146] [Simpl] call todayCounts: 536 ms
+2026-12-12 01:30:06.633 Simpl[19133:55146] [Simpl] call dashSkyline: 1268 ms
+2026-12-12 01:30:06.634 Simpl[19133:55146] [Simpl] call dashSkyline: 1268 ms
+2026-12-12 01:30:06.634 Simpl[19133:55146] [Simpl] call snapshot: 359 ms
+2026-12-12 01:30:07.029 Simpl[19133:55146] [Simpl] call courses: 245 ms
+2026-12-12 01:30:07.161 Simpl[19133:55146] Session: kept 1 cookies
+2026-12-12 01:30:07.162 Simpl[19133:55146] [Simpl] call groups: 133 ms
+2026-12-12 01:30:07.562 Simpl[19133:55146] [Simpl] call moreFromCanvas: 399 ms
+2026-12-12 01:30:07.905 Simpl[19133:55146] Session: kept 1 cookies
+2026-12-12 01:30:10.445 Simpl[19133:55146] Session: kept 1 cookies

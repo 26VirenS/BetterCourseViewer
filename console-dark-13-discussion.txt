@@ -1,0 +1,24 @@
+2026-12-12 01:26:39.552 Simpl[7369:23809] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:26:40.605 Simpl[7369:23809] Session: putting back 1 cookies
+2026-12-12 01:26:40.799 Simpl[7369:23809] [Simpl] window: the app's screens (no page)
+2026-12-12 01:26:41.919 Simpl[7369:23809] [Simpl] appear Course home: 1315 ms
+2026-12-12 01:26:42.455 Simpl[7369:23809] [Simpl] appear Course home: 1851 ms
+2026-12-12 01:26:47.286 Simpl[7369:23809] Session: kept 1 cookies
+2026-12-12 01:26:48.576 Simpl[7369:23809] [Simpl] open Course home: 7971 ms (kept)
+2026-12-12 01:26:48.618 Simpl[7369:23809] Session: kept 1 cookies
+2026-12-12 01:26:49.886 Simpl[7369:23809] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:26:50.405 Simpl[7369:23809] [Simpl] appear Discussion: 9801 ms
+2026-12-12 01:26:50.545 Simpl[7369:23809] Session: kept 1 cookies
+2026-12-12 01:26:51.823 Simpl[7369:23809] [Simpl] call quietColors: 9906 ms
+2026-12-12 01:26:51.824 Simpl[7369:23809] [Simpl] call home: 5453 ms
+2026-12-12 01:26:51.915 Simpl[7369:23809] [Simpl] call home: 5648 ms
+2026-12-12 01:26:51.916 Simpl[7369:23809] [Simpl] call home: 5550 ms
+2026-12-12 01:26:51.916 Simpl[7369:23809] [Simpl] open Course home: 11312 ms (live)
+2026-12-12 01:26:52.217 Simpl[7369:23809] [Simpl] call snapshot: 2330 ms
+2026-12-12 01:26:52.304 Simpl[7369:23809] [Simpl] call topic: 1891 ms
+2026-12-12 01:26:53.643 Simpl[7369:23809] [Simpl] open Discussion: 13039 ms (fetched)
+2026-12-12 01:26:53.730 Simpl[7369:23809] [Simpl] call courses: 1430 ms
+2026-12-12 01:26:53.730 Simpl[7369:23809] [Simpl] call neighbours: 622 ms
+2026-12-12 01:26:53.730 Simpl[7369:23809] [Simpl] call neighbours: 622 ms
+2026-12-12 01:26:54.259 Simpl[7369:23809] [Simpl] call groups: 528 ms
+2026-12-12 01:26:55.194 Simpl[7369:23809] [Simpl] call moreFromCanvas: 934 ms

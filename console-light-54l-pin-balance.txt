@@ -1,0 +1,26 @@
+2026-12-12 01:29:46.545 Simpl[15289:44571] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:47.499 Simpl[15289:44571] Session: putting back 1 cookies
+2026-12-12 01:29:47.653 Simpl[15289:44571] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:48.104 Simpl[15289:44571] [Simpl] appear Dashboard: 606 ms
+2026-12-12 01:29:48.628 Simpl[15289:44571] [Simpl] appear Dashboard: 1129 ms
+2026-12-12 01:29:52.865 Simpl[15289:44571] Session: kept 1 cookies
+2026-12-12 01:29:55.639 Simpl[15289:44571] [Simpl] open Dashboard: 8136 ms (kept)
+2026-12-12 01:29:56.320 Simpl[15289:44571] [Simpl] call quietColors: 8213 ms
+2026-12-12 01:29:56.326 Simpl[15289:44571] [Simpl] call dashList: 5068 ms
+2026-12-12 01:29:56.330 Simpl[15289:44571] [Simpl] call dashList: 5227 ms
+2026-12-12 01:29:56.334 Simpl[15289:44571] [Simpl] call today: 3373 ms
+2026-12-12 01:29:56.335 Simpl[15289:44571] [Simpl] call today: 3381 ms
+2026-12-12 01:29:56.336 Simpl[15289:44571] [Simpl] call todayCounts: 712 ms
+2026-12-12 01:29:56.336 Simpl[15289:44571] [Simpl] call todayCounts: 713 ms
+2026-12-12 01:29:56.449 Simpl[15289:44571] [Simpl] call todayCounts: 826 ms
+2026-12-12 01:29:56.450 Simpl[15289:44571] [Simpl] call todayCounts: 826 ms
+2026-12-12 01:29:56.450 Simpl[15289:44571] [Simpl] call snapshot: 427 ms
+2026-12-12 01:29:56.619 Simpl[15289:44571] [Simpl] open Dashboard: 9116 ms (live)
+2026-12-12 01:29:57.030 Simpl[15289:44571] Session: kept 1 cookies
+2026-12-12 01:29:57.043 Simpl[15289:44571] [Simpl] call dashSkyline: 5785 ms
+2026-12-12 01:29:57.043 Simpl[15289:44571] [Simpl] call dashSkyline: 5941 ms
+2026-12-12 01:29:57.046 Simpl[15289:44571] [Simpl] call courses: 429 ms
+2026-12-12 01:29:57.380 Simpl[15289:44571] [Simpl] call groups: 332 ms
+2026-12-12 01:29:58.286 Simpl[15289:44571] [Simpl] call moreFromCanvas: 906 ms
+2026-12-12 01:30:02.308 Simpl[15289:44571] Session: kept 1 cookies
+2026-12-12 01:30:02.327 Simpl[15289:44571] [Simpl] shot: another copy of the app is in front; brought forward again

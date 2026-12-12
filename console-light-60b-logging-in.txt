@@ -1,0 +1,5 @@
+2026-12-12 01:33:39.389 Simpl[22593:64331] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:33:41.285 Simpl[22593:64331] Session: putting back 1 cookies
+2026-12-12 01:33:42.391 Simpl[22593:64331] [Simpl] window: the school's page (/login/canvas)
+2026-12-12 01:33:42.634 Simpl[22593:64331] Session: kept 1 cookies
+2026-12-12 01:33:46.614 Simpl[22593:64331] Session: kept 1 cookies

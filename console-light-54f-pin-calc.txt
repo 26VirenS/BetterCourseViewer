@@ -1,0 +1,32 @@
+2026-12-12 01:32:22.700 Simpl[19663:56595] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:24.145 Simpl[19663:56595] Session: putting back 1 cookies
+2026-12-12 01:32:24.349 Simpl[19663:56595] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:24.892 Simpl[19663:56595] [Simpl] appear Dashboard: 748 ms
+2026-12-12 01:32:25.344 Simpl[19663:56595] [Simpl] appear Dashboard: 1200 ms
+2026-12-12 01:32:27.374 Simpl[19663:56595] Session: kept 1 cookies
+2026-12-12 01:32:30.017 Simpl[19663:56595] [Simpl] open Dashboard: 5874 ms (kept)
+2026-12-12 01:32:30.470 Simpl[19663:56595] Session: kept 1 cookies
+2026-12-12 01:32:31.281 Simpl[19663:56595] [Simpl] calculator: its page loaded
+2026-12-12 01:32:31.293 Simpl[19663:56595] [Simpl] call quietColors: 6412 ms
+2026-12-12 01:32:31.295 Simpl[19663:56595] [Simpl] call dashList: 3949 ms
+2026-12-12 01:32:31.295 Simpl[19663:56595] [Simpl] call dashList: 4017 ms
+2026-12-12 01:32:31.302 Simpl[19663:56595] [Simpl] call todayCounts: 1345 ms
+2026-12-12 01:32:31.302 Simpl[19663:56595] [Simpl] call todayCounts: 1352 ms
+2026-12-12 01:32:31.302 Simpl[19663:56595] [Simpl] call todayCounts: 1352 ms
+2026-12-12 01:32:31.302 Simpl[19663:56595] [Simpl] call todayCounts: 1352 ms
+2026-12-12 01:32:31.303 Simpl[19663:56595] [Simpl] call today: 3745 ms
+2026-12-12 01:32:31.304 Simpl[19663:56595] [Simpl] call today: 3747 ms
+2026-12-12 01:32:31.791 Simpl[19663:56595] [Simpl] open Dashboard: 7646 ms (live)
+2026-12-12 01:32:32.378 Simpl[19663:56595] Session: kept 1 cookies
+2026-12-12 01:32:32.403 Simpl[19663:56595] [Simpl] call dashSkyline: 5059 ms
+2026-12-12 01:32:32.404 Simpl[19663:56595] [Simpl] call dashSkyline: 5126 ms
+2026-12-12 01:32:32.405 Simpl[19663:56595] [Simpl] call snapshot: 1217 ms
+2026-12-12 01:32:34.858 Simpl[19663:56595] [Simpl] call courses: 1758 ms
+2026-12-12 01:32:36.249 Simpl[19663:56595] [Simpl] call groups: 1389 ms
+2026-12-12 01:32:38.795 Simpl[19663:56595] [Simpl] call moreFromCanvas: 2540 ms
+2026-12-12 01:32:44.656 Simpl[19663:56595] [Simpl] calculator: GeoGebra is ready
+2026-12-12 01:32:44.677 Simpl[19663:56595] Session: kept 1 cookies
+2026-12-12 01:32:44.681 Simpl[19663:56595] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:32:54.548 Simpl[19663:56595] Session: kept 1 cookies
+2026-12-12 01:33:02.851 Simpl[19663:56595] [Simpl] calculator: its page loaded
+2026-12-12 01:33:04.082 Simpl[19663:56595] [Simpl] shot: the window came back empty; asked again (1)

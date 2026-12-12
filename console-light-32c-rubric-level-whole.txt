@@ -1,0 +1,28 @@
+2026-12-12 01:36:29.085 Simpl[29674:81074] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:36:30.002 Simpl[29674:81074] Session: putting back 1 cookies
+2026-12-12 01:36:30.104 Simpl[29674:81074] [Simpl] window: the app's screens (no page)
+2026-12-12 01:36:30.464 Simpl[29674:81074] [Simpl] appear Course home: 484 ms
+2026-12-12 01:36:30.717 Simpl[29674:81074] [Simpl] appear Course home: 738 ms
+2026-12-12 01:36:32.112 Simpl[29674:81074] Session: kept 1 cookies
+2026-12-12 01:36:32.396 Simpl[29674:81074] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:36:32.523 Simpl[29674:81074] [Simpl] appear Assignment: 2543 ms
+2026-12-12 01:36:34.187 Simpl[29674:81074] Session: kept 1 cookies
+2026-12-12 01:36:34.253 Simpl[29674:81074] [Simpl] call quietColors: 3790 ms
+2026-12-12 01:36:34.283 Simpl[29674:81074] [Simpl] call home: 2187 ms
+2026-12-12 01:36:34.284 Simpl[29674:81074] [Simpl] call neighbours: 1760 ms
+2026-12-12 01:36:34.287 Simpl[29674:81074] [Simpl] call home: 2229 ms
+2026-12-12 01:36:34.846 Simpl[29674:81074] [Simpl] call snapshot: 2450 ms
+2026-12-12 01:36:35.255 Simpl[29674:81074] [Simpl] call home: 3191 ms
+2026-12-12 01:36:36.650 Simpl[29674:81074] Session: kept 1 cookies
+2026-12-12 01:36:36.685 Simpl[29674:81074] [Simpl] open Course home: 6705 ms (fetched)
+2026-12-12 01:36:36.735 Simpl[29674:81074] [Simpl] call assignment: 2666 ms
+2026-12-12 01:36:37.515 Simpl[29674:81074] SimplMore group=Assignments
+2026-12-12 01:36:37.646 Simpl[29674:81074] [Simpl] tabs: rubric opened, 2 open
+2026-12-12 01:36:37.646 Simpl[29674:81074] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-12 01:36:39.971 Simpl[29674:81074] [Simpl] call courses: 4719 ms
+2026-12-12 01:36:39.992 Simpl[29674:81074] [Simpl] open Assignment: 10012 ms (fetched)
+2026-12-12 01:36:40.337 Simpl[29674:81074] [Simpl] call neighbours: 2821 ms
+2026-12-12 01:36:40.553 Simpl[29674:81074] [Simpl] call groups: 580 ms
+2026-12-12 01:36:42.612 Simpl[29674:81074] [Simpl] rubric: level 0 of criterion 0 opened
+2026-12-12 01:36:43.137 Simpl[29674:81074] [Simpl] call moreFromCanvas: 2584 ms
+2026-12-12 01:36:50.139 Simpl[29674:81074] Session: kept 1 cookies

@@ -1,0 +1,28 @@
+2026-12-12 01:31:00.109 Simpl[18394:52620] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:01.096 Simpl[18394:52620] Session: putting back 1 cookies
+2026-12-12 01:31:01.237 Simpl[18394:52620] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:01.885 Simpl[18394:52620] [Simpl] appear Dashboard: 791 ms
+2026-12-12 01:31:02.094 Simpl[18394:52620] [Simpl] appear Dashboard: 999 ms
+2026-12-12 01:31:03.328 Simpl[18394:52620] Session: kept 1 cookies
+2026-12-12 01:31:05.652 Simpl[18394:52620] [Simpl] open Dashboard: 4556 ms (kept)
+2026-12-12 01:31:05.672 Simpl[18394:52620] Session: kept 1 cookies
+2026-12-12 01:31:08.524 Simpl[18394:52620] Session: kept 1 cookies
+2026-12-12 01:31:08.546 Simpl[18394:52620] [Simpl] call quietColors: 6657 ms
+2026-12-12 01:31:08.546 Simpl[18394:52620] [Simpl] call todayCounts: 2921 ms
+2026-12-12 01:31:08.546 Simpl[18394:52620] [Simpl] call todayCounts: 2921 ms
+2026-12-12 01:31:08.547 Simpl[18394:52620] [Simpl] call todayCounts: 2922 ms
+2026-12-12 01:31:08.547 Simpl[18394:52620] [Simpl] call todayCounts: 2922 ms
+2026-12-12 01:31:08.553 Simpl[18394:52620] [Simpl] call today: 5133 ms
+2026-12-12 01:31:08.554 Simpl[18394:52620] [Simpl] call today: 5134 ms
+2026-12-12 01:31:08.554 Simpl[18394:52620] [Simpl] call dashList: 5243 ms
+2026-12-12 01:31:08.554 Simpl[18394:52620] [Simpl] call dashList: 5244 ms
+2026-12-12 01:31:08.554 Simpl[18394:52620] [Simpl] call dashSkyline: 5243 ms
+2026-12-12 01:31:08.555 Simpl[18394:52620] [Simpl] call dashSkyline: 5244 ms
+2026-12-12 01:31:08.838 Simpl[18394:52620] [Simpl] open Dashboard: 7740 ms (live)
+2026-12-12 01:31:08.848 Simpl[18394:52620] [Simpl] call snapshot: 2029 ms
+2026-12-12 01:31:10.699 Simpl[18394:52620] [Simpl] call courses: 1013 ms
+2026-12-12 01:31:11.103 Simpl[18394:52620] [Simpl] call groups: 403 ms
+2026-12-12 01:31:11.773 Simpl[18394:52620] [Simpl] call moreFromCanvas: 669 ms
+2026-12-12 01:31:14.224 Simpl[18394:52620] Session: kept 1 cookies
+2026-12-12 01:31:14.245 Simpl[18394:52620] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:31:15.211 Simpl[18394:52620] Session: kept 1 cookies

@@ -1,0 +1,25 @@
+2026-12-12 01:28:10.405 Simpl[13337:40125] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:28:11.424 Simpl[13337:40125] Session: putting back 1 cookies
+2026-12-12 01:28:11.556 Simpl[13337:40125] [Simpl] window: the app's screens (no page)
+2026-12-12 01:28:11.875 Simpl[13337:40125] [Simpl] appear Dashboard: 452 ms
+2026-12-12 01:28:12.238 Simpl[13337:40125] [Simpl] appear Dashboard: 815 ms
+2026-12-12 01:28:13.841 Simpl[13337:40125] Session: kept 1 cookies
+2026-12-12 01:28:15.559 Simpl[13337:40125] [Simpl] open Dashboard: 4135 ms (kept)
+2026-12-12 01:28:15.598 Simpl[13337:40125] Session: kept 1 cookies
+2026-12-12 01:28:16.404 Simpl[13337:40125] [Simpl] call quietColors: 4529 ms
+2026-12-12 01:28:16.439 Simpl[13337:40125] [Simpl] call todayCounts: 885 ms
+2026-12-12 01:28:16.439 Simpl[13337:40125] [Simpl] call todayCounts: 885 ms
+2026-12-12 01:28:16.439 Simpl[13337:40125] [Simpl] call todayCounts: 886 ms
+2026-12-12 01:28:16.440 Simpl[13337:40125] [Simpl] call todayCounts: 886 ms
+2026-12-12 01:28:16.440 Simpl[13337:40125] [Simpl] call dashList: 2642 ms
+2026-12-12 01:28:16.441 Simpl[13337:40125] [Simpl] call dashList: 2619 ms
+2026-12-12 01:28:16.441 Simpl[13337:40125] [Simpl] call today: 2530 ms
+2026-12-12 01:28:16.445 Simpl[13337:40125] [Simpl] call today: 2534 ms
+2026-12-12 01:28:16.604 Simpl[13337:40125] [Simpl] open Dashboard: 5181 ms (live)
+2026-12-12 01:28:16.861 Simpl[13337:40125] [Simpl] call dashSkyline: 3063 ms
+2026-12-12 01:28:16.862 Simpl[13337:40125] [Simpl] call dashSkyline: 3039 ms
+2026-12-12 01:28:16.876 Simpl[13337:40125] Session: kept 1 cookies
+2026-12-12 01:28:16.877 Simpl[13337:40125] [Simpl] call snapshot: 1109 ms
+2026-12-12 01:28:18.345 Simpl[13337:40125] [Simpl] call courses: 984 ms
+2026-12-12 01:28:18.912 Simpl[13337:40125] [Simpl] call groups: 566 ms
+2026-12-12 01:28:19.542 Simpl[13337:40125] [Simpl] call moreFromCanvas: 630 ms

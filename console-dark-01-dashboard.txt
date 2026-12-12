@@ -1,0 +1,27 @@
+2026-12-12 01:26:00.367 Simpl[5846:20924] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:26:03.933 Simpl[5846:20924] Session: putting back 1 cookies
+2026-12-12 01:26:04.325 Simpl[5846:20924] [Simpl] window: the app's screens (no page)
+2026-12-12 01:26:05.202 Simpl[5846:20924] [Simpl] appear Dashboard: 1270 ms
+2026-12-12 01:26:05.766 Simpl[5846:20924] [Simpl] appear Dashboard: 1835 ms
+2026-12-12 01:26:09.557 Simpl[5846:20924] Session: kept 1 cookies
+2026-12-12 01:26:14.757 Simpl[5846:20924] [Simpl] open Dashboard: 10822 ms (kept)
+2026-12-12 01:26:14.842 Simpl[5846:20924] Session: kept 1 cookies
+2026-12-12 01:26:15.556 Simpl[5846:20924] [Simpl] call quietColors: 10357 ms
+2026-12-12 01:26:15.651 Simpl[5846:20924] [Simpl] call snapshot: 206 ms
+2026-12-12 01:26:16.874 Simpl[5846:20924] [Simpl] call dashList: 7407 ms
+2026-12-12 01:26:16.875 Simpl[5846:20924] [Simpl] call dashList: 7409 ms
+2026-12-12 01:26:16.875 Simpl[5846:20924] [Simpl] call todayCounts: 2184 ms
+2026-12-12 01:26:16.875 Simpl[5846:20924] [Simpl] call todayCounts: 2184 ms
+2026-12-12 01:26:16.875 Simpl[5846:20924] [Simpl] call todayCounts: 2184 ms
+2026-12-12 01:26:16.875 Simpl[5846:20924] [Simpl] call todayCounts: 2184 ms
+2026-12-12 01:26:16.876 Simpl[5846:20924] [Simpl] call dashSkyline: 7410 ms
+2026-12-12 01:26:16.877 Simpl[5846:20924] [Simpl] call today: 7078 ms
+2026-12-12 01:26:16.877 Simpl[5846:20924] [Simpl] call dashSkyline: 7410 ms
+2026-12-12 01:26:16.878 Simpl[5846:20924] [Simpl] call today: 7079 ms
+2026-12-12 01:26:19.334 Simpl[5846:20924] [Simpl] open Dashboard: 15402 ms (live)
+2026-12-12 01:26:19.651 Simpl[5846:20924] Session: kept 1 cookies
+2026-12-12 01:26:19.784 Simpl[5846:20924] [Simpl] call courses: 2922 ms
+2026-12-12 01:26:20.791 Simpl[5846:20924] [Simpl] call groups: 1007 ms
+2026-12-12 01:26:23.849 Simpl[5846:20924] [Simpl] call moreFromCanvas: 3055 ms
+2026-12-12 01:26:23.905 Simpl[5846:20924] [Simpl] call watchInfo: 42 ms
+activity-probe lms=canvas courses=5 events=6 [discussions] Is there any discussion happening this week? / MATH 140: Calculus I / Last post by Alex Kim. -> /courses/101/discussion_topics/7003 | [grades] Pre-lecture quiz 5 graded / MATH 140: Calculus I / 19 / 19 -> /courses/101/assignments/1007 | [announcements] Field site sign-ups / SEM 101: First-Year Seminar / Sign up for a field site by Friday. -> /courses/104/announcements/8005 | [comments] Eli commented on Discussion 0 / MATH 140: Calculus I / “Good use of interval notation here.” -> /courses/101/assignments/1001 | [announcements] Prerequisite Skills Test / MATH 140: Calculus I / Good morning everyone, the results from the Skills check test have been posted… -> /courses/101/announcements/8001 | [messages] No submission for Acknowledge the student code of conduct / Inbox / Hello Laker! You are receiving this message because our records show… -> /conversations?id=c1

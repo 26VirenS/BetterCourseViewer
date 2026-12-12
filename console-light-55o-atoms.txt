@@ -1,0 +1,25 @@
+2026-12-12 01:29:38.168 Simpl[14913:43663] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:39.206 Simpl[14913:43663] Session: putting back 1 cookies
+2026-12-12 01:29:39.443 Simpl[14913:43663] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:42.808 Simpl[14913:43663] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:43.747 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 362 × 244, model 56% across, 84% up
+2026-12-12 01:29:44.548 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 362 × 224, model 52% across, 84% up
+2026-12-12 01:29:48.074 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 589 × 224, model 32% across, 84% up
+2026-12-12 01:29:48.887 Simpl[14913:43663] Session: kept 1 cookies
+2026-12-12 01:29:49.220 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 594 × 224, model 31% across, 84% up
+2026-12-12 01:29:49.380 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 638 × 224, model 29% across, 84% up
+2026-12-12 01:29:49.453 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 648 × 224, model 29% across, 84% up
+2026-12-12 01:29:51.542 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 550 × 394, model 60% across, 84% up
+2026-12-12 01:29:51.743 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 589 × 224, model 32% across, 84% up
+2026-12-12 01:29:53.007 Simpl[14913:43663] Session: kept 1 cookies
+2026-12-12 01:29:53.818 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 666 × 224, model 28% across, 84% up
+2026-12-12 01:29:53.889 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 610 × 394, model 54% across, 84% up
+2026-12-12 01:29:53.895 Simpl[14913:43663] [Simpl] atom frame 26-atom-3d: view 649 × 224, model 29% across, 84% up
+2026-12-12 01:29:54.738 Simpl[14913:43663] [Simpl] call quietColors: 14095 ms
+2026-12-12 01:29:54.741 Simpl[14913:43663] [Simpl] call snapshot: 215 ms
+2026-12-12 01:29:55.266 Simpl[14913:43663] Session: kept 1 cookies
+2026-12-12 01:29:55.285 Simpl[14913:43663] [Simpl] call courses: 458 ms
+2026-12-12 01:29:55.482 Simpl[14913:43663] [Simpl] call groups: 196 ms
+2026-12-12 01:29:56.141 Simpl[14913:43663] [Simpl] call moreFromCanvas: 658 ms
+2026-12-12 01:29:58.805 Simpl[14913:43663] Session: kept 1 cookies
+2026-12-12 01:29:58.807 Simpl[14913:43663] [Simpl] shot: another copy of the app is in front; brought forward again

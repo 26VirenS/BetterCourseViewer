@@ -1,0 +1,17 @@
+2026-12-12 01:29:38.879 Simpl[13595:40182] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:39.896 Simpl[13595:40182] Session: putting back 1 cookies
+2026-12-12 01:29:40.076 Simpl[13595:40182] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:42.816 Simpl[13595:40182] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:29:49.219 Simpl[13595:40182] Session: kept 1 cookies
+2026-12-12 01:29:49.728 Simpl[13595:40182] [Simpl] bio scene: amino/A/true/ballStick/true/true/element/true/true made in 4618 ms, 26 objects
+2026-12-12 01:29:49.885 Simpl[13595:40182] [Simpl] bio frame amino/A/true/ballStick/true/true/element/true/true: view 650 × 182, model 21% across, 84% up
+2026-12-12 01:29:49.886 Simpl[13595:40182] [Simpl] bio scene: amino/F/false/ballStick/true/true/element/true/true made in 5135 ms, 50 objects
+2026-12-12 01:29:49.886 Simpl[13595:40182] [Simpl] bio scene: amino/F/false/ballStick/true/true/element/true/true made in 5849 ms, 50 objects
+2026-12-12 01:29:52.898 Simpl[13595:40182] Session: kept 1 cookies
+2026-12-12 01:29:54.538 Simpl[13595:40182] Session: kept 1 cookies
+2026-12-12 01:29:56.100 Simpl[13595:40182] [Simpl] call quietColors: 14690 ms
+2026-12-12 01:29:56.118 Simpl[13595:40182] [Simpl] call snapshot: 1766 ms
+2026-12-12 01:29:58.182 Simpl[13595:40182] [Simpl] call courses: 1951 ms
+2026-12-12 01:29:59.528 Simpl[13595:40182] [Simpl] call groups: 1345 ms
+2026-12-12 01:30:02.419 Simpl[13595:40182] [Simpl] call moreFromCanvas: 2889 ms
+2026-12-12 01:30:10.029 Simpl[13595:40182] Session: kept 1 cookies

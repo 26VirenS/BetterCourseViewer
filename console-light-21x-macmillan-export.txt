@@ -1,0 +1,43 @@
+2026-12-12 01:30:51.284 Simpl[18226:52096] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:51.749 Simpl[18226:52096] Session: putting back 1 cookies
+2026-12-12 01:30:51.866 Simpl[18226:52096] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:52.414 Simpl[18226:52096] [Simpl] appear Dashboard: 665 ms
+2026-12-12 01:30:52.765 Simpl[18226:52096] [Simpl] appear Dashboard: 1016 ms
+2026-12-12 01:30:54.039 Simpl[18226:52096] Session: kept 1 cookies
+2026-12-12 01:30:57.723 Simpl[18226:52096] Session: kept 1 cookies
+2026-12-12 01:30:57.763 Simpl[18226:52096] [Simpl] open Dashboard: 6011 ms (kept)
+2026-12-12 01:30:58.231 Simpl[18226:52096] [Simpl] tabs: Macmillan/ALEKS opened, 1 open
+2026-12-12 01:30:59.257 Simpl[18226:52096] Session: kept 1 cookies
+2026-12-12 01:30:59.326 Simpl[18226:52096] [Simpl] call toolLaunch: 811 ms
+2026-12-12 01:30:59.327 Simpl[18226:52096] [Simpl] macmillan popup: opened
+2026-12-12 01:30:59.327 Simpl[18226:52096] [Simpl] call quietColors: 6911 ms
+2026-12-12 01:30:59.542 Simpl[18226:52096] [Simpl] call dashList: 5538 ms
+2026-12-12 01:30:59.543 Simpl[18226:52096] [Simpl] call dashList: 5538 ms
+2026-12-12 01:30:59.544 Simpl[18226:52096] [Simpl] call dashSkyline: 5538 ms
+2026-12-12 01:30:59.544 Simpl[18226:52096] [Simpl] call todayCounts: 1812 ms
+2026-12-12 01:30:59.544 Simpl[18226:52096] [Simpl] call todayCounts: 1813 ms
+2026-12-12 01:30:59.544 Simpl[18226:52096] [Simpl] call dashSkyline: 5540 ms
+2026-12-12 01:30:59.545 Simpl[18226:52096] [Simpl] call today: 5348 ms
+2026-12-12 01:30:59.549 Simpl[18226:52096] [Simpl] call today: 5345 ms
+2026-12-12 01:30:59.870 Simpl[18226:52096] [Simpl] call todayCounts: 2139 ms
+2026-12-12 01:30:59.870 Simpl[18226:52096] [Simpl] call todayCounts: 2139 ms
+2026-12-12 01:30:59.895 Simpl[18226:52096] [Simpl] open Dashboard: 8142 ms (live)
+2026-12-12 01:30:59.899 Simpl[18226:52096] [Simpl] call snapshot: 1885 ms
+2026-12-12 01:31:01.664 Simpl[18226:52096] [Simpl] call courses: 1289 ms
+2026-12-12 01:31:02.142 Simpl[18226:52096] [Simpl] macmillan popup: front end, buttons Resources, Solution, Next Question
+2026-12-12 01:31:02.143 Simpl[18226:52096] [Simpl] macmillan popup: the question drawn for light glass
+2026-12-12 01:31:02.143 Simpl[18226:52096] [Simpl] macmillan popup: rail heard, 4 questions, 1 done, question 1 open
+2026-12-12 01:31:02.143 Simpl[18226:52096] [Simpl] look popup: page at 66% (its 1016 wide in 465)
+2026-12-12 01:31:02.143 Simpl[18226:52096] [Simpl] macmillan look: drawn in localhost:8800, 4 questions, item-1-success-row marked
+2026-12-12 01:31:02.309 Simpl[18226:52096] [Simpl] export questions: 4 to picture (macmillan)
+2026-12-12 01:31:02.589 Simpl[18226:52096] [Simpl] call groups: 917 ms
+2026-12-12 01:31:03.777 Simpl[18226:52096] [Simpl] call moreFromCanvas: 1187 ms
+2026-12-12 01:31:04.587 Simpl[18226:52096] [Simpl] export questions: question 1 pictured whole, 2 views laid together (483 px tall, the view 439)
+2026-12-12 01:31:08.048 Simpl[18226:52096] [Simpl] export questions: question 2 pictured whole, 3 views laid together (792 px tall, the view 439)
+2026-12-12 01:31:10.067 Simpl[18226:52096] [Simpl] export questions: question 3 pictured whole, 2 views laid together (458 px tall, the view 439)
+2026-12-12 01:31:12.486 Simpl[18226:52096] [Simpl] export questions: question 4 pictured whole, 3 views laid together (826 px tall, the view 439)
+2026-12-12 01:31:12.580 Simpl[18226:52096] [Simpl] export questions: 4 of 4 pictured, saved to W8 Homework Forces in Motion questions.zip (macmillan)
+2026-12-12 01:31:53.037 Simpl[18226:52096] [Simpl] live: dashboard waits (inactive)
+2026-12-12 01:31:57.355 Simpl[18226:52096] Session: kept 1 cookies
+2026-12-12 01:31:57.357 Simpl[18226:52096] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:31:59.310 Simpl[18226:52096] [Simpl] live: dashboard waits (assignment popup)

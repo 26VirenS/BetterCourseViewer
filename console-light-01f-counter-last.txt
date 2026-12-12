@@ -1,0 +1,28 @@
+2026-12-12 01:30:50.015 Simpl[18164:51925] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:50.538 Simpl[18164:51925] Session: putting back 1 cookies
+2026-12-12 01:30:50.614 Simpl[18164:51925] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:50.903 Simpl[18164:51925] [Simpl] appear Dashboard: 368 ms
+2026-12-12 01:30:51.007 Simpl[18164:51925] [Simpl] appear Dashboard: 472 ms
+2026-12-12 01:30:52.193 Simpl[18164:51925] Session: kept 1 cookies
+2026-12-12 01:30:53.974 Simpl[18164:51925] [Simpl] open Dashboard: 3437 ms (kept)
+2026-12-12 01:30:54.020 Simpl[18164:51925] Session: kept 1 cookies
+2026-12-12 01:30:54.869 Simpl[18164:51925] [Simpl] call quietColors: 3964 ms
+2026-12-12 01:30:54.874 Simpl[18164:51925] [Simpl] call dashList: 2799 ms
+2026-12-12 01:30:54.876 Simpl[18164:51925] [Simpl] call dashList: 2802 ms
+2026-12-12 01:30:54.877 Simpl[18164:51925] [Simpl] call dashSkyline: 2802 ms
+2026-12-12 01:30:54.878 Simpl[18164:51925] [Simpl] call dashSkyline: 2804 ms
+2026-12-12 01:30:54.955 Simpl[18164:51925] [Simpl] call snapshot: 586 ms
+2026-12-12 01:30:56.556 Simpl[18164:51925] [Simpl] call today: 4326 ms
+2026-12-12 01:30:56.560 Simpl[18164:51925] [Simpl] call todayCounts: 2657 ms
+2026-12-12 01:30:56.561 Simpl[18164:51925] [Simpl] call todayCounts: 2661 ms
+2026-12-12 01:30:56.561 Simpl[18164:51925] [Simpl] call todayCounts: 2661 ms
+2026-12-12 01:30:56.561 Simpl[18164:51925] [Simpl] call todayCounts: 2661 ms
+2026-12-12 01:30:56.561 Simpl[18164:51925] [Simpl] call today: 4331 ms
+2026-12-12 01:30:56.647 Simpl[18164:51925] Session: kept 1 cookies
+2026-12-12 01:30:56.668 Simpl[18164:51925] [Simpl] counter: graded fades in (Reduce Motion)
+2026-12-12 01:30:56.670 Simpl[18164:51925] [Simpl] open Dashboard: 6132 ms (live)
+2026-12-12 01:30:56.755 Simpl[18164:51925] [Simpl] call courses: 981 ms
+2026-12-12 01:30:57.130 Simpl[18164:51925] [Simpl] call groups: 374 ms
+2026-12-12 01:30:57.495 Simpl[18164:51925] [Simpl] counter: graded fades in (Reduce Motion)
+2026-12-12 01:30:58.097 Simpl[18164:51925] [Simpl] call moreFromCanvas: 966 ms
+2026-12-12 01:30:58.103 Simpl[18164:51925] [Simpl] call todaySheet: 439 ms

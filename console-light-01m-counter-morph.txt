@@ -1,0 +1,31 @@
+2026-12-12 01:25:03.748 Simpl[4378:16696] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:04.807 Simpl[4378:16696] Session: putting back 1 cookies
+2026-12-12 01:25:04.959 Simpl[4378:16696] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:05.226 Simpl[4378:16696] [Simpl] appear Dashboard: 419 ms
+2026-12-12 01:25:05.440 Simpl[4378:16696] [Simpl] appear Dashboard: 633 ms
+2026-12-12 01:25:08.220 Simpl[4378:16696] Session: kept 1 cookies
+2026-12-12 01:25:08.234 Simpl[4378:16696] [Simpl] open Dashboard: 3427 ms (kept)
+2026-12-12 01:25:08.612 Simpl[4378:16696] [Simpl] call quietColors: 3385 ms
+2026-12-12 01:25:08.613 Simpl[4378:16696] [Simpl] call dashList: 1980 ms
+2026-12-12 01:25:08.615 Simpl[4378:16696] [Simpl] call dashList: 1982 ms
+2026-12-12 01:25:08.626 Simpl[4378:16696] [Simpl] call snapshot: 182 ms
+2026-12-12 01:25:09.303 Simpl[4378:16696] [Simpl] call today: 2609 ms
+2026-12-12 01:25:09.304 Simpl[4378:16696] [Simpl] call today: 2610 ms
+2026-12-12 01:25:09.468 Simpl[4378:16696] Session: kept 1 cookies
+2026-12-12 01:25:09.540 Simpl[4378:16696] [Simpl] call todayCounts: 1317 ms
+2026-12-12 01:25:09.540 Simpl[4378:16696] [Simpl] call todayCounts: 1317 ms
+2026-12-12 01:25:09.541 Simpl[4378:16696] [Simpl] counter: tomorrow grows, held 0.5 of the way
+2026-12-12 01:25:09.542 Simpl[4378:16696] [Simpl] open Dashboard: 4735 ms (live)
+2026-12-12 01:25:09.607 Simpl[4378:16696] [Simpl] call dashSkyline: 2974 ms
+2026-12-12 01:25:09.608 Simpl[4378:16696] [Simpl] call dashSkyline: 2976 ms
+2026-12-12 01:25:09.608 Simpl[4378:16696] [Simpl] call todayCounts: 1384 ms
+2026-12-12 01:25:09.608 Simpl[4378:16696] [Simpl] call todayCounts: 1385 ms
+2026-12-12 01:25:09.610 Simpl[4378:16696] [Simpl] call courses: 701 ms
+2026-12-12 01:25:09.851 Simpl[4378:16696] [Simpl] call groups: 187 ms
+2026-12-12 01:25:10.143 Simpl[4378:16696] Session: kept 1 cookies
+2026-12-12 01:25:10.167 Simpl[4378:16696] [Simpl] counter: tomorrow grows, held 0.5 of the way
+2026-12-12 01:25:10.510 Simpl[4378:16696] [Simpl] call moreFromCanvas: 659 ms
+2026-12-12 01:25:10.568 Simpl[4378:16696] [Simpl] call todaySheet: 317 ms
+2026-12-12 01:25:12.810 Simpl[4378:16696] Session: kept 1 cookies
+2026-12-12 01:25:12.870 Simpl[4378:16696] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:25:13.752 Simpl[4378:16696] Session: kept 1 cookies

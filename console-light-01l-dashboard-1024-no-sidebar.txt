@@ -1,0 +1,26 @@
+2026-12-12 01:26:03.703 Simpl[5875:20063] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:26:04.800 Simpl[5875:20063] Session: putting back 1 cookies
+2026-12-12 01:26:05.050 Simpl[5875:20063] [Simpl] window: the app's screens (no page)
+2026-12-12 01:26:05.793 Simpl[5875:20063] [Simpl] appear Dashboard: 993 ms
+2026-12-12 01:26:06.254 Simpl[5875:20063] [Simpl] appear Dashboard: 1455 ms
+2026-12-12 01:26:08.174 Simpl[5875:20063] Session: kept 1 cookies
+2026-12-12 01:26:12.845 Simpl[5875:20063] [Simpl] open Dashboard: 8046 ms (kept)
+2026-12-12 01:26:12.954 Simpl[5875:20063] Session: kept 1 cookies
+2026-12-12 01:26:14.594 Simpl[5875:20063] Session: kept 1 cookies
+2026-12-12 01:26:14.667 Simpl[5875:20063] [Simpl] call quietColors: 8887 ms
+2026-12-12 01:26:14.668 Simpl[5875:20063] [Simpl] call todayCounts: 1823 ms
+2026-12-12 01:26:14.668 Simpl[5875:20063] [Simpl] call todayCounts: 1824 ms
+2026-12-12 01:26:14.668 Simpl[5875:20063] [Simpl] call todayCounts: 1824 ms
+2026-12-12 01:26:14.668 Simpl[5875:20063] [Simpl] call todayCounts: 1824 ms
+2026-12-12 01:26:14.668 Simpl[5875:20063] [Simpl] call today: 6466 ms
+2026-12-12 01:26:14.669 Simpl[5875:20063] [Simpl] call today: 6467 ms
+2026-12-12 01:26:14.669 Simpl[5875:20063] [Simpl] call dashList: 6535 ms
+2026-12-12 01:26:14.669 Simpl[5875:20063] [Simpl] call dashList: 6537 ms
+2026-12-12 01:26:14.670 Simpl[5875:20063] [Simpl] call dashSkyline: 6536 ms
+2026-12-12 01:26:14.670 Simpl[5875:20063] [Simpl] call dashSkyline: 6537 ms
+2026-12-12 01:26:15.158 Simpl[5875:20063] [Simpl] open Dashboard: 10359 ms (live)
+2026-12-12 01:26:15.512 Simpl[5875:20063] [Simpl] call snapshot: 1089 ms
+2026-12-12 01:26:17.338 Simpl[5875:20063] [Simpl] call courses: 592 ms
+2026-12-12 01:26:17.716 Simpl[5875:20063] [Simpl] call groups: 378 ms
+2026-12-12 01:26:21.732 Simpl[5875:20063] [Simpl] call moreFromCanvas: 4015 ms
+2026-12-12 01:26:27.491 Simpl[5875:20063] Session: kept 1 cookies

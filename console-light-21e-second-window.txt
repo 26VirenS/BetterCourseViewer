@@ -1,0 +1,35 @@
+2026-12-12 01:30:56.490 Simpl[18321:52387] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:57.028 Simpl[18321:52387] Session: putting back 1 cookies
+2026-12-12 01:30:57.160 Simpl[18321:52387] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:57.462 Simpl[18321:52387] [Simpl] appear Dashboard: 434 ms
+2026-12-12 01:30:57.684 Simpl[18321:52387] [Simpl] appear Dashboard: 656 ms
+2026-12-12 01:30:58.980 Simpl[18321:52387] Session: kept 1 cookies
+2026-12-12 01:31:02.035 Simpl[18321:52387] Session: kept 1 cookies
+2026-12-12 01:31:02.270 Simpl[18321:52387] Session: kept 1 cookies
+2026-12-12 01:31:02.281 Simpl[18321:52387] [Simpl] open Dashboard: 5251 ms (kept)
+2026-12-12 01:31:02.701 Simpl[18321:52387] [Simpl] appear Course grades: 5671 ms
+2026-12-12 01:31:02.714 Simpl[18321:52387] [Simpl] appear Course grades: 5684 ms
+2026-12-12 01:31:04.853 Simpl[18321:52387] Session: kept 1 cookies
+2026-12-12 01:31:04.924 Simpl[18321:52387] [Simpl] call quietColors: 2224 ms
+2026-12-12 01:31:04.948 Simpl[18321:52387] [Simpl] call quietColors: 7482 ms
+2026-12-12 01:31:04.970 Simpl[18321:52387] [Simpl] call dashList: 6131 ms
+2026-12-12 01:31:04.972 Simpl[18321:52387] [Simpl] call today: 5983 ms
+2026-12-12 01:31:04.973 Simpl[18321:52387] [Simpl] call today: 5985 ms
+2026-12-12 01:31:04.977 Simpl[18321:52387] [Simpl] call dashList: 6138 ms
+2026-12-12 01:31:04.977 Simpl[18321:52387] [Simpl] call todayCounts: 2703 ms
+2026-12-12 01:31:04.978 Simpl[18321:52387] [Simpl] call todayCounts: 2704 ms
+2026-12-12 01:31:04.978 Simpl[18321:52387] [Simpl] call todayCounts: 2704 ms
+2026-12-12 01:31:04.978 Simpl[18321:52387] [Simpl] call todayCounts: 2704 ms
+2026-12-12 01:31:04.981 Simpl[18321:52387] [Simpl] call dashSkyline: 6140 ms
+2026-12-12 01:31:04.981 Simpl[18321:52387] [Simpl] call dashSkyline: 6142 ms
+2026-12-12 01:31:04.982 Simpl[18321:52387] [Simpl] call courseGrades: 2266 ms
+2026-12-12 01:31:04.982 Simpl[18321:52387] [Simpl] call snapshot: 2502 ms
+2026-12-12 01:31:06.702 Simpl[18321:52387] [Simpl] call courseGrades: 3998 ms
+2026-12-12 01:31:09.939 Simpl[18321:52387] [Simpl] open Dashboard: 12905 ms (live)
+2026-12-12 01:31:09.940 Simpl[18321:52387] [Simpl] open Course grades: 12906 ms (fetched)
+2026-12-12 01:31:10.308 Simpl[18321:52387] [Simpl] call courses: 3606 ms
+2026-12-12 01:31:11.164 Simpl[18321:52387] [Simpl] call groups: 855 ms
+2026-12-12 01:31:12.202 Simpl[18321:52387] [Simpl] call moreFromCanvas: 1037 ms
+2026-12-12 01:31:15.332 Simpl[18321:52387] Session: kept 1 cookies
+2026-12-12 01:31:15.354 Simpl[18321:52387] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:31:20.727 Simpl[18321:52387] Session: kept 1 cookies

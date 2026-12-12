@@ -1,0 +1,30 @@
+2026-12-12 01:32:29.614 Simpl[22280:62653] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:30.586 Simpl[22280:62653] Session: putting back 1 cookies
+2026-12-12 01:32:30.737 Simpl[22280:62653] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:31.503 Simpl[22280:62653] [Simpl] appear Dashboard: 917 ms
+2026-12-12 01:32:32.179 Simpl[22280:62653] [Simpl] appear Dashboard: 1593 ms
+2026-12-12 01:32:40.587 Simpl[22280:62653] Session: kept 1 cookies
+2026-12-12 01:32:41.499 Simpl[22280:62653] [Simpl] open Dashboard: 10908 ms (kept)
+2026-12-12 01:32:43.792 Simpl[22280:62653] Session: kept 1 cookies
+2026-12-12 01:32:45.516 Simpl[22280:62653] [Simpl] call snapshot: 159 ms
+2026-12-12 01:32:46.190 Simpl[22280:62653] Session: kept 1 cookies
+2026-12-12 01:32:46.197 Simpl[22280:62653] [Simpl] call searchWarm: 2392 ms
+2026-12-12 01:32:46.198 Simpl[22280:62653] [Simpl] call searchWarm: 2393 ms
+2026-12-12 01:32:46.203 Simpl[22280:62653] [Simpl] call quietColors: 14726 ms
+2026-12-12 01:32:46.208 Simpl[22280:62653] [Simpl] call todayCounts: 4727 ms
+2026-12-12 01:32:46.208 Simpl[22280:62653] [Simpl] call todayCounts: 4739 ms
+2026-12-12 01:32:46.240 Simpl[22280:62653] [Simpl] call today: 10355 ms
+2026-12-12 01:32:46.240 Simpl[22280:62653] [Simpl] call dashList: 10602 ms
+2026-12-12 01:32:46.240 Simpl[22280:62653] [Simpl] call todayCounts: 4760 ms
+2026-12-12 01:32:46.240 Simpl[22280:62653] [Simpl] call todayCounts: 4771 ms
+2026-12-12 01:32:46.241 Simpl[22280:62653] [Simpl] call dashSkyline: 10603 ms
+2026-12-12 01:32:46.242 Simpl[22280:62653] [Simpl] call today: 10357 ms
+2026-12-12 01:32:46.242 Simpl[22280:62653] [Simpl] call dashList: 10611 ms
+2026-12-12 01:32:46.242 Simpl[22280:62653] [Simpl] call dashSkyline: 10612 ms
+2026-12-12 01:32:46.243 Simpl[22280:62653] [Simpl] call grades: 2438 ms
+2026-12-12 01:32:46.243 Simpl[22280:62653] [Simpl] call grades: 2439 ms
+2026-12-12 01:32:46.243 Simpl[22280:62653] [Simpl] call grades: 2439 ms
+2026-12-12 01:32:46.486 Simpl[22280:62653] [Simpl] call courses: 779 ms
+2026-12-12 01:32:46.598 Simpl[22280:62653] [Simpl] open Dashboard: 16005 ms (live)
+2026-12-12 01:32:47.068 Simpl[22280:62653] [Simpl] call groups: 472 ms
+2026-12-12 01:32:47.860 Simpl[22280:62653] [Simpl] call moreFromCanvas: 791 ms

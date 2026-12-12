@@ -1,0 +1,31 @@
+2026-12-12 01:36:50.361 Simpl[30462:83023] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-12 01:37:02.652 Simpl[30462:83023] Session: putting back 1 cookies
+2026-12-12 01:37:02.855 Simpl[30462:83023] [Simpl] window: the app's screens (no page)
+2026-12-12 01:37:03.509 Simpl[30462:83023] [Simpl] appear Dashboard: 859 ms
+2026-12-12 01:37:04.067 Simpl[30462:83023] [Simpl] appear Dashboard: 1417 ms
+2026-12-12 01:37:06.164 Simpl[30462:83023] Session: kept 1 cookies
+2026-12-12 01:37:07.067 Simpl[30462:83023] community: 3 themes read
+2026-12-12 01:37:13.990 Simpl[30462:83023] Session: kept 1 cookies
+2026-12-12 01:37:14.074 Simpl[30462:83023] [Simpl] open Dashboard: 11419 ms (kept)
+2026-12-12 01:37:15.876 Simpl[30462:83023] community: shared Ocean Notes (8rze5c4q, 7 photos)
+2026-12-12 01:37:15.942 Simpl[30462:83023] Session: kept 1 cookies
+2026-12-12 01:37:16.008 Simpl[30462:83023] [Simpl] call quietColors: 12477 ms
+2026-12-12 01:37:16.019 Simpl[30462:83023] [Simpl] call dashList: 10120 ms
+2026-12-12 01:37:16.019 Simpl[30462:83023] [Simpl] call todayCounts: 2013 ms
+2026-12-12 01:37:16.019 Simpl[30462:83023] [Simpl] call todayCounts: 2014 ms
+2026-12-12 01:37:16.019 Simpl[30462:83023] [Simpl] call todayCounts: 2013 ms
+2026-12-12 01:37:16.019 Simpl[30462:83023] [Simpl] call todayCounts: 2013 ms
+2026-12-12 01:37:16.020 Simpl[30462:83023] [Simpl] call dashSkyline: 10123 ms
+2026-12-12 01:37:16.022 Simpl[30462:83023] [Simpl] call dashList: 10126 ms
+2026-12-12 01:37:16.023 Simpl[30462:83023] [Simpl] call dashSkyline: 10124 ms
+2026-12-12 01:37:16.023 Simpl[30462:83023] [Simpl] call snapshot: 696 ms
+2026-12-12 01:37:16.188 Simpl[30462:83023] [Simpl] call today: 9122 ms
+2026-12-12 01:37:16.188 Simpl[30462:83023] [Simpl] call today: 9122 ms
+2026-12-12 01:37:19.976 Simpl[30462:83023] [Simpl] open Dashboard: 17325 ms (live)
+2026-12-12 01:37:20.192 Simpl[30462:83023] [Simpl] call courses: 4005 ms
+2026-12-12 01:37:21.810 Simpl[30462:83023] [Simpl] call groups: 1617 ms
+2026-12-12 01:37:23.795 Simpl[30462:83023] Session: kept 1 cookies
+2026-12-12 01:37:24.768 Simpl[30462:83023] [Simpl] call moreFromCanvas: 2957 ms
+2026-12-12 01:37:31.735 Simpl[30462:83023] Session: kept 1 cookies
+2026-12-12 01:37:32.423 Simpl[30462:83023] Session: kept 1 cookies

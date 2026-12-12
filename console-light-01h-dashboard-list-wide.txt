@@ -1,0 +1,26 @@
+2026-12-12 01:31:05.387 Simpl[16930:48700] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:06.023 Simpl[16930:48700] Session: putting back 1 cookies
+2026-12-12 01:31:06.278 Simpl[16930:48700] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:06.607 Simpl[16930:48700] [Simpl] appear Dashboard: 585 ms
+2026-12-12 01:31:06.751 Simpl[16930:48700] [Simpl] appear Dashboard: 729 ms
+2026-12-12 01:31:11.116 Simpl[16930:48700] Session: kept 1 cookies
+2026-12-12 01:31:14.417 Simpl[16930:48700] Session: kept 1 cookies
+2026-12-12 01:31:14.447 Simpl[16930:48700] [Simpl] open Dashboard: 8424 ms (kept)
+2026-12-12 01:31:15.164 Simpl[16930:48700] [Simpl] call quietColors: 8557 ms
+2026-12-12 01:31:15.165 Simpl[16930:48700] [Simpl] call snapshot: 268 ms
+2026-12-12 01:31:16.427 Simpl[16930:48700] [Simpl] call todayCounts: 2007 ms
+2026-12-12 01:31:16.428 Simpl[16930:48700] [Simpl] call dashList: 8731 ms
+2026-12-12 01:31:16.429 Simpl[16930:48700] [Simpl] call todayCounts: 2009 ms
+2026-12-12 01:31:16.429 Simpl[16930:48700] [Simpl] call dashList: 8734 ms
+2026-12-12 01:31:16.434 Simpl[16930:48700] [Simpl] call todayCounts: 2014 ms
+2026-12-12 01:31:16.435 Simpl[16930:48700] [Simpl] call todayCounts: 2015 ms
+2026-12-12 01:31:16.880 Simpl[16930:48700] [Simpl] call today: 9081 ms
+2026-12-12 01:31:16.903 Simpl[16930:48700] [Simpl] call today: 9104 ms
+2026-12-12 01:31:16.909 Simpl[16930:48700] [Simpl] call dashSkyline: 9210 ms
+2026-12-12 01:31:16.909 Simpl[16930:48700] [Simpl] call dashSkyline: 9214 ms
+2026-12-12 01:31:17.444 Simpl[16930:48700] Session: kept 1 cookies
+2026-12-12 01:31:17.537 Simpl[16930:48700] [Simpl] open Dashboard: 11514 ms (live)
+2026-12-12 01:31:17.547 Simpl[16930:48700] [Simpl] call courses: 1121 ms
+2026-12-12 01:31:19.366 Simpl[16930:48700] [Simpl] call groups: 1818 ms
+2026-12-12 01:31:20.950 Simpl[16930:48700] [Simpl] call moreFromCanvas: 1583 ms
+2026-12-12 01:31:27.868 Simpl[16930:48700] Session: kept 1 cookies

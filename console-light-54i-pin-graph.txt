@@ -1,0 +1,26 @@
+2026-12-12 01:33:02.765 Simpl[21493:60358] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:33:03.543 Simpl[21493:60358] Session: putting back 1 cookies
+2026-12-12 01:33:03.665 Simpl[21493:60358] [Simpl] window: the app's screens (no page)
+2026-12-12 01:33:04.162 Simpl[21493:60358] [Simpl] appear Dashboard: 621 ms
+2026-12-12 01:33:04.464 Simpl[21493:60358] [Simpl] appear Dashboard: 922 ms
+2026-12-12 01:33:06.719 Simpl[21493:60358] Session: kept 1 cookies
+2026-12-12 01:33:09.267 Simpl[21493:60358] [Simpl] open Dashboard: 5726 ms (kept)
+2026-12-12 01:33:09.288 Simpl[21493:60358] Session: kept 1 cookies
+2026-12-12 01:33:10.393 Simpl[21493:60358] [Simpl] call quietColors: 6233 ms
+2026-12-12 01:33:10.393 Simpl[21493:60358] [Simpl] call todayCounts: 1142 ms
+2026-12-12 01:33:10.394 Simpl[21493:60358] [Simpl] call today: 3496 ms
+2026-12-12 01:33:10.394 Simpl[21493:60358] [Simpl] call today: 3496 ms
+2026-12-12 01:33:10.394 Simpl[21493:60358] [Simpl] call dashSkyline: 3694 ms
+2026-12-12 01:33:10.395 Simpl[21493:60358] [Simpl] call todayCounts: 1143 ms
+2026-12-12 01:33:10.395 Simpl[21493:60358] [Simpl] call todayCounts: 1143 ms
+2026-12-12 01:33:10.396 Simpl[21493:60358] [Simpl] call dashSkyline: 3747 ms
+2026-12-12 01:33:10.396 Simpl[21493:60358] [Simpl] call dashList: 3743 ms
+2026-12-12 01:33:10.396 Simpl[21493:60358] [Simpl] call snapshot: 593 ms
+2026-12-12 01:33:10.952 Simpl[21493:60358] [Simpl] call dashList: 4251 ms
+2026-12-12 01:33:10.952 Simpl[21493:60358] [Simpl] call todayCounts: 1700 ms
+2026-12-12 01:33:11.756 Simpl[21493:60358] [Simpl] open Dashboard: 8214 ms (live)
+2026-12-12 01:33:12.108 Simpl[21493:60358] Session: kept 1 cookies
+2026-12-12 01:33:12.120 Simpl[21493:60358] [Simpl] call courses: 1167 ms
+2026-12-12 01:33:13.487 Simpl[21493:60358] [Simpl] call groups: 1361 ms
+2026-12-12 01:33:14.543 Simpl[21493:60358] [Simpl] call moreFromCanvas: 1055 ms
+2026-12-12 01:33:14.759 Simpl[21493:60358] [Simpl] graph: drew y=x^2 for the picture

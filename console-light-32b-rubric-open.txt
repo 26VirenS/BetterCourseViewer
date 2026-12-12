@@ -1,0 +1,25 @@
+2026-12-12 01:37:59.738 Simpl[32526:89529] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:38:01.006 Simpl[32526:89529] Session: putting back 1 cookies
+2026-12-12 01:38:01.406 Simpl[32526:89529] [Simpl] window: the app's screens (no page)
+2026-12-12 01:38:01.953 Simpl[32526:89529] [Simpl] appear Course home: 946 ms
+2026-12-12 01:38:02.709 Simpl[32526:89529] [Simpl] appear Course home: 1704 ms
+2026-12-12 01:38:05.791 Simpl[32526:89529] Session: kept 1 cookies
+2026-12-12 01:38:06.507 Simpl[32526:89529] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:38:06.964 Simpl[32526:89529] [Simpl] appear Assignment: 5960 ms
+2026-12-12 01:38:10.438 Simpl[32526:89529] Session: kept 1 cookies
+2026-12-12 01:38:10.589 Simpl[32526:89529] [Simpl] call quietColors: 8639 ms
+2026-12-12 01:38:10.593 Simpl[32526:89529] [Simpl] call home: 4902 ms
+2026-12-12 01:38:10.594 Simpl[32526:89529] [Simpl] call home: 4951 ms
+2026-12-12 01:38:11.482 Simpl[32526:89529] [Simpl] call home: 5873 ms
+2026-12-12 01:38:11.483 Simpl[32526:89529] [Simpl] call neighbours: 4518 ms
+2026-12-12 01:38:11.483 Simpl[32526:89529] [Simpl] open Course home: 10479 ms (fetched)
+2026-12-12 01:38:11.997 Simpl[32526:89529] [Simpl] call snapshot: 5489 ms
+2026-12-12 01:38:12.742 Simpl[32526:89529] [Simpl] call assignment: 2345 ms
+2026-12-12 01:38:14.289 Simpl[32526:89529] SimplMore group=Assignments
+2026-12-12 01:38:14.390 Simpl[32526:89529] [Simpl] tabs: rubric opened, 2 open
+2026-12-12 01:38:14.390 Simpl[32526:89529] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-12 01:38:18.166 Simpl[32526:89529] [Simpl] open Assignment: 17159 ms (fetched)
+2026-12-12 01:38:18.280 Simpl[32526:89529] [Simpl] call courses: 6206 ms
+2026-12-12 01:38:18.757 Simpl[32526:89529] [Simpl] call neighbours: 4464 ms
+2026-12-12 01:38:20.433 Simpl[32526:89529] [Simpl] call groups: 2141 ms
+2026-12-12 01:38:21.565 Simpl[32526:89529] [Simpl] call moreFromCanvas: 1130 ms

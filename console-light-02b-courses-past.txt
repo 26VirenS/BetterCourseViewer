@@ -1,0 +1,17 @@
+2026-12-12 01:31:07.708 Simpl[22434:63566] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:08.574 Simpl[22434:63566] Session: putting back 1 cookies
+2026-12-12 01:31:08.868 Simpl[22434:63566] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:09.490 Simpl[22434:63566] [Simpl] appear Courses: 918 ms
+2026-12-12 01:31:09.762 Simpl[22434:63566] [Simpl] appear Courses: 1190 ms
+2026-12-12 01:31:10.809 Simpl[22434:63566] Session: kept 1 cookies
+2026-12-12 01:31:11.298 Simpl[22434:63566] [Simpl] call quietColors: 1815 ms
+2026-12-12 01:31:11.302 Simpl[22434:63566] [Simpl] call allCourses: 536 ms
+2026-12-12 01:31:11.303 Simpl[22434:63566] [Simpl] call allCourses: 537 ms
+2026-12-12 01:31:11.694 Simpl[22434:63566] [Simpl] call snapshot: 670 ms
+2026-12-12 01:31:11.810 Simpl[22434:63566] [Simpl] open Courses: 3239 ms (fetched)
+2026-12-12 01:31:12.105 Simpl[22434:63566] Session: kept 1 cookies
+2026-12-12 01:31:12.117 Simpl[22434:63566] [Simpl] call coursesProgress: 814 ms
+2026-12-12 01:31:12.117 Simpl[22434:63566] [Simpl] call coursesProgress: 815 ms
+2026-12-12 01:31:12.124 Simpl[22434:63566] [Simpl] call courses: 314 ms
+2026-12-12 01:31:12.268 Simpl[22434:63566] [Simpl] call groups: 143 ms
+2026-12-12 01:31:12.567 Simpl[22434:63566] [Simpl] call moreFromCanvas: 300 ms

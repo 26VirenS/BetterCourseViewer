@@ -1,0 +1,25 @@
+2026-12-12 01:25:41.022 Simpl[5219:18320] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:42.330 Simpl[5219:18320] Session: putting back 1 cookies
+2026-12-12 01:25:42.709 Simpl[5219:18320] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:43.670 Simpl[5219:18320] [Simpl] appear Dashboard: 1341 ms
+2026-12-12 01:25:44.175 Simpl[5219:18320] [Simpl] appear Dashboard: 1846 ms
+2026-12-12 01:25:53.334 Simpl[5219:18320] Session: kept 1 cookies
+2026-12-12 01:25:53.395 Simpl[5219:18320] [Simpl] open Dashboard: 11066 ms (kept)
+2026-12-12 01:25:55.464 Simpl[5219:18320] Session: kept 1 cookies
+2026-12-12 01:25:55.658 Simpl[5219:18320] [Simpl] call quietColors: 11990 ms
+2026-12-12 01:25:55.658 Simpl[5219:18320] [Simpl] call todayCounts: 2322 ms
+2026-12-12 01:25:55.659 Simpl[5219:18320] [Simpl] call todayCounts: 2322 ms
+2026-12-12 01:25:55.659 Simpl[5219:18320] [Simpl] call todayCounts: 2322 ms
+2026-12-12 01:25:55.659 Simpl[5219:18320] [Simpl] call todayCounts: 2322 ms
+2026-12-12 01:25:55.659 Simpl[5219:18320] [Simpl] call dashList: 9694 ms
+2026-12-12 01:25:55.660 Simpl[5219:18320] [Simpl] call dashList: 9696 ms
+2026-12-12 01:25:55.660 Simpl[5219:18320] [Simpl] call dashSkyline: 9695 ms
+2026-12-12 01:25:55.661 Simpl[5219:18320] [Simpl] call dashSkyline: 9697 ms
+2026-12-12 01:25:55.661 Simpl[5219:18320] [Simpl] call today: 9626 ms
+2026-12-12 01:25:55.662 Simpl[5219:18320] [Simpl] call today: 9540 ms
+2026-12-12 01:25:56.210 Simpl[5219:18320] [Simpl] call snapshot: 2444 ms
+2026-12-12 01:25:57.225 Simpl[5219:18320] [Simpl] open Dashboard: 14895 ms (live)
+2026-12-12 01:25:58.005 Simpl[5219:18320] NSQuitAlwaysKeepsWindows=NO
+2026-12-12 01:25:58.354 Simpl[5219:18320] [Simpl] call courses: 1132 ms
+2026-12-12 01:25:58.783 Simpl[5219:18320] [Simpl] call groups: 429 ms
+2026-12-12 01:25:59.798 Simpl[5219:18320] [Simpl] call moreFromCanvas: 1014 ms

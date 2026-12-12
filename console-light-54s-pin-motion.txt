@@ -1,0 +1,26 @@
+2026-12-12 01:34:36.255 Simpl[25181:69679] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:34:37.474 Simpl[25181:69679] Session: putting back 1 cookies
+2026-12-12 01:34:37.700 Simpl[25181:69679] [Simpl] window: the app's screens (no page)
+2026-12-12 01:34:38.625 Simpl[25181:69679] [Simpl] appear Dashboard: 1154 ms
+2026-12-12 01:34:39.155 Simpl[25181:69679] [Simpl] appear Dashboard: 1684 ms
+2026-12-12 01:34:42.588 Simpl[25181:69679] Session: kept 1 cookies
+2026-12-12 01:34:47.352 Simpl[25181:69679] Session: kept 1 cookies
+2026-12-12 01:34:48.435 Simpl[25181:69679] [Simpl] open Dashboard: 10962 ms (kept)
+2026-12-12 01:34:48.970 Simpl[25181:69679] [Simpl] call quietColors: 10345 ms
+2026-12-12 01:34:49.044 Simpl[25181:69679] [Simpl] call dashList: 6546 ms
+2026-12-12 01:34:49.044 Simpl[25181:69679] [Simpl] call dashList: 6552 ms
+2026-12-12 01:34:49.068 Simpl[25181:69679] [Simpl] call today: 4671 ms
+2026-12-12 01:34:49.068 Simpl[25181:69679] [Simpl] call today: 4673 ms
+2026-12-12 01:34:49.068 Simpl[25181:69679] [Simpl] call todayCounts: 721 ms
+2026-12-12 01:34:49.068 Simpl[25181:69679] [Simpl] call todayCounts: 722 ms
+2026-12-12 01:34:49.068 Simpl[25181:69679] [Simpl] call todayCounts: 721 ms
+2026-12-12 01:34:49.534 Simpl[25181:69679] [Simpl] call todayCounts: 1187 ms
+2026-12-12 01:34:49.534 Simpl[25181:69679] [Simpl] call snapshot: 760 ms
+2026-12-12 01:34:49.947 Simpl[25181:69679] [Simpl] open Dashboard: 12476 ms (live)
+2026-12-12 01:34:50.844 Simpl[25181:69679] Session: kept 1 cookies
+2026-12-12 01:34:50.951 Simpl[25181:69679] [Simpl] call dashSkyline: 8454 ms
+2026-12-12 01:34:50.952 Simpl[25181:69679] [Simpl] call dashSkyline: 8460 ms
+2026-12-12 01:34:50.952 Simpl[25181:69679] [Simpl] call courses: 1025 ms
+2026-12-12 01:34:54.965 Simpl[25181:69679] [Simpl] call groups: 4012 ms
+2026-12-12 01:34:56.890 Simpl[25181:69679] [Simpl] call moreFromCanvas: 1923 ms
+2026-12-12 01:35:04.675 Simpl[25181:69679] Session: kept 1 cookies

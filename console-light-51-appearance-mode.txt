@@ -1,0 +1,24 @@
+2026-12-12 01:30:24.972 Simpl[20149:57854] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:25.334 Simpl[20149:57854] Session: putting back 1 cookies
+2026-12-12 01:30:25.385 Simpl[20149:57854] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:25.569 Simpl[20149:57854] [Simpl] appear Dashboard: 235 ms
+2026-12-12 01:30:25.687 Simpl[20149:57854] [Simpl] appear Dashboard: 354 ms
+2026-12-12 01:30:28.004 Simpl[20149:57854] Session: kept 1 cookies
+2026-12-12 01:30:28.032 Simpl[20149:57854] [Simpl] open Dashboard: 2698 ms (kept)
+2026-12-12 01:30:28.387 Simpl[20149:57854] [Simpl] call quietColors: 2818 ms
+2026-12-12 01:30:28.471 Simpl[20149:57854] [Simpl] call dashList: 2015 ms
+2026-12-12 01:30:28.472 Simpl[20149:57854] [Simpl] call dashList: 2016 ms
+2026-12-12 01:30:28.472 Simpl[20149:57854] [Simpl] call todayCounts: 460 ms
+2026-12-12 01:30:28.472 Simpl[20149:57854] [Simpl] call todayCounts: 461 ms
+2026-12-12 01:30:28.472 Simpl[20149:57854] [Simpl] call todayCounts: 461 ms
+2026-12-12 01:30:28.473 Simpl[20149:57854] [Simpl] call todayCounts: 461 ms
+2026-12-12 01:30:28.474 Simpl[20149:57854] [Simpl] call today: 1871 ms
+2026-12-12 01:30:28.475 Simpl[20149:57854] [Simpl] call snapshot: 213 ms
+2026-12-12 01:30:28.550 Simpl[20149:57854] [Simpl] call today: 1946 ms
+2026-12-12 01:30:28.550 Simpl[20149:57854] [Simpl] call dashSkyline: 2094 ms
+2026-12-12 01:30:28.551 Simpl[20149:57854] [Simpl] call dashSkyline: 2096 ms
+2026-12-12 01:30:29.137 Simpl[20149:57854] [Simpl] open Dashboard: 3803 ms (live)
+2026-12-12 01:30:29.151 Simpl[20149:57854] Session: kept 1 cookies
+2026-12-12 01:30:29.156 Simpl[20149:57854] [Simpl] call courses: 606 ms
+2026-12-12 01:30:29.474 Simpl[20149:57854] [Simpl] call groups: 317 ms
+2026-12-12 01:30:30.105 Simpl[20149:57854] [Simpl] call moreFromCanvas: 631 ms

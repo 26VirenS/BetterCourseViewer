@@ -1,0 +1,25 @@
+2026-12-12 01:29:22.731 Simpl[17067:49717] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:29:23.456 Simpl[17067:49717] Session: putting back 1 cookies
+2026-12-12 01:29:23.512 Simpl[17067:49717] [Simpl] window: the app's screens (no page)
+2026-12-12 01:29:23.651 Simpl[17067:49717] [Simpl] appear Dashboard: 195 ms
+2026-12-12 01:29:23.875 Simpl[17067:49717] [Simpl] appear Dashboard: 419 ms
+2026-12-12 01:29:25.140 Simpl[17067:49717] Session: kept 1 cookies
+2026-12-12 01:29:27.944 Simpl[17067:49717] Session: kept 1 cookies
+2026-12-12 01:29:27.954 Simpl[17067:49717] [Simpl] open Dashboard: 4498 ms (kept)
+2026-12-12 01:29:28.977 Simpl[17067:49717] [Simpl] call quietColors: 5327 ms
+2026-12-12 01:29:28.991 Simpl[17067:49717] [Simpl] call dashList: 4014 ms
+2026-12-12 01:29:28.992 Simpl[17067:49717] [Simpl] call dashList: 4015 ms
+2026-12-12 01:29:29.073 Simpl[17067:49717] [Simpl] call today: 3857 ms
+2026-12-12 01:29:29.074 Simpl[17067:49717] [Simpl] call today: 3858 ms
+2026-12-12 01:29:29.074 Simpl[17067:49717] [Simpl] call todayCounts: 1122 ms
+2026-12-12 01:29:29.074 Simpl[17067:49717] [Simpl] call todayCounts: 1122 ms
+2026-12-12 01:29:29.074 Simpl[17067:49717] [Simpl] call todayCounts: 1122 ms
+2026-12-12 01:29:29.075 Simpl[17067:49717] [Simpl] call todayCounts: 1122 ms
+2026-12-12 01:29:29.075 Simpl[17067:49717] [Simpl] call snapshot: 212 ms
+2026-12-12 01:29:29.675 Simpl[17067:49717] [Simpl] call dashSkyline: 4698 ms
+2026-12-12 01:29:29.676 Simpl[17067:49717] [Simpl] call dashSkyline: 4699 ms
+2026-12-12 01:29:29.678 Simpl[17067:49717] [Simpl] open Dashboard: 6223 ms (live)
+2026-12-12 01:29:29.959 Simpl[17067:49717] Session: kept 1 cookies
+2026-12-12 01:29:29.961 Simpl[17067:49717] [Simpl] call courses: 698 ms
+2026-12-12 01:29:30.312 Simpl[17067:49717] [Simpl] call groups: 350 ms
+2026-12-12 01:29:30.961 Simpl[17067:49717] [Simpl] call moreFromCanvas: 649 ms

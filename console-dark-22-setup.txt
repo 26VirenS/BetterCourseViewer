@@ -1,0 +1,26 @@
+2026-12-12 01:25:23.422 Simpl[5628:19888] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:23.976 Simpl[5628:19888] Session: putting back 1 cookies
+2026-12-12 01:25:24.083 Simpl[5628:19888] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:24.355 Simpl[5628:19888] [Simpl] appear Dashboard: 380 ms
+2026-12-12 01:25:24.526 Simpl[5628:19888] [Simpl] appear Dashboard: 551 ms
+2026-12-12 01:25:25.766 Simpl[5628:19888] Session: kept 1 cookies
+2026-12-12 01:25:27.081 Simpl[5628:19888] [Simpl] open Dashboard: 3105 ms (kept)
+2026-12-12 01:25:27.103 Simpl[5628:19888] Session: kept 1 cookies
+2026-12-12 01:25:27.458 Simpl[5628:19888] [Simpl] call quietColors: 3104 ms
+2026-12-12 01:25:27.492 Simpl[5628:19888] [Simpl] call dashList: 1760 ms
+2026-12-12 01:25:27.492 Simpl[5628:19888] [Simpl] call dashList: 1780 ms
+2026-12-12 01:25:27.556 Simpl[5628:19888] [Simpl] call todayCounts: 484 ms
+2026-12-12 01:25:27.556 Simpl[5628:19888] [Simpl] call todayCounts: 485 ms
+2026-12-12 01:25:27.556 Simpl[5628:19888] [Simpl] call today: 1780 ms
+2026-12-12 01:25:27.556 Simpl[5628:19888] [Simpl] call today: 1780 ms
+2026-12-12 01:25:27.658 Simpl[5628:19888] [Simpl] call snapshot: 260 ms
+2026-12-12 01:25:27.939 Simpl[5628:19888] [Simpl] open Dashboard: 3964 ms (live)
+2026-12-12 01:25:28.339 Simpl[5628:19888] [Simpl] call todayCounts: 1268 ms
+2026-12-12 01:25:28.340 Simpl[5628:19888] [Simpl] call todayCounts: 1269 ms
+2026-12-12 01:25:28.340 Simpl[5628:19888] [Simpl] call dashSkyline: 2608 ms
+2026-12-12 01:25:28.340 Simpl[5628:19888] [Simpl] call dashSkyline: 2628 ms
+2026-12-12 01:25:28.351 Simpl[5628:19888] Session: kept 1 cookies
+2026-12-12 01:25:28.431 Simpl[5628:19888] [Simpl] call courses: 497 ms
+2026-12-12 01:25:28.566 Simpl[5628:19888] [Simpl] call groups: 134 ms
+2026-12-12 01:25:29.051 Simpl[5628:19888] [Simpl] call moreFromCanvas: 485 ms
+2026-12-12 01:25:31.507 Simpl[5628:19888] [Simpl] call setupInfo: 1220 ms

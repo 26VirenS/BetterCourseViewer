@@ -1,0 +1,22 @@
+2026-12-12 01:40:08.812 Simpl[37994:103135] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:40:10.117 Simpl[37994:103135] Session: putting back 1 cookies
+2026-12-12 01:40:10.388 Simpl[37994:103135] [Simpl] window: the app's screens (no page)
+2026-12-12 01:40:10.827 Simpl[37994:103135] [Simpl] appear Section Modules: 712 ms
+2026-12-12 01:40:11.711 Simpl[37994:103135] [Simpl] appear Section Modules: 1595 ms
+2026-12-12 01:40:14.768 Simpl[37994:103135] Session: kept 1 cookies
+2026-12-12 01:40:15.952 Simpl[37994:103135] Session: kept 1 cookies
+2026-12-12 01:40:16.749 Simpl[37994:103135] [Simpl] call snapshot: 307 ms
+2026-12-12 01:40:17.157 Simpl[37994:103135] [Simpl] call quietColors: 6366 ms
+2026-12-12 01:40:17.158 Simpl[37994:103135] [Simpl] call modules: 2463 ms
+2026-12-12 01:40:17.265 Simpl[37994:103135] [Simpl] tabs: a file opened, 1 open
+2026-12-12 01:40:20.025 Simpl[37994:103135] Session: kept 1 cookies
+2026-12-12 01:40:20.249 Simpl[37994:103135] [Simpl] call modules: 5613 ms
+2026-12-12 01:40:20.251 Simpl[37994:103135] [Simpl] call home: 5653 ms
+2026-12-12 01:40:20.251 Simpl[37994:103135] [Simpl] open Section Modules: 10136 ms (fetched)
+2026-12-12 01:40:20.660 Simpl[37994:103135] [Simpl] call courses: 3603 ms
+2026-12-12 01:40:20.940 Simpl[37994:103135] [Simpl] call fileInfo: 689 ms
+2026-12-12 01:40:20.987 Simpl[37994:103135] [Simpl] call groups: 326 ms
+2026-12-12 01:40:21.323 Simpl[37994:103135] [files] Tab: download.pdf in
+2026-12-12 01:40:21.351 Simpl[37994:103135] SimplPreview: download.pdf in PDFKit (1 pages)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-12 01:40:22.190 Simpl[37994:103135] [Simpl] call moreFromCanvas: 1201 ms

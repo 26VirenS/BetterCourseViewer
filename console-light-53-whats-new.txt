@@ -1,0 +1,27 @@
+2026-12-12 01:30:32.447 Simpl[20646:59050] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:33.021 Simpl[20646:59050] Session: putting back 1 cookies
+2026-12-12 01:30:33.139 Simpl[20646:59050] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:33.343 Simpl[20646:59050] [Simpl] appear Dashboard: 322 ms
+2026-12-12 01:30:33.461 Simpl[20646:59050] [Simpl] appear Dashboard: 440 ms
+2026-12-12 01:30:34.163 Simpl[20646:59050] Session: kept 1 cookies
+2026-12-12 01:30:35.077 Simpl[20646:59050] [Simpl] open Dashboard: 2056 ms (kept)
+2026-12-12 01:30:35.548 Simpl[20646:59050] [Simpl] call quietColors: 2203 ms
+2026-12-12 01:30:35.552 Simpl[20646:59050] [Simpl] call dashList: 1405 ms
+2026-12-12 01:30:35.552 Simpl[20646:59050] [Simpl] call dashList: 1407 ms
+2026-12-12 01:30:35.552 Simpl[20646:59050] [Simpl] call today: 1330 ms
+2026-12-12 01:30:35.553 Simpl[20646:59050] [Simpl] call today: 1330 ms
+2026-12-12 01:30:35.553 Simpl[20646:59050] [Simpl] call todayCounts: 480 ms
+2026-12-12 01:30:35.553 Simpl[20646:59050] [Simpl] call todayCounts: 481 ms
+2026-12-12 01:30:35.554 Simpl[20646:59050] [Simpl] call todayCounts: 481 ms
+2026-12-12 01:30:35.554 Simpl[20646:59050] [Simpl] call todayCounts: 481 ms
+2026-12-12 01:30:35.863 Simpl[20646:59050] [Simpl] open Dashboard: 2842 ms (live)
+2026-12-12 01:30:36.001 Simpl[20646:59050] [Simpl] call dashSkyline: 1856 ms
+2026-12-12 01:30:36.002 Simpl[20646:59050] [Simpl] call dashSkyline: 1856 ms
+2026-12-12 01:30:36.004 Simpl[20646:59050] [Simpl] call snapshot: 818 ms
+2026-12-12 01:30:36.781 Simpl[20646:59050] Session: kept 1 cookies
+2026-12-12 01:30:36.795 Simpl[20646:59050] [Simpl] call courses: 257 ms
+2026-12-12 01:30:36.977 Simpl[20646:59050] [Simpl] call groups: 182 ms
+2026-12-12 01:30:37.817 Simpl[20646:59050] [Simpl] call moreFromCanvas: 839 ms
+2026-12-12 01:30:39.435 Simpl[20646:59050] [Simpl] what's new: 5 highlights of 5 notes from 2 versions (1.4.9 to 1.4.10), 0 for developers left out: See Your Update Finish; ⌘-Click for a Background Tab; Files Open Right Away; Tabs Hold Still as You Close; ⌘W Closes a Tab
+2026-12-12 01:30:40.889 Simpl[20646:59050] Session: kept 1 cookies
+2026-12-12 01:30:40.938 Simpl[20646:59050] [Simpl] popup whatsnew: 500 × 560

@@ -1,0 +1,29 @@
+2026-12-12 01:32:56.610 Simpl[23927:66643] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:57.308 Simpl[23927:66643] Session: putting back 1 cookies
+2026-12-12 01:32:58.166 Simpl[23927:66643] [Simpl] window: the app's screens (/d2l/home)
+2026-12-12 01:32:58.391 Simpl[23927:66643] [Simpl] appear Dashboard: 1083 ms
+2026-12-12 01:32:58.427 Simpl[23927:66643] [Simpl] appear Dashboard: 1119 ms
+2026-12-12 01:32:59.230 Simpl[23927:66643] [Simpl] appear Section Modules: 1921 ms
+2026-12-12 01:32:59.286 Simpl[23927:66643] Session: kept 1 cookies
+2026-12-12 01:32:59.488 Simpl[23927:66643] [Simpl] call quietColors: 1104 ms
+2026-12-12 01:32:59.501 Simpl[23927:66643] [Simpl] call dashSkyline: 391 ms
+2026-12-12 01:32:59.501 Simpl[23927:66643] [Simpl] call dashSkyline: 392 ms
+2026-12-12 01:32:59.501 Simpl[23927:66643] [Simpl] call dashList: 392 ms
+2026-12-12 01:32:59.502 Simpl[23927:66643] [Simpl] call dashList: 392 ms
+2026-12-12 01:32:59.504 Simpl[23927:66643] [Simpl] call today: 394 ms
+2026-12-12 01:32:59.505 Simpl[23927:66643] [Simpl] call today: 395 ms
+2026-12-12 01:33:00.004 Simpl[23927:66643] [Simpl] open Dashboard: 2695 ms (fetched)
+2026-12-12 01:33:00.009 Simpl[23927:66643] [Simpl] call todayCounts: 520 ms
+2026-12-12 01:33:00.009 Simpl[23927:66643] [Simpl] call todayCounts: 521 ms
+2026-12-12 01:33:00.009 Simpl[23927:66643] [Simpl] call todayCounts: 521 ms
+2026-12-12 01:33:00.009 Simpl[23927:66643] [Simpl] call todayCounts: 521 ms
+2026-12-12 01:33:00.010 Simpl[23927:66643] [Simpl] call dashSkyline: 508 ms
+2026-12-12 01:33:00.010 Simpl[23927:66643] [Simpl] call dashSkyline: 508 ms
+2026-12-12 01:33:00.105 Simpl[23927:66643] [Simpl] call modules: 623 ms
+2026-12-12 01:33:00.106 Simpl[23927:66643] [Simpl] call snapshot: 997 ms
+2026-12-12 01:33:00.209 Simpl[23927:66643] [Simpl] call home: 727 ms
+2026-12-12 01:33:00.524 Simpl[23927:66643] [Simpl] open Section Modules: 3215 ms (fetched)
+2026-12-12 01:33:00.735 Simpl[23927:66643] Session: kept 1 cookies
+2026-12-12 01:33:00.800 Simpl[23927:66643] [Simpl] call courses: 591 ms
+2026-12-12 01:33:01.013 Simpl[23927:66643] [Simpl] call groups: 212 ms
+2026-12-12 01:33:01.141 Simpl[23927:66643] [Simpl] call moreFromCanvas: 127 ms

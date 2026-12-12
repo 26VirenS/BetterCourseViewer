@@ -1,0 +1,32 @@
+2026-12-12 01:38:30.880 Simpl[34036:93309] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:38:32.338 Simpl[34036:93309] Session: putting back 1 cookies
+2026-12-12 01:38:32.851 Simpl[34036:93309] [Simpl] window: the app's screens (no page)
+2026-12-12 01:38:34.387 Simpl[34036:93309] [Simpl] appear Course home: 2057 ms
+2026-12-12 01:38:34.998 Simpl[34036:93309] [Simpl] appear Course home: 2667 ms
+2026-12-12 01:38:39.490 Simpl[34036:93309] Session: kept 1 cookies
+2026-12-12 01:38:40.273 Simpl[34036:93309] [Simpl] open Course home: 7943 ms (kept)
+2026-12-12 01:38:41.365 Simpl[34036:93309] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:38:41.993 Simpl[34036:93309] [Simpl] appear Assignment: 9662 ms
+2026-12-12 01:38:42.576 Simpl[34036:93309] Session: kept 1 cookies
+2026-12-12 01:38:42.648 Simpl[34036:93309] [Simpl] call quietColors: 8265 ms
+2026-12-12 01:38:42.660 Simpl[34036:93309] [Simpl] call home: 4586 ms
+2026-12-12 01:38:42.666 Simpl[34036:93309] [Simpl] call home: 4364 ms
+2026-12-12 01:38:42.668 Simpl[34036:93309] [Simpl] call home: 4370 ms
+2026-12-12 01:38:43.203 Simpl[34036:93309] [Simpl] open Course home: 10871 ms (live)
+2026-12-12 01:38:43.207 Simpl[34036:93309] [Simpl] call neighbours: 1213 ms
+2026-12-12 01:38:43.208 Simpl[34036:93309] [Simpl] call snapshot: 1842 ms
+2026-12-12 01:38:43.452 Simpl[34036:93309] [Simpl] call assignment: 923 ms
+2026-12-12 01:38:45.734 Simpl[34036:93309] SimplMore group=Effort
+2026-12-12 01:38:45.764 Simpl[34036:93309] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-12 01:38:49.069 Simpl[34036:93309] [Simpl] open Assignment: 16739 ms (fetched)
+2026-12-12 01:38:49.074 Simpl[34036:93309] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-12 01:38:50.017 Simpl[34036:93309] SimplPhone ready http://192.168.64.16:51506/YFHIOg35c3VHCIh4LZMSEg/ (Ethernet)
+2026-12-12 01:38:50.697 Simpl[34036:93309] SimplPhone opened
+2026-12-12 01:38:50.867 Simpl[34036:93309] [Simpl] call neighbours: 5132 ms
+2026-12-12 01:38:50.888 Simpl[34036:93309] [Simpl] call courses: 7436 ms
+2026-12-12 01:38:52.935 Simpl[34036:93309] SimplPhone received Photo from phone.jpg 103579 bytes
+2026-12-12 01:38:52.974 Simpl[34036:93309] SimplHandIn added Photo from phone.jpg (1 files)
+2026-12-12 01:38:53.041 Simpl[34036:93309] SimplPhone received Notes.txt 37 bytes
+2026-12-12 01:38:54.474 Simpl[34036:93309] SimplHandIn added Notes.txt (2 files)
+2026-12-12 01:38:56.145 Simpl[34036:93309] [Simpl] call groups: 5090 ms
+2026-12-12 01:38:57.202 Simpl[34036:93309] [Simpl] call moreFromCanvas: 1056 ms

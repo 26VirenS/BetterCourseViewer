@@ -1,0 +1,25 @@
+2026-12-12 01:31:36.056 Simpl[20138:57033] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:36.685 Simpl[20138:57033] Session: putting back 1 cookies
+2026-12-12 01:31:36.943 Simpl[20138:57033] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:37.366 Simpl[20138:57033] [Simpl] appear Dashboard: 689 ms
+2026-12-12 01:31:37.595 Simpl[20138:57033] [Simpl] appear Dashboard: 917 ms
+2026-12-12 01:31:39.345 Simpl[20138:57033] Session: kept 1 cookies
+2026-12-12 01:31:42.360 Simpl[20138:57033] [Simpl] open Dashboard: 5679 ms (kept)
+2026-12-12 01:31:42.382 Simpl[20138:57033] Session: kept 1 cookies
+2026-12-12 01:31:42.692 Simpl[20138:57033] [Simpl] call quietColors: 5324 ms
+2026-12-12 01:31:42.726 Simpl[20138:57033] [Simpl] call dashList: 3446 ms
+2026-12-12 01:31:42.731 Simpl[20138:57033] [Simpl] call dashList: 3451 ms
+2026-12-12 01:31:42.795 Simpl[20138:57033] [Simpl] call today: 3360 ms
+2026-12-12 01:31:42.796 Simpl[20138:57033] [Simpl] call todayCounts: 474 ms
+2026-12-12 01:31:42.796 Simpl[20138:57033] [Simpl] call todayCounts: 475 ms
+2026-12-12 01:31:42.914 Simpl[20138:57033] [Simpl] call today: 3478 ms
+2026-12-12 01:31:42.915 Simpl[20138:57033] [Simpl] call snapshot: 340 ms
+2026-12-12 01:31:43.169 Simpl[20138:57033] [Simpl] open Dashboard: 6489 ms (live)
+2026-12-12 01:31:43.820 Simpl[20138:57033] [Simpl] call todayCounts: 1498 ms
+2026-12-12 01:31:43.820 Simpl[20138:57033] [Simpl] call todayCounts: 1498 ms
+2026-12-12 01:31:43.820 Simpl[20138:57033] [Simpl] call dashSkyline: 4544 ms
+2026-12-12 01:31:43.821 Simpl[20138:57033] [Simpl] call dashSkyline: 4543 ms
+2026-12-12 01:31:43.867 Simpl[20138:57033] Session: kept 1 cookies
+2026-12-12 01:31:44.132 Simpl[20138:57033] [Simpl] call courses: 964 ms
+2026-12-12 01:31:44.509 Simpl[20138:57033] [Simpl] call groups: 377 ms
+2026-12-12 01:31:45.172 Simpl[20138:57033] [Simpl] call moreFromCanvas: 662 ms

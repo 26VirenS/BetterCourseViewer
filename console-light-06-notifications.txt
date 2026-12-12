@@ -1,0 +1,15 @@
+2026-12-12 01:25:02.615 Simpl[3590:14091] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:03.916 Simpl[3590:14091] Session: putting back 1 cookies
+2026-12-12 01:25:04.214 Simpl[3590:14091] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:04.877 Simpl[3590:14091] [Simpl] appear Notifications: 962 ms
+2026-12-12 01:25:06.903 Simpl[3590:14091] [Simpl] appear Notifications: 2987 ms
+2026-12-12 01:25:09.606 Simpl[3590:14091] Session: kept 1 cookies
+2026-12-12 01:25:10.712 Simpl[3590:14091] [Simpl] call snapshot: 222 ms
+2026-12-12 01:25:11.543 Simpl[3590:14091] Session: kept 1 cookies
+2026-12-12 01:25:11.636 Simpl[3590:14091] [Simpl] call quietColors: 6760 ms
+2026-12-12 01:25:11.636 Simpl[3590:14091] [Simpl] call notifications: 2130 ms
+2026-12-12 01:25:11.637 Simpl[3590:14091] [Simpl] call notifications: 2111 ms
+2026-12-12 01:25:17.307 Simpl[3590:14091] Session: kept 1 cookies
+2026-12-12 01:25:17.347 Simpl[3590:14091] [Simpl] open Notifications: 13398 ms (fetched)
+2026-12-12 01:25:17.478 Simpl[3590:14091] [Simpl] call courses: 6526 ms
+2026-12-12 01:25:18.834 Simpl[3590:14091] [Simpl] call groups: 1356 ms

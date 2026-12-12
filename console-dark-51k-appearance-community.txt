@@ -1,0 +1,28 @@
+2026-12-12 01:39:18.979 Simpl[35849:97755] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:39:20.464 Simpl[35849:97755] Session: putting back 1 cookies
+2026-12-12 01:39:20.879 Simpl[35849:97755] [Simpl] window: the app's screens (no page)
+2026-12-12 01:39:21.515 Simpl[35849:97755] [Simpl] appear Dashboard: 1053 ms
+2026-12-12 01:39:22.384 Simpl[35849:97755] [Simpl] appear Dashboard: 1921 ms
+2026-12-12 01:39:28.867 Simpl[35849:97755] Session: kept 1 cookies
+2026-12-12 01:39:30.708 Simpl[35849:97755] community: 3 themes read
+2026-12-12 01:39:35.055 Simpl[35849:97755] Session: kept 1 cookies
+2026-12-12 01:39:35.087 Simpl[35849:97755] Session: kept 1 cookies
+2026-12-12 01:39:35.157 Simpl[35849:97755] [Simpl] open Dashboard: 14695 ms (kept)
+2026-12-12 01:39:37.568 Simpl[35849:97755] Session: kept 1 cookies
+2026-12-12 01:39:37.571 Simpl[35849:97755] [Simpl] call quietColors: 16057 ms
+2026-12-12 01:39:37.575 Simpl[35849:97755] [Simpl] call today: 6866 ms
+2026-12-12 01:39:37.577 Simpl[35849:97755] [Simpl] call today: 6870 ms
+2026-12-12 01:39:37.579 Simpl[35849:97755] [Simpl] call dashSkyline: 10307 ms
+2026-12-12 01:39:37.579 Simpl[35849:97755] [Simpl] call dashSkyline: 10312 ms
+2026-12-12 01:39:37.580 Simpl[35849:97755] [Simpl] call todayCounts: 2463 ms
+2026-12-12 01:39:37.580 Simpl[35849:97755] [Simpl] call todayCounts: 2472 ms
+2026-12-12 01:39:37.597 Simpl[35849:97755] [Simpl] call todayCounts: 2481 ms
+2026-12-12 01:39:37.598 Simpl[35849:97755] [Simpl] call todayCounts: 2490 ms
+2026-12-12 01:39:38.844 Simpl[35849:97755] [Simpl] call dashList: 11576 ms
+2026-12-12 01:39:38.845 Simpl[35849:97755] [Simpl] call dashList: 11574 ms
+2026-12-12 01:39:38.979 Simpl[35849:97755] [Simpl] open Dashboard: 18516 ms (live)
+2026-12-12 01:39:39.302 Simpl[35849:97755] [Simpl] call snapshot: 1760 ms
+2026-12-12 01:39:40.537 Simpl[35849:97755] [Simpl] call courses: 967 ms
+2026-12-12 01:39:41.387 Simpl[35849:97755] [Simpl] call groups: 850 ms
+2026-12-12 01:39:42.805 Simpl[35849:97755] [Simpl] call moreFromCanvas: 1416 ms
+2026-12-12 01:39:47.053 Simpl[35849:97755] Session: kept 1 cookies

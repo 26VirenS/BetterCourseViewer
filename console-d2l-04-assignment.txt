@@ -1,0 +1,39 @@
+2026-12-12 01:40:17.015 Simpl[38261:103789] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:40:19.020 Simpl[38261:103789] Session: putting back 1 cookies
+2026-12-12 01:40:19.485 Simpl[38261:103789] Session: kept 1 cookies
+2026-12-12 01:40:20.283 Simpl[38261:103789] [Simpl] window: the app's screens (/d2l/home)
+2026-12-12 01:40:20.716 Simpl[38261:103789] [Simpl] appear Dashboard: 1697 ms
+2026-12-12 01:40:20.780 Simpl[38261:103789] [Simpl] appear Dashboard: 1761 ms
+2026-12-12 01:40:20.987 Simpl[38261:103789] [Simpl] appear Course home: 1968 ms
+2026-12-12 01:40:21.331 Simpl[38261:103789] [Simpl] appear Assignment: 2312 ms
+2026-12-12 01:40:21.333 Simpl[38261:103789] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:40:23.996 Simpl[38261:103789] Session: kept 1 cookies
+2026-12-12 01:40:24.559 Simpl[38261:103789] [Simpl] call quietColors: 3842 ms
+2026-12-12 01:40:24.564 Simpl[38261:103789] [Simpl] call neighbours: 3231 ms
+2026-12-12 01:40:24.566 Simpl[38261:103789] [Simpl] call dashSkyline: 182 ms
+2026-12-12 01:40:24.567 Simpl[38261:103789] [Simpl] call dashSkyline: 3230 ms
+2026-12-12 01:40:24.575 Simpl[38261:103789] [Simpl] call dashList: 190 ms
+2026-12-12 01:40:24.578 Simpl[38261:103789] [Simpl] call dashList: 3239 ms
+2026-12-12 01:40:24.579 Simpl[38261:103789] [Simpl] call today: 194 ms
+2026-12-12 01:40:24.656 Simpl[38261:103789] [Simpl] call today: 3318 ms
+2026-12-12 01:40:24.658 Simpl[38261:103789] [Simpl] call snapshot: 3325 ms
+2026-12-12 01:40:25.688 Simpl[38261:103789] [Simpl] open Dashboard: 6669 ms (fetched)
+2026-12-12 01:40:25.691 Simpl[38261:103789] [Simpl] call home: 1284 ms
+2026-12-12 01:40:25.693 Simpl[38261:103789] [Simpl] call home: 1306 ms
+2026-12-12 01:40:26.227 Simpl[38261:103789] [Simpl] call assignment: 1728 ms
+2026-12-12 01:40:26.227 Simpl[38261:103789] SimplAssignment 702: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-12 01:40:26.227 Simpl[38261:103789] [Simpl] open Course home: 7208 ms (fetched)
+2026-12-12 01:40:26.538 Simpl[38261:103789] [Simpl] call todayCounts: 1981 ms
+2026-12-12 01:40:26.538 Simpl[38261:103789] [Simpl] call todayCounts: 1985 ms
+2026-12-12 01:40:26.538 Simpl[38261:103789] [Simpl] call todayCounts: 1981 ms
+2026-12-12 01:40:26.539 Simpl[38261:103789] [Simpl] call todayCounts: 1986 ms
+2026-12-12 01:40:26.540 Simpl[38261:103789] [Simpl] open Assignment: 7520 ms (fetched)
+2026-12-12 01:40:26.749 Simpl[38261:103789] [Simpl] call dashSkyline: 2182 ms
+2026-12-12 01:40:26.751 Simpl[38261:103789] [Simpl] call dashSkyline: 2185 ms
+2026-12-12 01:40:26.756 Simpl[38261:103789] [Simpl] call courses: 1490 ms
+2026-12-12 01:40:27.173 Simpl[38261:103789] [Simpl] call neighbours: 745 ms
+2026-12-12 01:40:27.208 Simpl[38261:103789] [Simpl] call groups: 452 ms
+2026-12-12 01:40:27.414 Simpl[38261:103789] [Simpl] call moreFromCanvas: 205 ms
+2026-12-12 01:40:29.665 Simpl[38261:103789] Session: kept 1 cookies
+2026-12-12 01:40:29.681 Simpl[38261:103789] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:40:30.350 Simpl[38261:103789] Session: kept 1 cookies

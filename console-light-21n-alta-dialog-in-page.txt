@@ -1,0 +1,28 @@
+2026-12-12 01:33:06.346 Simpl[21714:60867] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:33:07.408 Simpl[21714:60867] Session: putting back 1 cookies
+2026-12-12 01:33:07.582 Simpl[21714:60867] [Simpl] window: the app's screens (no page)
+2026-12-12 01:33:08.130 Simpl[21714:60867] [Simpl] appear Dashboard: 723 ms
+2026-12-12 01:33:08.418 Simpl[21714:60867] [Simpl] appear Dashboard: 1011 ms
+2026-12-12 01:33:10.378 Simpl[21714:60867] Session: kept 1 cookies
+2026-12-12 01:33:13.639 Simpl[21714:60867] [Simpl] open Dashboard: 6231 ms (kept)
+2026-12-12 01:33:13.659 Simpl[21714:60867] Session: kept 1 cookies
+2026-12-12 01:33:16.326 Simpl[21714:60867] [Simpl] tabs: Alta opened, 1 open
+2026-12-12 01:33:19.251 Simpl[21714:60867] Session: kept 1 cookies
+2026-12-12 01:33:19.296 Simpl[21714:60867] [Simpl] call quietColors: 11167 ms
+2026-12-12 01:33:19.300 Simpl[21714:60867] [Simpl] call today: 8798 ms
+2026-12-12 01:33:19.499 Simpl[21714:60867] [Simpl] call today: 8999 ms
+2026-12-12 01:33:19.500 Simpl[21714:60867] [Simpl] call dashSkyline: 9170 ms
+2026-12-12 01:33:19.500 Simpl[21714:60867] [Simpl] call dashSkyline: 9205 ms
+2026-12-12 01:33:19.501 Simpl[21714:60867] [Simpl] call dashList: 9171 ms
+2026-12-12 01:33:19.501 Simpl[21714:60867] [Simpl] call dashList: 9206 ms
+2026-12-12 01:33:19.501 Simpl[21714:60867] [Simpl] call todayCounts: 5878 ms
+2026-12-12 01:33:19.501 Simpl[21714:60867] [Simpl] call todayCounts: 5879 ms
+2026-12-12 01:33:19.501 Simpl[21714:60867] [Simpl] call todayCounts: 5878 ms
+2026-12-12 01:33:19.502 Simpl[21714:60867] [Simpl] call todayCounts: 5879 ms
+2026-12-12 01:33:19.503 Simpl[21714:60867] [Simpl] open Dashboard: 12096 ms (live)
+2026-12-12 01:33:20.143 Simpl[21714:60867] [Simpl] alta: view made 116 ms · asked 1185 ms · page given · page 5623 ms · question 5940 ms · shown 5945 ms (question, quiet 310 ms, 310 ms after DOMContentLoaded)
+2026-12-12 01:33:20.203 Simpl[21714:60867] [Simpl] call snapshot: 5097 ms
+2026-12-12 01:33:22.810 Simpl[21714:60867] [Simpl] call assignment: 3549 ms
+2026-12-12 01:33:23.438 Simpl[21714:60867] [Simpl] call courses: 2937 ms
+2026-12-12 01:33:23.746 Simpl[21714:60867] [Simpl] call groups: 308 ms
+2026-12-12 01:33:24.732 Simpl[21714:60867] [Simpl] call moreFromCanvas: 984 ms

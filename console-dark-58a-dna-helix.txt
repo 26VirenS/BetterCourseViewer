@@ -1,0 +1,16 @@
+2026-12-12 01:28:06.991 Simpl[10338:32540] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:28:07.546 Simpl[10338:32540] Session: putting back 1 cookies
+2026-12-12 01:28:07.660 Simpl[10338:32540] [Simpl] window: the app's screens (no page)
+2026-12-12 01:28:09.146 Simpl[10338:32540] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:28:09.625 Simpl[10338:32540] [Simpl] bio launch: dna helix:measure:pair=3: style cartoon, grooves off, measure on, unzip 0.00, nucleotide DA (model3D), rna cloverleaf, step 1
+2026-12-12 01:28:15.650 Simpl[10338:32540] Session: kept 1 cookies
+2026-12-12 01:28:16.333 Simpl[10338:32540] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|true|true|0.000|true made in 5442 ms, 109 objects
+2026-12-12 01:28:16.333 Simpl[10338:32540] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|true|true|0.000|true made in 6296 ms, 109 objects
+2026-12-12 01:28:16.481 Simpl[10338:32540] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|true|true|0.00: view 649 × 184, model 22% across, 84% up
+2026-12-12 01:28:19.103 Simpl[10338:32540] Session: kept 1 cookies
+2026-12-12 01:28:19.127 Simpl[10338:32540] [Simpl] call quietColors: 10710 ms
+2026-12-12 01:28:19.128 Simpl[10338:32540] [Simpl] call snapshot: 70 ms
+2026-12-12 01:28:29.429 Simpl[10338:32540] Session: kept 1 cookies
+2026-12-12 01:28:29.542 Simpl[10338:32540] [Simpl] call courses: 10210 ms
+2026-12-12 01:28:30.114 Simpl[10338:32540] [Simpl] call groups: 571 ms
+2026-12-12 01:28:32.320 Simpl[10338:32540] [Simpl] call moreFromCanvas: 2205 ms

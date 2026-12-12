@@ -1,0 +1,29 @@
+2026-12-12 01:24:46.545 Simpl[3653:14662] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:47.172 Simpl[3653:14662] Session: putting back 1 cookies
+2026-12-12 01:24:47.366 Simpl[3653:14662] [Simpl] window: the app's screens (no page)
+2026-12-12 01:24:47.616 Simpl[3653:14662] [Simpl] appear Dashboard: 445 ms
+2026-12-12 01:24:47.889 Simpl[3653:14662] [Simpl] appear Dashboard: 717 ms
+2026-12-12 01:24:48.510 Simpl[3653:14662] NSQuitAlwaysKeepsWindows=NO
+2026-12-12 01:24:49.695 Simpl[3653:14662] Session: kept 1 cookies
+2026-12-12 01:24:50.153 Simpl[3653:14662] [Simpl] open Dashboard: 2982 ms (kept)
+2026-12-12 01:24:51.296 Simpl[3653:14662] [Simpl] tabs: Alta opened, 1 open
+2026-12-12 01:24:52.522 Simpl[3653:14662] Session: kept 1 cookies
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call quietColors: 5036 ms
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call todayCounts: 2496 ms
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call todayCounts: 2496 ms
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call todayCounts: 2496 ms
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call todayCounts: 2496 ms
+2026-12-12 01:24:52.652 Simpl[3653:14662] [Simpl] call dashList: 3917 ms
+2026-12-12 01:24:52.653 Simpl[3653:14662] [Simpl] call dashList: 3919 ms
+2026-12-12 01:24:52.653 Simpl[3653:14662] [Simpl] call today: 2541 ms
+2026-12-12 01:24:52.653 Simpl[3653:14662] [Simpl] call today: 3917 ms
+2026-12-12 01:24:52.656 Simpl[3653:14662] [Simpl] call dashSkyline: 3920 ms
+2026-12-12 01:24:52.657 Simpl[3653:14662] [Simpl] call dashSkyline: 3923 ms
+2026-12-12 01:24:52.657 Simpl[3653:14662] [Simpl] call toolLaunch: 237 ms
+2026-12-12 01:24:52.829 Simpl[3653:14662] [Simpl] open Dashboard: 5657 ms (live)
+2026-12-12 01:24:53.045 Simpl[3653:14662] [Simpl] call snapshot: 2481 ms
+2026-12-12 01:24:53.929 Simpl[3653:14662] [Simpl] alta: view made 19 ms · asked 2025 ms · launch 2262 ms · page 2648 ms · overview 2804 ms · shown 2806 ms (overview, quiet 124 ms, 151 ms after DOMContentLoaded)
+2026-12-12 01:24:55.478 Simpl[3653:14662] [Simpl] call courses: 2218 ms
+2026-12-12 01:24:55.818 Simpl[3653:14662] [Simpl] call assignment: 2557 ms
+2026-12-12 01:24:55.829 Simpl[3653:14662] [Simpl] call groups: 350 ms
+2026-12-12 01:24:56.643 Simpl[3653:14662] [Simpl] call moreFromCanvas: 813 ms

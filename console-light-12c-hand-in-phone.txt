@@ -1,0 +1,26 @@
+2026-12-12 01:24:35.184 Simpl[3135:13050] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:36.301 Simpl[3135:13050] Session: putting back 1 cookies
+2026-12-12 01:24:36.388 Simpl[3135:13050] [Simpl] window: the app's screens (no page)
+2026-12-12 01:24:36.676 Simpl[3135:13050] [Simpl] appear Course home: 376 ms
+2026-12-12 01:24:36.868 Simpl[3135:13050] [Simpl] appear Course home: 567 ms
+2026-12-12 01:24:37.768 Simpl[3135:13050] Session: kept 1 cookies
+2026-12-12 01:24:38.658 Simpl[3135:13050] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:24:39.091 Simpl[3135:13050] [Simpl] appear Assignment: 2790 ms
+2026-12-12 01:24:39.505 Simpl[3135:13050] Session: kept 1 cookies
+2026-12-12 01:24:39.506 Simpl[3135:13050] [Simpl] call quietColors: 2836 ms
+2026-12-12 01:24:39.507 Simpl[3135:13050] [Simpl] call home: 1766 ms
+2026-12-12 01:24:39.507 Simpl[3135:13050] [Simpl] call home: 1767 ms
+2026-12-12 01:24:40.825 Simpl[3135:13050] [Simpl] call home: 3157 ms
+2026-12-12 01:24:40.826 Simpl[3135:13050] [Simpl] call neighbours: 1735 ms
+2026-12-12 01:24:40.826 Simpl[3135:13050] [Simpl] open Course home: 4526 ms (fetched)
+2026-12-12 01:24:41.271 Simpl[3135:13050] [Simpl] call snapshot: 2612 ms
+2026-12-12 01:24:41.548 Simpl[3135:13050] [Simpl] call assignment: 2146 ms
+2026-12-12 01:24:41.548 Simpl[3135:13050] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-12 01:24:42.350 Simpl[3135:13050] SimplMore group=Effort
+2026-12-12 01:24:42.548 Simpl[3135:13050] [Simpl] open Assignment: 6248 ms (fetched)
+2026-12-12 01:24:42.549 Simpl[3135:13050] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-12 01:24:42.739 Simpl[3135:13050] [Simpl] call courses: 1265 ms
+2026-12-12 01:24:42.893 Simpl[3135:13050] [Simpl] call neighbours: 543 ms
+2026-12-12 01:24:42.917 Simpl[3135:13050] [Simpl] call groups: 178 ms
+2026-12-12 01:24:43.240 Simpl[3135:13050] [Simpl] call moreFromCanvas: 306 ms
+2026-12-12 01:24:46.095 Simpl[3135:13050] NSQuitAlwaysKeepsWindows=NO

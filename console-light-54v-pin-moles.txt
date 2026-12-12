@@ -1,0 +1,25 @@
+2026-12-12 01:35:25.506 Simpl[26607:74447] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:35:26.600 Simpl[26607:74447] Session: putting back 1 cookies
+2026-12-12 01:35:26.893 Simpl[26607:74447] [Simpl] window: the app's screens (no page)
+2026-12-12 01:35:27.349 Simpl[26607:74447] [Simpl] appear Dashboard: 749 ms
+2026-12-12 01:35:27.660 Simpl[26607:74447] [Simpl] appear Dashboard: 1060 ms
+2026-12-12 01:35:29.827 Simpl[26607:74447] Session: kept 1 cookies
+2026-12-12 01:35:37.216 Simpl[26607:74447] Session: kept 1 cookies
+2026-12-12 01:35:37.329 Simpl[26607:74447] [Simpl] open Dashboard: 10730 ms (kept)
+2026-12-12 01:35:40.631 Simpl[26607:74447] [Simpl] call quietColors: 13285 ms
+2026-12-12 01:35:40.632 Simpl[26607:74447] [Simpl] call todayCounts: 3408 ms
+2026-12-12 01:35:40.633 Simpl[26607:74447] [Simpl] call todayCounts: 3409 ms
+2026-12-12 01:35:40.634 Simpl[26607:74447] [Simpl] call dashList: 10906 ms
+2026-12-12 01:35:40.635 Simpl[26607:74447] [Simpl] call dashList: 10908 ms
+2026-12-12 01:35:40.636 Simpl[26607:74447] [Simpl] call today: 10665 ms
+2026-12-12 01:35:40.636 Simpl[26607:74447] [Simpl] call today: 10665 ms
+2026-12-12 01:35:40.636 Simpl[26607:74447] [Simpl] call todayCounts: 3412 ms
+2026-12-12 01:35:40.636 Simpl[26607:74447] [Simpl] call todayCounts: 3412 ms
+2026-12-12 01:35:40.636 Simpl[26607:74447] [Simpl] call dashSkyline: 10909 ms
+2026-12-12 01:35:40.637 Simpl[26607:74447] [Simpl] call dashSkyline: 10910 ms
+2026-12-12 01:35:41.004 Simpl[26607:74447] [Simpl] open Dashboard: 14405 ms (live)
+2026-12-12 01:35:41.536 Simpl[26607:74447] Session: kept 1 cookies
+2026-12-12 01:35:41.540 Simpl[26607:74447] [Simpl] call snapshot: 918 ms
+2026-12-12 01:35:43.123 Simpl[26607:74447] [Simpl] call courses: 1186 ms
+2026-12-12 01:35:44.742 Simpl[26607:74447] [Simpl] call groups: 1619 ms
+2026-12-12 01:35:45.720 Simpl[26607:74447] [Simpl] call moreFromCanvas: 978 ms

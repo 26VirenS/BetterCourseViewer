@@ -1,0 +1,30 @@
+2026-12-12 01:33:16.043 Simpl[21990:61619] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:33:17.145 Simpl[21990:61619] Session: putting back 1 cookies
+2026-12-12 01:33:17.414 Simpl[21990:61619] [Simpl] window: the app's screens (no page)
+2026-12-12 01:33:18.430 Simpl[21990:61619] [Simpl] appear Dashboard: 1215 ms
+2026-12-12 01:33:19.246 Simpl[21990:61619] [Simpl] appear Dashboard: 2103 ms
+2026-12-12 01:33:24.773 Simpl[21990:61619] [Simpl] open Dashboard: 7631 ms (kept)
+2026-12-12 01:33:24.846 Simpl[21990:61619] Session: kept 1 cookies
+2026-12-12 01:33:26.294 Simpl[21990:61619] [Simpl] tabs: Alta opened, 1 open
+2026-12-12 01:33:27.450 Simpl[21990:61619] Session: kept 1 cookies
+2026-12-12 01:33:27.520 Simpl[21990:61619] [Simpl] call quietColors: 9170 ms
+2026-12-12 01:33:27.523 Simpl[21990:61619] [Simpl] call dashList: 5221 ms
+2026-12-12 01:33:27.547 Simpl[21990:61619] [Simpl] call today: 4746 ms
+2026-12-12 01:33:27.551 Simpl[21990:61619] [Simpl] call today: 4749 ms
+2026-12-12 01:33:27.551 Simpl[21990:61619] [Simpl] call dashSkyline: 5210 ms
+2026-12-12 01:33:27.553 Simpl[21990:61619] [Simpl] call dashSkyline: 5252 ms
+2026-12-12 01:33:27.555 Simpl[21990:61619] [Simpl] call dashList: 5212 ms
+2026-12-12 01:33:27.719 Simpl[21990:61619] [Simpl] call todayCounts: 2958 ms
+2026-12-12 01:33:27.720 Simpl[21990:61619] [Simpl] call todayCounts: 2960 ms
+2026-12-12 01:33:27.720 Simpl[21990:61619] [Simpl] call todayCounts: 2959 ms
+2026-12-12 01:33:27.720 Simpl[21990:61619] [Simpl] call todayCounts: 2961 ms
+2026-12-12 01:33:27.722 Simpl[21990:61619] [Simpl] call snapshot: 1721 ms
+2026-12-12 01:33:27.860 Simpl[21990:61619] [Simpl] open Dashboard: 10718 ms (live)
+2026-12-12 01:33:28.514 Simpl[21990:61619] [Simpl] call assignment: 1003 ms
+2026-12-12 01:33:28.538 Simpl[21990:61619] [Simpl] call courses: 679 ms
+2026-12-12 01:33:28.875 Simpl[21990:61619] [Simpl] alta: view made 89 ms · asked 636 ms · page given · page 2930 ms · shown 3244 ms (browser, 309 ms after DOMContentLoaded)
+2026-12-12 01:33:28.931 Simpl[21990:61619] [Simpl] call groups: 388 ms
+2026-12-12 01:33:30.502 Simpl[21990:61619] [Simpl] call moreFromCanvas: 1570 ms
+2026-12-12 01:33:30.893 Simpl[21990:61619] Session: kept 1 cookies
+2026-12-12 01:33:36.061 Simpl[21990:61619] Session: kept 1 cookies
+2026-12-12 01:33:40.482 Simpl[21990:61619] Session: kept 1 cookies

@@ -1,0 +1,17 @@
+2026-12-12 01:28:37.995 Simpl[14814:44053] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:28:38.924 Simpl[14814:44053] Session: putting back 1 cookies
+2026-12-12 01:28:38.979 Simpl[14814:44053] [Simpl] window: the app's screens (no page)
+2026-12-12 01:28:41.495 Simpl[14814:44053] [Simpl] tabs: a tool opened, 1 open
+2026-12-12 01:28:41.684 Simpl[14814:44053] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-12 01:28:41.691 Simpl[14814:44053] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-12 01:28:46.801 Simpl[14814:44053] Session: kept 1 cookies
+2026-12-12 01:28:48.828 Simpl[14814:44053] Session: kept 1 cookies
+2026-12-12 01:28:50.759 Simpl[14814:44053] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 9388 ms, 486 objects
+2026-12-12 01:28:50.759 Simpl[14814:44053] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 10203 ms, 486 objects
+2026-12-12 01:28:50.865 Simpl[14814:44053] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|false|-: view 624 × 203, model 34% across, 84% up
+2026-12-12 01:28:53.664 Simpl[14814:44053] [Simpl] call quietColors: 14124 ms
+2026-12-12 01:28:53.723 Simpl[14814:44053] [Simpl] call snapshot: 150 ms
+2026-12-12 01:28:53.907 Simpl[14814:44053] [Simpl] call courses: 154 ms
+2026-12-12 01:28:55.426 Simpl[14814:44053] Session: kept 1 cookies
+2026-12-12 01:28:55.429 Simpl[14814:44053] [Simpl] call groups: 1521 ms
+2026-12-12 01:28:56.020 Simpl[14814:44053] [Simpl] call moreFromCanvas: 590 ms

@@ -1,0 +1,25 @@
+2026-12-12 01:31:52.199 Simpl[18374:53245] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:53.597 Simpl[18374:53245] Session: putting back 1 cookies
+2026-12-12 01:31:53.828 Simpl[18374:53245] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:54.683 Simpl[18374:53245] [Simpl] appear Dashboard: 1082 ms
+2026-12-12 01:31:55.597 Simpl[18374:53245] [Simpl] appear Dashboard: 2001 ms
+2026-12-12 01:32:08.070 Simpl[18374:53245] Session: kept 1 cookies
+2026-12-12 01:32:10.543 Simpl[18374:53245] Session: kept 1 cookies
+2026-12-12 01:32:10.593 Simpl[18374:53245] [Simpl] open Dashboard: 16998 ms (kept)
+2026-12-12 01:32:12.107 Simpl[18374:53245] Session: kept 1 cookies
+2026-12-12 01:32:12.163 Simpl[18374:53245] [Simpl] call quietColors: 17487 ms
+2026-12-12 01:32:12.165 Simpl[18374:53245] [Simpl] call dashList: 8798 ms
+2026-12-12 01:32:12.166 Simpl[18374:53245] [Simpl] call today: 1573 ms
+2026-12-12 01:32:12.168 Simpl[18374:53245] [Simpl] call today: 8800 ms
+2026-12-12 01:32:12.174 Simpl[18374:53245] [Simpl] call todayCounts: 1565 ms
+2026-12-12 01:32:12.176 Simpl[18374:53245] [Simpl] call todayCounts: 1571 ms
+2026-12-12 01:32:12.177 Simpl[18374:53245] [Simpl] call todayCounts: 1573 ms
+2026-12-12 01:32:12.177 Simpl[18374:53245] [Simpl] call todayCounts: 1574 ms
+2026-12-12 01:32:12.353 Simpl[18374:53245] [Simpl] call dashList: 8991 ms
+2026-12-12 01:32:12.355 Simpl[18374:53245] [Simpl] call dashSkyline: 8988 ms
+2026-12-12 01:32:12.356 Simpl[18374:53245] [Simpl] call dashSkyline: 8994 ms
+2026-12-12 01:32:12.356 Simpl[18374:53245] [Simpl] open Dashboard: 18761 ms (live)
+2026-12-12 01:32:12.450 Simpl[18374:53245] [Simpl] call snapshot: 1123 ms
+2026-12-12 01:32:13.467 Simpl[18374:53245] [Simpl] call courses: 744 ms
+2026-12-12 01:32:14.164 Simpl[18374:53245] [Simpl] call groups: 695 ms
+2026-12-12 01:32:14.957 Simpl[18374:53245] [Simpl] call moreFromCanvas: 791 ms

@@ -1,0 +1,29 @@
+2026-12-12 01:30:32.078 Simpl[20635:59018] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:32.738 Simpl[20635:59018] Session: putting back 1 cookies
+2026-12-12 01:30:32.816 Simpl[20635:59018] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:33.079 Simpl[20635:59018] [Simpl] appear Course home: 342 ms
+2026-12-12 01:30:33.319 Simpl[20635:59018] [Simpl] appear Course home: 582 ms
+2026-12-12 01:30:34.673 Simpl[20635:59018] [Simpl] open Course home: 1936 ms (kept)
+2026-12-12 01:30:34.823 Simpl[20635:59018] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:30:34.923 Simpl[20635:59018] [Simpl] appear Assignment: 2187 ms
+2026-12-12 01:30:36.102 Simpl[20635:59018] SimplMore group=Effort
+2026-12-12 01:30:36.279 Simpl[20635:59018] Session: kept 1 cookies
+2026-12-12 01:30:36.281 Simpl[20635:59018] [Simpl] open Assignment: 3545 ms (kept)
+2026-12-12 01:30:36.345 Simpl[20635:59018] [Simpl] call quietColors: 3266 ms
+2026-12-12 01:30:36.382 Simpl[20635:59018] [Simpl] call neighbours: 280 ms
+2026-12-12 01:30:36.384 Simpl[20635:59018] [Simpl] call home: 2402 ms
+2026-12-12 01:30:36.451 Simpl[20635:59018] [Simpl] call home: 2474 ms
+2026-12-12 01:30:36.452 Simpl[20635:59018] [Simpl] call home: 2498 ms
+2026-12-12 01:30:36.452 Simpl[20635:59018] [Simpl] call snapshot: 1629 ms
+2026-12-12 01:30:36.603 Simpl[20635:59018] [Simpl] call neighbours: 1679 ms
+2026-12-12 01:30:36.813 Simpl[20635:59018] [Simpl] open Course home: 4076 ms (live)
+2026-12-12 01:30:36.841 Simpl[20635:59018] [Simpl] call assignment: 1002 ms
+2026-12-12 01:30:36.841 Simpl[20635:59018] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-12 01:30:37.860 Simpl[20635:59018] [Simpl] call courses: 1257 ms
+2026-12-12 01:30:37.861 Simpl[20635:59018] [Simpl] open Assignment: 5124 ms (live)
+2026-12-12 01:30:37.862 Simpl[20635:59018] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-12 01:30:37.979 Simpl[20635:59018] [Simpl] call groups: 118 ms
+2026-12-12 01:30:38.383 Simpl[20635:59018] [Simpl] call moreFromCanvas: 404 ms
+2026-12-12 01:30:39.337 Simpl[20635:59018] SimplHandIn added calendar.png (1 files)
+2026-12-12 01:30:39.383 Simpl[20635:59018] SimplPreview: calendar.png in Quick Look
+2026-12-12 01:30:39.847 Simpl[20635:59018] [Simpl] popup handin:101/1012: 977 × 560

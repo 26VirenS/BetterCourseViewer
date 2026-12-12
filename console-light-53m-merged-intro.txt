@@ -1,0 +1,26 @@
+2026-12-12 01:31:51.204 Simpl[20763:58772] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:52.380 Simpl[20763:58772] Session: putting back 1 cookies
+2026-12-12 01:31:52.513 Simpl[20763:58772] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:52.946 Simpl[20763:58772] [Simpl] appear Dashboard: 567 ms
+2026-12-12 01:31:53.371 Simpl[20763:58772] [Simpl] appear Dashboard: 991 ms
+2026-12-12 01:31:56.924 Simpl[20763:58772] Session: kept 1 cookies
+2026-12-12 01:31:56.954 Simpl[20763:58772] [Simpl] open Dashboard: 4573 ms (kept)
+2026-12-12 01:31:57.225 Simpl[20763:58772] [Simpl] call quietColors: 4279 ms
+2026-12-12 01:31:57.271 Simpl[20763:58772] [Simpl] call dashList: 2216 ms
+2026-12-12 01:31:57.272 Simpl[20763:58772] [Simpl] call dashList: 2214 ms
+2026-12-12 01:31:57.282 Simpl[20763:58772] [Simpl] call todayCounts: 353 ms
+2026-12-12 01:31:57.282 Simpl[20763:58772] [Simpl] call today: 2186 ms
+2026-12-12 01:31:57.283 Simpl[20763:58772] [Simpl] call today: 2186 ms
+2026-12-12 01:31:57.284 Simpl[20763:58772] [Simpl] call todayCounts: 355 ms
+2026-12-12 01:31:57.348 Simpl[20763:58772] [Simpl] call snapshot: 228 ms
+2026-12-12 01:31:57.494 Simpl[20763:58772] [Simpl] open Dashboard: 5112 ms (live)
+2026-12-12 01:31:58.188 Simpl[20763:58772] Session: kept 1 cookies
+2026-12-12 01:31:58.192 Simpl[20763:58772] [Simpl] call todayCounts: 1263 ms
+2026-12-12 01:31:58.192 Simpl[20763:58772] [Simpl] call todayCounts: 1263 ms
+2026-12-12 01:31:58.192 Simpl[20763:58772] [Simpl] call dashSkyline: 3134 ms
+2026-12-12 01:31:58.192 Simpl[20763:58772] [Simpl] call dashSkyline: 3136 ms
+2026-12-12 01:31:58.689 Simpl[20763:58772] [Simpl] call courses: 1196 ms
+2026-12-12 01:31:58.892 Simpl[20763:58772] [Simpl] call groups: 203 ms
+2026-12-12 01:31:59.405 Simpl[20763:58772] [Simpl] call moreFromCanvas: 512 ms
+2026-12-12 01:32:01.837 Simpl[20763:58772] Session: kept 1 cookies
+2026-12-12 01:32:01.855 Simpl[20763:58772] [Simpl] popup mergedintro: 460 × 456

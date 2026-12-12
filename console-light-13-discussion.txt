@@ -1,0 +1,25 @@
+2026-12-12 01:24:35.773 Simpl[3151:13097] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:24:36.538 Simpl[3151:13097] Session: putting back 1 cookies
+2026-12-12 01:24:36.614 Simpl[3151:13097] [Simpl] window: the app's screens (no page)
+2026-12-12 01:24:36.859 Simpl[3151:13097] [Simpl] appear Course home: 322 ms
+2026-12-12 01:24:37.037 Simpl[3151:13097] [Simpl] appear Course home: 500 ms
+2026-12-12 01:24:38.149 Simpl[3151:13097] Session: kept 1 cookies
+2026-12-12 01:24:38.686 Simpl[3151:13097] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:24:39.094 Simpl[3151:13097] [Simpl] appear Discussion: 2556 ms
+2026-12-12 01:24:39.579 Simpl[3151:13097] Session: kept 1 cookies
+2026-12-12 01:24:39.590 Simpl[3151:13097] [Simpl] call quietColors: 2731 ms
+2026-12-12 01:24:39.594 Simpl[3151:13097] [Simpl] call home: 1478 ms
+2026-12-12 01:24:39.595 Simpl[3151:13097] [Simpl] call home: 1479 ms
+2026-12-12 01:24:39.595 Simpl[3151:13097] [Simpl] call home: 1504 ms
+2026-12-12 01:24:40.906 Simpl[3151:13097] [Simpl] open Course home: 4368 ms (fetched)
+2026-12-12 01:24:40.907 Simpl[3151:13097] [Simpl] call topic: 1404 ms
+2026-12-12 01:24:41.535 Simpl[3151:13097] [Simpl] call snapshot: 2849 ms
+2026-12-12 01:24:41.625 Simpl[3151:13097] [Simpl] open Discussion: 5075 ms (fetched)
+2026-12-12 01:24:41.809 Simpl[3151:13097] [Simpl] call neighbours: 372 ms
+2026-12-12 01:24:41.810 Simpl[3151:13097] [Simpl] call neighbours: 373 ms
+2026-12-12 01:24:41.839 Simpl[3151:13097] [Simpl] call courses: 245 ms
+2026-12-12 01:24:42.202 Simpl[3151:13097] [Simpl] call groups: 363 ms
+2026-12-12 01:24:42.603 Simpl[3151:13097] [Simpl] call moreFromCanvas: 397 ms
+2026-12-12 01:24:44.460 Simpl[3151:13097] Session: kept 1 cookies
+2026-12-12 01:24:44.962 Simpl[3151:13097] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:24:45.437 Simpl[3151:13097] Session: kept 1 cookies

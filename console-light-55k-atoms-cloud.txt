@@ -1,0 +1,27 @@
+2026-12-12 01:32:00.093 Simpl[21245:59901] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:01.164 Simpl[21245:59901] Session: putting back 1 cookies
+2026-12-12 01:32:01.291 Simpl[21245:59901] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:03.097 Simpl[21245:59901] [Simpl] tabs: a tool opened, 1 open
+cloud-check rng6 bd64a5d9adefe000 72419db23951df99 0e6c7d0372aa2f46
+cloud-check Z1 n=13500 frame=3.14792238833 sum=253.14171671 60.7323960712 -75.5403961334 r=20197.8161726
+cloud-check Z1 p0=-0.177735941799 0.838351691527 1.20333837304 last=-1.01438603445 -0.473394814177 -0.350434167379
+cloud-check Z6 n=21000 frame=2.81648029701 sum=-55.76534385 156.269136434 83.9483366891 r=23359.568543
+cloud-check Z6 p0=0.0381909083961 0.243622476949 -0.231348113122 last=-1.3115491475 1.18486360259 -0.0223706524593
+cloud-check Z26 n=39988 frame=6.29792217141 sum=-81.3688495422 111.736743219 92.3165155567 r=40050.8284201
+cloud-check Z26 p0=-0.0128816562008 -0.0601147995995 -0.0482823930071 last=-1.51417584912 -6.07343865539 4.48285275237
+cloud-check Z79 n=40068 frame=7.75907182098 sum=-212.558168524 32.5746298946 21.7257147385 r=27162.9762341
+cloud-check Z79 p0=0.0106174195128 -0.00537249579094 0.0131906489733 last=2.84010210028 -1.21600078173 6.25358804688
+2026-12-12 01:32:04.741 Simpl[21245:59901] [Simpl] atom frame 6-cloud-*-false: view 666 × 246, model 30% across, 80% up
+2026-12-12 01:32:05.187 Simpl[21245:59901] [Simpl] atom frame 6-cloud-*-false: view 666 × 226, model 27% across, 80% up
+2026-12-12 01:32:05.818 Simpl[21245:59901] [Simpl] atom frame 6-cloud-*-false: view 650 × 226, model 28% across, 80% up
+2026-12-12 01:32:06.790 Simpl[21245:59901] Session: kept 1 cookies
+2026-12-12 01:32:07.976 Simpl[21245:59901] [Simpl] call quietColors: 5556 ms
+2026-12-12 01:32:07.995 Simpl[21245:59901] [Simpl] call snapshot: 213 ms
+2026-12-12 01:32:09.085 Simpl[21245:59901] Session: kept 1 cookies
+2026-12-12 01:32:09.095 Simpl[21245:59901] [Simpl] call courses: 930 ms
+2026-12-12 01:32:09.794 Simpl[21245:59901] [Simpl] call groups: 697 ms
+2026-12-12 01:32:11.323 Simpl[21245:59901] [Simpl] call moreFromCanvas: 1528 ms
+2026-12-12 01:32:13.130 Simpl[21245:59901] [Simpl] atom frame 6-cloud-*-false: view 650 × 224, model 28% across, 80% up
+2026-12-12 01:32:15.105 Simpl[21245:59901] Session: kept 1 cookies
+2026-12-12 01:32:15.107 Simpl[21245:59901] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:32:16.296 Simpl[21245:59901] Session: kept 1 cookies

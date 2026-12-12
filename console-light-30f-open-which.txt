@@ -1,0 +1,31 @@
+2026-12-12 01:32:16.932 Simpl[19455:56025] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:17.919 Simpl[19455:56025] Session: putting back 1 cookies
+2026-12-12 01:32:18.847 Simpl[19455:56025] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:21.618 Simpl[19455:56025] [Simpl] appear Dashboard: 3702 ms
+2026-12-12 01:32:22.448 Simpl[19455:56025] [Simpl] appear Dashboard: 4533 ms
+2026-12-12 01:32:26.466 Simpl[19455:56025] Session: kept 1 cookies
+2026-12-12 01:32:28.204 Simpl[19455:56025] [Simpl] open Dashboard: 10288 ms (kept)
+2026-12-12 01:32:29.954 Simpl[19455:56025] Session: kept 1 cookies
+2026-12-12 01:32:33.007 Simpl[19455:56025] [Simpl] call quietColors: 11392 ms
+2026-12-12 01:32:33.007 Simpl[19455:56025] [Simpl] call searchWarm: 2981 ms
+2026-12-12 01:32:33.007 Simpl[19455:56025] [Simpl] call searchWarm: 2980 ms
+2026-12-12 01:32:33.008 Simpl[19455:56025] [Simpl] call dashList: 7620 ms
+2026-12-12 01:32:33.009 Simpl[19455:56025] [Simpl] call dashList: 7628 ms
+2026-12-12 01:32:33.015 Simpl[19455:56025] [Simpl] call snapshot: 150 ms
+2026-12-12 01:32:35.341 Simpl[19455:56025] Session: kept 1 cookies
+2026-12-12 01:32:35.480 Simpl[19455:56025] [Simpl] call today: 7332 ms
+2026-12-12 01:32:35.480 Simpl[19455:56025] [Simpl] call today: 10092 ms
+2026-12-12 01:32:35.481 Simpl[19455:56025] [Simpl] call todayCounts: 5479 ms
+2026-12-12 01:32:35.481 Simpl[19455:56025] [Simpl] call todayCounts: 5480 ms
+2026-12-12 01:32:35.481 Simpl[19455:56025] [Simpl] call todayCounts: 5480 ms
+2026-12-12 01:32:35.482 Simpl[19455:56025] [Simpl] call todayCounts: 5480 ms
+2026-12-12 01:32:35.482 Simpl[19455:56025] [Simpl] call dashSkyline: 10101 ms
+2026-12-12 01:32:35.486 Simpl[19455:56025] [Simpl] call dashSkyline: 10106 ms
+2026-12-12 01:32:35.487 Simpl[19455:56025] [Simpl] call externalTools: 5459 ms
+2026-12-12 01:32:35.518 Simpl[19455:56025] [Simpl] call externalTools: 5490 ms
+2026-12-12 01:32:35.520 Simpl[19455:56025] [Simpl] call externalTools: 5492 ms
+2026-12-12 01:32:36.428 Simpl[19455:56025] [Simpl] call courses: 3012 ms
+2026-12-12 01:32:37.103 Simpl[19455:56025] [Simpl] open Dashboard: 19188 ms (live)
+2026-12-12 01:32:38.616 Simpl[19455:56025] [Simpl] call groups: 1537 ms
+2026-12-12 01:32:41.158 Simpl[19455:56025] [Simpl] call moreFromCanvas: 2541 ms
+2026-12-12 01:32:46.770 Simpl[19455:56025] Session: kept 1 cookies

@@ -1,0 +1,32 @@
+2026-12-12 01:37:05.018 Simpl[30553:84381] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:37:07.781 Simpl[30553:84381] Session: putting back 1 cookies
+2026-12-12 01:37:08.214 Simpl[30553:84381] [Simpl] window: the app's screens (no page)
+2026-12-12 01:37:09.256 Simpl[30553:84381] [Simpl] appear Dashboard: 1487 ms
+2026-12-12 01:37:09.778 Simpl[30553:84381] [Simpl] appear Dashboard: 2010 ms
+2026-12-12 01:37:16.806 Simpl[30553:84381] Session: kept 1 cookies
+2026-12-12 01:37:21.936 Simpl[30553:84381] [Simpl] open Dashboard: 14167 ms (kept)
+2026-12-12 01:37:22.006 Simpl[30553:84381] Session: kept 1 cookies
+2026-12-12 01:37:24.256 Simpl[30553:84381] Session: kept 1 cookies
+2026-12-12 01:37:24.450 Simpl[30553:84381] [Simpl] call quietColors: 15195 ms
+2026-12-12 01:37:24.454 Simpl[30553:84381] [Simpl] call todayCounts: 2563 ms
+2026-12-12 01:37:24.455 Simpl[30553:84381] [Simpl] call todayCounts: 2564 ms
+2026-12-12 01:37:24.456 Simpl[30553:84381] [Simpl] call todayCounts: 2565 ms
+2026-12-12 01:37:24.457 Simpl[30553:84381] [Simpl] call todayCounts: 2565 ms
+2026-12-12 01:37:24.459 Simpl[30553:84381] [Simpl] call today: 7540 ms
+2026-12-12 01:37:24.460 Simpl[30553:84381] [Simpl] call today: 7541 ms
+2026-12-12 01:37:24.461 Simpl[30553:84381] [Simpl] call dashList: 7685 ms
+2026-12-12 01:37:24.462 Simpl[30553:84381] [Simpl] call dashList: 7691 ms
+2026-12-12 01:37:24.462 Simpl[30553:84381] [Simpl] call dashSkyline: 7686 ms
+2026-12-12 01:37:24.462 Simpl[30553:84381] [Simpl] call dashSkyline: 7692 ms
+2026-12-12 01:37:24.692 Simpl[30553:84381] [Simpl] call assignment: 372 ms
+2026-12-12 01:37:24.693 Simpl[30553:84381] [Simpl] macmillan popup: opened from the assignment (its tool on lmslink.bfwpub.com)
+2026-12-12 01:37:24.860 Simpl[30553:84381] [Simpl] call snapshot: 567 ms
+2026-12-12 01:37:25.116 Simpl[30553:84381] [Simpl] tabs: Macmillan/ALEKS opened, 1 open
+2026-12-12 01:37:25.363 Simpl[30553:84381] [Simpl] open Dashboard: 17594 ms (live)
+2026-12-12 01:37:27.216 Simpl[30553:84381] [Simpl] call toolLaunch: 1882 ms
+2026-12-12 01:37:27.217 Simpl[30553:84381] [Simpl] macmillan popup: opened
+2026-12-12 01:37:29.468 Simpl[30553:84381] [Simpl] call courses: 4111 ms
+2026-12-12 01:37:29.966 Simpl[30553:84381] [Simpl] call groups: 484 ms
+2026-12-12 01:37:31.419 Simpl[30553:84381] Session: kept 1 cookies
+2026-12-12 01:37:32.030 Simpl[30553:84381] [Simpl] call moreFromCanvas: 2064 ms
+2026-12-12 01:37:38.192 Simpl[30553:84381] Session: kept 1 cookies

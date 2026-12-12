@@ -1,0 +1,24 @@
+2026-12-12 01:31:22.232 Simpl[19457:55210] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:31:23.475 Simpl[19457:55210] Session: putting back 1 cookies
+2026-12-12 01:31:23.624 Simpl[19457:55210] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:24.317 Simpl[19457:55210] [Simpl] appear Course home: 843 ms
+2026-12-12 01:31:25.621 Simpl[19457:55210] [Simpl] appear Course home: 2146 ms
+2026-12-12 01:31:26.965 Simpl[19457:55210] Session: kept 1 cookies
+2026-12-12 01:31:27.294 Simpl[19457:55210] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:31:27.628 Simpl[19457:55210] [Simpl] appear Assignment: 4151 ms
+2026-12-12 01:31:28.349 Simpl[19457:55210] Session: kept 1 cookies
+2026-12-12 01:31:28.371 Simpl[19457:55210] [Simpl] call quietColors: 4052 ms
+2026-12-12 01:31:28.372 Simpl[19457:55210] [Simpl] call assignment: 743 ms
+2026-12-12 01:31:28.373 Simpl[19457:55210] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-12 01:31:28.373 Simpl[19457:55210] [Simpl] call neighbours: 744 ms
+2026-12-12 01:31:28.374 Simpl[19457:55210] [Simpl] call home: 1468 ms
+2026-12-12 01:31:28.992 Simpl[19457:55210] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 13 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-12 01:31:29.038 Simpl[19457:55210] [Simpl] call home: 2094 ms
+2026-12-12 01:31:29.570 Simpl[19457:55210] [Simpl] call home: 2627 ms
+2026-12-12 01:31:30.425 Simpl[19457:55210] [Simpl] open Assignment: 6947 ms (fetched)
+2026-12-12 01:31:30.429 Simpl[19457:55210] [Simpl] call snapshot: 3133 ms
+2026-12-12 01:31:30.573 Simpl[19457:55210] [Simpl] open Course home: 7095 ms (fetched)
+2026-12-12 01:31:30.948 Simpl[19457:55210] [Simpl] call neighbours: 1954 ms
+2026-12-12 01:31:31.011 Simpl[19457:55210] [Simpl] call courses: 535 ms
+2026-12-12 01:31:31.207 Simpl[19457:55210] [Simpl] call groups: 196 ms
+2026-12-12 01:31:31.777 Simpl[19457:55210] [Simpl] call moreFromCanvas: 568 ms

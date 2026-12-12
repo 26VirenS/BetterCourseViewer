@@ -1,0 +1,27 @@
+2026-12-12 01:32:17.088 Simpl[21889:61607] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:32:17.452 Simpl[21889:61607] Session: putting back 1 cookies
+2026-12-12 01:32:17.532 Simpl[21889:61607] [Simpl] window: the app's screens (no page)
+2026-12-12 01:32:17.855 Simpl[21889:61607] [Simpl] appear Dashboard: 403 ms
+2026-12-12 01:32:18.041 Simpl[21889:61607] [Simpl] appear Dashboard: 589 ms
+2026-12-12 01:32:18.904 Simpl[21889:61607] Session: kept 1 cookies
+2026-12-12 01:32:20.235 Simpl[21889:61607] [Simpl] open Dashboard: 2782 ms (kept)
+2026-12-12 01:32:20.255 Simpl[21889:61607] Session: kept 1 cookies
+2026-12-12 01:32:20.632 Simpl[21889:61607] [Simpl] call quietColors: 2777 ms
+2026-12-12 01:32:20.634 Simpl[21889:61607] [Simpl] call dashList: 1767 ms
+2026-12-12 01:32:20.635 Simpl[21889:61607] [Simpl] call dashList: 1768 ms
+2026-12-12 01:32:20.729 Simpl[21889:61607] [Simpl] call today: 1768 ms
+2026-12-12 01:32:20.729 Simpl[21889:61607] [Simpl] call today: 1768 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call todayCounts: 514 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call todayCounts: 518 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call todayCounts: 514 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call todayCounts: 518 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call dashSkyline: 1863 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call dashSkyline: 1864 ms
+2026-12-12 01:32:20.730 Simpl[21889:61607] [Simpl] call snapshot: 262 ms
+2026-12-12 01:32:22.190 Simpl[21889:61607] [Simpl] open Dashboard: 4736 ms (live)
+2026-12-12 01:32:22.251 Simpl[21889:61607] Session: kept 1 cookies
+2026-12-12 01:32:22.826 Simpl[21889:61607] [Simpl] call courses: 1371 ms
+2026-12-12 01:32:23.206 Simpl[21889:61607] [Simpl] call groups: 379 ms
+2026-12-12 01:32:23.827 Simpl[21889:61607] [Simpl] call moreFromCanvas: 618 ms
+2026-12-12 01:32:26.489 Simpl[21889:61607] Session: kept 1 cookies
+2026-12-12 01:32:26.518 Simpl[21889:61607] [Simpl] shot: another copy of the app is in front; brought forward again

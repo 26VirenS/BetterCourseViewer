@@ -1,0 +1,26 @@
+2026-12-12 01:31:34.519 Simpl[20089:56872] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-12 01:31:44.053 Simpl[20089:56872] Session: putting back 1 cookies
+2026-12-12 01:31:44.462 Simpl[20089:56872] [Simpl] window: the app's screens (no page)
+2026-12-12 01:31:44.786 Simpl[20089:56872] [Simpl] appear Dashboard: 767 ms
+2026-12-12 01:31:45.158 Simpl[20089:56872] [Simpl] appear Dashboard: 1138 ms
+2026-12-12 01:31:47.495 Simpl[20089:56872] Session: kept 1 cookies
+2026-12-12 01:31:49.175 Simpl[20089:56872] [Simpl] open Dashboard: 5154 ms (kept)
+2026-12-12 01:31:50.026 Simpl[20089:56872] [Simpl] call quietColors: 5241 ms
+2026-12-12 01:31:50.028 Simpl[20089:56872] [Simpl] call dashList: 3174 ms
+2026-12-12 01:31:50.030 Simpl[20089:56872] [Simpl] call dashList: 3274 ms
+2026-12-12 01:31:50.034 Simpl[20089:56872] [Simpl] call todayCounts: 880 ms
+2026-12-12 01:31:50.039 Simpl[20089:56872] [Simpl] call today: 2525 ms
+2026-12-12 01:31:50.051 Simpl[20089:56872] [Simpl] call todayCounts: 900 ms
+2026-12-12 01:31:50.051 Simpl[20089:56872] [Simpl] call todayCounts: 900 ms
+2026-12-12 01:31:50.062 Simpl[20089:56872] [Simpl] call today: 2549 ms
+2026-12-12 01:31:50.065 Simpl[20089:56872] [Simpl] call dashSkyline: 3211 ms
+2026-12-12 01:31:50.065 Simpl[20089:56872] [Simpl] call snapshot: 535 ms
+2026-12-12 01:31:51.219 Simpl[20089:56872] [Simpl] call dashSkyline: 4462 ms
+2026-12-12 01:31:51.219 Simpl[20089:56872] [Simpl] call todayCounts: 2067 ms
+2026-12-12 01:31:52.992 Simpl[20089:56872] Session: kept 1 cookies
+2026-12-12 01:31:53.075 Simpl[20089:56872] [Simpl] open Dashboard: 9051 ms (live)
+2026-12-12 01:31:53.297 Simpl[20089:56872] [Simpl] call courses: 2078 ms
+2026-12-12 01:31:53.707 Simpl[20089:56872] [Simpl] call groups: 410 ms
+2026-12-12 01:31:54.579 Simpl[20089:56872] [Simpl] call moreFromCanvas: 871 ms
+2026-12-12 01:31:57.143 Simpl[20089:56872] Session: kept 1 cookies

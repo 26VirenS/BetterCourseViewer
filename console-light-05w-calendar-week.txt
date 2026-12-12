@@ -1,0 +1,20 @@
+2026-12-12 01:27:37.977 Simpl[12101:36665] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:27:38.615 Simpl[12101:36665] Session: putting back 1 cookies
+2026-12-12 01:27:38.768 Simpl[12101:36665] [Simpl] window: the app's screens (no page)
+2026-12-12 01:27:39.545 Simpl[12101:36665] [Simpl] appear Calendar: 931 ms
+2026-12-12 01:27:39.838 Simpl[12101:36665] [Simpl] appear Calendar: 1224 ms
+2026-12-12 01:27:42.135 Simpl[12101:36665] Session: kept 1 cookies
+2026-12-12 01:27:42.856 Simpl[12101:36665] [Simpl] call snapshot: 343 ms
+2026-12-12 01:27:43.091 Simpl[12101:36665] [Simpl] call quietColors: 3546 ms
+2026-12-12 01:27:43.092 Simpl[12101:36665] [Simpl] call calendar: 3253 ms
+2026-12-12 01:27:43.093 Simpl[12101:36665] [Simpl] call calendar: 3547 ms
+2026-12-12 01:27:43.899 Simpl[12101:36665] [Simpl] calendar head: one line, its tools named: none
+2026-12-12 01:27:44.447 Simpl[12101:36665] Session: kept 1 cookies
+2026-12-12 01:27:44.449 Simpl[12101:36665] [Simpl] open Calendar: 5835 ms (fetched)
+2026-12-12 01:27:44.486 Simpl[12101:36665] [Simpl] call courses: 1493 ms
+2026-12-12 01:27:44.761 Simpl[12101:36665] [Simpl] call todo: 312 ms
+2026-12-12 01:27:45.227 Simpl[12101:36665] [Simpl] call groups: 740 ms
+2026-12-12 01:27:46.357 Simpl[12101:36665] [Simpl] call moreFromCanvas: 1129 ms
+2026-12-12 01:27:47.211 Simpl[12101:36665] Session: kept 1 cookies
+2026-12-12 01:27:48.064 Simpl[12101:36665] Session: kept 1 cookies
+2026-12-12 01:27:48.704 Simpl[12101:36665] [Simpl] shot: another copy of the app is in front; brought forward again

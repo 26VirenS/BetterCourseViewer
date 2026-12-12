@@ -1,0 +1,30 @@
+2026-12-12 01:25:36.748 Simpl[5064:17859] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:25:37.765 Simpl[5064:17859] Session: putting back 1 cookies
+2026-12-12 01:25:38.034 Simpl[5064:17859] [Simpl] window: the app's screens (no page)
+2026-12-12 01:25:38.830 Simpl[5064:17859] [Simpl] appear Dashboard: 1067 ms
+2026-12-12 01:25:39.298 Simpl[5064:17859] [Simpl] appear Dashboard: 1534 ms
+2026-12-12 01:25:41.265 Simpl[5064:17859] Session: kept 1 cookies
+2026-12-12 01:25:44.706 Simpl[5064:17859] [Simpl] open Dashboard: 6942 ms (kept)
+2026-12-12 01:25:44.753 Simpl[5064:17859] Session: kept 1 cookies
+2026-12-12 01:25:45.595 Simpl[5064:17859] [Simpl] tabs: the quiz opened, 1 open
+2026-12-12 01:25:49.343 Simpl[5064:17859] Session: kept 1 cookies
+2026-12-12 01:25:50.144 Simpl[5064:17859] [Simpl] call quizIntro: 3863 ms
+2026-12-12 01:25:50.403 Simpl[5064:17859] [Simpl] call quietColors: 11573 ms
+2026-12-12 01:25:50.405 Simpl[5064:17859] [Simpl] call todayCounts: 5716 ms
+2026-12-12 01:25:50.405 Simpl[5064:17859] [Simpl] call todayCounts: 5716 ms
+2026-12-12 01:25:50.405 Simpl[5064:17859] [Simpl] call todayCounts: 5720 ms
+2026-12-12 01:25:50.405 Simpl[5064:17859] [Simpl] call todayCounts: 5716 ms
+2026-12-12 01:25:50.405 Simpl[5064:17859] [Simpl] call today: 9089 ms
+2026-12-12 01:25:50.406 Simpl[5064:17859] [Simpl] call today: 9090 ms
+2026-12-12 01:25:50.406 Simpl[5064:17859] [Simpl] call dashSkyline: 9180 ms
+2026-12-12 01:25:50.407 Simpl[5064:17859] [Simpl] call dashList: 9180 ms
+2026-12-12 01:25:50.408 Simpl[5064:17859] [Simpl] call dashSkyline: 9180 ms
+2026-12-12 01:25:50.410 Simpl[5064:17859] [Simpl] call dashList: 9183 ms
+2026-12-12 01:25:50.701 Simpl[5064:17859] [Simpl] call snapshot: 5666 ms
+2026-12-12 01:25:51.689 Simpl[5064:17859] [Simpl] call quizBegin: 1544 ms
+2026-12-12 01:25:52.439 Simpl[5064:17859] [Simpl] open Dashboard: 14676 ms (live)
+2026-12-12 01:25:53.768 Simpl[5064:17859] Session: kept 1 cookies
+2026-12-12 01:25:53.821 Simpl[5064:17859] [Simpl] call courses: 2132 ms
+2026-12-12 01:25:54.959 Simpl[5064:17859] [Simpl] call groups: 1138 ms
+2026-12-12 01:25:56.917 Simpl[5064:17859] [Simpl] call moreFromCanvas: 1956 ms
+2026-12-12 01:25:57.407 Simpl[5064:17859] NSQuitAlwaysKeepsWindows=NO

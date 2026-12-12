@@ -1,0 +1,34 @@
+2026-12-12 01:35:56.435 Simpl[28179:77297] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:35:57.877 Simpl[28179:77297] Session: putting back 1 cookies
+2026-12-12 01:35:57.997 Simpl[28179:77297] [Simpl] window: the app's screens (no page)
+2026-12-12 01:35:58.303 Simpl[28179:77297] [Simpl] appear Dashboard: 428 ms
+2026-12-12 01:35:58.594 Simpl[28179:77297] [Simpl] appear Dashboard: 719 ms
+2026-12-12 01:36:00.021 Simpl[28179:77297] Session: kept 1 cookies
+2026-12-12 01:36:05.127 Simpl[28179:77297] Session: kept 1 cookies
+2026-12-12 01:36:05.138 Simpl[28179:77297] [Simpl] open Dashboard: 7262 ms (kept)
+2026-12-12 01:36:06.537 Simpl[28179:77297] [Simpl] call quietColors: 8231 ms
+2026-12-12 01:36:06.547 Simpl[28179:77297] [Simpl] call dashList: 6564 ms
+2026-12-12 01:36:06.550 Simpl[28179:77297] [Simpl] call todayCounts: 1420 ms
+2026-12-12 01:36:06.550 Simpl[28179:77297] [Simpl] call todayCounts: 1420 ms
+2026-12-12 01:36:06.550 Simpl[28179:77297] [Simpl] call today: 6500 ms
+2026-12-12 01:36:06.551 Simpl[28179:77297] [Simpl] call today: 6501 ms
+2026-12-12 01:36:06.551 Simpl[28179:77297] [Simpl] call dashList: 6567 ms
+2026-12-12 01:36:07.020 Simpl[28179:77297] [Simpl] call todayCounts: 1889 ms
+2026-12-12 01:36:07.020 Simpl[28179:77297] [Simpl] call todayCounts: 1890 ms
+2026-12-12 01:36:07.020 Simpl[28179:77297] [Simpl] call modules: 633 ms
+2026-12-12 01:36:07.020 Simpl[28179:77297] [Simpl] macmillan popup: opened from a module (its tool on lmslink.bfwpub.com)
+2026-12-12 01:36:07.232 Simpl[28179:77297] [Simpl] call snapshot: 845 ms
+2026-12-12 01:36:07.741 Simpl[28179:77297] [Simpl] tabs: Macmillan/ALEKS opened, 1 open
+2026-12-12 01:36:07.830 Simpl[28179:77297] [Simpl] open Dashboard: 9954 ms (live)
+2026-12-12 01:36:09.299 Simpl[28179:77297] [Simpl] call dashSkyline: 9315 ms
+2026-12-12 01:36:09.300 Simpl[28179:77297] [Simpl] call dashSkyline: 9317 ms
+2026-12-12 01:36:09.509 Simpl[28179:77297] Session: kept 1 cookies
+2026-12-12 01:36:09.551 Simpl[28179:77297] [Simpl] call toolLaunch: 1809 ms
+2026-12-12 01:36:09.551 Simpl[28179:77297] [Simpl] macmillan popup: opened
+2026-12-12 01:36:10.197 Simpl[28179:77297] [Simpl] call courses: 2361 ms
+2026-12-12 01:36:13.022 Simpl[28179:77297] [Simpl] call groups: 2808 ms
+2026-12-12 01:36:14.307 Simpl[28179:77297] [Simpl] macmillan popup: cover heard, 4 questions, 5 grading settings
+2026-12-12 01:36:14.308 Simpl[28179:77297] [Simpl] macmillan popup: rail heard, 0 questions, 0 done, question 0 open
+2026-12-12 01:36:14.311 Simpl[28179:77297] [Simpl] look popup: page at 66% (its 1024 wide in 465)
+2026-12-12 01:36:16.192 Simpl[28179:77297] [Simpl] call moreFromCanvas: 3168 ms
+2026-12-12 01:36:18.980 Simpl[28179:77297] Session: kept 1 cookies

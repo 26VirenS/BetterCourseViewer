@@ -1,0 +1,25 @@
+2026-12-12 01:37:40.312 Simpl[31861:87854] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:37:42.185 Simpl[31861:87854] Session: putting back 1 cookies
+2026-12-12 01:37:42.569 Simpl[31861:87854] [Simpl] window: the app's screens (no page)
+2026-12-12 01:37:43.610 Simpl[31861:87854] [Simpl] appear Dashboard: 1428 ms
+2026-12-12 01:37:44.081 Simpl[31861:87854] [Simpl] appear Dashboard: 1897 ms
+2026-12-12 01:37:47.622 Simpl[31861:87854] Session: kept 1 cookies
+2026-12-12 01:37:50.880 Simpl[31861:87854] [Simpl] open Dashboard: 8697 ms (kept)
+2026-12-12 01:37:51.595 Simpl[31861:87854] [Simpl] call quietColors: 7985 ms
+2026-12-12 01:37:51.597 Simpl[31861:87854] [Simpl] call dashList: 4304 ms
+2026-12-12 01:37:51.598 Simpl[31861:87854] [Simpl] call dashList: 4305 ms
+2026-12-12 01:37:51.599 Simpl[31861:87854] [Simpl] call dashSkyline: 4306 ms
+2026-12-12 01:37:51.599 Simpl[31861:87854] [Simpl] call dashSkyline: 4305 ms
+2026-12-12 01:37:51.600 Simpl[31861:87854] [Simpl] call snapshot: 360 ms
+2026-12-12 01:37:54.294 Simpl[31861:87854] [Simpl] call today: 6627 ms
+2026-12-12 01:37:54.296 Simpl[31861:87854] [Simpl] call today: 6630 ms
+2026-12-12 01:37:54.737 Simpl[31861:87854] Session: kept 1 cookies
+2026-12-12 01:37:54.882 Simpl[31861:87854] [Simpl] call todayCounts: 4046 ms
+2026-12-12 01:37:54.882 Simpl[31861:87854] [Simpl] call todayCounts: 4072 ms
+2026-12-12 01:37:54.882 Simpl[31861:87854] [Simpl] call todayCounts: 4046 ms
+2026-12-12 01:37:54.882 Simpl[31861:87854] [Simpl] call todayCounts: 4073 ms
+2026-12-12 01:37:54.890 Simpl[31861:87854] [Simpl] open Dashboard: 12701 ms (live)
+2026-12-12 01:37:55.025 Simpl[31861:87854] [Simpl] call courses: 2219 ms
+2026-12-12 01:37:55.531 Simpl[31861:87854] [Simpl] call groups: 499 ms
+2026-12-12 01:37:56.903 Simpl[31861:87854] [Simpl] call moreFromCanvas: 1371 ms
+2026-12-12 01:38:00.619 Simpl[31861:87854] Session: kept 1 cookies

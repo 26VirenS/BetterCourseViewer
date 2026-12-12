@@ -1,0 +1,28 @@
+2026-12-12 01:27:28.888 Simpl[9506:29303] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:27:30.238 Simpl[9506:29303] Session: putting back 1 cookies
+2026-12-12 01:27:30.304 Simpl[9506:29303] [Simpl] window: the app's screens (no page)
+2026-12-12 01:27:30.630 Simpl[9506:29303] [Simpl] appear Course home: 392 ms
+2026-12-12 01:27:30.960 Simpl[9506:29303] [Simpl] appear Course home: 722 ms
+2026-12-12 01:27:32.133 Simpl[9506:29303] Session: kept 1 cookies
+2026-12-12 01:27:32.466 Simpl[9506:29303] [Simpl] tabs: a screen opened, 1 open
+2026-12-12 01:27:32.993 Simpl[9506:29303] [Simpl] appear Assignment: 2754 ms
+2026-12-12 01:27:33.746 Simpl[9506:29303] Session: kept 1 cookies
+2026-12-12 01:27:33.807 Simpl[9506:29303] [Simpl] call quietColors: 3176 ms
+2026-12-12 01:27:33.962 Simpl[9506:29303] [Simpl] call home: 2119 ms
+2026-12-12 01:27:33.962 Simpl[9506:29303] [Simpl] call home: 2183 ms
+2026-12-12 01:27:33.962 Simpl[9506:29303] [Simpl] call home: 2124 ms
+2026-12-12 01:27:35.385 Simpl[9506:29303] Session: kept 1 cookies
+2026-12-12 01:27:35.389 Simpl[9506:29303] [Simpl] call neighbours: 2393 ms
+2026-12-12 01:27:35.391 Simpl[9506:29303] [Simpl] call snapshot: 2923 ms
+2026-12-12 01:27:35.478 Simpl[9506:29303] [Simpl] open Course home: 5238 ms (fetched)
+2026-12-12 01:27:35.706 Simpl[9506:29303] [Simpl] call assignment: 2015 ms
+2026-12-12 01:27:35.709 Simpl[9506:29303] [Simpl] call home: 1429 ms
+2026-12-12 01:27:35.742 Simpl[9506:29303] [Simpl] call snapshot: 1784 ms
+2026-12-12 01:27:35.744 Simpl[9506:29303] [Simpl] call assignment: 1464 ms
+2026-12-12 01:27:36.746 Simpl[9506:29303] SimplMore group=Assignments
+2026-12-12 01:27:36.747 Simpl[9506:29303] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-12 01:27:37.351 Simpl[9506:29303] [Simpl] open Assignment: 7110 ms (fetched)
+2026-12-12 01:27:37.371 Simpl[9506:29303] [Simpl] call courses: 1893 ms
+2026-12-12 01:27:37.745 Simpl[9506:29303] [Simpl] call neighbours: 998 ms
+2026-12-12 01:27:37.826 Simpl[9506:29303] [Simpl] call groups: 454 ms
+2026-12-12 01:27:38.875 Simpl[9506:29303] [Simpl] call moreFromCanvas: 1047 ms

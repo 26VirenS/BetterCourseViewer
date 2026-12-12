@@ -1,0 +1,34 @@
+2026-12-12 01:30:32.647 Simpl[17439:50033] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:33.144 Simpl[17439:50033] Session: putting back 1 cookies
+2026-12-12 01:30:33.254 Simpl[17439:50033] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:33.653 Simpl[17439:50033] [Simpl] appear Dashboard: 509 ms
+2026-12-12 01:30:33.829 Simpl[17439:50033] [Simpl] appear Dashboard: 685 ms
+2026-12-12 01:30:35.580 Simpl[17439:50033] [Simpl] open Dashboard: 2435 ms (kept)
+2026-12-12 01:30:35.931 Simpl[17439:50033] Session: kept 1 cookies
+2026-12-12 01:30:36.638 Simpl[17439:50033] Session: kept 1 cookies
+2026-12-12 01:30:37.789 Simpl[17439:50033] [Simpl] call quietColors: 4135 ms
+2026-12-12 01:30:37.790 Simpl[17439:50033] [Simpl] call today: 3089 ms
+2026-12-12 01:30:37.791 Simpl[17439:50033] [Simpl] call todayCounts: 2227 ms
+2026-12-12 01:30:37.791 Simpl[17439:50033] [Simpl] call todayCounts: 2227 ms
+2026-12-12 01:30:37.792 Simpl[17439:50033] [Simpl] call today: 3090 ms
+2026-12-12 01:30:37.792 Simpl[17439:50033] [Simpl] call dashSkyline: 3127 ms
+2026-12-12 01:30:37.792 Simpl[17439:50033] [Simpl] call todayCounts: 2228 ms
+2026-12-12 01:30:37.792 Simpl[17439:50033] [Simpl] call todayCounts: 2228 ms
+2026-12-12 01:30:37.977 Simpl[17439:50033] [Simpl] call dashSkyline: 3311 ms
+2026-12-12 01:30:37.977 Simpl[17439:50033] [Simpl] call dashList: 3312 ms
+2026-12-12 01:30:37.978 Simpl[17439:50033] [Simpl] call dashList: 3312 ms
+2026-12-12 01:30:37.982 Simpl[17439:50033] [Simpl] open Dashboard: 4836 ms (live)
+2026-12-12 01:30:38.477 Simpl[17439:50033] [Simpl] call reminders: 689 ms
+2026-12-12 01:30:38.484 Simpl[17439:50033] [Simpl] call snapshot: 1681 ms
+2026-12-12 01:30:40.762 Simpl[17439:50033] Session: kept 1 cookies
+2026-12-12 01:30:40.867 Simpl[17439:50033] [Simpl] call courses: 2087 ms
+2026-12-12 01:30:40.880 Simpl[17439:50033] [Simpl] call dashList: 2099 ms
+2026-12-12 01:30:41.270 Simpl[17439:50033] [Simpl] call groups: 400 ms
+2026-12-12 01:30:41.729 Simpl[17439:50033] [Simpl] call calendar: 475 ms
+2026-12-12 01:30:41.940 Simpl[17439:50033] [Simpl] call moreFromCanvas: 669 ms
+2026-12-12 01:30:43.968 Simpl[17439:50033] Session: kept 1 cookies
+2026-12-12 01:30:44.384 Simpl[17439:50033] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:30:47.688 Simpl[17439:50033] Session: kept 1 cookies
+2026-12-12 01:30:48.084 Simpl[17439:50033] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:30:48.980 Simpl[17439:50033] [Simpl] call reminders: 873 ms
+2026-12-12 01:30:48.980 Simpl[17439:50033] [Simpl] call reminders: 2 ms

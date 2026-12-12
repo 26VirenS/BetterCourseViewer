@@ -1,0 +1,33 @@
+2026-12-12 01:30:20.148 Simpl[20031:57459] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/com.simplcourses.mac.savedState
+2026-12-12 01:30:20.436 Simpl[20031:57459] Session: putting back 1 cookies
+2026-12-12 01:30:20.578 Simpl[20031:57459] [Simpl] window: the app's screens (no page)
+2026-12-12 01:30:20.767 Simpl[20031:57459] [Simpl] appear Dashboard: 332 ms
+2026-12-12 01:30:20.886 Simpl[20031:57459] [Simpl] appear Dashboard: 451 ms
+2026-12-12 01:30:21.279 Simpl[20031:57459] Session: kept 1 cookies
+2026-12-12 01:30:22.257 Simpl[20031:57459] [Simpl] open Dashboard: 1821 ms (kept)
+2026-12-12 01:30:22.961 Simpl[20031:57459] [Simpl] tabs: the quiz opened, 1 open
+2026-12-12 01:30:23.318 Simpl[20031:57459] [Simpl] call quietColors: 2553 ms
+2026-12-12 01:30:23.355 Simpl[20031:57459] Session: kept 1 cookies
+2026-12-12 01:30:23.361 Simpl[20031:57459] [Simpl] call quizIntro: 264 ms
+2026-12-12 01:30:23.369 Simpl[20031:57459] [Simpl] call dashList: 2144 ms
+2026-12-12 01:30:23.372 Simpl[20031:57459] [Simpl] call dashList: 2147 ms
+2026-12-12 01:30:23.437 Simpl[20031:57459] [Simpl] call today: 2075 ms
+2026-12-12 01:30:23.628 Simpl[20031:57459] [Simpl] call today: 2267 ms
+2026-12-12 01:30:23.628 Simpl[20031:57459] [Simpl] call todayCounts: 1388 ms
+2026-12-12 01:30:23.629 Simpl[20031:57459] [Simpl] call todayCounts: 1388 ms
+2026-12-12 01:30:23.629 Simpl[20031:57459] [Simpl] call todayCounts: 1388 ms
+2026-12-12 01:30:23.629 Simpl[20031:57459] [Simpl] call todayCounts: 1388 ms
+2026-12-12 01:30:24.078 Simpl[20031:57459] [Simpl] call dashSkyline: 2853 ms
+2026-12-12 01:30:24.080 Simpl[20031:57459] [Simpl] call dashSkyline: 2855 ms
+2026-12-12 01:30:24.083 Simpl[20031:57459] [Simpl] open Dashboard: 3647 ms (live)
+2026-12-12 01:30:24.551 Simpl[20031:57459] [Simpl] call snapshot: 2022 ms
+2026-12-12 01:30:25.028 Simpl[20031:57459] [Simpl] call quizBegin: 1667 ms
+2026-12-12 01:30:25.260 Simpl[20031:57459] Session: kept 1 cookies
+2026-12-12 01:30:25.329 Simpl[20031:57459] [Simpl] call courses: 693 ms
+2026-12-12 01:30:25.628 Simpl[20031:57459] [Simpl] call groups: 299 ms
+2026-12-12 01:30:26.090 Simpl[20031:57459] [Simpl] call moreFromCanvas: 462 ms
+2026-12-12 01:30:29.232 Simpl[20031:57459] Session: kept 1 cookies
+2026-12-12 01:30:29.235 Simpl[20031:57459] SimplQuizClick 4: nothing to click (frame Optional((434.0, 180.0, 36.0, 32.0)))
+2026-12-12 01:30:29.497 Simpl[20031:57459] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-12 01:30:30.744 Simpl[20031:57459] Session: kept 1 cookies
+2026-12-12 01:30:30.951 Simpl[20031:57459] SimplQuizClick after: question 2 showing
