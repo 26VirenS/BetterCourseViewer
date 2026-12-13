@@ -1785,8 +1785,12 @@ const homeworkTools = {
 // and Alta answers it by sending the browser on to the assignment's page: two pages on the way to Alta's, the first on
 // Canvas's host. Without it (the apps' pictures, the iPhone app's test school), Alta's page is handed over itself.
 const altaLaunchHops = process.argv.includes('--alta-launch') || process.env.MOCK_ALTA_LAUNCH === '1';
-const altaLaunch = (course, path) => (altaLaunchHops
-  ? `http://localhost:${port}/courses/${course}/external_tools/sessionless_launch?verifier=mock-verifier&to=${encodeURIComponent(path)}`
+// (2.99.166) POST /__mock/config {"oneUseLaunch": true}: the launch goes through Canvas's page as it does with the hops,
+// and is good for one load, as Canvas's is — loaded again, Canvas's "Cannot locate launch request" (SR-MXHWVI7G-GBUY)
+let oneUseN = 0;
+const oneUseSpent = new Set();
+const altaLaunch = (course, path) => (altaLaunchHops || mockConfig.oneUseLaunch
+  ? `http://localhost:${port}/courses/${course}/external_tools/sessionless_launch?verifier=${mockConfig.oneUseLaunch ? `once-${++oneUseN}` : 'mock-verifier'}&to=${encodeURIComponent(path)}`
   : `http://localhost:${port}${path}`);
 // Canvas's sessionless launch: a one-time address the tool opens at the top level (the iPhone app's tool sheet)
 on('GET', /^\/api\/v1\/courses\/(\w+)\/external_tools\/sessionless_launch$/, (url, m) => {
@@ -1978,7 +1982,13 @@ const server = http.createServer((req, res) => {
     // the page as Alta's own is — with Check Answer and Next Question as Alta has them
     // (Mac 1.3.106) the launch's first page — Canvas's own, the LTI form sent on to Alta at once — and Alta's answer to it,
     // which sends the browser on to the assignment's page (only ever one of the mock's own Alta pages)
-    if (altaLaunchHops && req.method === 'GET' && /^\/courses\/\w+\/external_tools\/sessionless_launch$/.test(path)) {
+    if (req.method === 'GET' && /^\/courses\/\w+\/external_tools\/sessionless_launch$/.test(path) && (altaLaunchHops || /^once-/.test(url.searchParams.get('verifier') || ''))) {
+      const verifier = url.searchParams.get('verifier') || '';
+      if (/^once-/.test(verifier) && oneUseSpent.has(verifier)) { // (2.99.166: Canvas's answer, word for word, to a launch loaded twice)
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        return res.end('Cannot locate launch request, please try again.');
+      }
+      oneUseSpent.add(verifier);
       const to = url.searchParams.get('to') || '';
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Canvas</title></head><body><form id="tool_form" action="/mock-alta/lti/launch" method="POST"><input type="hidden" name="lti_message_type" value="basic-lti-launch-request"><input type="hidden" name="target" value="${esc(to)}"><p>Loading Knewton Alta…</p></form><script>document.getElementById('tool_form').submit();</script></body></html>`);
