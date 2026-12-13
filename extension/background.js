@@ -231,14 +231,28 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     await api.storage.local.remove(ALL_ASK).catch(() => {});
     return { ok };
   }
+  /** (2.99.166) Canvas's sessionless launch: good for one load. Fetched here first, the tab that opened it after was
+   *  told "Cannot locate launch request" (SR-MXHWVI7G-GBUY): it is never fetched here. */
+  function oneUse(url) {
+    try { return /\/external_tools\/sessionless_launch\/?$/.test(new URL(url).pathname); } catch { return false; }
+  }
+  /** An http(s) origin as the page sent it, or null. */
+  function originIn(site) {
+    try { const u = new URL(String(site || '')); return /^https?:$/.test(u.protocol) ? u.origin : null; } catch { return null; }
+  }
+  // (2.99.166) Four seconds at the most: the tool's tab waits on this, and a launch page that never answered kept it from
+  // opening at all.
   async function toolOriginOf(url) {
+    if (oneUse(url)) return null;
+    const stop = new AbortController();
+    const late = setTimeout(() => stop.abort(), 4000);
     try {
-      const r = await fetch(url, { credentials: 'include', redirect: 'follow' });
+      const r = await fetch(url, { credentials: 'include', redirect: 'follow', signal: stop.signal });
       const html = await r.text();
       const m = html.match(/<form[^>]+action\s*=\s*["']([^"']+)["']/i);
       const origin = m ? new URL(m[1], url).origin : null;
       return origin && origin !== new URL(url).origin && /^https?:/.test(origin) ? origin : null;
-    } catch { return null; }
+    } catch { return null; } finally { clearTimeout(late); }
   }
   /** What a tool's origin is asked for as: the origin itself and, for a real domain, every host under
    *  its registrable domain (secure.aleks.com asks for *://*.aleks.com/*) — a tool moves between its
@@ -260,9 +274,12 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
     }
     return out;
   }
-  async function toolSiteReady(url) {
+  async function toolSiteReady(url, told = null) {
     if (await allSites()) return;
-    const origin = await toolOriginOf(url);
+    let canvas = null;
+    try { canvas = new URL(url).origin; } catch { /* no Canvas to tell apart */ }
+    const given = originIn(told);
+    const origin = given && given !== canvas ? given : await toolOriginOf(url); // (the tool's own address, where the page knew it)
     if (!origin) return;
     const patterns = toolSitePatterns(origin);
     if (!patterns.length) return;
@@ -282,7 +299,7 @@ if (typeof importScripts === 'function' && !self.BCV_LAZY_MODULES) {
   async function openTool(sender, msg) {
     const from = sender?.tab?.id;
     if (from == null || !msg?.url) return { ok: false };
-    await toolSiteReady(msg.url);
+    await toolSiteReady(msg.url, msg.site);
     // openerTabId is what makes the browser put the tool's tab beside the one it came from; a
     // browser that will not take it still gets the tab, and the way home is remembered here anyway.
     let tab = null;

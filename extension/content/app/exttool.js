@@ -190,13 +190,13 @@
     everySiteFirst(opts).then((go) => { if (go) launch(opts); }, () => launch(opts));
     return null;
   }
-  function launch({ title = 'External tool', url, page = null, newTab = null, note = '', from = null, icon = null } = {}) {
+  function launch({ title = 'External tool', url, page = null, newTab = null, note = '', from = null, icon = null, site = null } = {}) {
     if (!url) return null;
     const target = launched(url);
     if (from) try { from.blur?.(); } catch { /* it went */ }
     try {
       if (!BCV.api.runtime?.id) throw new Error('gone'); // (the extension was updated under this page: its runtime is gone until the page reloads)
-      BCV.api.runtime.sendMessage({ type: 'openTool', url: target, title, note });
+      BCV.api.runtime.sendMessage({ type: 'openTool', url: target, title, note, site });
     } catch {
       window.open(newTab || page || url, '_blank', 'noopener'); // no background to ask: the browser's own new tab, bare
       try { BCV.ui?.toast?.('Simpl Courses was updated. Reload this page for its bar over tools.'); } catch { /* the tab is open anyway */ }
@@ -210,6 +210,15 @@
   // assignment (launch_type assessment) or the module item (module_item) carries that link, as Canvas's own page does (the
   // apps launch this way: native-app.js toolLaunch). Where Canvas will not give one, Canvas's own page for the assignment
   // or the item is what opens: it launches the tool with the same link itself.
+  //
+  // (2.99.166) That launch is Canvas's for one use. The background used to look inside a tool's launch, where Simpl may
+  // not run on every site, for the site it hands on to — and the look used it, so the tab was given Canvas's "Cannot
+  // locate launch request" (SR-MXHWVI7G-GBUY, Knewton Alta in Edge). The tool's own address — the assignment's
+  // external_tool_tag_attributes.url, the item's external_url — says the site instead, and the launch is never looked in.
+  /** The tool's own site (an http(s) origin off Canvas), from the address it was set up with, or null. */
+  function siteOf(toolUrl) {
+    try { const u = new URL(String(toolUrl || ''), location.origin); return /^https?:$/.test(u.protocol) && u.origin !== location.origin ? u.origin : null; } catch { return null; }
+  }
   async function ownLaunch(courseId, params, fallback) {
     if (BCV.lms?.d2l || !BCV.canvas?.get || !/^\d+$/.test(String(courseId || ''))) return fallback;
     try {
@@ -219,16 +228,16 @@
     return fallback;
   }
   /** An assignment's tool, opened by its own launch. */
-  async function openAssignment({ courseId, assignmentId, title, from = null }) {
+  async function openAssignment({ courseId, assignmentId, title, from = null, toolUrl = null }) {
     const page = `/courses/${courseId}/assignments/${assignmentId}`;
     const url = await ownLaunch(courseId, { launch_type: 'assessment', assignment_id: String(assignmentId) }, page);
-    return open({ title, url, page, newTab: url, from });
+    return open({ title, url, page, newTab: url, from, site: siteOf(toolUrl) });
   }
   /** A module's tool item, opened by its own launch. */
-  async function openModuleItem({ courseId, itemId, title, from = null }) {
+  async function openModuleItem({ courseId, itemId, title, from = null, toolUrl = null }) {
     const page = `/courses/${courseId}/modules/items/${itemId}`;
     const url = await ownLaunch(courseId, { launch_type: 'module_item', module_item_id: String(itemId) }, page);
-    return open({ title, url, page, newTab: url, from });
+    return open({ title, url, page, newTab: url, from, site: siteOf(toolUrl) });
   }
 
   /** A link to a tool, as Canvas gives it: Canvas's own tool pages launch borderless, any other address as it is. */

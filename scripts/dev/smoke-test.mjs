@@ -5515,6 +5515,23 @@ try {
   check((await texts('.bcv-asg__score'))[0] === '17' && (await texts('.bcv-asg__of'))[0] === '/ 20' && (await texts('.bcv-asg__status'))[0] === 'Graded' && page.url().endsWith('/courses/104/assignments/4003'), `a grade the tool passes back after the launch shows without a reload, the pill turning into it: ${(await texts('.bcv-asg__score'))[0]} ${(await texts('.bcv-asg__of'))[0]}`);
   await mockScore({ assignmentId: 4003, score: null });
   await shot(page, '14b-assignment-tool');
+  // (2.99.166) Canvas's launch for an assignment is good for one load (SR-MXHWVI7G-GBUY, Knewton Alta in Edge): where Simpl
+  // may not run on every site, the background fetched it first to learn the tool's site, and the tab was handed Canvas's
+  // "Cannot locate launch request". The mock's launch is one-use here, and every site is not allowed.
+  await mockConfig({ oneUseLaunch: true });
+  await sw.evaluate(() => self.BCV.api.storage.local.set({ 'dev:allSites': false }));
+  await page.waitForSelector('.bcv-asg__pill.is-go', { timeout: 15000 });
+  const onceOpening = context.waitForEvent('page', { timeout: 20000 });
+  await page.click('.bcv-asg__pill.is-go');
+  const once = await onceOpening;
+  await once.waitForURL(/\/mock-alta\/learn\//, { timeout: 15000 }).catch(() => { /* read below, wherever it is */ });
+  const onceSaid = await once.evaluate(() => ({ path: location.pathname, text: (document.body?.innerText || '').slice(0, 80) })).catch((e) => ({ error: String(e) }));
+  check(/^\/mock-alta\/learn\//.test(onceSaid.path || '') && !/Cannot locate launch request/.test(onceSaid.text || ''),
+    `a tool's one-use launch reaches the tool where Simpl may not run on every site — it is never fetched first (2.99.166, SR-MXHWVI7G-GBUY): ${JSON.stringify(onceSaid)}`);
+  await once.close().catch(() => { /* gone */ });
+  await sw.evaluate(() => self.BCV.api.storage.local.remove('dev:allSites'));
+  await mockConfig({ oneUseLaunch: false });
+  await page.bringToFront();
 
   // the interface never says "AI" anywhere
   await page.goto(`${BASE}/courses/101/assignments/1009`);

@@ -46,12 +46,12 @@
   const toolLaunch = (a, cid) => { const attrs = a.external_tool_tag_attributes || {}; return attrs.url ? `/courses/${cid}/external_tools/retrieve?assignment_id=${a.id}&display=borderless&url=${encodeURIComponent(attrs.url)}` : `/courses/${cid}/assignments/${a.id}`; };
   function launchTool(a, cid, from = null) {
     // (2.99.152) by the assignment's own launch, which carries the link its instructor set up (exttool.openAssignment)
-    if (BCV.exttool) BCV.exttool.openAssignment({ courseId: cid, assignmentId: a.id, title: a.name, from });
+    if (BCV.exttool) BCV.exttool.openAssignment({ courseId: cid, assignmentId: a.id, title: a.name, from, toolUrl: a.external_tool_tag_attributes?.url });
     else window.open(toolLaunch(a, cid), '_blank', 'noopener');
   }
   const moduleToolUrl = (it, cid) => `/courses/${cid}/external_tools/retrieve?display=borderless&url=${encodeURIComponent(it.external_url || '')}`;
   function launchModuleTool(it, cid, from = null) {
-    if (BCV.exttool && it.id) BCV.exttool.openModuleItem({ courseId: cid, itemId: it.id, title: it.title, from }); // (2.99.152: its own launch)
+    if (BCV.exttool && it.id) BCV.exttool.openModuleItem({ courseId: cid, itemId: it.id, title: it.title, from, toolUrl: it.external_url }); // (2.99.152: its own launch)
     else window.open(moduleToolUrl(it, cid), '_blank', 'noopener');
   }
 

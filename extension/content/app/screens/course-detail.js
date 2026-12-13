@@ -591,7 +591,7 @@
     let startPoll = () => {};
     /** The tool, full screen over the page (a new tab only where there is no popup to be had); the grade is looked for once it is open. */
     // (2.99.152) by the assignment's own launch, which carries the link its instructor set up (exttool.openAssignment)
-    const launchTool = (from = null) => { if (BCV.exttool) { BCV.exttool.openAssignment({ courseId: c.id, assignmentId: a.id, title: a.name, from }); startPoll(); } else window.open(toolLaunch, '_blank', 'noopener'); };
+    const launchTool = (from = null) => { if (BCV.exttool) { BCV.exttool.openAssignment({ courseId: c.id, assignmentId: a.id, title: a.name, from, toolUrl: toolAttrs.url }); startPoll(); } else window.open(toolLaunch, '_blank', 'noopener'); };
     const available = a.unlock_at && a.lock_at ? `${U.fmtAt(a.unlock_at)} – ${U.fmtAt(a.lock_at)}` : a.unlock_at ? `from ${U.fmtAt(a.unlock_at)}` : a.lock_at ? `until ${U.fmtAt(a.lock_at)}` : null;
     // Our own submission flow handles uploads, text entries and URLs (plus the tools Canvas
     // lists for handing work in); media recordings and annotations stay on Canvas's page.
