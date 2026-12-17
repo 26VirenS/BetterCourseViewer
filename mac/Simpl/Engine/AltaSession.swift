@@ -1941,11 +1941,13 @@ final class AltaSession: ObservableObject {
     @Published private(set) var browser = false
 
     func setBrowser(_ on: Bool) {
+        wantsBrowser = on
         guard on != browser else { return }
         if !on {
             backToSimplLook()
             return
         }
+        returning = false // (switched straight back while Simpl Look was being made ready)
         browser = true
         dialog = nil // (its pop-up, if one was the app's sheet, given back to the page by the hook)
         tellPage()
@@ -1960,6 +1962,9 @@ final class AltaSession: ObservableObject {
     @Published private(set) var toTop = 0
     /// (1.4.15) How many times the parts' places were read: Simpl Look is ready once they are read again.
     private var panelsRead = 0
+    /// (1.4.15) What the switch last asked for: Simpl Look's return given up if Alta's own page is asked for again first.
+    private var wantsBrowser = false
+    private var returnGen = 0
     private static let scrollAllUp = """
       var n = 0;
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -1980,12 +1985,17 @@ final class AltaSession: ObservableObject {
     }
 
     private func backToSimplLook() {
+        guard !returning else { return } // (already on its way back)
         returning = true
-        let page = documents
+        returnGen &+= 1
+        let page = documents, gen = returnGen
         Task { [weak self] in
             guard let self else { return }
             let scrolled = (await self.run(Self.scrollAllUp, in: nil) as? NSNumber)?.intValue ?? -1 // (-1: the page never answered)
-            guard !self.closed else { return }
+            guard !self.closed, !self.wantsBrowser else {
+                self.returning = false
+                return
+            }
             self.browser = false
             self.tellPage()
             self.toTop &+= 1
@@ -2000,6 +2010,7 @@ final class AltaSession: ObservableObject {
                 if !self.focused { why = "nothing to lay out"; break }
             }
             try? await Task.sleep(nanoseconds: 120_000_000) // (the panels drawn where the page now has its parts)
+            guard gen == self.returnGen else { return } // (a later return, after Alta's own page was asked for between, has it now)
             withAnimation(Motion.gentle) { self.returning = false }
             if OpenClock.verbose { NSLog("[Simpl] alta: Simpl Look ready again (%@)", why) }
         }
