@@ -655,6 +655,9 @@ alta_pages() {
   MODE=light shoot light-21s-alta-browser 20 -SimplOpen alta:104:4004 -SimplAltaShowBrowser YES
   MODE=dark shoot dark-21s-alta-browser-dark 22 -SimplOpen "$page" -SimplAltaShowBrowser YES -SimplAltaPageDark YES
   MODE=light SIZE=1024x768 shoot light-21t-alta-browser-narrow 22 -SimplOpen "$page" -SimplAltaShowBrowser YES
+  # (1.4.15) Simpl Look turned back on after Alta's own page was scrolled down (-SimplAltaBackToLook): the page scrolled
+  # all the way up, then the question laid out the app's way again (checked: back_to_look_check)
+  MODE=dark shoot dark-21x-alta-back-to-look 26 -SimplOpen "$page" -SimplAltaShowBrowser YES -SimplAltaBackToLook YES
   # (1.3.99) the question answered (?sample=right / ?sample=wrong: the mock's verdict strip and Next Question): Alta's
   # verdict as the popup's own pill at the left of its buttons — Correct in green, light; Incorrect in red, dark
   MODE=light shoot light-21u-alta-right 22 -SimplOpen "$page?sample=right"
@@ -1206,6 +1209,19 @@ practice_check() {
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::practice: /'; return 1; fi
 }
 
+# (1.4.15) back_to_look_check: what dark-21x-alta-back-to-look said, as back-to-look-check.txt — Simpl Look turned
+# back on, Alta's page scrolled to the top (the script answered) and the popup's Loading taken away again
+back_to_look_check() {
+  local out="$OUT_ABS/back-to-look-check.txt" f="$OUT_ABS/console-dark-21x-alta-back-to-look.txt"
+  : > "$out"
+  if grep -q 'alta: back to Simpl Look, the page scrolled to the top ([0-9]' "$f" 2>/dev/null; then echo "ok   $(grep -o 'alta: back to Simpl Look.*' "$f" | head -1)" >> "$out"
+  else echo "FAIL the page was not scrolled to the top: $(grep -o 'alta: back to Simpl Look.*' "$f" 2>/dev/null | head -1)" >> "$out"; fi
+  if grep -q 'alta: Simpl Look ready again' "$f" 2>/dev/null; then echo "ok   $(grep -o 'alta: Simpl Look ready again.*' "$f" | head -1)" >> "$out"
+  else echo "FAIL Simpl Look's Loading was never taken away" >> "$out"; fi
+  cat "$out"
+  if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::back to Simpl Look: /'; return 1; fi
+}
+
 # (1.3.207) update_prompt_check: an update kept waiting a day put to the student over the window
 # (light-23h-update-prompt, dark-23h-update-prompt: the prompt asked for with -SimplForceUpdateShot), as
 # update-prompt-check.txt
@@ -1549,6 +1565,7 @@ if [ "${SHOTS:-full}" = check ]; then
   select_check || exit 1 # (1.4.11)
   resume_check || exit 1 # (1.4.13)
   practice_check || exit 1 # (1.4.15)
+  back_to_look_check || exit 1 # (1.4.15)
   exit 0
 fi
 

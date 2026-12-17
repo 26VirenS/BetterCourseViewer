@@ -1942,9 +1942,67 @@ final class AltaSession: ObservableObject {
 
     func setBrowser(_ on: Bool) {
         guard on != browser else { return }
-        browser = on
-        if on { dialog = nil } // (its pop-up, if one was the app's sheet, given back to the page by the hook)
+        if !on {
+            backToSimplLook()
+            return
+        }
+        browser = true
+        dialog = nil // (its pop-up, if one was the app's sheet, given back to the page by the hook)
         tellPage()
+    }
+
+    /// (1.4.15) Simpl Look turned back on: the popup's Loading over Alta's page while it is made ready — every part of the
+    /// page scrolled back to the very top (wherever the student had scrolled Alta's own page to), then laid out the app's
+    /// way again, the popup at the top of the question too — and taken away once the parts' places are read again (a
+    /// second and a half at most), so the glass panels never show out of place.
+    @Published private(set) var returning = false
+    /// (1.4.15) Asks the popup to go back to the top of the question.
+    @Published private(set) var toTop = 0
+    /// (1.4.15) How many times the parts' places were read: Simpl Look is ready once they are read again.
+    private var panelsRead = 0
+    private static let scrollAllUp = """
+      var n = 0;
+      try { window.scrollTo(0, 0); } catch (e) {}
+      var all = document.querySelectorAll('*');
+      for (var i = 0; i < all.length; i++) { var el = all[i]; if (el.scrollTop > 0 || el.scrollLeft > 0) { el.scrollTop = 0; el.scrollLeft = 0; n++; } }
+      if (document.scrollingElement) { document.scrollingElement.scrollTop = 0; document.scrollingElement.scrollLeft = 0; }
+      return n;
+      """
+
+    /// (1.4.15) For the pictures (-SimplAltaBackToLook): Alta's own page scrolled down, as a student would leave it.
+    func scrollDownForShot() async {
+        _ = await run("""
+          try { window.scrollTo(0, 600); } catch (e) {}
+          var all = document.querySelectorAll('*');
+          for (var i = 0; i < all.length; i++) { var el = all[i]; if (el.scrollHeight > el.clientHeight + 40) { el.scrollTop = 600; } }
+          return true;
+          """, in: nil)
+    }
+
+    private func backToSimplLook() {
+        returning = true
+        let page = documents
+        Task { [weak self] in
+            guard let self else { return }
+            let scrolled = (await self.run(Self.scrollAllUp, in: nil) as? NSNumber)?.intValue ?? -1 // (-1: the page never answered)
+            guard !self.closed else { return }
+            self.browser = false
+            self.tellPage()
+            self.toTop &+= 1
+            if OpenClock.verbose { NSLog("[Simpl] alta: back to Simpl Look, the page scrolled to the top (%d part(s) had been scrolled)", scrolled) }
+            // (ready: the parts' places read again since, or nothing to lay out; a second and a half at most)
+            let read = self.panelsRead
+            var why = "waited the most"
+            for _ in 0..<15 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if self.closed || self.documents != page { why = "the page changed"; break }
+                if self.panelsRead != read { why = "its parts read again"; break }
+                if !self.focused { why = "nothing to lay out"; break }
+            }
+            try? await Task.sleep(nanoseconds: 120_000_000) // (the panels drawn where the page now has its parts)
+            withAnimation(Motion.gentle) { self.returning = false }
+            if OpenClock.verbose { NSLog("[Simpl] alta: Simpl Look ready again (%@)", why) }
+        }
     }
 
     /// (1.3.83) How the page is to be shown — light or dark, its graphs' colours, Show Browser — told before each page (a
@@ -2092,7 +2150,7 @@ final class AltaSession: ObservableObject {
     /// The popup's skeleton up over the page — AltaQuiz draws it by this. (1.3.183) A cover still held once Alta's question
     /// is on (its word that the cover had gone not come yet) no longer keeps it away: the start screen stands down for the
     /// question, and with the page still out of sight the popup showed nothing at all.
-    var skeletonUp: Bool { failure == nil && (opening || (!pageShown && !asIs && (cover == nil || focused))) }
+    var skeletonUp: Bool { failure == nil && (opening || returning || (!pageShown && !asIs && (cover == nil || focused))) }
 
     private func watchSkeleton() {
         skeletonWatch?.cancel()
@@ -2364,6 +2422,7 @@ final class AltaSession: ObservableObject {
                       let w = (p["w"] as? NSNumber)?.doubleValue, let h = (p["h"] as? NSNumber)?.doubleValue, w > 0, h > 0 else { return nil }
                 return AltaPic(id: k, rect: CGRect(x: x, y: y, width: w, height: h))
             }
+            panelsRead &+= 1
             if list != panels { panels = list }
             if height != pageHeight { pageHeight = height }
             if ps != pics { pics = ps }

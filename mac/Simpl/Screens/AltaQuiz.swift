@@ -79,6 +79,17 @@ struct AltaQuizScreen: View {
             guard !Task.isCancelled else { return }
             dueLine = await CanvasDue.line(engine, course: session.launch.course, assignment: session.launch.assignment)
         }
+        .task {
+            // (1.4.15) the pictures' Back to Simpl Look (-SimplAltaBackToLook YES, with -SimplAltaShowBrowser YES): Alta's
+            // own page scrolled down, then Simpl Look turned back on, as the switch would
+            guard UserDefaults.standard.bool(forKey: "SimplAltaBackToLook"), showBrowser else { return }
+            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            guard !Task.isCancelled else { return }
+            await session.scrollDownForShot()
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled else { return }
+            showBrowser = false
+        }
         .onChange(of: pageDark) { _, dark in
             UserDefaults.standard.set(dark, forKey: Self.pageDarkKey)
             session.appearance(dark: dark)
@@ -296,6 +307,8 @@ struct AltaQuizScreen: View {
                     .scrollDisabled(!split)
                     .scrollIndicators(split ? .automatic : .hidden)
                     .onChange(of: session.panelGen) { _, _ in proxy.scrollTo("altaTop", anchor: .top) }
+                    // (1.4.15) back to Simpl Look: the popup at the top of the question too, as the page is
+                    .onChange(of: session.toTop) { _, _ in proxy.scrollTo("altaTop", anchor: .top) }
                 }
                 .animation(Motion.gentle, value: split)
             }
@@ -734,79 +747,76 @@ private struct AltaRail: View {
 /// (UI review) Simpl Look, the one control every publisher's popup has — Knewton Alta's, Macmillan Learning's and
 /// ALEKS's — first at the right of its head: on, the assignment in Simpl's look; off, the publisher's own page as it
 /// draws it. (Alta's said Browser, the other way round, beside a sun-and-moon switch, until the UI review.)
+/// (1.4.15) Quieter and finer: Simpl's own tile for its mark (in place of the sparkles), greyed while the publisher's
+/// page is up; a plain glass pill with no wash of colour; and a slimmer switch, its knob lifted by a soft shadow.
 struct SimplLookToggle: View {
     @Binding var on: Bool
     /// The publisher's name, for its tooltip ("Knewton Alta", "Macmillan Learning", "ALEKS").
     let publisher: String
     var helpOn: String? = nil
 
-    var body: some View {
-        AltaBrowserToggle(on: $on, label: "Simpl Look", icon: "sparkles",
-                          helpOn: helpOn ?? "Simpl's look is on. Click to show the assignment as \(publisher) draws it.",
-                          helpOff: "Show \(publisher)'s assignment in Simpl's look")
-    }
-}
-
-/// (1.3.83) Beside Light / Dark (1.3.131: in the popup's bar): Show Browser — Knewton Alta's own page on the right, as Alta
-/// draws it, in place of the app's view of it. (1.3.170) A toggle that still says Browser: a glass pill holding the
-/// globe, the word and a small switch — its knob sliding over, its track filled in the accent while it is on — as the
-/// Light / Dark switch beside it has them. (1.3.199) The Macmillan and ALEKS popup's Simpl Look too, with its sparkles —
-/// (UI review) and now Alta's too: drawn for every publisher's popup by SimplLookToggle.
-struct AltaBrowserToggle: View {
-    @Binding var on: Bool
-    let label: String
-    var icon = "globe"
-    var helpOn = "Back to Simpl's view of the assignment"
-    var helpOff = "Show Knewton Alta's own page, as Alta draws it"
-
-    init(on: Binding<Bool>, label: String, icon: String = "globe",
-         helpOn: String = "Back to Simpl's view of the assignment", helpOff: String = "Show Knewton Alta's own page, as Alta draws it") {
-        _on = on
-        self.label = label
-        self.icon = icon
-        self.helpOn = helpOn
-        self.helpOff = helpOff
-    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let track = CGSize(width: 30, height: 18), inset: CGFloat = 2
-
     var body: some View {
-        let knob = track.height - inset * 2
         Button {
-            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.85)) { on.toggle() }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.86)) { on.toggle() }
         } label: {
-            HStack(spacing: 7) {
-                Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(on ? Theme.accent : Color.secondary)
-                Text(label)
-                    .font(.sCallout.weight(.semibold))
-                    .foregroundStyle(.primary)
-                ZStack {
-                    Capsule(style: .continuous)
-                        .fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.16)))
-                    Circle()
-                        .fill(Color.white)
-                        .shadow(color: .black.opacity(0.22), radius: 1.5, y: 1)
-                        .frame(width: knob, height: knob)
-                        .frame(maxWidth: .infinity, alignment: on ? .trailing : .leading)
-                        .padding(inset)
-                }
-                .frame(width: track.width, height: track.height)
+            HStack(spacing: 8) {
+                Image("SimplTile")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 18, height: 18)
+                    .overlay(RoundedRectangle(cornerRadius: 4.1, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)) // (black on dark glass: its edge)
+                    .saturation(on ? 1 : 0)
+                    .opacity(on ? 1 : 0.5)
+                    .accessibilityHidden(true)
+                Text("Simpl Look")
+                    .font(.sCallout.weight(.medium))
+                    .foregroundStyle(on ? Color.primary : Color.secondary)
+                SimplLookSwitch(on: on)
             }
-            .padding(.leading, 11)
+            .padding(.leading, 6)
             .padding(.trailing, 6)
             .frame(height: 30)
-            .glassCapsule(tint: on ? Theme.accent.opacity(0.18) : nil)
+            .glassCapsule()
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .help(on ? helpOn : helpOff)
-        .accessibilityLabel(label)
+        .help(on ? (helpOn ?? "Simpl's look is on. Click to show the assignment as \(publisher) draws it.")
+                 : "Show \(publisher)'s assignment in Simpl's look")
+        .accessibilityLabel("Simpl Look")
         .accessibilityValue(on ? "On" : "Off")
         .accessibilityAddTraits(.isToggle)
+    }
+}
+
+/// (1.4.15) Simpl Look's switch: a slim track, filled in the accent while it is on and a faint outline while it is off,
+/// and a white knob that slides across.
+private struct SimplLookSwitch: View {
+    let on: Bool
+
+    private let track = CGSize(width: 32, height: 19), inset: CGFloat = 2
+
+    var body: some View {
+        let knob = track.height - inset * 2
+        ZStack {
+            Capsule(style: .continuous)
+                .fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.12)))
+            Capsule(style: .continuous)
+                .strokeBorder(Color.primary.opacity(on ? 0 : 0.08), lineWidth: 0.5)
+            Circle()
+                .fill(Color.white)
+                .overlay(Circle().strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
+                .shadow(color: .black.opacity(0.08), radius: 3, y: 1.5)
+                .frame(width: knob, height: knob)
+                .frame(maxWidth: .infinity, alignment: on ? .trailing : .leading)
+                .padding(inset)
+        }
+        .frame(width: track.width, height: track.height)
+        .accessibilityHidden(true)
     }
 }
 
@@ -858,10 +868,12 @@ private struct AltaObjectiveRow: View {
                     .font(.sFootnote.weight(.bold).monospacedDigit())
                     .foregroundStyle(o.current ? Theme.accent : .secondary)
                     .frame(width: 16, alignment: .leading)
+                // (1.4.15) the whole name, on as many lines as it takes — never cut off with an ellipsis
                 Text(o.name)
                     .font(.sCallout.weight(o.current ? .semibold : .regular))
                     .foregroundStyle(o.current ? .primary : .secondary)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 4)
                 Text("\(Int((o.mastery * 100).rounded()))%")
                     .font(.sFootnote.monospacedDigit())

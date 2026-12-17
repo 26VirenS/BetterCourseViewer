@@ -17,6 +17,7 @@ enum MacWhatsNew {
         Release(version: "1.4.15", date: "2026-12-17", notes: [
             ReleaseNote(kind: "new", title: "Practice This Quiz", body: "Answer a quiz again, each question checked as you go."),
             ReleaseNote(kind: "improved", title: "Loading on Refresh", body: "The Refresh arrow turns whenever something is loading."),
+            ReleaseNote(kind: "improved", title: "Knewton Alta", body: "Full topic names, and a cleaner Simpl Look switch."),
         ]),
         Release(version: "1.4.14", date: "2026-12-17", notes: [
             ReleaseNote(kind: "new", title: "Quiz Flashcards", body: "Study a quiz's feedback as flashcards. Nothing is saved."),
