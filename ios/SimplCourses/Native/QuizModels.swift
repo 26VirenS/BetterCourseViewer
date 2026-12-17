@@ -281,6 +281,8 @@ struct QuizFeedback: Decodable {
         var options: [Opt]?
         var solution: Solution?
         var noSolution: Bool
+        /// (Mac 1.4.15) The question to practise again (Practice, below).
+        var practice: Practice?
         var id: Int { n }
     }
 
@@ -306,6 +308,129 @@ struct QuizFeedback: Decodable {
     var released: Bool?
     var comments: [Comment]?
     var rows: [Row]?
+}
+
+// MARK: - Practice
+
+// (Mac 1.4.15, web 2.99.167) A finished attempt's questions asked again, each checked the moment it is answered — from
+// what the feedback knows and no more. The engine works out what is known (quiz.js practiceOf): where the right answer
+// shows (or the answer given was marked right), that is right and every other option wrong; where only the answer given
+// is known to be wrong, that one is wrong and the rest can't be told; a question with one right answer among its options
+// gives the last one away once every other is wrong. An answer is judged here just as quiz.js practiceCheck judges it.
+// Nothing of it is kept: it lives in the screen's state while the feedback is open.
+extension QuizFeedback {
+    struct Practice: Decodable, Hashable {
+        struct Choice: Decodable, Hashable, Identifiable {
+            var id: String
+            var letter: String
+            var text: String
+            var html: String
+        }
+
+        /// One thing known: an option (`id`) or an answer in words or figures (`text`, with `lo`…`hi` for a figure) is
+        /// "right", "wrong" or "partial".
+        struct Mark: Decodable, Hashable {
+            var id: String?
+            var text: String?
+            var lo: Double?
+            var hi: Double?
+            var mark: String
+        }
+
+        /// A thing to answer: the question itself, an item to match, a blank. `input` is "pick" (one of `choices`),
+        /// "picks" (any of them), "text" or "number". Anything not in `marks` is `others` ("wrong"), or can't be told (nil).
+        struct Slot: Decodable, Hashable {
+            var label: String?
+            var html: String
+            var input: String
+            var choices: [Choice]?
+            var marks: [Mark]
+            var others: String?
+            /// The attempt's own answer here (an option's id, ids joined by commas, or words), for that answer given again.
+            var mine: String?
+        }
+
+        /// What an answer comes to: the question's result ("right", "wrong", "partial", "unknown") and each slot's mark.
+        struct Checked: Hashable {
+            var result: String
+            var marks: [String?]
+        }
+
+        /// "choice", "multi", "match", "dropdowns", "blanks", "text", "number" or "open" (nothing to check against).
+        var kind: String
+        var slots: [Slot]
+        /// How the attempt's own answer was marked.
+        var mineMark: String?
+        /// Whether a right answer is known for every slot (Show Answer).
+        var rightKnown: Bool
+
+        /// An answer checked: `values` a slot each — an option's id, the ids ticked joined by commas, or the words typed.
+        func check(_ values: [String]) -> Checked {
+            let marks = slots.indices.map { i in Self.mark(slots[i], i < values.count ? values[i] : "") }
+            let known = marks.compactMap { $0 }
+            let result: String
+            if !marks.isEmpty, known.count == marks.count {
+                result = known.allSatisfy { $0 == "right" } ? "right" : (known.allSatisfy { $0 == "wrong" } ? "wrong" : "partial")
+            } else if let m = mineMark, slots.indices.allSatisfy({ i in Self.same(slots[i], i < values.count ? values[i] : "") }) {
+                result = m // (the attempt's own answer, as it was marked)
+            } else if known.contains(where: { $0 == "wrong" || $0 == "partial" }) {
+                result = known.contains(where: { $0 == "right" || $0 == "partial" }) ? "partial" : "wrong"
+            } else {
+                result = "unknown"
+            }
+            return Checked(result: result, marks: marks)
+        }
+
+        static func ids(_ v: String) -> [String] { v.split(separator: ",").map(String.init).filter { !$0.isEmpty } }
+
+        /// A number as typed or as Canvas writes one ("1,250", "−3.15"), or nil.
+        static func number(_ t: String) -> Double? {
+            let s = t.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{2212}", with: "-").replacingOccurrences(of: ",", with: "")
+            guard s.range(of: #"^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$"#, options: .regularExpression) != nil else { return nil }
+            return Double(s)
+        }
+
+        private static func words(_ s: String) -> String {
+            s.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        }
+
+        private static func nearly(_ n: Double, _ lo: Double, _ hi: Double) -> Bool {
+            let eps = 1e-9 * max(1, abs(lo), abs(hi))
+            return n >= lo - eps && n <= hi + eps
+        }
+
+        /// What is known of one slot's answer: "right", "wrong", "partial", or nil where it can't be told.
+        static func mark(_ s: Slot, _ v: String) -> String? {
+            if s.input == "picks" {
+                guard let cs = s.choices, !cs.isEmpty, s.marks.count >= cs.count else { return nil }
+                let picked = Set(ids(v))
+                let right = Set(s.marks.filter { $0.mark == "right" }.compactMap(\.id))
+                let hits = picked.intersection(right).count
+                if hits == right.count, picked.count == right.count { return "right" }
+                return hits > 0 ? "partial" : "wrong"
+            }
+            let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !t.isEmpty else { return nil }
+            if s.input == "pick" { return s.marks.first { $0.id == t }?.mark ?? s.others }
+            let n = number(t)
+            let hit = s.marks.first { m in
+                if let lo = m.lo, let hi = m.hi { return n.map { nearly($0, lo, hi) } ?? false }
+                return words(m.text ?? "") == words(t)
+            }
+            return hit?.mark ?? s.others
+        }
+
+        /// An answer to the slot the same as the attempt's own.
+        static func same(_ s: Slot, _ v: String) -> Bool {
+            if s.input == "picks" { return ids(v).sorted().joined(separator: ",") == (s.mine ?? "") }
+            let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let mine = s.mine else { return t.isEmpty }
+            guard !t.isEmpty else { return false }
+            if s.input == "pick" { return t == mine }
+            if s.input == "number", let a = number(t), let b = number(mine) { return nearly(a, b, b) }
+            return words(t) == words(mine)
+        }
+    }
 }
 
 enum QuizTime {

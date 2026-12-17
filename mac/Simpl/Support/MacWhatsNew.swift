@@ -15,6 +15,7 @@ import Foundation
 enum MacWhatsNew {
     static let releases: [Release] = [
         Release(version: "1.4.15", date: "2026-12-17", notes: [
+            ReleaseNote(kind: "new", title: "Practice This Quiz", body: "Answer a quiz again, each question checked as you go."),
             ReleaseNote(kind: "improved", title: "Loading on Refresh", body: "The Refresh arrow turns whenever something is loading."),
         ]),
         Release(version: "1.4.14", date: "2026-12-17", notes: [

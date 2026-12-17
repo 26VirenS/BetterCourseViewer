@@ -396,6 +396,204 @@
     return [{ text: String(a), html: '', block: q.question_type === 'essay_question' && (String(a).length > 90 || /\n/.test(String(a))) }];
   }
 
+  /* ---- practice (2.99.167, Mac 1.4.15) ------------------------------------------------------------------------
+   * A finished attempt's questions asked again, each checked the moment it is answered — from what the feedback knows,
+   * and nothing more. Where the right answer shows (or the answer given was marked right), that is right and every
+   * other option wrong; where only the answer given is known to be wrong, that one is wrong and every other can't be
+   * told. A question with one right answer among its options (one option of several, one match per item, one entry
+   * per list) gives its last option away once every other is known to be wrong — the question itself says so. A
+   * question asked in words (an essay, a file) has nothing to check against. Worked out from the feedback on the
+   * screen, held by that screen alone, and never kept anywhere: the Mac's practice reads the same thing (native-app.js
+   * quizFeedback's `practice`), and judges an answer the same way (QuizModels.swift, QuizFeedback.Practice). */
+  /** A number as typed or as Canvas writes one ("1,250", "−3.15"), or null. */
+  const numOf = (t) => {
+    const s = String(t ?? '').trim().replace(/\u2212/g, '-').replace(/,/g, '');
+    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : null;
+  };
+  /** An answer in words, as a mark: for a question asked in figures, a number where it is one (a range, a margin either
+   *  side, a single figure); the words otherwise, as Canvas compares them (any case). */
+  const wordMark = (txt, mark, number = false) => {
+    const s = String(txt ?? '').replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (!number) return { text: s, mark };
+    const N = '([-+]?[\\d,]*\\.?\\d+)';
+    const between = new RegExp(`^(?:between )?${N}\\s*(?:–|—|and| to )\\s*${N}$`, 'i').exec(s);
+    if (between && numOf(between[1]) !== null && numOf(between[2]) !== null) {
+      const [lo, hi] = [numOf(between[1]), numOf(between[2])].sort((x, y) => x - y);
+      return { text: `${between[1]} – ${between[2]}`, lo, hi, mark };
+    }
+    const margin = new RegExp(`^${N}\\s*(?:±|\\+/-|margin of error \\+/-)\\s*${N}$`, 'i').exec(s);
+    if (margin && numOf(margin[1]) !== null && numOf(margin[2]) !== null) {
+      const x = numOf(margin[1]), m = Math.abs(numOf(margin[2]));
+      return { text: `${margin[1]} ± ${margin[2]}`, lo: x - m, hi: x + m, mark };
+    }
+    const n = numOf(s);
+    return n !== null ? { text: s, lo: n, hi: n, mark } : { text: s, mark };
+  };
+  /** A question's right answers in words or figures, where the feedback shows them: its own (weighted 100), else the results page's. */
+  function rightWords(q, r) {
+    const out = [];
+    const number = NUMERIC.has(q.question_type);
+    const tol = (x) => {
+      const t = String(q.answer_tolerance ?? '').trim();
+      const pct = /^([\d.]+)\s*%$/.exec(t);
+      return pct ? Math.abs(x) * Number(pct[1]) / 100 : numOf(t) ?? 0;
+    };
+    for (const a of (q.answers || []).filter((x) => Number(x.weight) === 100)) {
+      if (a.numerical_answer_type === 'range_answer' && hasNum(a.start) && hasNum(a.end)) {
+        out.push({ text: `${a.start} – ${a.end}`, lo: Math.min(Number(a.start), Number(a.end)), hi: Math.max(Number(a.start), Number(a.end)), mark: 'right' });
+      } else if (hasNum(a.exact)) {
+        const m = Math.abs(Number(a.margin) || 0);
+        out.push({ text: m ? `${a.exact} ± ${a.margin}` : String(a.exact), lo: Number(a.exact) - m, hi: Number(a.exact) + m, mark: 'right' });
+      } else if (hasNum(a.approximate)) {
+        const x = Number(a.approximate);
+        const p = Math.max(1, Number(a.precision) || 10);
+        const unit = x ? 10 ** (Math.floor(Math.log10(Math.abs(x))) - p + 1) : 10 ** -p;
+        out.push({ text: String(x), lo: x - unit / 2, hi: x + unit / 2, mark: 'right' });
+      } else if (hasNum(a.answer)) {
+        const x = Number(a.answer);
+        out.push({ text: String(x), lo: x - tol(x), hi: x + tol(x), mark: 'right' });
+      } else if (String(a.text || '').trim()) {
+        out.push(wordMark(a.text, 'right', number));
+      }
+    }
+    if (!out.length) for (const x of r.rightList || []) out.push(wordMark(x.text || htmlToText(x.html || '', 200), 'right', number));
+    if (!out.length) for (const p of r.right || []) out.push(wordMark(p.text || htmlToText(p.html || '', 200), 'right', number));
+    return out.filter(Boolean);
+  }
+  /** The question a row of the feedback holds, as something to practise: a slot per thing to answer (the question
+   *  itself, a matching item, a blank), each with its choices or a box to type in, what is known of each answer
+   *  (`marks`; anything else is `others` — wrong, or null where it can't be told), and the answer given in the attempt
+   *  (`mine`) with what it got (`mineMark`), for an answer given again just as it was. */
+  function practiceOf(r) {
+    const q = r.q;
+    const t = q.question_type;
+    const v = r.correct === true ? 'right' : r.correct === false ? 'wrong' : r.correct === 'partial' ? 'partial' : null;
+    const reveal = !!r.shown && r.correct !== null; // (as the feedback itself shows the correct answer)
+    const opts = q.answers || [];
+    const optOf = (o, j) => ({ id: String(o.id), letter: LETTERS[j] || String(j + 1), text: plainOf(o) || String(o.text || '').trim(), html: plainOf(o) ? '' : String(o.html || '') });
+    const pack = (kind, slots, mineMark = null) => ({ kind, slots, mineMark: mineMark || null, rightKnown: !!slots.length && slots.every((s) => s.marks.some((m) => m.mark === 'right')) });
+    // one right answer among the choices: once every other is known to be wrong, the one left is it
+    const lastOne = (slot) => {
+      if (!slot.choices || slot.choices.length < 2 || slot.others || slot.marks.some((m) => m.mark !== 'wrong')) return slot;
+      const wrong = new Set(slot.marks.map((m) => m.id));
+      const left = slot.choices.filter((c) => !wrong.has(c.id));
+      if (left.length === 1) { slot.marks.push({ id: left[0].id, mark: 'right' }); slot.others = 'wrong'; }
+      return slot;
+    };
+    if (t === 'essay_question' || FILE.has(t) || r.yours?.some((p) => p.block)) return pack('open', []);
+    if (CHOICE.has(t) && opts.length) {
+      const mine = answered(q.answer) && !Array.isArray(q.answer) ? String(q.answer) : null;
+      const slot = { label: null, html: '', input: 'pick', choices: opts.map(optOf), marks: [], others: null, mine };
+      const rights = reveal ? slot.choices.filter((c) => r.rightIds.has(c.id)) : [];
+      if (rights.length) { slot.marks = rights.map((c) => ({ id: c.id, mark: 'right' })); slot.others = 'wrong'; }
+      else if (mine && v === 'right') { slot.marks = [{ id: mine, mark: 'right' }]; slot.others = 'wrong'; }
+      else if (mine && v) slot.marks = [{ id: mine, mark: v }];
+      return pack('choice', [lastOne(slot)], mine ? v : null);
+    }
+    if (MULTI.has(t) && opts.length) {
+      const ids = (Array.isArray(q.answer) ? q.answer : answered(q.answer) ? [q.answer] : []).map(String);
+      const choices = opts.map(optOf);
+      const rights = reveal ? choices.filter((c) => r.rightIds.has(c.id)) : [];
+      const set = rights.length ? new Set(rights.map((c) => c.id)) : v === 'right' && ids.length ? new Set(ids) : null;
+      // (only the whole of the answer is marked: which of its ticks cost the points, the feedback doesn't say)
+      const slot = { label: null, html: '', input: 'picks', choices, marks: set ? choices.map((c) => ({ id: c.id, mark: set.has(c.id) ? 'right' : 'wrong' })) : [], others: null, mine: ids.length ? ids.slice().sort().join(',') : null };
+      return pack('multi', [slot], ids.length ? v : null);
+    }
+    if (MATCH.has(t) && opts.length) {
+      const matches = (q.matches || []).map((m, j) => ({ id: String(m.match_id), letter: LETTERS[j] || String(j + 1), text: String(m.text ?? '').trim() || '—', html: '' }));
+      const idOfText = (txt) => { const k = String(txt ?? '').trim().toLowerCase(); return k ? matches.find((m) => m.text.toLowerCase() === k)?.id ?? null : null; };
+      const set = new Map(pairsOf(q.answer).map((p) => [String(p.answer_id), String(p.match_id)]));
+      const slots = opts.map((a) => {
+        const mine = set.get(String(a.id)) ?? null;
+        const pr = r.match?.get(String(a.id)) || null;
+        let right = null;
+        if (reveal) right = (hasId(a.match_id) && matches.some((m) => m.id === String(a.match_id)) ? String(a.match_id) : null) ?? idOfText(a.right) ?? idOfText(pr?.right);
+        if (!right && mine && (pr?.ok === true || v === 'right')) right = mine;
+        const slot = { label: String(a.text || a.left || '').trim() || htmlToText(a.html || '', 160) || '—', html: plainOf(a) || !String(a.html || '').trim() ? '' : String(a.html), input: 'pick', choices: matches, marks: [], others: null, mine };
+        if (right) { slot.marks = [{ id: right, mark: 'right' }]; slot.others = 'wrong'; }
+        else if (mine && (pr?.ok === false || v === 'wrong')) slot.marks = [{ id: mine, mark: 'wrong' }];
+        return lastOne(slot);
+      });
+      return pack('match', slots, set.size ? v : null);
+    }
+    if (BLANKS.has(t)) {
+      const rank = blankRank(q);
+      const names = blanksOf(q).map(String).sort((x, y) => rank(x) - rank(y));
+      const given = filledOf(q.answer);
+      const drops = DROPS.has(t);
+      const slots = names.map((b, i) => {
+        const mine = hasId(given[b]) ? String(given[b]).trim() : null;
+        const label = /^[0-9a-f]{8,}$/i.test(b) ? `Blank ${i + 1}` : b; // (a quiz read from Canvas's own page knows a blank only by a hash of its name)
+        if (drops) {
+          const choices = opts.filter((a) => String(a.blank_id) === b).map(optOf);
+          const slot = { label, html: '', input: 'pick', choices, marks: [], others: null, mine };
+          const rights = reveal ? choices.filter((c) => r.rightIds.has(c.id)) : [];
+          if (rights.length) { slot.marks = rights.map((c) => ({ id: c.id, mark: 'right' })); slot.others = 'wrong'; }
+          else if (mine && v === 'right') { slot.marks = [{ id: mine, mark: 'right' }]; slot.others = 'wrong'; }
+          else if (mine && v === 'wrong') slot.marks = [{ id: mine, mark: 'wrong' }]; // (nothing scored: every blank was wrong)
+          return lastOne(slot);
+        }
+        const words = reveal ? [...new Set([
+          ...opts.filter((a) => String(a.blank_id) === b && Number(a.weight) === 100).map((a) => String(a.text || '').trim()),
+          ...(r.rightList || []).filter((x) => String(x.blank) === b).map((x) => String(x.text || htmlToText(x.html || '', 120)).trim()),
+        ].filter(Boolean))] : [];
+        const slot = { label, html: '', input: 'text', choices: null, marks: [], others: null, mine };
+        if (words.length) { slot.marks = words.map((w) => wordMark(w, 'right')).filter(Boolean); slot.others = 'wrong'; }
+        else if (mine && v === 'right') slot.marks = [wordMark(mine, 'right')]; // (another way of writing it may count as well: the rest can't be told)
+        else if (mine && v === 'wrong') slot.marks = [wordMark(mine, 'wrong')];
+        return slot;
+      });
+      if (!slots.length) return pack('open', []);
+      return pack(drops ? 'dropdowns' : 'blanks', slots, Object.keys(given).length ? v : null);
+    }
+    const number = NUMERIC.has(t);
+    const mine = answered(q.answer) && typeof q.answer !== 'object' ? String(q.answer).trim() : null;
+    const slot = { label: null, html: '', input: number ? 'number' : 'text', choices: null, marks: [], others: null, mine };
+    const rights = reveal ? rightWords(q, r) : [];
+    if (rights.length) { slot.marks = rights; slot.others = 'wrong'; }
+    else if (mine && v) slot.marks = [wordMark(mine, v, number)]; // (right: other ways of writing it may count too; wrong: anything else can't be told)
+    return pack(number ? 'number' : 'text', [slot], mine ? v : null);
+  }
+  const sameWords = (a, b) => String(a ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === String(b ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const nearly = (n, lo, hi) => { const eps = 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)); return n >= lo - eps && n <= hi + eps; };
+  /** What is known of one slot's answer: 'right', 'wrong', 'partial', or null where it can't be told. */
+  function practiceSlot(slot, val) {
+    if (slot.input === 'picks') {
+      if (!slot.choices?.length || slot.marks.length < slot.choices.length) return null;
+      const picked = new Set([].concat(val ?? []).map(String));
+      const right = new Set(slot.marks.filter((m) => m.mark === 'right').map((m) => m.id));
+      const hits = [...picked].filter((id) => right.has(id)).length;
+      if (hits === right.size && picked.size === right.size) return 'right';
+      return hits ? 'partial' : 'wrong';
+    }
+    if (val === null || val === undefined || String(val).trim() === '') return null;
+    if (slot.input === 'pick') return slot.marks.find((m) => m.id === String(val))?.mark ?? slot.others ?? null;
+    const n = numOf(val);
+    const hit = slot.marks.find((m) => (m.lo !== undefined && m.lo !== null ? n !== null && nearly(n, m.lo, m.hi) : sameWords(m.text, val)));
+    return hit?.mark ?? slot.others ?? null;
+  }
+  /** An answer to the slot the same as the attempt's own. */
+  const sameAsMine = (slot, val) => {
+    if (slot.input === 'picks') return [].concat(val ?? []).map(String).sort().join(',') === (slot.mine ?? '');
+    const empty = val === null || val === undefined || String(val).trim() === '';
+    if (slot.mine === null || slot.mine === undefined) return empty;
+    if (empty) return false;
+    if (slot.input === 'pick') return String(val) === slot.mine;
+    const a = numOf(val), b = numOf(slot.mine);
+    return slot.input === 'number' && a !== null && b !== null ? nearly(a, b, b) : sameWords(val, slot.mine);
+  };
+  /** An answer checked: the question's result ('right', 'wrong', 'partial', or 'unknown' — it can't be told) and each slot's. */
+  function practiceCheck(p, vals) {
+    const marks = p.slots.map((s, i) => practiceSlot(s, vals[i]));
+    let result;
+    if (marks.length && marks.every((m) => m !== null)) result = marks.every((m) => m === 'right') ? 'right' : marks.every((m) => m === 'wrong') ? 'wrong' : 'partial';
+    else if (p.mineMark && p.slots.every((s, i) => sameAsMine(s, vals[i]))) result = p.mineMark; // (the attempt's own answer, as it was marked)
+    else if (marks.some((m) => m === 'wrong' || m === 'partial')) result = marks.some((m) => m === 'right' || m === 'partial') ? 'partial' : 'wrong';
+    else result = 'unknown';
+    return { result, marks };
+  }
+
   async function render(ctx, course) {
     const { app, route } = ctx;
     const cid = course.id;
@@ -1904,7 +2102,7 @@
         const earned = pts !== null ? pts : correct === true ? possible : correct === false ? 0 : null;
         const rightIds = new Set([...(q.answers || []).filter((a) => Number(a.weight) === 100).map((a) => String(a.id)), ...(pq?.right || []).map((x) => String(x.id))]);
         const sol = fbSolution(q, correct === true) || (pq?.comment ? { html: pq.comment } : null);
-        return { q, k, correct, possible, earned, yours: answerParts(q), right: fbRight(q) || pageRight(q, pq), rightIds, shown: correctVisible() || !!pq?.shown, match: pq?.match || null, sol, read: !!pq, info: INFO.has(q.question_type) };
+        return { q, k, correct, possible, earned, yours: answerParts(q), right: fbRight(q) || pageRight(q, pq), rightList: pq?.right || null, rightIds, shown: correctVisible() || !!pq?.shown, match: pq?.match || null, sol, read: !!pq, info: INFO.has(q.question_type) };
       }).filter((r) => !r.info);
       const released = rows.some((r) => r.correct !== null);
       const possible = Number(quiz.points_possible) || rows.reduce((s, r) => s + (r.possible || 0), 0);
@@ -2059,102 +2257,58 @@
     }
     const toReviewAgain = (v) => v === 'wrong' || v === 'partial';
 
-    /* ---- flashcards (2.99.167) --------------------------------------------------------
-     * The feedback studied a card at a time: each question whose answer the quiz shows makes a card —
-     * the question on its front; on its back the correct answer (the right options, the right words,
-     * a matching question's pairs) and the worked solution. Made from the feedback on the screen and
-     * held only by this screen's closures: nothing is written to any storage, nothing is sent, and the
-     * cards are gone once the feedback closes. */
-    /** A card's back for one question, as nodes — or null where the quiz keeps its answer back. `dry`: only whether
-     *  it has one (nothing built). */
-    function fcBack(r, dry = false) {
-      const q = r.q;
-      const v = verdictOf(r);
-      if (r.yours?.some((p) => p.block) || q.question_type === 'essay_question') return null; // (an essay has no one answer)
-      const reveal = r.shown && r.correct !== null; // (as the feedback itself shows the correct answer)
-      let answer = null; // () => node
-      if (MATCH.has(q.question_type) && (q.answers || []).length) {
-        const set = new Map(pairsOf(q.answer).map((p) => [String(p.answer_id), String(p.match_id)]));
-        const nameOf = (mid) => (q.matches || []).find((m) => String(m.match_id) === String(mid))?.text ?? null;
-        const pairs = (q.answers || []).map((a) => {
-          const mid = set.get(String(a.id));
-          const mine = mid === undefined ? null : (nameOf(mid) ?? mid);
-          const pr = r.match?.get(String(a.id)) || null;
-          const right = (reveal ? (String(a.right || '').trim() || (hasId(a.match_id) ? nameOf(a.match_id) : null) || pr?.right || null) : null)
-            ?? ((pr?.ok === true || v === 'right') ? mine : null);
-          return right === null ? null : { a, right };
-        }).filter(Boolean);
-        if (pairs.length) {
-          answer = () => h('table', { class: 'bcv-qfb__match bcv-qfc__pairs' }, h('tbody', {}, pairs.map(({ a, right }) => h('tr', {}, [
-            h('td', { class: 'bcv-qfb__mleft' }, a.html ? CS().prose(a.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: a.text || a.left || '—' })),
-            h('td', { class: 'bcv-qfb__mright', text: right }),
-          ]))));
-        }
-      } else if ((CHOICE.has(q.question_type) || MULTI.has(q.question_type)) && (q.answers || []).length) {
-        const a = q.answer;
-        const mine = new Set((Array.isArray(a) ? a : answered(a) ? [a] : []).map(String));
-        const ids = reveal && r.rightIds.size ? r.rightIds : v === 'right' ? mine : null;
-        const opts = ids ? (q.answers || []).map((o, j) => ({ o, j })).filter(({ o }) => ids.has(String(o.id))) : [];
-        if (opts.length) {
-          answer = () => U.el('bcv-qfc__opts', opts.map(({ o, j }) => U.el('bcv-qfc__opt', [
-            h('span', { class: 'bcv-qfc__letter', text: LETTERS[j] || String(j + 1) }),
-            plainOf(o) ? h('span', { text: o.text }) : String(o.html || '').trim() ? CS().prose(o.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: '—' }),
-          ])));
-        }
-      } else {
-        const parts = reveal && r.right?.length ? r.right : v === 'right' && r.yours?.length ? r.yours : null;
-        if (parts) answer = () => h('div', { class: 'bcv-qfc__words' }, ansBody(parts));
-      }
-      if (!answer && !r.sol) return null;
-      if (dry) return true;
-      return [
-        answer ? answer() : null,
-        r.sol ? U.el('bcv-fb__sol', [
-          U.text('bcv-fb__kicker', 'Worked solution', 'span'),
-          r.sol.html ? CS().prose(r.sol.html, { cls: 'bcv-fb__solbody' }) : h('p', { class: 'bcv-fb__solbody', text: r.sol.text }),
-        ]) : null,
-      ].filter(Boolean);
-    }
-    /** The questions of `rows` that make a card. */
-    const fcDeck = (rows) => rows.map((r) => ({ r, back: null })).filter((c) => (c.back = fcBack(c.r)));
-    /** The flashcards panel over `rows` (the questions the filter shows), in place of the questions. Space or a
-     *  click turns a card over, ← and → go between cards, Got it and Still learning go on to the next; at the end,
-     *  how it went, and the ones still being learned studied again. `goTo(k)` shows question k's card. */
-    function fcPanel(rows, filterName, onDone) {
-      const cards = fcDeck(rows);
-      let deck = cards.slice();
+    /* ---- practice this quiz (2.99.167) ---------------------------------------------------
+     * Every question of the attempt asked again, right or wrong, one at a time, and checked the moment it is answered —
+     * from what the feedback knows and no more (practiceOf): where the right answer shows, the rest is wrong; where only
+     * the answer given is known to be wrong, the rest can't be told. A choice is checked as it is picked; anything else
+     * with Check. Made from the feedback on the screen and held only by this screen's closures: nothing is written to
+     * any storage, nothing is sent, and it is all gone once the feedback closes. */
+    const PR_WORD = { right: 'Correct', wrong: 'Not quite', partial: 'Partly right', unknown: 'Can’t tell' };
+    const PR_MARK = { right: CHECK, wrong: CROSS, partial: 'M5 12h14', unknown: 'M12 17h.01M9.5 9.5a2.5 2.5 0 015 0c0 1.6-2.5 2-2.5 4' };
+    const prInk = (m) => inkOf(m === 'unknown' || !m ? 'none' : m);
+    /** The practice over every question of the feedback, in place of the questions. `goTo(k)`: question k. */
+    function practicePanel(rows, onDone) {
+      const items = rows.map((r) => ({ r, p: practiceOf(r) }));
+      const states = new Map(); // question → { vals, checked, first, shown } — this screen's alone
+      const stateOf = (it) => {
+        if (!states.has(it.r.k)) states.set(it.r.k, { vals: it.p.slots.map((s) => (s.input === 'picks' ? [] : '')), checked: null, first: null, shown: false });
+        return states.get(it.r.k);
+      };
+      let deck = items.slice();
       let at = 0;
-      let flipped = false;
       let finished = false;
       let shuffled = false;
       let forward = true;
-      const got = new Set();
-      const learning = new Set();
       const reduce = () => !!self.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const shuffle = (list) => { const out = list.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
-      const only = filterName === 'All' ? '' : ` · ${filterName} only`;
-      const count = h('p', { class: 'bcv-qfc__count', 'aria-live': 'polite' });
-      const fill = h('div', { class: 'bcv-qfc__fill' });
-      const shuffleBtn = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__shuffle', 'aria-pressed': 'false', title: 'Deal the cards in another order' }, [U.svg('M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5', { size: 14, width: 2 }), h('span', { text: 'Shuffle' })]);
+      const count = h('p', { class: 'bcv-qpr__count', 'aria-live': 'polite' });
+      const fill = h('div', { class: 'bcv-qpr__fill' });
+      const shuffleBtn = h('button', { type: 'button', class: 'bcv-btn bcv-qpr__shuffle', 'aria-pressed': 'false', title: 'Ask the questions in another order' }, [U.svg('M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5', { size: 14, width: 2 }), h('span', { text: 'Shuffle' })]);
       const doneBtn = h('button', { type: 'button', class: 'bcv-btn', text: 'Done', title: 'Back to the feedback' });
-      const stage = h('div', { class: 'bcv-qfc__stage' });
-      const panel = U.el('bcv-qfb__main bcv-qfc', [
-        U.el('bcv-qfc__head', [
-          U.el('bcv-qfc__titles', [h('h2', { class: 'bcv-qfc__title', text: 'Flashcards' }), count]),
-          U.el('bcv-qfc__headbtns', [shuffleBtn, doneBtn]),
+      const stage = h('div', { class: 'bcv-qpr__stage' });
+      const bar = h('div', { class: 'bcv-qpr__bar', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0' }, fill);
+      const panel = U.el('bcv-qfb__main bcv-qpr', [
+        U.el('bcv-qpr__head', [
+          U.el('bcv-qpr__titles', [h('h2', { class: 'bcv-qpr__title', text: 'Practice this quiz' }), count]),
+          U.el('bcv-qpr__headbtns', [shuffleBtn, doneBtn]),
         ]),
-        h('div', { class: 'bcv-qfc__bar', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0' }, fill),
+        bar,
         stage,
-        U.text('bcv-qfc__note', 'Made from this attempt’s feedback, only while it is open. Nothing is saved.', 'p'),
+        U.text('bcv-qpr__note', 'Checked against this attempt’s feedback, only while it is open. Nothing is saved.', 'p'),
       ]);
-      panel.setAttribute('aria-label', 'Flashcards');
+      panel.setAttribute('aria-label', 'Practice this quiz');
       panel.setAttribute('role', 'region');
-      panel.tabIndex = -1; // (the keys' home: Space, ← and →, once a button it had is gone with its card)
+      panel.tabIndex = -1;
       const keepFocus = () => { const a = document.activeElement; if (!a || a === document.body || !a.isConnected) panel.focus({ preventScroll: true }); };
-      const bar = panel.querySelector('.bcv-qfc__bar');
+      const tally = () => {
+        const t = { right: 0, wrong: 0, partial: 0, unknown: 0 };
+        for (const it of deck) { const f = states.get(it.r.k)?.first; if (f) t[f]++; }
+        return t;
+      };
       function head() {
-        count.textContent = finished ? `${U.plural(deck.length, 'card')}${only}`
-          : `Card ${at + 1} of ${deck.length}${only}${got.size || learning.size ? ` · ${got.size} got it · ${learning.size} still learning` : ''}`;
+        const t = tally();
+        const done = [t.right ? `${t.right} right` : '', t.partial ? `${t.partial} partly right` : '', t.wrong ? `${t.wrong} wrong` : '', t.unknown ? `${t.unknown} can’t tell` : ''].filter(Boolean).join(' · ');
+        count.textContent = finished ? U.plural(deck.length, 'question') : `Question ${at + 1} of ${deck.length}${done ? ` · ${done}` : ''}`;
         const share = deck.length ? (finished ? 1 : at / deck.length) : 0;
         fill.style.width = `${Math.max(1.5, share * 100)}%`;
         bar.setAttribute('aria-valuemax', String(deck.length));
@@ -2162,60 +2316,163 @@
         shuffleBtn.setAttribute('aria-pressed', shuffled ? 'true' : 'false');
         shuffleBtn.classList.toggle('is-on', shuffled);
       }
-      function cardNode(c) {
-        const r = c.r;
-        const v = verdictOf(r);
-        const [ink, tint] = inkOf(v);
-        const front = U.el('bcv-qfc__panel bcv-qfc__front', [
-          U.el('bcv-qfc__side', [h('span', { text: `Question ${r.k + 1}` }), h('span', { class: 'bcv-qfc__verdict', style: { color: ink, background: tint }, text: VERDICT[v] })]),
-          CS().prose(noFields(r.q.question_text, r.q) || r.q.question_name || '', { cls: 'bcv-fb__qtext bcv-qfb__qtext bcv-qfc__text' }),
-          U.text('bcv-qfc__hint', 'Click the card or press Space to see the answer', 'span'),
-        ]);
-        const back = U.el('bcv-qfc__panel bcv-qfc__back', [
-          U.el('bcv-qfc__side', [h('span', { class: 'bcv-qfc__answer', text: 'Answer' }), h('span', { text: `Question ${r.k + 1}` })]),
-          U.el('bcv-qfc__backbody', c.back),
-        ]);
-        const card = U.el(`bcv-qfc__card ${flipped ? 'is-flipped' : ''} ${reduce() ? '' : forward ? 'is-from-right' : 'is-from-left'}`, U.el('bcv-qfc__flipper', [front, back]));
-        card.setAttribute('role', 'group');
-        const sync = () => {
-          card.classList.toggle('is-flipped', flipped);
-          card.setAttribute('aria-label', flipped ? `Answer to question ${r.k + 1}` : `Question ${r.k + 1}`);
-          front.inert = flipped; back.inert = !flipped;
-          front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
-          back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
-        };
-        sync();
-        // (a link goes where it goes, and words being selected stay selected; anywhere else turns the card over)
-        card.addEventListener('click', (e) => { if (!e.target.closest('a') && !String(self.getSelection?.() || '').trim()) flip(); });
-        card._sync = sync;
-        return card;
+      const markIcon = (m, size = 12) => h('span', { class: `bcv-qpr__mk is-${m || 'unknown'}`, style: { background: prInk(m)[1] } }, U.svg(PR_MARK[m || 'unknown'], { size, stroke: prInk(m)[0], width: 2.8 }));
+      const choiceBody = (c) => (c.html ? CS().prose(c.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: c.text || '—' }));
+      const rightOf = (slot) => slot.marks.filter((m) => m.mark === 'right');
+      /** What the feedback knows of a question, in a line, for an answer it can't judge. */
+      function knownLine(p) {
+        if (p.slots.length !== 1) return 'The feedback doesn’t show enough to check every part of this answer.';
+        const s = p.slots[0];
+        const nameOf = (m) => (s.choices ? (s.choices.find((c) => c.id === m.id)?.letter ?? '') : `“${m.text}”`);
+        const rights = rightOf(s).map(nameOf).filter(Boolean);
+        const wrongs = s.marks.filter((m) => m.mark === 'wrong').map(nameOf).filter(Boolean);
+        if (s.input === 'picks' && p.mineMark) return 'The feedback only marks the answer you gave as a whole.';
+        if (rights.length) return `The feedback only shows that ${rights.join(' and ')} ${rights.length === 1 ? 'is' : 'are'} right.`;
+        if (wrongs.length) return `The feedback only shows that ${wrongs.join(' and ')} ${wrongs.length === 1 ? 'is' : 'are'} wrong.`;
+        return 'The feedback doesn’t show the right answer for this one.';
+      }
+      function card(it) {
+        const { r, p } = it;
+        const st = stateOf(it);
+        const locked = !!st.checked;
+        const box = U.el(`bcv-qpr__card ${reduce() ? '' : forward ? 'is-from-right' : 'is-from-left'}`, []);
+        const head = U.el('bcv-qpr__side', [h('span', { text: `Question ${r.k + 1}` }), r.possible !== null ? h('span', { text: `${qpts(r.possible)} pts` }) : null]);
+        const words = CS().prose(noFields(r.q.question_text, r.q) || r.q.question_name || '', { cls: 'bcv-fb__qtext bcv-qfb__qtext bcv-qpr__text' });
+        const slotMark = (i) => (st.checked ? st.checked.marks[i] : null);
+        const answer = [];
+        if (p.kind === 'open') {
+          answer.push(U.el('bcv-qpr__open', [markIcon('unknown'), h('span', { text: 'Nothing to check here — this one is answered in your own words, and your instructor marks it.' })]));
+        } else if (p.kind === 'choice' || p.kind === 'multi') {
+          const s = p.slots[0];
+          const multi = s.input === 'picks';
+          const whole = st.checked && multi ? st.checked.marks[0] : null;
+          answer.push(U.el(`bcv-qpr__opts ${multi ? 'is-multi' : ''}`, s.choices.map((c) => {
+            const picked = multi ? st.vals[0].includes(c.id) : st.vals[0] === c.id;
+            const known = s.marks.find((m) => m.id === c.id)?.mark ?? s.others;
+            // (once checked: a pick wears its mark — a ticked option of an answer marked whole wears the answer's — and,
+            //  with the answer shown, the right ones are pointed out)
+            let m = null;
+            if (st.checked && picked) m = multi ? (s.marks.length === s.choices.length ? known : whole) : slotMark(0);
+            const isAnswer = st.shown && known === 'right';
+            const b = h('button', {
+              type: 'button', class: `bcv-qpr__opt ${picked ? 'is-picked' : ''} ${m ? `is-${m}` : ''} ${isAnswer ? 'is-answer' : ''}`, dataset: { id: c.id },
+              disabled: locked, role: multi ? 'checkbox' : 'radio', 'aria-checked': picked ? 'true' : 'false',
+            }, [
+              h('span', { class: `bcv-qpr__tick ${multi ? 'is-box' : ''}` }, picked ? U.svg(multi ? CHECK : 'M12 12h.01', { size: multi ? 11 : 14, width: multi ? 3 : 8 }) : null),
+              h('span', { class: 'bcv-qpr__letter', text: c.letter }),
+              h('span', { class: 'bcv-qpr__opttext' }, choiceBody(c)),
+              m ? markIcon(m) : null,
+              isAnswer ? U.text('bcv-qpr__tag', 'Correct answer', 'span') : null,
+            ]);
+            b.onclick = () => {
+              if (locked) return;
+              if (multi) {
+                const on = new Set(st.vals[0]);
+                if (on.has(c.id)) on.delete(c.id); else on.add(c.id);
+                st.vals[0] = s.choices.map((x) => x.id).filter((id) => on.has(id));
+                redraw(true);
+              } else {
+                st.vals[0] = c.id;
+                check(); // (one pick, checked as it is made)
+              }
+            };
+            return b;
+          })));
+          answer[0].setAttribute('role', multi ? 'group' : 'radiogroup');
+          answer[0].setAttribute('aria-label', multi ? 'Options — pick every one that applies' : 'Options');
+        } else {
+          const rowsEl = U.el(`bcv-qpr__slots ${p.slots.length === 1 && !p.slots[0].label ? 'is-one' : ''}`, p.slots.map((s, i) => {
+            const m = slotMark(i);
+            const id = `bcv-qpr-${r.k}-${i}`;
+            let field;
+            if (s.input === 'pick') {
+              field = h('select', { class: 'bcv-qpr__select', id, disabled: locked }, [
+                h('option', { value: '', text: 'Choose…' }),
+                ...s.choices.map((c) => h('option', { value: c.id, text: c.text || htmlToText(c.html || '', 80) || '—', selected: st.vals[i] === c.id })),
+              ]);
+              field.onchange = () => { st.vals[i] = field.value; redraw(true); };
+            } else {
+              field = h('input', { class: 'bcv-qpr__input', id, type: 'text', inputmode: s.input === 'number' ? 'decimal' : 'text', autocomplete: 'off', spellcheck: 'false', value: st.vals[i] || '', disabled: locked, placeholder: s.input === 'number' ? 'A number' : 'Your answer' });
+              field.oninput = () => { st.vals[i] = field.value; syncCheck(); };
+            }
+            const rights = st.shown ? rightOf(s) : [];
+            const label = s.label ? h('label', { class: 'bcv-qpr__label', for: id }, s.html ? CS().prose(s.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: s.label })) : null;
+            if (!s.label) field.setAttribute('aria-label', 'Your answer');
+            return U.el(`bcv-qpr__slot ${m ? `is-${m}` : ''}`, [
+              label,
+              U.el('bcv-qpr__fieldwrap', [field, st.checked ? markIcon(m || 'unknown') : null]),
+              rights.length ? U.el('bcv-qpr__right', [U.text('bcv-qpr__rightlbl', 'Correct', 'span'), h('span', { text: rights.map((x) => (s.choices ? s.choices.find((c) => c.id === x.id)?.text : x.text) || '—').join(' / ') })]) : null,
+            ]);
+          }));
+          answer.push(rowsEl);
+        }
+        // how it went, once checked
+        let verdict = null;
+        if (st.checked) {
+          const res = st.checked.result;
+          const [ink, tint] = prInk(res);
+          const line = res === 'right' ? (p.slots.length > 1 ? 'Every part of it is right.' : 'That’s the right answer.')
+            : res === 'unknown' ? knownLine(p)
+              : res === 'partial' ? (p.rightKnown ? 'Some of it is right. Try again, or show the answer.' : 'Some of it is right.')
+                : p.rightKnown ? 'Try again, or show the answer.' : 'Try again — the feedback doesn’t show the right answer.';
+          verdict = U.el(`bcv-qpr__verdict is-${res}`, [
+            h('span', { class: 'bcv-qpr__vmark', style: { background: tint } }, U.svg(PR_MARK[res], { size: 15, stroke: ink, width: 2.8 })),
+            U.el('bcv-qpr__vwords', [h('strong', { style: { color: ink }, text: PR_WORD[res] }), h('span', { text: line })]),
+          ]);
+          verdict.setAttribute('role', 'status');
+        }
+        const sol = (st.checked || p.kind === 'open') && r.sol ? U.el('bcv-fb__sol', [
+          U.text('bcv-fb__kicker', 'Worked solution', 'span'),
+          r.sol.html ? CS().prose(r.sol.html, { cls: 'bcv-fb__solbody' }) : h('p', { class: 'bcv-fb__solbody', text: r.sol.text }),
+        ]) : null;
+        box.append(head, words, ...answer, ...(verdict ? [verdict] : []), ...(sol ? [sol] : []));
+        box.setAttribute('role', 'group');
+        box.setAttribute('aria-label', `Question ${r.k + 1}`);
+        return box;
       }
       let cardEl = null;
       let controls = null;
+      const ready = (it) => {
+        const st = stateOf(it);
+        return it.p.slots.length > 0 && it.p.slots.every((s, i) => (s.input === 'picks' ? st.vals[i].length > 0 : String(st.vals[i] ?? '').trim() !== ''));
+      };
+      function syncCheck() {
+        const it = deck[at];
+        const btn = controls?.querySelector('.bcv-qpr__check');
+        if (it && btn) btn.disabled = !ready(it);
+      }
       function drawControls() {
-        const prev = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__prev', disabled: at === 0, title: 'The card before (←)' }, [U.svg(IC.chevron, { size: 12, width: 2.4, cls: 'bcv-qfc__back-chev' }), h('span', { text: 'Previous' })]);
-        const next = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__next', title: 'The next card (→)' }, [h('span', { text: at === deck.length - 1 ? 'Finish' : 'Next' }), U.svg(IC.chevron, { size: 12, width: 2.4 })]);
+        const it = deck[at];
+        const st = stateOf(it);
+        const last = at === deck.length - 1;
+        const prev = h('button', { type: 'button', class: 'bcv-btn bcv-qpr__prev', disabled: at === 0, title: 'The question before' }, [U.svg(IC.chevron, { size: 12, width: 2.4, cls: 'bcv-qpr__back-chev' }), h('span', { text: 'Previous' })]);
+        const next = h('button', { type: 'button', class: `bcv-btn bcv-qpr__next ${st.checked || it.p.kind === 'open' ? 'bcv-btn--primary' : ''}`, title: last ? 'See how it went' : 'The next question' }, [h('span', { text: last ? 'Finish' : st.checked || it.p.kind === 'open' ? 'Next' : 'Skip' }), U.svg(IC.chevron, { size: 12, width: 2.4 })]);
         prev.onclick = () => step(-1);
         next.onclick = () => step(1);
-        const mid = flipped
-          ? [h('button', { type: 'button', class: 'bcv-btn bcv-qfc__learning', text: 'Still learning', onclick: () => mark(false) }),
-            h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary bcv-qfc__got', text: 'Got it', onclick: () => mark(true) })]
-          : [h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary bcv-qfc__show', text: 'Show answer', onclick: () => flip() })];
-        const row = U.el('bcv-qfc__controls', [prev, U.el('bcv-qfc__mid', mid), next]);
-        if (controls) controls.replaceWith(row); else stage.append(row);
+        const mid = [];
+        if (st.checked) {
+          if (st.checked.result !== 'right') mid.push(h('button', { type: 'button', class: 'bcv-btn bcv-qpr__again', text: 'Try again', onclick: tryAgain }));
+          if (it.p.rightKnown && st.checked.result !== 'right' && !st.shown) mid.push(h('button', { type: 'button', class: 'bcv-btn bcv-qpr__show', text: 'Show answer', onclick: showAnswer }));
+        } else if (it.p.kind !== 'open' && it.p.kind !== 'choice') {
+          mid.push(h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary bcv-qpr__check', text: 'Check', disabled: !ready(it), title: 'Check your answer (Return)', onclick: check }));
+        }
+        const row = U.el('bcv-qpr__controls', [prev, U.el('bcv-qpr__mid', mid), next]);
+        if (controls && controls.isConnected) controls.replaceWith(row); else stage.append(row);
         controls = row;
       }
       function draw() {
         head();
         if (finished) {
-          const notMarked = Math.max(0, deck.length - got.size - learning.size);
-          const again = cards.filter((c) => learning.has(c.r.k)).length;
-          const end = U.el('bcv-qfc__end', [
-            h('h3', { class: 'bcv-qfc__endtitle', text: deck.length === 1 ? 'You went through the card' : `You went through all ${deck.length} cards` }),
-            U.text('bcv-qfc__endline', `${got.size} got it · ${learning.size} still learning · ${notMarked} not marked`, 'p'),
-            U.el('bcv-qfc__endbtns', [
-              again ? h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary', text: `Study ${again} again`, onclick: studyAgain }) : null,
-              h('button', { type: 'button', class: 'bcv-btn', text: 'Start over', onclick: startOver }),
+          const t = tally();
+          const missed = deck.filter((it) => { const f = states.get(it.r.k)?.first; return f === 'wrong' || f === 'partial'; });
+          const notChecked = deck.length - t.right - t.wrong - t.partial - t.unknown;
+          const parts = [`${t.right} right`, t.partial ? `${t.partial} partly right` : '', `${t.wrong} wrong`, t.unknown ? `${t.unknown} can’t tell` : '', notChecked ? `${notChecked} not checked` : ''].filter(Boolean);
+          const end = U.el('bcv-qpr__end', [
+            h('h3', { class: 'bcv-qpr__endtitle', text: deck.length === 1 ? 'You went through the question' : `You went through all ${deck.length} questions` }),
+            U.text('bcv-qpr__endline', `${parts.join(' · ')} on the first try`, 'p'),
+            U.el('bcv-qpr__endbtns', [
+              missed.length ? h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary', text: `Practice the ${missed.length} missed`, onclick: () => restart(missed) }) : null,
+              h('button', { type: 'button', class: `bcv-btn ${missed.length ? '' : 'bcv-btn--primary'}`, text: 'Practice again', onclick: () => restart(items) }),
               h('button', { type: 'button', class: 'bcv-btn', text: 'Done', onclick: () => onDone() }),
             ]),
           ]);
@@ -2224,29 +2481,58 @@
           end.querySelector('button')?.focus({ preventScroll: true });
           return;
         }
-        const c = deck[at];
-        if (!c) return;
-        const node = cardNode(c);
+        const it = deck[at];
+        if (!it) return;
+        const node = card(it);
         if (cardEl && cardEl.isConnected) cardEl.replaceWith(node); else stage.replaceChildren(node);
         cardEl = node;
-        controls = null;
         drawControls();
         keepFocus();
       }
-      function flip() {
-        if (finished || !deck[at]) return;
-        flipped = !flipped;
-        cardEl?._sync();
-        cardEl?.classList.remove('is-from-right', 'is-from-left');
-        head();
+      /** The same question drawn again (a pick, a check): no slide in, the focus kept where it was. */
+      function redraw(keep = false) {
+        const it = deck[at];
+        if (!it || !cardEl) return;
+        const focusAt = keep ? [...cardEl.querySelectorAll('button, select, input')].indexOf(document.activeElement) : -1;
+        const node = card(it);
+        node.classList.remove('is-from-right', 'is-from-left');
+        cardEl.replaceWith(node);
+        cardEl = node;
         drawControls();
-        keepFocus();
+        head();
+        if (focusAt >= 0) [...node.querySelectorAll('button, select, input')][focusAt]?.focus({ preventScroll: true });
+        else keepFocus();
+      }
+      function check() {
+        const it = deck[at];
+        if (!it || !ready(it)) return;
+        const st = stateOf(it);
+        st.checked = practiceCheck(it.p, st.vals);
+        if (!st.first) st.first = st.checked.result;
+        redraw(true);
+        // (the focus to what comes next: on, once it's right; else Try again)
+        const to = st.checked.result === 'right' ? controls?.querySelector('.bcv-qpr__next') : controls?.querySelector('.bcv-qpr__again') || controls?.querySelector('.bcv-qpr__next');
+        to?.focus({ preventScroll: true });
+      }
+      function tryAgain() {
+        const it = deck[at];
+        const st = stateOf(it);
+        st.checked = null;
+        st.shown = false;
+        if (it.p.kind === 'choice') st.vals[0] = '';
+        redraw();
+        cardEl?.querySelector('button:not(:disabled), select, input')?.focus({ preventScroll: true });
+      }
+      function showAnswer() {
+        const st = stateOf(deck[at]);
+        st.shown = true;
+        redraw();
+        controls?.querySelector('.bcv-qpr__next')?.focus({ preventScroll: true });
       }
       function show(i) {
         forward = i >= at;
         finished = false;
         at = i;
-        flipped = false;
         draw();
       }
       function step(d) {
@@ -2256,54 +2542,50 @@
         if (to < 0) return;
         show(to);
       }
-      function mark(knew) {
-        const c = deck[at];
-        if (!c) return;
-        if (knew) { got.add(c.r.k); learning.delete(c.r.k); } else { learning.add(c.r.k); got.delete(c.r.k); }
-        step(1);
-      }
-      function setShuffled(on) {
-        shuffled = on;
-        const ids = new Set(deck.map((c) => c.r.k));
-        const kept = cards.filter((c) => ids.has(c.r.k));
-        deck = on ? shuffle(kept) : kept;
-        forward = true; at = 0; flipped = false; finished = false;
+      /** A fresh round over `list`: every answer and every mark of it put back to nothing. */
+      function restart(list) {
+        for (const it of list) states.delete(it.r.k);
+        deck = shuffled ? shuffle(list) : items.filter((it) => list.includes(it));
+        forward = true; at = 0; finished = false;
         draw();
       }
-      function studyAgain() {
-        const again = cards.filter((c) => learning.has(c.r.k));
-        deck = shuffled ? shuffle(again) : again;
-        got.clear(); learning.clear(); // (a fresh round of just those: its counts start at nothing)
-        forward = true; at = 0; flipped = false; finished = false;
+      shuffleBtn.onclick = () => {
+        shuffled = !shuffled;
+        const ids = new Set(deck.map((it) => it.r.k));
+        const kept = items.filter((it) => ids.has(it.r.k));
+        deck = shuffled ? shuffle(kept) : kept;
+        forward = true; at = 0; finished = false;
         draw();
-      }
-      function startOver() {
-        deck = shuffled ? shuffle(cards) : cards.slice();
-        got.clear(); learning.clear();
-        forward = true; at = 0; flipped = false; finished = false;
-        draw();
-      }
-      shuffleBtn.onclick = () => setShuffled(!shuffled);
+      };
       doneBtn.onclick = () => onDone();
       const onKey = (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey || !panel.isConnected) return;
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable || document.querySelector('.bcv-sheet-ov')) return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
-        // (Space turns the card over — unless a button has the focus: Space presses it, as ever)
-        if (e.key === ' ' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); flip(); }
+        if (e.metaKey || e.ctrlKey || e.altKey || !panel.isConnected || finished) return;
+        if (document.querySelector('.bcv-sheet-ov')) return;
+        const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable;
+        // Return checks an answer typed or chosen — or, once checked, goes on
+        if (e.key === 'Enter' && (inField || !/^(BUTTON|A)$/.test(e.target?.tagName || ''))) {
+          const it = deck[at];
+          const st = it && stateOf(it);
+          if (!it || e.target?.tagName === 'TEXTAREA') return;
+          if (!st.checked && it.p.kind !== 'choice' && it.p.kind !== 'open' && ready(it)) { e.preventDefault(); check(); return; }
+          if ((st.checked || it.p.kind === 'open') && !inField) { e.preventDefault(); step(1); }
+          return;
+        }
+        if (inField) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
       };
       document.addEventListener('keydown', onKey);
       U.onGone(panel, () => document.removeEventListener('keydown', onKey));
       draw();
       return {
         el: panel,
-        size: cards.length,
+        size: items.length,
         goTo(k) {
-          let i = deck.findIndex((c) => String(c.r.k) === String(k));
+          let i = deck.findIndex((it) => String(it.r.k) === String(k));
           if (i < 0) {
-            const c = cards.find((x) => String(x.r.k) === String(k));
-            if (!c) return false;
-            deck.push(c);
+            const it = items.find((x) => String(x.r.k) === String(k));
+            if (!it) return false;
+            deck.push(it);
             i = deck.length - 1;
           }
           show(i);
@@ -2333,9 +2615,9 @@
           U.el('bcv-fb__bar', h('div', { class: 'bcv-fb__fill', style: { width: `${pct ?? 0}%` } })),
         ]),
         filters,
-        // (2.99.167) the questions the filter shows, as flashcards — made here, never saved
-        rows.some((r) => fcBack(r, true)) ? h('button', { type: 'button', class: 'bcv-qz__big bcv-qfb__fcbtn', 'aria-pressed': 'false', title: 'Study these questions as flashcards — nothing is saved' }, [
-          U.svg('M4 7h12v12H4zM8 3h12v12', { size: 15, width: 2 }), h('span', { class: 'bcv-qfb__fclbl', text: 'Flashcards' }),
+        // (2.99.167) every question asked again and checked as it is answered — worked out here, never saved
+        rows.length ? h('button', { type: 'button', class: 'bcv-qz__big bcv-qfb__prbtn', 'aria-pressed': 'false', title: 'Answer every question again, each checked as you go — nothing is saved' }, [
+          U.svg('M12 3a9 9 0 100 18 9 9 0 000-18zM10 8.5l5.5 3.5-5.5 3.5z', { size: 15, width: 2 }), h('span', { class: 'bcv-qfb__prlbl', text: 'Practice this quiz' }),
         ]) : null,
         U.text('bcv-qz__railh', 'Questions', 'div'),
         U.el('bcv-qfb__nav', rows.map((r) => {
@@ -2383,25 +2665,23 @@
         const c = cards().find((x) => !x.hidden && x.getBoundingClientRect().bottom > at + 40);
         if (c) here(c.dataset.k);
       };
-      // (2.99.167) the flashcards, while they are up: in place of the questions, over the ones the filter shows
-      let fc = null;
-      const filterName = () => ({ all: 'All', wrong: 'To review', right: 'Correct' })[view.dataset.filter || 'all'];
-      function setCards(on) {
-        const btn = view.querySelector('.bcv-qfb__fcbtn');
-        fc?.el.remove();
-        fc = null;
+      // (2.99.167) the practice, while it is up: in place of the questions — every one of them, whatever the filter shows
+      let pr = null;
+      function setPractice(on) {
+        const btn = view.querySelector('.bcv-qfb__prbtn');
+        pr?.el.remove();
+        pr = null;
         if (on) {
-          const rows = fb.rows.filter((r) => !main.querySelector(`#bcv-fbq-${r.k}`)?.hidden);
-          fc = fcPanel(rows, filterName(), () => setCards(false));
-          if (!fc.size) { fc = null; on = false; }
+          pr = practicePanel(fb.rows, () => setPractice(false));
+          if (!pr.size) { pr = null; on = false; }
         }
         main.hidden = !!on;
-        if (fc) { main.after(fc.el); fc.el.focus({ preventScroll: true }); }
-        view.dataset.mode = on ? 'cards' : 'list';
+        if (pr) { main.after(pr.el); pr.el.focus({ preventScroll: true }); }
+        view.dataset.mode = on ? 'practice' : 'list';
         if (btn) {
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
           btn.classList.toggle('is-on', !!on);
-          btn.querySelector('.bcv-qfb__fclbl').textContent = on ? 'Show the questions' : 'Flashcards';
+          btn.querySelector('.bcv-qfb__prlbl').textContent = on ? 'Show the feedback' : 'Practice this quiz';
         }
         if (!on) spy();
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -2419,7 +2699,6 @@
         const empty = main.querySelector('.bcv-qfb__empty');
         empty.hidden = shown > 0;
         empty.textContent = key === 'right' ? 'No question in this attempt was answered correctly.' : 'Nothing to review — every question in this attempt was answered correctly.';
-        if (fc) setCards(true); // (another filter: a deck of its own, dealt afresh)
         spy();
       }
       function goTo(k) {
@@ -2434,19 +2713,14 @@
       }
       view.addEventListener('click', (e) => {
         const sq = e.target.closest('.bcv-qfb__sq');
-        if (sq && fc) {
-          // (the flashcards up: that question's card — shown again if the filter had left it out)
-          if (main.querySelector(`#bcv-fbq-${sq.dataset.k}`)?.hidden) setFilter('all');
-          fc?.goTo(sq.dataset.k);
-          return;
-        }
+        if (sq && pr) { pr.goTo(sq.dataset.k); return; } // (the practice up: that question)
         if (sq) { goTo(sq.dataset.k); return; }
-        if (e.target.closest('.bcv-qfb__fcbtn')) { setCards(!fc); return; }
+        if (e.target.closest('.bcv-qfb__prbtn')) { setPractice(!pr); return; }
         const f = e.target.closest('.bcv-qfb__filter');
         if (f) setFilter(f.dataset.filter);
       });
       const onKey = (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'j' && e.key !== 'k') || fc) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'j' && e.key !== 'k') || pr) return;
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable || document.querySelector('.bcv-sheet-ov')) return;
         const vis = cards().filter((c) => !c.hidden);
         if (!vis.length) return;
@@ -2508,6 +2782,6 @@
   BCV.screens.quiz = {
     render,
     // the rules the iPhone app's quiz shares (native-app.js): what an answer is, how one is compared, and how a finished one is read
-    logic: { LETTERS, CHOICE, MULTI, TEXT, NUMERIC, FILE, MATCH, DROPS, BLANKS, INFO, whole, hasId, answered, isAnswered, pairsOf, filledOf, tidy, blanksOf, noFields, looksHtml, htmlToPlain, plainToHtml, heldBack, HELD_LINE, canon, sameQuestion, carryOver, parseCorrect, histAnswer, fbRight, fbSolution, pageRight, hasNum, partText, answerParts: answerPartsOf },
+    logic: { LETTERS, CHOICE, MULTI, TEXT, NUMERIC, FILE, MATCH, DROPS, BLANKS, INFO, whole, hasId, answered, isAnswered, pairsOf, filledOf, tidy, blanksOf, noFields, looksHtml, htmlToPlain, plainToHtml, heldBack, HELD_LINE, canon, sameQuestion, carryOver, parseCorrect, histAnswer, fbRight, fbSolution, pageRight, hasNum, partText, answerParts: answerPartsOf, practiceOf, practiceCheck },
   };
 })();

@@ -4945,37 +4945,91 @@ try {
   check(await eventually(async () => (await page.$$('.bcv-qfb__q:not([hidden])')).length === 4 && (await page.$eval('.bcv-qfb__filter.is-on', (e) => e.dataset.filter)) === 'all', 3000), 'a square of a question filtered away brings every question back and goes to it');
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, '22h-quiz-feedback');
-  // (2.99.167) Flashcards: the questions the filter shows, a card at a time — made on the screen, saved nowhere
+  // (2.99.167) Practice this quiz: every question asked again, right or wrong, each checked the moment it is answered —
+  // from what the feedback knows and no more; worked out on the screen, saved nowhere
   const keptBefore = await page.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]));
-  await page.click('.bcv-qfb__fcbtn');
-  await page.waitForSelector('.bcv-qfc__card', { timeout: 4000 });
-  const fcCount = (await texts('.bcv-qfc__count'))[0];
-  const fcN = Number((/^Card 1 of (\d+)$/.exec(fcCount) || [])[1] || 0);
-  check(fcN >= 2 && (await page.$eval('.bcv-qfb__main:not(.bcv-qfc)', (e) => e.hidden)) && /^Question 1/.test((await texts('.bcv-qfc__front .bcv-qfc__side'))[0]) && (await page.$eval('.bcv-qfc__back', (e) => e.inert)) && (await page.$eval('.bcv-qfb__fcbtn', (e) => e.getAttribute('aria-pressed'))) === 'true', `Flashcards: the questions give way to the first card, its answer face out of reach: ${fcCount}`);
-  await page.keyboard.press('Space');
-  await page.waitForTimeout(600);
-  const fcBack = (await texts('.bcv-qfc__back'))[0] || '';
-  check((await page.$('.bcv-qfc__card.is-flipped')) && !(await page.$eval('.bcv-qfc__back', (e) => e.inert)) && /-3\.15 m\/s/.test(fcBack) && /Worked solution/i.test(fcBack) && (await texts('.bcv-qfc__mid .bcv-btn')).join('|') === 'Still learning|Got it', `Space turns the card over to its answer and worked solution: ${fcBack.replace(/\s+/g, ' ').slice(0, 90)}`);
-  await shot(page, '22i-quiz-flashcards');
-  await page.click('.bcv-qfc__got');
-  check(await eventually(async () => /^Card 2 of \d+ · 1 got it · 0 still learning$/.test((await texts('.bcv-qfc__count'))[0]) && !(await page.$('.bcv-qfc__card.is-flipped')), 3000), 'Got it marks the card and deals the next, question up');
+  await page.click('.bcv-qfb__filter[data-filter="wrong"]'); // (whatever the filter shows: every question)
+  await page.click('.bcv-qfb__prbtn');
+  await page.waitForSelector('.bcv-qpr__card', { timeout: 4000 });
+  const prCount = () => texts('.bcv-qpr__count').then((t) => t[0] || '');
+  check((await prCount()) === 'Question 1 of 4' && (await page.$eval('.bcv-qfb__main:not(.bcv-qpr)', (e) => e.hidden)) && (await page.$eval('.bcv-qfb__prbtn', (e) => e.getAttribute('aria-pressed'))) === 'true' && (await texts('.bcv-qfb__prlbl'))[0] === 'Show the feedback' && !(await page.$('.bcv-qpr__verdict')), `Practice this quiz: the feedback gives way to the first of every question, nothing marked yet: ${await prCount()}`);
+  await page.click('.bcv-qpr__opt:nth-child(2)'); // (a choice: checked as it is picked)
+  const prV = async () => ((await texts('.bcv-qpr__verdict'))[0] || '').replace(/\s+/g, ' ');
+  check(await eventually(async () => /^Not quite/.test(await prV()), 3000) && (await page.$('.bcv-qpr__opt:nth-child(2).is-wrong')) && (await page.$$('.bcv-qpr__opt:disabled')).length === 5 && (await texts('.bcv-qpr__mid .bcv-btn')).join('|') === 'Try again|Show answer' && /Worked solution/i.test((await texts('.bcv-qpr__card'))[0]), `a wrong pick is marked wrong at once (the right answer shows, so the rest are wrong), with Try again, Show answer and the worked solution: ${await prV()}`);
+  await page.click('.bcv-qpr__show');
+  check(await eventually(async () => (await page.$('.bcv-qpr__opt:nth-child(1).is-answer')) && (await texts('.bcv-qpr__tag')).join('|') === 'Correct answer' && (await texts('.bcv-qpr__mid .bcv-btn')).join('|') === 'Try again', 3000), 'Show answer points out the right option');
+  await page.click('.bcv-qpr__again');
+  await page.click('.bcv-qpr__opt:nth-child(1)');
+  check(await eventually(async () => /^Correct/.test(await prV()) && (await page.$('.bcv-qpr__opt:nth-child(1).is-right')) && (await prCount()) === 'Question 1 of 4 · 1 wrong', 3000), `Try again, the right one: Correct — and the first try is what counts: ${await prCount()}`);
+  await shot(page, '22i-quiz-practice');
   await page.keyboard.press('ArrowRight');
-  check(await eventually(async () => /^Card 3 of/.test((await texts('.bcv-qfc__count'))[0]), 3000), '→ goes on a card');
-  await page.keyboard.press('ArrowLeft');
-  check(await eventually(async () => /^Card 2 of/.test((await texts('.bcv-qfc__count'))[0]), 3000), '← goes back');
-  await page.click('.bcv-qfc__show');
-  await page.click('.bcv-qfc__learning');
-  for (let i = 0; i < fcN; i++) { if (await page.$('.bcv-qfc__end')) break; await page.click('.bcv-qfc__next'); }
-  await page.waitForSelector('.bcv-qfc__end', { timeout: 3000 });
-  check(/^1 got it · 1 still learning · \d+ not marked$/.test((await texts('.bcv-qfc__endline'))[0]) && (await texts('.bcv-qfc__endbtns .bcv-btn')).join('|') === 'Study 1 again|Start over|Done', `the end: how it went, and the one still being learned to study again: ${(await texts('.bcv-qfc__endline'))[0]}`);
-  await page.click('.bcv-qfc__endbtns .bcv-btn--primary');
-  check(await eventually(async () => (await texts('.bcv-qfc__count'))[0] === 'Card 1 of 1', 3000), 'Study 1 again deals just that card');
-  await page.click('.bcv-qfb__filter[data-filter="wrong"]');
-  check(await eventually(async () => /^Card 1 of 1 · To review only$/.test((await texts('.bcv-qfc__count'))[0] || ''), 3000), `another filter deals its own deck: ${(await texts('.bcv-qfc__count'))[0]}`);
+  check(await eventually(async () => (await prCount()).startsWith('Question 2 of 4'), 3000), '→ goes on to the next question');
+  await page.click('.bcv-qpr__opt:nth-child(1)');
+  check(await eventually(async () => /^Correct/.test(await prV()), 3000), `question 2 (missed in the attempt), the right one picked: ${await prV()}`);
+  await page.click('.bcv-qpr__next');
+  await page.waitForSelector('.bcv-qpr__opts.is-multi', { timeout: 3000 });
+  check(await page.$eval('.bcv-qpr__check', (e) => e.disabled), 'several answers: nothing ticked, nothing to check');
+  await page.click('.bcv-qpr__opt:nth-child(1)');
+  await page.click('.bcv-qpr__check');
+  check(await eventually(async () => /^Partly right/.test(await prV()), 3000), `one of the right ones ticked, not all: Partly right: ${await prV()}`);
+  await page.click('.bcv-qpr__again');
+  await page.click('.bcv-qpr__opt:nth-child(3)');
+  await page.click('.bcv-qpr__check');
+  check(await eventually(async () => /^Correct/.test(await prV()), 3000), 'every right one ticked: Correct');
+  await page.click('.bcv-qpr__next');
+  await page.waitForSelector('.bcv-qpr__input', { timeout: 3000 });
+  await page.type('.bcv-qpr__input', '3.15');
+  await page.keyboard.press('Enter');
+  check(await eventually(async () => /^Correct/.test(await prV()), 3000), `a figure typed, Return checks it: ${await prV()}`);
+  await page.click('.bcv-qpr__next');
+  await page.waitForSelector('.bcv-qpr__end', { timeout: 3000 });
+  check((await texts('.bcv-qpr__endline'))[0] === '2 right · 1 partly right · 1 wrong on the first try' && (await texts('.bcv-qpr__endbtns .bcv-btn')).join('|') === 'Practice the 2 missed|Practice again|Done', `the end: how the first tries went, and the missed ones to practise again: ${(await texts('.bcv-qpr__endline'))[0]}`);
+  await page.click('.bcv-qpr__endbtns .bcv-btn--primary');
+  check(await eventually(async () => (await prCount()) === 'Question 1 of 2' && !(await page.$('.bcv-qpr__verdict')) && !(await page.$('.bcv-qpr__opt.is-picked')), 3000), 'Practice the 2 missed: just those, every answer cleared');
+  await page.click('.bcv-qfb__sq[data-k="3"]');
+  check(await eventually(async () => (await texts('.bcv-qpr__side span'))[0] === 'Question 4', 3000), 'a square on the rail goes to its question');
+  await page.click('.bcv-qpr__headbtns .bcv-btn:last-child');
+  check(await eventually(async () => !(await page.$('.bcv-qpr')) && !(await page.$eval('.bcv-qfb__main', (e) => e.hidden)) && (await texts('.bcv-qfb__prlbl'))[0] === 'Practice this quiz', 3000), 'Done puts the feedback back');
   await page.click('.bcv-qfb__filter[data-filter="all"]');
-  await page.click('.bcv-qfc__headbtns .bcv-btn:last-child');
-  check(await eventually(async () => !(await page.$('.bcv-qfc')) && !(await page.$eval('.bcv-qfb__main', (e) => e.hidden)) && (await page.$$('.bcv-qfb__q:not([hidden])')).length === 4, 3000), 'Done puts the questions back');
-  check((await page.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]))) === keptBefore, 'nothing of the flashcards was kept in the page\'s storage');
+  check((await page.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]))) === keptBefore, 'nothing of the practice was kept in the page\'s storage');
+  // the rules, one by one: what is known is right or wrong, the rest can't be told — unless the question itself says
+  const prRules = await sw.evaluate(async (base) => {
+    const [tab] = await chrome.tabs.query({ url: `${base}/*` });
+    const [{ result }] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id }, world: 'ISOLATED',
+      func: () => {
+        const L = self.BCV.screens.quiz.logic;
+        const row = (q, correct, extra = {}) => ({ q, k: 0, correct, rightIds: new Set(), shown: false, match: null, right: null, rightList: null, yours: null, ...extra });
+        const mc = (type, ids, answer) => ({ id: 1, question_type: type, question_text: 'Q', answers: ids.map((id) => ({ id, text: `opt ${id}` })), answer });
+        const go = (r, ...tries) => { const p = L.practiceOf(r); return tries.map((v) => L.practiceCheck(p, v).result).join(','); };
+        const out = {};
+        out.mcWrongOnly = go(row(mc('multiple_choice_question', ['a', 'b', 'c'], 'b'), false), ['b'], ['a'], ['c']);
+        out.tfWrong = go(row(mc('true_false_question', ['t', 'f'], 't'), false), ['t'], ['f']);
+        out.mcRightOnly = go(row(mc('multiple_choice_question', ['a', 'b', 'c'], 'a'), true), ['a'], ['b']);
+        out.mcShown = go(row(mc('multiple_choice_question', ['a', 'b', 'c'], 'a'), false, { shown: true, rightIds: new Set(['c']) }), ['c'], ['a'], ['b']);
+        out.multiWrong = go(row(mc('multiple_answers_question', ['a', 'b', 'c'], ['a', 'b']), false), [['b', 'a']], [['a']]);
+        out.multiPartial = go(row(mc('multiple_answers_question', ['a', 'b', 'c'], ['a', 'b']), 'partial'), [['a', 'b']], [['c']]);
+        out.multiShown = go(row(mc('multiple_answers_question', ['a', 'b', 'c'], ['a']), 'partial', { shown: true, rightIds: new Set(['a', 'c']) }), [['a', 'c']], [['a']], [['b']]);
+        const mq = (answer) => ({ id: 2, question_type: 'matching_question', question_text: 'M', answers: [{ id: 'x', text: 'X' }, { id: 'y', text: 'Y' }], matches: [{ match_id: 1, text: 'one' }, { match_id: 2, text: 'two' }, { match_id: 3, text: 'three' }], answer });
+        const pairs = [{ answer_id: 'x', match_id: 1 }, { answer_id: 'y', match_id: 2 }];
+        out.matchWrong = go(row(mq(pairs), false), ['1', '2'], ['1', '3'], ['3', '1']);
+        out.matchMarked = go(row(mq(pairs), 'partial', { match: new Map([['x', { ok: true }], ['y', { ok: false }]]) }), ['1', '2'], ['2', '2'], ['1', '3']);
+        const num = (answer, answers = []) => ({ id: 3, question_type: 'numerical_question', question_text: 'N', answers, answer });
+        out.numWrong = go(row(num('5'), false), ['5'], ['5.0'], ['3']);
+        out.numShown = go(row(num('3', [{ id: 9, weight: 100, exact: 3.15, margin: 0.01 }]), false, { shown: true }), ['3.155'], ['3.2']);
+        out.shortRight = go(row({ id: 4, question_type: 'short_answer_question', question_text: 'S', answers: [], answer: 'Paris' }, true), ['paris'], ['London']);
+        out.essay = L.practiceOf(row({ id: 5, question_type: 'essay_question', question_text: 'E', answers: [], answer: 'words' }, null)).kind;
+        const dd = { id: 6, question_type: 'multiple_dropdowns_question', question_text: '[r] [w]', answers: [{ id: 'r1', blank_id: 'r', text: 'R1' }, { id: 'r2', blank_id: 'r', text: 'R2' }, { id: 'w1', blank_id: 'w', text: 'W1' }, { id: 'w2', blank_id: 'w', text: 'W2' }], answer: { r: 'r2', w: 'w2' } };
+        out.dropsWrong = go(row(dd, false), ['r1', 'w1'], ['r2', 'w1']);
+        out.blanksRight = go(row({ id: 7, question_type: 'fill_in_multiple_blanks_question', question_text: 'The [b1]', answers: [], answer: { b1: 'cat' } }, true), ['Cat'], ['dog']);
+        return out;
+      },
+    });
+    return result;
+  }, BASE);
+  const prWant = { mcWrongOnly: 'wrong,unknown,unknown', tfWrong: 'wrong,right', mcRightOnly: 'right,wrong', mcShown: 'right,wrong,wrong', multiWrong: 'wrong,unknown', multiPartial: 'partial,unknown', multiShown: 'right,partial,wrong', matchWrong: 'wrong,wrong,unknown', matchMarked: 'partial,wrong,unknown', numWrong: 'wrong,wrong,unknown', numShown: 'right,wrong', shortRight: 'right,unknown', essay: 'open', dropsWrong: 'right,partial', blanksRight: 'right,unknown' };
+  const sortedJson = (o) => JSON.stringify(Object.fromEntries(Object.entries(o || {}).sort(([x], [y]) => x.localeCompare(y))));
+  check(sortedJson(prRules) === sortedJson(prWant), `practice's rules: only a wrong answer known — it is wrong, the rest can't be told; the right one known — it is right and the rest wrong; a question with one answer gives the last away: ${JSON.stringify(prRules)}`);
   await page.click('.bcv-fb__btns .bcv-qz__big:first-child');
   await page.waitForSelector('.bcv-qz__done', { timeout: 5000 });
   check((await texts('.bcv-qz__h1'))[0] === 'Attempt submitted', 'Back to receipt returns to the submitted screen');

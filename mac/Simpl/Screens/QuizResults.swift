@@ -331,11 +331,11 @@ struct QuizFeedbackPane: View {
     @ObservedObject var run: QuizRun
     let tint: Color
     @State private var filter = 0
-    /// (1.4.14) The questions studied as flashcards (QuizFlashcards.swift) — made from the feedback shown, kept by
-    /// nothing but this screen.
-    @State private var flashcards = UserDefaults.standard.string(forKey: "SimplQuizFlashcards") != nil
-    /// A question's tile pressed while the flashcards are up: its card shown.
-    @State private var cardAsked: Int?
+    /// (1.4.15) Every question asked again and checked as it is answered (QuizPractice.swift) — worked out from the
+    /// feedback shown, kept by nothing but this screen.
+    @State private var practising = UserDefaults.standard.string(forKey: "SimplQuizPractice") != nil
+    /// A question's tile pressed while the practice is up: that question shown.
+    @State private var practiceAsked: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -370,14 +370,13 @@ struct QuizFeedbackPane: View {
                         .frame(width: 284)
                         Divider()
                     }
-                    if flashcards, !cards(fb).isEmpty {
+                    if practising, canPractise(fb) {
                         VStack(alignment: .leading, spacing: 18) {
-                            if !wide { filterBar(fb, rows: fb.rows ?? []) }
-                            QuizFlashcardsView(cards: cards(fb), from: Self.filterNames[filter], tint: tint, goTo: $cardAsked) {
-                                withAnimation(reduceMotion ? nil : Motion.gentle) { flashcards = false }
+                            QuizPracticeView(rows: fb.rows ?? [], tint: tint, goTo: $practiceAsked) {
+                                withAnimation(reduceMotion ? nil : Motion.gentle) { practising = false }
                             }
-                            // (another filter, another attempt: a deck of its own, dealt afresh)
-                            .id("\(filter)-\(fb.attempt ?? 1)")
+                            // (another attempt: a practice of its own, from nothing)
+                            .id("practice-\(fb.attempt ?? 1)")
                         }
                         .padding(.horizontal, 40)
                         .padding(.top, 18)
@@ -411,7 +410,7 @@ struct QuizFeedbackPane: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 10) {
                         attemptPicker(fb)
-                        flashcardsButton(fb)
+                        practiceButton(fb)
                     }
                 }
                 filterBar(fb, rows: rows)
@@ -432,7 +431,7 @@ struct QuizFeedbackPane: View {
                 scoreRing(fb, size: 108)
                 scoreWords(fb)
                 attemptPicker(fb)
-                flashcardsButton(fb)
+                practiceButton(fb)
             }
             if fb.released == true {
                 filterRows(rows)
@@ -463,10 +462,9 @@ struct QuizFeedbackPane: View {
 
     /// A chip in the column clicked: the page goes to its question (shown again if the filter had hidden it).
     private func go(to r: QuizFeedback.Row, proxy: ScrollViewProxy) {
-        // (1.4.14: the flashcards up, its card — shown again if the filter had left it out)
-        if flashcards, makesCard(r) {
-            if !passes(r) { filter = 0 }
-            DispatchQueue.main.async { cardAsked = r.n }
+        // (1.4.15: the practice up, that question)
+        if practising, r.practice != nil {
+            practiceAsked = r.n
             return
         }
         let target = "fbq-\(r.n)"
@@ -486,29 +484,25 @@ struct QuizFeedbackPane: View {
         }
     }
 
-    // MARK: (1.4.14) Flashcards
+    // MARK: (1.4.15) Practice This Quiz
 
-    /// The flashcards of the questions the filter shows: those with an answer to study.
-    private func cards(_ fb: QuizFeedback) -> [QuizFlashcard] {
-        QuizFlashcard.deck((fb.rows ?? []).filter(passes))
-    }
+    /// Whether there is anything to practise: a question the engine read for it.
+    private func canPractise(_ fb: QuizFeedback) -> Bool { (fb.rows ?? []).contains { $0.practice != nil } }
 
-    /// Whether this one question makes a card.
-    private func makesCard(_ r: QuizFeedback.Row) -> Bool { !QuizFlashcard.deck([r]).isEmpty }
-
-    /// Flashcards: the questions the filter shows, studied a card at a time — or, while they are up, back to the list.
+    /// Practice This Quiz: every question asked again, right or wrong, each checked as it is answered — or, while it is
+    /// up, back to the feedback.
     @ViewBuilder
-    private func flashcardsButton(_ fb: QuizFeedback) -> some View {
-        let n = cards(fb).count
-        let on = flashcards && n > 0
+    private func practiceButton(_ fb: QuizFeedback) -> some View {
+        let can = canPractise(fb)
+        let on = practising && can
         Button {
-            withAnimation(reduceMotion ? nil : Motion.gentle) { flashcards = !on }
+            withAnimation(reduceMotion ? nil : Motion.gentle) { practising = !on }
         } label: {
-            Label(on ? "Show the Questions" : "Flashcards", systemImage: on ? "list.bullet" : "rectangle.on.rectangle.angled")
+            Label(on ? "Show the Feedback" : "Practice This Quiz", systemImage: on ? "list.bullet" : "play.circle")
         }
         .controlSize(.large)
-        .disabled(n == 0)
-        .help(n == 0 ? "No answers to study among the questions shown" : (on ? "Back to every question's feedback" : "Study \(n) \(n == 1 ? "question" : "questions") as flashcards — nothing is saved"))
+        .disabled(!can)
+        .help(!can ? "Nothing to practise in this attempt" : (on ? "Back to every question's feedback" : "Answer every question again, each checked as you go — nothing is saved"))
     }
 
     // MARK: The score

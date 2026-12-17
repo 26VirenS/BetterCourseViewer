@@ -2922,6 +2922,16 @@
     return { text, html: html && !text ? clean(html) : '', block: !!p.block };
   });
   const VERDICT_WORD = { right: 'Correct', wrong: 'Incorrect', partial: 'Partly Right', none: 'Not Marked Yet' };
+  /** (Mac 1.4.15) A question to practise (quiz.js practiceOf) as the app takes it: its rich content made safe, every
+   *  figure a number or nothing. Judged on the Mac the way the web judges it (QuizModels.swift, QuizFeedback.Practice). */
+  const practiceOut = (p) => ({
+    kind: p.kind, mineMark: p.mineMark, rightKnown: p.rightKnown,
+    slots: p.slots.map((s) => ({
+      label: s.label ?? null, html: s.html ? clean(s.html) : '', input: s.input, others: s.others ?? null, mine: s.mine ?? null,
+      choices: s.choices ? s.choices.map((c) => ({ id: String(c.id), letter: c.letter || '', text: c.text || '', html: c.html ? clean(c.html) : '' })) : null,
+      marks: s.marks.map((m) => ({ id: m.id ?? null, text: m.text ?? null, lo: Number.isFinite(m.lo) ? m.lo : null, hi: Number.isFinite(m.hi) ? m.hi : null, mark: m.mark })),
+    })),
+  });
   /** A finished attempt, question by question (the web screen's feedback): what you answered, the correct answer
    *  where the quiz shows it, every option, the worked solution, the instructor's comments. */
   async function quizFeedback({ course, quiz: id, attempt = null } = {}) {
@@ -2960,7 +2970,7 @@
       const correct = pts !== null && possible > 0 && (flag !== null || pts > 0) ? (pts >= possible - 1e-9 ? true : pts > 0 ? 'partial' : false) : flag;
       const earned = pts !== null ? pts : correct === true ? possible : correct === false ? 0 : null;
       const rightIds = new Set([...(q.answers || []).filter((a) => Number(a.weight) === 100).map((a) => String(a.id)), ...(pq?.right || []).map((x) => String(x.id))]);
-      return { q, k, correct, possible, earned, rightIds, shown: correctVisible || !!pq?.shown, match: pq?.match || null, sol: L.fbSolution(q, correct === true) || (pq?.comment ? { html: pq.comment } : null), read: !!pq, right: L.fbRight(q) || L.pageRight(q, pq) };
+      return { q, k, correct, possible, earned, rightIds, shown: correctVisible || !!pq?.shown, match: pq?.match || null, sol: L.fbSolution(q, correct === true) || (pq?.comment ? { html: pq.comment } : null), read: !!pq, right: L.fbRight(q) || L.pageRight(q, pq), rightList: pq?.right || null };
     }).filter((r) => !L.INFO.has(r.q.question_type));
     const verdictOf = (r) => (r.correct === true ? 'right' : r.correct === false ? 'wrong' : r.correct === 'partial' ? 'partial' : 'none');
     const out = rows.map((r) => {
@@ -2998,6 +3008,7 @@
         match, options: opts,
         solution: r.sol ? (r.sol.html ? { html: clean(r.sol.html), text: '' } : { html: '', text: String(r.sol.text || '') }) : null,
         noSolution: !r.sol && r.read,
+        practice: practiceOut(L.practiceOf({ ...r, yours })),
       };
     });
     const released = rows.some((r) => r.correct !== null);
