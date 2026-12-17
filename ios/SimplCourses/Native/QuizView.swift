@@ -1083,15 +1083,13 @@ private struct QuizFeedbackView: View {
     @ObservedObject var run: QuizRun
     let tint: Color
     @State private var filter = 0
-    /// (build 86) The questions shown studied as flashcards, in place of the list. The cards are this screen's alone:
-    /// made from the feedback in front of it, never written anywhere, gone when it closes. (The screenshots open them
-    /// with -SimplQuizFlashcards front|back; that is read, never written.)
-    @State private var flashcards = UserDefaults.standard.string(forKey: "SimplQuizFlashcards") != nil
+    /// (build 87) Practice This Quiz, in place of the list: every question asked again, right or wrong, each checked as
+    /// it is answered. The answers are this screen's alone: never written anywhere, gone when it closes. (The screenshots
+    /// open it with -SimplQuizPractice front|checked; that is read, never written.)
+    @State private var practising = UserDefaults.standard.string(forKey: "SimplQuizPractice") != nil
 
-    private static let filterNames = ["All", "To Review", "Correct"]
-
-    /// The questions shown that make a card.
-    private func cards(_ fb: QuizFeedback) -> [QuizFlashcard] { QuizFlashcard.deck((fb.rows ?? []).filter(passes)) }
+    /// The questions there are to practise: every one the engine read for it, whatever the filter shows.
+    private func practiceCount(_ fb: QuizFeedback) -> Int { (fb.rows ?? []).filter { $0.practice != nil }.count }
 
     private func passes(_ r: QuizFeedback.Row) -> Bool {
         filter == 0 || (filter == 1 && (r.verdict == "wrong" || r.verdict == "partial")) || (filter == 2 && r.verdict == "right")
@@ -1105,11 +1103,11 @@ private struct QuizFeedbackView: View {
                 } description: {
                     Text(why)
                 }
-            } else if flashcards, !cards(fb).isEmpty {
-                PhoneFlashcards(cards: cards(fb), from: Self.filterNames[filter], tint: tint) {
-                    withAnimation(.snappy) { flashcards = false }
+            } else if practising, practiceCount(fb) > 0 {
+                PhonePractice(rows: fb.rows ?? [], tint: tint) {
+                    withAnimation(.snappy) { practising = false }
                 }
-                .id("\(filter)-\(fb.attempt ?? 1)")
+                .id(fb.attempt ?? 1)
                 .transition(.opacity)
             } else {
                 list(fb)
@@ -1124,7 +1122,7 @@ private struct QuizFeedbackView: View {
         let rows = fb.rows ?? []
         let shown = rows.filter(passes)
         let color = Color(hex: fb.color)
-        let cardCount = QuizFlashcard.deck(shown).count
+        let practice = practiceCount(fb)
         return List {
             Section {
                 HStack(spacing: 18) {
@@ -1161,18 +1159,18 @@ private struct QuizFeedbackView: View {
             } else {
                 Section { Label("Canvas has not released the question results for this attempt yet — your score and the questions are shown as they stand.", systemImage: "info.circle").font(.footnote).foregroundStyle(.secondary) }
             }
-            if cardCount > 0 {
+            if practice > 0 {
                 Section {
                     Button {
                         Haptics.tap()
-                        withAnimation(.snappy) { flashcards = true }
+                        withAnimation(.snappy) { practising = true }
                     } label: {
-                        Label("Study as Flashcards", systemImage: "rectangle.on.rectangle.angled")
+                        Label("Practice This Quiz", systemImage: "play.circle")
                             .font(.body.weight(.semibold))
                     }
-                    .accessibilityHint("Shows the \(cardCount == 1 ? "question" : "\(cardCount) questions") one card at a time, the answer on the back")
+                    .accessibilityHint("Asks \(practice == 1 ? "the question" : "all \(practice) questions") again, each checked as you answer it")
                 } footer: {
-                    Text("\(cardCount) \(cardCount == 1 ? "card" : "cards") from the questions shown. Nothing is saved.")
+                    Text("\(practice) \(practice == 1 ? "question" : "questions"), right or wrong, each checked as you go. Nothing is saved.")
                 }
             }
             if let cs = fb.comments, !cs.isEmpty {
@@ -1319,29 +1317,39 @@ private struct FeedbackCard: View {
     }
 }
 
-/// A finished attempt's questions as flashcards: one at a time — a tap turns the card over, a swipe goes to the next
-/// or the one before, and once its answer shows, Got It or Still Learning goes on. At the end, how it went, and the
-/// ones still being learned studied again. Every bit of it is this view's own state: nothing is written anywhere.
-private struct PhoneFlashcards: View {
-    let cards: [QuizFlashcard]
-    /// What the cards were made from ("All", "To Review", "Correct").
-    let from: String
+/// (build 87) Practice This Quiz (the Mac's QuizPractice.swift, 1.4.15; the web's 2.99.167): every question of a finished
+/// attempt asked again, right or wrong, one at a time, each checked the moment it is answered — from what the feedback
+/// knows and no more. Where the right answer shows, that is right and the rest wrong; where only the answer given is known
+/// to be wrong, that one is wrong and the rest can't be told (the engine works it out: quiz.js practiceOf; an answer is
+/// judged by QuizFeedback.Practice.check, as the web and the Mac judge it). A choice is checked as it is tapped; anything
+/// else with Check. Every answer is this view's own state: never written anywhere, gone once the screen closes.
+private struct PhonePractice: View {
+    let rows: [QuizFeedback.Row]
     let tint: Color
     let done: () -> Void
 
-    @State private var deck: [QuizFlashcard] = []
+    /// A question's answer so far: a value a slot, what it came to once checked, the first try's result, and whether its
+    /// right answer is shown.
+    private struct Answer {
+        var values: [String]
+        var checked: QuizFeedback.Practice.Checked?
+        var first: String?
+        var shown = false
+    }
+
+    @State private var deck: [Int] = []
+    @State private var answers: [Int: Answer] = [:]
     @State private var at = 0
-    @State private var flipped = false
-    @State private var forward = true
-    @State private var got: Set<Int> = []
-    @State private var learning: Set<Int> = []
     @State private var finished = false
     @State private var shuffled = false
-    /// The card following the finger across, while a swipe is under way.
-    @State private var drag: CGFloat = 0
+    @State private var forward = true
+    @FocusState private var typing: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var card: QuizFlashcard? { deck.indices.contains(at) ? deck[at] : nil }
+    /// The questions there are to practise (every one the feedback has).
+    private var items: [QuizFeedback.Row] { rows.filter { $0.practice != nil } }
+    private func row(_ n: Int) -> QuizFeedback.Row? { rows.first { $0.n == n } }
+    private var current: QuizFeedback.Row? { deck.indices.contains(at) ? row(deck[at]) : nil }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -1351,13 +1359,18 @@ private struct PhoneFlashcards: View {
                 summary
                     .transition(.opacity)
                 Spacer(minLength: 0)
-            } else if let c = card {
-                cardView(c)
-                    .id(c.id)
-                    .transition(slide)
-                controls
+            } else if let r = current, let p = r.practice {
+                ScrollView {
+                    question(r, p)
+                        .padding(.bottom, 4)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .scrollBounceBehavior(.basedOnSize)
+                .id(r.n)
+                .transition(slide)
+                controls(r, p)
             }
-            Label("Made from this attempt\u{2019}s feedback, only while it is open. Nothing is saved.", systemImage: "lock")
+            Label("Checked against this attempt\u{2019}s feedback, only while it is open. Nothing is saved.", systemImage: "lock")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -1368,9 +1381,10 @@ private struct PhoneFlashcards: View {
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
         .onAppear {
-            deck = cards
-            // (the screenshots' -SimplQuizFlashcards back: the first card shown answer up)
-            if UserDefaults.standard.string(forKey: "SimplQuizFlashcards") == "back" { flipped = true }
+            deck = items.map(\.n)
+            // (how many, never what: the questions' words and the answers go nowhere)
+            NSLog("[Simpl] practice: %d question(s) to practise", deck.count)
+            answerForShot()
         }
     }
 
@@ -1379,7 +1393,10 @@ private struct PhoneFlashcards: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Flashcards").font(.title2.weight(.bold))
+                Text("Practice This Quiz")
+                    .font(.title3.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(countLine)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -1394,7 +1411,7 @@ private struct PhoneFlashcards: View {
             .tint(shuffled ? tint : .secondary)
             .accessibilityLabel("Shuffle")
             .accessibilityValue(shuffled ? "On" : "Off")
-            .accessibilityHint(shuffled ? "Puts the cards back in order" : "Deals the cards in another order")
+            .accessibilityHint(shuffled ? "Puts the questions back in order" : "Asks the questions in another order")
             Button("Done", action: done)
                 .buttonStyle(.bordered)
                 .fontWeight(.semibold)
@@ -1402,12 +1419,21 @@ private struct PhoneFlashcards: View {
         }
     }
 
+    /// How the first tries went, over the questions being practised.
+    private var tally: [String: Int] {
+        var t: [String: Int] = [:]
+        for n in deck { if let f = answers[n]?.first { t[f, default: 0] += 1 } }
+        return t
+    }
+
     private var countLine: String {
-        let only = from == "All" ? "" : " · \(from) only"
-        if finished { return "\(deck.count) \(deck.count == 1 ? "card" : "cards")\(only)" }
-        var line = "Card \(at + 1) of \(deck.count)\(only)"
-        if !got.isEmpty || !learning.isEmpty { line += " · \(got.count) got it · \(learning.count) still learning" }
-        return line
+        if finished { return "\(deck.count) \(deck.count == 1 ? "question" : "questions")" }
+        let t = tally
+        var line = ["Question \(at + 1) of \(deck.count)"]
+        for (k, word) in [("right", "right"), ("partial", "partly right"), ("wrong", "wrong"), ("unknown", "can\u{2019}t tell")] {
+            if let n = t[k], n > 0 { line.append("\(n) \(word)") }
+        }
+        return line.joined(separator: " · ")
     }
 
     private var progress: some View {
@@ -1422,197 +1448,300 @@ private struct PhoneFlashcards: View {
         .animation(reduceMotion ? nil : .smooth, value: share)
         .accessibilityElement()
         .accessibilityLabel("Progress")
-        .accessibilityValue(finished ? "Finished" : "Card \(at + 1) of \(deck.count)")
+        .accessibilityValue(finished ? "Finished" : "Question \(at + 1) of \(deck.count)")
     }
 
-    // MARK: The card
+    // MARK: The question
 
-    private func cardView(_ c: QuizFlashcard) -> some View {
-        ZStack {
-            // (the card itself turns over, half a turn, and back; its faces fade out and in as it does)
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.green.opacity(flipped ? 0.08 : 0)))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(flipped ? Color.green.opacity(0.45) : Color.secondary.opacity(0.2), lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.08), radius: 12, y: 5)
-                .rotation3DEffect(.degrees(flipped && !reduceMotion ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
-            if flipped {
-                back(c).transition(faceChange)
-            } else {
-                front(c).transition(faceChange)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 260, maxHeight: .infinity)
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .offset(x: drag)
-        .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag) / 40), anchor: .bottom)
-        .onTapGesture { flip() }
-        // (a swipe across: the card follows the finger, and past a third of the way — or flicked — goes on)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 18)
-                .onChanged { v in
-                    guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                    drag = v.translation.width
-                }
-                .onEnded { v in
-                    let across = abs(v.translation.width) > abs(v.translation.height)
-                    let reach = v.predictedEndTranslation.width
-                    if across, reach < -120 { drag = 0; step(1) }
-                    else if across, reach > 120, at > 0 { drag = 0; step(-1) }
-                    else { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { drag = 0 } }
-                }
-        )
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(flipped ? "Answer to question \(c.row.n)" : "Question \(c.row.n)")
-        .accessibilityHint(flipped ? "Turns the card back to the question" : "Turns the card over to its answer")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { flip() }
-        .accessibilityAction(named: "Next card") { step(1) }
-        .accessibilityAction(named: "Previous card") { step(-1) }
+    private func answer(_ r: QuizFeedback.Row) -> Answer {
+        answers[r.n] ?? Answer(values: Array(repeating: "", count: r.practice?.slots.count ?? 0))
     }
 
-    private func front(_ c: QuizFlashcard) -> some View {
-        face {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Question \(c.row.n)").font(.headline).foregroundStyle(.secondary)
-                Spacer()
-                verdict(c.row)
-            }
-            ScrollView {
-                RichText(html: c.row.html)
-                    .allowsHitTesting(false)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            Text("Tap the card to see the answer")
-                .font(.footnote)
+    private func question(_ r: QuizFeedback.Row, _ p: QuizFeedback.Practice) -> some View {
+        let a = answer(r)
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("Question \(r.n)")
+                .font(.headline)
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    private func back(_ c: QuizFlashcard) -> some View {
-        face {
-            HStack(alignment: .firstTextBaseline) {
-                Label("Answer", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(.green)
-                Spacer()
-                Text("Question \(c.row.n)").font(.subheadline).foregroundStyle(.secondary)
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let a = c.answer { answer(a) }
-                    if let s = c.row.solution { solution(s) }
-                }
+            RichText(html: r.html)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            switch p.kind {
+            case "open":
+                HStack(spacing: 10) {
+                    PhonePracticeMark(mark: "unknown", size: 24)
+                    Text("Nothing to check here — this one is answered in your own words, and your instructor marks it.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .innerFill(Color(.tertiarySystemFill), radius: 12, minimum: 10)
+            case "choice", "multi":
+                if let s = p.slots.first { options(r, s, a) }
+            default:
+                slots(r, p, a)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            if let c = a.checked { verdict(c, p) }
+            if a.checked != nil || p.kind == "open", let s = r.solution { solution(s) }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    /// A choice's options (or several answers'), a row each, the whole row the target. Once checked, a pick wears its
+    /// mark; with the answer shown, the right ones are pointed out.
+    private func options(_ r: QuizFeedback.Row, _ s: QuizFeedback.Practice.Slot, _ a: Answer) -> some View {
+        let multi = s.input == "picks"
+        let picked = Set(multi ? QuizFeedback.Practice.ids(a.values.first ?? "") : [a.values.first ?? ""])
+        let complete = s.marks.count >= (s.choices?.count ?? 0)
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(s.choices ?? []) { c in
+                let on = picked.contains(c.id)
+                let known = s.marks.first(where: { $0.id == c.id })?.mark ?? s.others
+                let mark = pickMark(a, on: on, multi: multi, complete: complete, known: known)
+                let isAnswer = a.shown && known == "right"
+                Button {
+                    choose(r, c.id, multi: multi)
+                } label: {
+                    HStack(alignment: .center, spacing: 12) {
+                        PhonePracticeTick(on: on, box: multi, tint: tint)
+                        Text(c.letter)
+                            .font(.callout.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 16)
+                        OptionLabel(text: c.text, html: c.html)
+                        if isAnswer {
+                            Text("Correct")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.green)
+                        }
+                        if let mark { PhonePracticeMark(mark: mark, size: 24) }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PhonePracticeRowStyle(state: mark ?? (isAnswer ? "answer" : (on ? "picked" : nil)), tint: tint))
+                .disabled(a.checked != nil)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityValue(mark.map(Self.word) ?? (isAnswer ? "Correct answer" : ""))
+            }
         }
     }
 
-    private func face<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12, content: content)
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    /// The mark an option wears once checked: none unless it was picked; a pick of a several-answers question whose
+    /// right options aren't all known wears the answer's, as a whole.
+    private func pickMark(_ a: Answer, on: Bool, multi: Bool, complete: Bool, known: String?) -> String? {
+        guard let c = a.checked, on else { return nil }
+        let whole: String? = c.marks.first ?? nil
+        if multi && complete { return known }
+        return whole
     }
 
-    private func verdict(_ r: QuizFeedback.Row) -> some View {
-        let ink: Color = r.verdict == "right" ? .green : (r.verdict == "wrong" ? .red : (r.verdict == "partial" ? .orange : .secondary))
-        return Text(r.verdictText)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(ink)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(ink.opacity(0.13), in: Capsule())
+    /// An item to match, a blank, a box to type in: its words, and under them a menu of the choices or a field.
+    private func slots(_ r: QuizFeedback.Row, _ p: QuizFeedback.Practice, _ a: Answer) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(p.slots.enumerated()), id: \.offset) { i, s in
+                let mark = a.checked.map { $0.marks.indices.contains(i) ? ($0.marks[i] ?? "unknown") : "unknown" }
+                let rights = a.shown ? s.marks.filter { $0.mark == "right" } : []
+                VStack(alignment: .leading, spacing: 6) {
+                    if let label = s.label {
+                        if !s.html.isEmpty {
+                            RichText(html: s.html).allowsHitTesting(false)
+                        } else {
+                            Text(label).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    HStack(spacing: 10) {
+                        field(r, i, s, a, last: i == p.slots.count - 1)
+                        if let mark { PhonePracticeMark(mark: mark, size: 24) }
+                    }
+                    if !rights.isEmpty {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("CORRECT").font(.caption2.weight(.semibold))
+                            Text(rightWords(s, rights))
+                                .font(.subheadline.weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundStyle(.green)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+
+    private func rightWords(_ s: QuizFeedback.Practice.Slot, _ rights: [QuizFeedback.Practice.Mark]) -> String {
+        rights.map { m -> String in
+            if let c = s.choices?.first(where: { $0.id == m.id }) { return c.text.isEmpty ? "—" : c.text }
+            return m.text ?? "—"
+        }
+        .joined(separator: " / ")
     }
 
     @ViewBuilder
-    private func answer(_ a: QuizFlashcard.Answer) -> some View {
-        switch a {
-        case .parts(let parts):
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
-                    if !p.text.isEmpty {
-                        Text(p.text).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        RichText(html: p.html).allowsHitTesting(false)
-                    }
+    private func field(_ r: QuizFeedback.Row, _ i: Int, _ s: QuizFeedback.Practice.Slot, _ a: Answer, last: Bool) -> some View {
+        let value = Binding<String>(
+            get: { answer(r).values.indices.contains(i) ? answer(r).values[i] : "" },
+            set: { v in
+                var x = answer(r)
+                guard x.checked == nil, x.values.indices.contains(i) else { return }
+                x.values[i] = v
+                answers[r.n] = x
+            }
+        )
+        if s.input == "pick" {
+            Picker(s.label ?? "Your answer", selection: value) {
+                Text("Choose…").tag("")
+                ForEach(s.choices ?? []) { c in
+                    Text(c.text.isEmpty ? "—" : c.text).tag(c.id)
                 }
             }
-        case .options(let opts):
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(opts) { o in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(o.letter).font(.callout.weight(.bold)).foregroundStyle(.green).frame(width: 22, alignment: .leading)
-                        OptionLabel(text: o.text, html: o.html).font(.body.weight(.semibold))
-                    }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(tint)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 2)
+            .innerFill(Color(.tertiarySystemFill), radius: 10, minimum: 8)
+            .disabled(a.checked != nil)
+        } else {
+            TextField(s.input == "number" ? "A number" : "Your answer", text: value)
+                .textFieldStyle(.roundedBorder)
+                .keyboardType(s.input == "number" ? .numbersAndPunctuation : .default)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(last ? .done : .next)
+                .focused($typing, equals: i)
+                .disabled(a.checked != nil)
+                .onSubmit {
+                    if last { check(r) } else { typing = i + 1 }
                 }
-            }
-        case .pairs(let pairs):
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(pairs.enumerated()), id: \.offset) { k, p in
-                    if k > 0 { Divider() }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(p.left).font(.subheadline.weight(.semibold))
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(.green).accessibilityHidden(true)
-                            Text(p.right).font(.subheadline)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 8)
-                    .accessibilityElement(children: .combine)
-                }
-            }
+                .accessibilityLabel(s.label ?? "Your answer")
         }
+    }
+
+    private static func word(_ m: String) -> String {
+        switch m {
+        case "right": return "Correct"
+        case "wrong": return "Not Quite"
+        case "partial": return "Partly Right"
+        default: return "Can\u{2019}t Tell"
+        }
+    }
+
+    private func verdict(_ c: QuizFeedback.Practice.Checked, _ p: QuizFeedback.Practice) -> some View {
+        let line: String
+        switch c.result {
+        case "right": line = p.slots.count > 1 ? "Every part of it is right." : "That\u{2019}s the right answer."
+        case "unknown": line = knownLine(p)
+        case "partial": line = p.rightKnown ? "Some of it is right. Try again, or show the answer." : "Some of it is right."
+        default: line = p.rightKnown ? "Try again, or show the answer." : "Try again — the feedback doesn\u{2019}t show the right answer."
+        }
+        return HStack(spacing: 12) {
+            PhonePracticeMark(mark: c.result, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Self.word(c.result))
+                    .font(.headline)
+                    .foregroundStyle(PhonePracticeMark.ink(c.result))
+                Text(line)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .innerFill(Color(.tertiarySystemFill), radius: 14, minimum: 10)
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 4)))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// What the feedback knows of a question, in a line, for an answer it can't judge.
+    private func knownLine(_ p: QuizFeedback.Practice) -> String {
+        guard p.slots.count == 1, let s = p.slots.first else { return "The feedback doesn\u{2019}t show enough to check every part of this answer." }
+        if s.input == "picks", p.mineMark != nil { return "The feedback only marks the answer you gave as a whole." }
+        let name: (QuizFeedback.Practice.Mark) -> String? = { m in
+            if let cs = s.choices { return cs.first(where: { $0.id == m.id })?.letter }
+            return m.text.map { "\u{201C}\($0)\u{201D}" }
+        }
+        let rights = s.marks.filter { $0.mark == "right" }.compactMap(name)
+        let wrongs = s.marks.filter { $0.mark == "wrong" }.compactMap(name)
+        if !rights.isEmpty { return "The feedback only shows that \(rights.joined(separator: " and ")) \(rights.count == 1 ? "is" : "are") right." }
+        if !wrongs.isEmpty { return "The feedback only shows that \(wrongs.joined(separator: " and ")) \(wrongs.count == 1 ? "is" : "are") wrong." }
+        return "The feedback doesn\u{2019}t show the right answer for this one."
     }
 
     private func solution(_ s: QuizFeedback.Solution) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("WORKED SOLUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            if !s.html.isEmpty { RichText(html: s.html).allowsHitTesting(false) } else { Text(s.text).font(.subheadline) }
+            if !s.html.isEmpty { RichText(html: s.html) } else { Text(s.text).font(.subheadline) }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .innerFill(Color(.tertiarySystemFill), radius: 12, minimum: 10)
     }
 
-    // MARK: The buttons under the card
+    // MARK: The buttons under the question
 
-    private var controls: some View {
-        HStack(spacing: 10) {
+    private func ready(_ r: QuizFeedback.Row) -> Bool {
+        guard let p = r.practice, !p.slots.isEmpty else { return false }
+        let a = answer(r)
+        return a.values.count == p.slots.count && a.values.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// The one before; Check, or Try Again and Show Answer once checked; Next (Finish on the last question) — written
+    /// out once the question is answered and there is room, else an arrow (Skip).
+    private func controls(_ r: QuizFeedback.Row, _ p: QuizFeedback.Practice) -> some View {
+        let a = answer(r)
+        let last = at == deck.count - 1
+        let moved = a.checked != nil || p.kind == "open"
+        let again = a.checked.map { $0.result != "right" } ?? false
+        let canShow = again && p.rightKnown && !a.shown
+        let checking = a.checked == nil && p.kind != "open" && p.kind != "choice"
+        let nextWords = moved && !canShow
+        return HStack(spacing: 10) {
             Button { step(-1) } label: {
                 Image(systemName: "chevron.left").frame(width: 22, height: 22)
             }
             .buttonStyle(.bordered)
             .disabled(at == 0)
-            .accessibilityLabel("Previous card")
-            if flipped {
-                Button { mark(false) } label: {
-                    Text("Still Learning").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(.orange)
-                .accessibilityHint("Study this one again at the end")
-                Button { mark(true) } label: {
-                    Text("Got It").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-            } else {
-                Button { flip() } label: {
-                    Text("Show Answer").frame(maxWidth: .infinity)
+            .accessibilityLabel("Previous question")
+            if checking {
+                Button { check(r) } label: { Text("Check").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(tint)
+                    .disabled(!ready(r))
+            }
+            if again {
+                Button { tryAgain(r) } label: { Text("Try Again").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered)
+            }
+            if canShow {
+                Button { showAnswer(r) } label: { Text("Show Answer").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered)
+                    .tint(.green)
+            }
+            if nextWords {
+                Button { step(1) } label: {
+                    HStack(spacing: 6) {
+                        Text(last ? "Finish" : "Next")
+                        Image(systemName: "chevron.right")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(tint)
+            } else {
+                if !checking && !again { Spacer(minLength: 0) }
+                Button { step(1) } label: {
+                    Image(systemName: "chevron.right").frame(width: 22, height: 22)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityLabel(last ? "Finish" : (moved ? "Next question" : "Skip this question"))
             }
-            Button { step(1) } label: {
-                Image(systemName: "chevron.right").frame(width: 22, height: 22)
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel(at == deck.count - 1 ? "Finish" : "Next card")
         }
         .controlSize(.large)
         .fontWeight(.semibold)
@@ -1621,26 +1750,35 @@ private struct PhoneFlashcards: View {
     // MARK: The end
 
     private var summary: some View {
-        VStack(spacing: 12) {
-            Image(systemName: learning.isEmpty ? "checkmark.seal.fill" : "rectangle.on.rectangle.angled")
+        let t = tally
+        let missed = deck.filter { n in let f = answers[n]?.first; return f == "wrong" || f == "partial" }
+        let checked = t.values.reduce(0, +)
+        let right = t["right"] ?? 0, partial = t["partial"] ?? 0, wrong = t["wrong"] ?? 0, unknown = t["unknown"] ?? 0
+        var parts: [String] = ["\(right) right"]
+        if partial > 0 { parts.append("\(partial) partly right") }
+        parts.append("\(wrong) wrong")
+        if unknown > 0 { parts.append("\(unknown) can\u{2019}t tell") }
+        if deck.count > checked { parts.append("\(deck.count - checked) not checked") }
+        return VStack(spacing: 12) {
+            Image(systemName: missed.isEmpty ? "checkmark.seal.fill" : "arrow.triangle.2.circlepath")
                 .font(.system(size: 44))
-                .foregroundStyle(learning.isEmpty ? .green : tint)
+                .foregroundStyle(missed.isEmpty ? .green : tint)
                 .accessibilityHidden(true)
-            Text(deck.count == 1 ? "You went through the card" : "You went through all \(deck.count) cards")
+            Text(deck.count == 1 ? "You went through the question" : "You went through all \(deck.count) questions")
                 .font(.title3.weight(.bold))
                 .multilineTextAlignment(.center)
-            Text("\(got.count) got it · \(learning.count) still learning · \(max(0, deck.count - got.count - learning.count)) not marked")
+            Text(parts.joined(separator: " · ") + " on the first try")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
             VStack(spacing: 10) {
-                if !learning.isEmpty {
-                    Button { studyAgain() } label: { Text("Study \(learning.count) Again").frame(maxWidth: .infinity) }
+                if !missed.isEmpty {
+                    Button { restart(missed) } label: { Text("Practice the \(missed.count) Missed").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent)
                         .tint(tint)
                 }
-                Button { startOver() } label: { Text("Start Over").frame(maxWidth: .infinity) }
+                Button { restart(items.map(\.n)) } label: { Text("Practice Again").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
                 Button { done() } label: { Text("Done").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
@@ -1654,99 +1792,210 @@ private struct PhoneFlashcards: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
-    // MARK: Moving
+    // MARK: Answering
 
     private var springy: Animation { reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86) }
+    private var snappy: Animation? { reduceMotion ? nil : .snappy }
 
-    /// A card coming in from the side it is gone to, the one before going the other way; under Reduce Motion a fade.
+    /// A question coming in from the side it is gone to, the one before going the other way; under Reduce Motion a fade.
     private var slide: AnyTransition {
         if reduceMotion { return .opacity }
         return .asymmetric(insertion: .offset(x: forward ? 60 : -60).combined(with: .opacity),
                            removal: .offset(x: forward ? -60 : 60).combined(with: .opacity))
     }
 
-    /// A face of the card: the one going fades at once, the one coming once the card is past its edge.
-    private var faceChange: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.16)),
-                           removal: .opacity.animation(.easeOut(duration: 0.1)))
+    private func choose(_ r: QuizFeedback.Row, _ id: String, multi: Bool) {
+        var a = answer(r)
+        guard a.checked == nil else { return }
+        if multi {
+            Haptics.select()
+            var on = Set(QuizFeedback.Practice.ids(a.values.first ?? ""))
+            if on.contains(id) { on.remove(id) } else { on.insert(id) }
+            let order = r.practice?.slots.first?.choices?.map(\.id) ?? []
+            a.values = [order.filter { on.contains($0) }.joined(separator: ",")]
+            answers[r.n] = a
+        } else {
+            a.values = [id]
+            answers[r.n] = a
+            check(r) // (one pick, checked as it is made)
+        }
     }
 
-    private func flip() {
-        guard !finished, card != nil else { return }
+    private func check(_ r: QuizFeedback.Row) {
+        guard let p = r.practice, ready(r) else { return }
+        var a = answer(r)
+        guard a.checked == nil else { return }
+        let c = p.check(a.values)
+        typing = nil
+        switch c.result {
+        case "right": Haptics.success()
+        case "wrong": Haptics.error()
+        default: Haptics.select()
+        }
+        withAnimation(snappy) {
+            a.checked = c
+            if a.first == nil { a.first = c.result }
+            answers[r.n] = a
+        }
+    }
+
+    private func tryAgain(_ r: QuizFeedback.Row) {
+        var a = answer(r)
         Haptics.tap()
-        withAnimation(springy) { flipped.toggle() }
+        withAnimation(snappy) {
+            a.checked = nil
+            a.shown = false
+            if r.practice?.kind == "choice" { a.values = [""] }
+            answers[r.n] = a
+        }
+    }
+
+    private func showAnswer(_ r: QuizFeedback.Row) {
+        var a = answer(r)
+        Haptics.tap()
+        withAnimation(snappy) {
+            a.shown = true
+            answers[r.n] = a
+        }
     }
 
     private func step(_ d: Int) {
         guard !finished, !deck.isEmpty else { return }
+        typing = nil
         let to = at + d
         if to >= deck.count {
             withAnimation(springy) { finished = true }
             return
         }
         guard to >= 0 else { return }
-        show(to)
-    }
-
-    private func show(_ i: Int) {
-        forward = i >= at
+        forward = to >= at
         withAnimation(springy) {
             finished = false
-            at = i
-            flipped = false
+            at = to
         }
     }
 
-    private func mark(_ knew: Bool) {
-        guard let c = card else { return }
-        Haptics.select()
-        if knew {
-            got.insert(c.id)
-            learning.remove(c.id)
-        } else {
-            learning.insert(c.id)
-            got.remove(c.id)
+    /// A fresh round over `list`: every answer and every mark of it put back to nothing.
+    private func restart(_ list: [Int]) {
+        forward = true
+        withAnimation(springy) {
+            for n in list { answers[n] = nil }
+            let ordered = items.map(\.n).filter { list.contains($0) }
+            deck = shuffled ? ordered.shuffled() : ordered
+            at = 0
+            finished = false
         }
-        step(1)
     }
 
     private func setShuffled(_ on: Bool) {
         shuffled = on
-        let ids = Set(deck.map(\.id))
-        let kept = cards.filter { ids.contains($0.id) }
+        let kept = items.map(\.n).filter { deck.contains($0) }
         forward = true
         withAnimation(springy) {
             deck = on ? kept.shuffled() : kept
             at = 0
-            flipped = false
             finished = false
         }
     }
 
-    private func studyAgain() {
-        let again = cards.filter { learning.contains($0.id) }
-        forward = true
-        withAnimation(springy) {
-            deck = shuffled ? again.shuffled() : again
-            got = []
-            learning = []
-            at = 0
-            flipped = false
-            finished = false
+    /// The screenshots (-SimplQuizPractice checked): the first question answered with an option the feedback knows is
+    /// wrong, and its right answer shown, a moment after it shows. (Read, never written.)
+    private func answerForShot() {
+        guard UserDefaults.standard.string(forKey: "SimplQuizPractice") == "checked" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            if let r = current, let s = r.practice?.slots.first, r.practice?.kind == "choice",
+               let wrong = s.choices?.first(where: { c in (s.marks.first(where: { $0.id == c.id })?.mark ?? s.others) == "wrong" }) {
+                choose(r, wrong.id, multi: false)
+                showAnswer(r)
+                NSLog("[Simpl] practice: question %d checked (%@)", r.n, answers[r.n]?.checked?.result ?? "not checked")
+            } else {
+                NSLog("[Simpl] practice: no option known to be wrong on the first question")
+            }
+        }
+    }
+}
+
+/// A mark: a tick (right), a cross (wrong), a dash (partly right), a question mark (can't tell), on a wash of its colour.
+private struct PhonePracticeMark: View {
+    let mark: String
+    let size: CGFloat
+
+    static func ink(_ m: String) -> Color {
+        switch m {
+        case "right": return .green
+        case "wrong": return .red
+        case "partial": return .orange
+        default: return .secondary
         }
     }
 
-    private func startOver() {
-        forward = true
-        withAnimation(springy) {
-            deck = shuffled ? cards.shuffled() : cards
-            got = []
-            learning = []
-            at = 0
-            flipped = false
-            finished = false
+    var body: some View {
+        let symbol = mark == "right" ? "checkmark" : (mark == "wrong" ? "xmark" : (mark == "partial" ? "minus" : "questionmark"))
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.45, weight: .bold))
+            .foregroundStyle(Self.ink(mark))
+            .frame(width: size, height: size)
+            .background(Self.ink(mark).opacity(0.16), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// An option's radio or box: empty, or filled with the colour once picked.
+private struct PhonePracticeTick: View {
+    let on: Bool
+    let box: Bool
+    let tint: Color
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: box ? 6 : 11, style: .continuous)
+        ZStack {
+            shape.fill(on ? tint : Color(.systemBackground))
+            shape.strokeBorder(on ? tint : Color.secondary.opacity(0.5), lineWidth: 1.5)
+            if on {
+                if box {
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                } else {
+                    Circle().fill(Color.white).frame(width: 8, height: 8)
+                }
+            }
         }
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+/// An option's row as a button: a hairline at rest, a soft wash while pressed; picked, the colour's wash; once checked,
+/// the mark's colour (a dashed edge where it can't be told); the right answer pointed out, a green edge.
+private struct PhonePracticeRowStyle: ButtonStyle {
+    let state: String?
+    let tint: Color
+
+    private var color: Color? {
+        switch state {
+        case "right", "answer": return .green
+        case "wrong": return .red
+        case "partial": return .orange
+        case "picked": return tint
+        case "unknown": return .secondary
+        default: return nil
+        }
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let fill: Color = {
+            if let c = color, state != "answer" { return c.opacity(configuration.isPressed ? 0.22 : 0.13) }
+            return configuration.isPressed ? Color(.tertiarySystemFill) : Color.clear
+        }()
+        return configuration.label
+            .foregroundStyle(Color.primary)
+            .background(shape.fill(fill))
+            .overlay(
+                shape.strokeBorder(color?.opacity(0.65) ?? Color.secondary.opacity(0.25),
+                                   style: StrokeStyle(lineWidth: state == "answer" ? 2 : 1, dash: state == "unknown" ? [5, 4] : []))
+            )
+            .contentShape(shape)
+            .animation(.snappy, value: state)
     }
 }
 
