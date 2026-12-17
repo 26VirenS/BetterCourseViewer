@@ -495,6 +495,8 @@ ui_review() {
   MODE=light shoot light-01u-counter-unread 30 -SimplSheet unread # (1.3.80: up to 30 seconds for its list, as the others)
   # (1.3.190) Silent mode: in the light look too the window goes dark, the sidebar in words alone
   MODE=light shoot light-01s-dashboard-silent 16 -SimplDashSilent YES
+  # (1.4.17) Refresh's loading circle held on and still (-SimplReloadSpinner still): in the middle of its button
+  MODE=dark shoot dark-01r-refresh-spinner 16 -SimplReloadSpinner still
   # (1.3.232) the sidebar folded to its rail of icons, and opened out over the Dashboard by the pointer on it
   MODE=light shoot light-01z-sidebar-rail 16 -SimplSidebar hidden
   MODE=dark shoot dark-01z-sidebar-rail 16 -SimplSidebar hidden

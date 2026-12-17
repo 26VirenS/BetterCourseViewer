@@ -223,6 +223,9 @@ struct ReloadLabel: View {
     @State private var spinning = false
     @State private var since = Date.distantPast
     @State private var settle: Task<Void, Never>?
+    /// (1.4.17) The screenshots' -SimplReloadSpinner still: the circle shown, three quarters round and still, so its place
+    /// can be measured. (Read, never written.)
+    private static let shot = UserDefaults.standard.string(forKey: "SimplReloadSpinner")
 
     var body: some View {
         Label {
@@ -235,14 +238,17 @@ struct ReloadLabel: View {
                     .rotationEffect(.degrees(spinning && !reduceMotion ? 140 : 0))
                 // (there only while it shows: its clock never ticks for a circle no one sees)
                 if spinning {
-                    LoadingCircle(still: reduceMotion)
+                    // (1.4.17) a point lower than the middle of the arrow's box: the toolbar sets the arrow by its own
+                    // lines, its ink a point below that box's middle, so the circle sat a point high in the button
+                    LoadingCircle(still: reduceMotion || Self.shot == "still")
+                        .offset(y: 1)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.4)))
                 }
             }
             .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 0.86), value: spinning)
         }
         .accessibilityValue(loading ? "Loading" : "")
-        .onAppear { if loading { begin() } }
+        .onAppear { if loading || Self.shot != nil { begin() } }
         .onChange(of: loading) { _, now in
             if now { begin() } else { end() }
         }
@@ -260,7 +266,7 @@ struct ReloadLabel: View {
         let wait = max(0, 0.5 - Date().timeIntervalSince(since))
         settle = Task { @MainActor in
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
-            guard !Task.isCancelled, !loading else { return }
+            guard !Task.isCancelled, !loading, Self.shot == nil else { return }
             spinning = false
         }
     }
