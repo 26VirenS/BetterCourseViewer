@@ -148,9 +148,9 @@ struct MainShell: View {
             }
             // (1.3.2) Refresh: everything asked of the school afresh, whatever screen this is (View ▸ Reload, ⌘R);
             // (1.3.241) a page's tab in front: the page loaded again
-            // (1.4.12) Its arrow is where loading shows: it turns, in the purple of the line that ran along the window's
-            // top for the sign-in behind the screens, while Refresh goes, while that sign-in goes, and while a tab's page
-            // loads (ReloadLabel)
+            // (1.4.12) Its arrow is where loading shows: it turns while Refresh goes, while the sign-in behind the screens
+            // goes, and while a tab's page loads (ReloadLabel); (1.4.15) and while a screen is loading anything in from the
+            // school (Engine.loadingIn), in the toolbar's own colour — no purple
             ToolbarItem(placement: .navigation) {
                 if let page = tabs.currentBrowser {
                     Button {
@@ -163,7 +163,7 @@ struct MainShell: View {
                     Button {
                         engine.refresh()
                     } label: {
-                        RefreshLabel(status: engine.signIn, refreshing: engine.refreshing, behind: engine.background && engine.phase == .native)
+                        RefreshLabel(status: engine.signIn, loadingIn: engine.loadingIn, refreshing: engine.refreshing, behind: engine.background && engine.phase == .native)
                     }
                     .disabled(engine.phase != .native || touring || tabs.selected != nil)
                     .help("Refresh (⌘R): everything read from \(engine.lmsName) again")
@@ -210,43 +210,38 @@ struct MainShell: View {
 }
 
 /// (1.4.12) The toolbar's reload arrow, where loading shows: while something goes it turns, twice as quick as the
-/// symbol's own turn (1.3.2's was slow for a wait of a second or two), in the purple of the line that ran along the
-/// window's top while Simpl signed in behind its screens (SignInBehind.swift) — the line is gone, its run is the arrow's.
-/// Coloured as the pinned tools' symbols are, the colour on the symbol inside the label (PinnedToolButton). Under Reduce
-/// Motion it does not turn: the purple says it.
+/// symbol's own turn (1.3.2's was slow for a wait of a second or two). (1.4.15) In the toolbar's own colour, as every
+/// other symbol in it — it was purple while it turned (the owner: "it should be like the regular bar colors"). Under
+/// Reduce Motion it does not turn; it dims a little instead, and says Loading to VoiceOver either way.
 struct ReloadLabel: View {
     let title: String
     let loading: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The line's purple (SignInBar's tint while signing in).
-    static let ink = Color.purple
-
     var body: some View {
         Label {
             Text(title)
         } icon: {
-            if loading {
-                Image(systemName: "arrow.clockwise")
-                    .foregroundStyle(Self.ink)
-                    .modifier(Turning(on: !reduceMotion))
-            } else {
-                Image(systemName: "arrow.clockwise")
-            }
+            Image(systemName: "arrow.clockwise")
+                .modifier(Turning(on: loading && !reduceMotion))
+                .opacity(loading && reduceMotion ? 0.55 : 1)
         }
         .accessibilityValue(loading ? "Loading" : "")
     }
 }
 
 /// (1.4.12) Simpl's own screens: Refresh, turning while it goes or while the sign-in goes on behind the screens (the
-/// sign-in's state is an object of its own, watched here so the arrow follows it).
+/// sign-in's state is an object of its own, watched here so the arrow follows it); (1.4.15) and while a screen is
+/// loading something in from the school — its list, a page of it, an assignment — (LoadingIn, an object of its own too,
+/// so a read starting or ending redraws the arrow alone, never the window).
 private struct RefreshLabel: View {
     @ObservedObject var status: SignInStatus
+    @ObservedObject var loadingIn: LoadingIn
     let refreshing: Bool
     let behind: Bool
 
     var body: some View {
-        ReloadLabel(title: "Refresh", loading: refreshing || (behind && status.link == .signingIn))
+        ReloadLabel(title: "Refresh", loading: refreshing || loadingIn.busy || (behind && status.link == .signingIn))
     }
 }
 

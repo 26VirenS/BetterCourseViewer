@@ -991,11 +991,13 @@ final class Engine: ObservableObject, ShellListener {
         if !quiet {
             Shot.began() // (the screenshot suite's picture waits for the page's answers: Support/Shot.swift)
             waiting += 1
+            ownLoadingIn.began() // (1.4.15: the toolbar's Refresh arrow turns while a screen waits on the school)
         }
         defer {
             if !quiet {
                 Shot.ended()
                 waiting -= 1
+                ownLoadingIn.ended()
             }
         }
         let held = AnswerMemo.held.contains(name)
@@ -1046,6 +1048,11 @@ final class Engine: ObservableObject, ShellListener {
     private var inflight: [String: Task<Data, Error>] = [:]
     /// (1.3.78) Reads a screen is waiting for, now: reading ahead waits until there are none.
     private(set) var waiting = 0
+
+    /// (1.4.15) Whether a screen is loading something in from the school just now (the toolbar's Refresh arrow turns
+    /// while it is): this window's engine's, or — a window more, whose reads the main window's page answers — the main's.
+    var loadingIn: LoadingIn { primary?.loadingIn ?? ownLoadingIn }
+    private let ownLoadingIn = LoadingIn()
 
     private func ask(_ name: String, _ args: [String: Any]) async throws -> Data {
         var lastError: Error = EngineError.notReady(lmsName)
@@ -1562,5 +1569,50 @@ extension EngineLink {
     @MainActor
     var acting: Engine {
         engine ?? AppModel.shared.engine!
+    }
+}
+
+/// (1.4.15) Whether a screen is loading something in from the school just now — its list, a page of it, an assignment,
+/// a hand-in going — for the toolbar's Refresh arrow, which turns while it is (MainShell's RefreshLabel). An object of
+/// its own, so a read starting or ending redraws the arrow alone, never the window. A read shows only once it has taken
+/// a moment (an answer that comes at once never sets the arrow turning), and once turning the arrow turns for at least a
+/// beat, so it never flickers. Reading ahead never counts (it is not something the student is waiting on).
+@MainActor
+final class LoadingIn: ObservableObject {
+    @Published private(set) var busy = false {
+        didSet { if busy != oldValue, OpenClock.verbose { NSLog("[Simpl] loading: the Refresh arrow %@", busy ? "turns" : "stops") } }
+    }
+    private var count = 0
+    private var shownAt = Date.distantPast
+    private var showing: Task<Void, Never>?
+    private var hiding: Task<Void, Never>?
+
+    func began() {
+        count += 1
+        hiding?.cancel()
+        hiding = nil
+        guard count == 1, !busy, showing == nil else { return }
+        showing = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard let self, !Task.isCancelled, self.count > 0 else { return }
+            self.showing = nil
+            self.shownAt = Date()
+            self.busy = true
+        }
+    }
+
+    func ended() {
+        count = max(0, count - 1)
+        guard count == 0 else { return }
+        showing?.cancel()
+        showing = nil
+        guard busy else { return }
+        let rest = max(0, 0.6 - Date().timeIntervalSince(shownAt))
+        hiding = Task { [weak self] in
+            if rest > 0 { try? await Task.sleep(for: .seconds(rest)) }
+            guard let self, !Task.isCancelled, self.count == 0 else { return }
+            self.hiding = nil
+            self.busy = false
+        }
     }
 }

@@ -5,8 +5,8 @@ import WebKit
 // on what they showed last time, while the school's sign-in goes on underneath (Engine.updateLink). A line runs along
 // the top of the window while it goes; when the sign-in needs the student it says Finish Login, and when it did not go
 // through, Login Failed with Try Again. Either, pressed, brings the school's page up in a sheet (SignInSheet).
-// (1.4.12) The line is gone: while the sign-in goes, the toolbar's Refresh arrow turns in its purple (MainShell's
-// ReloadLabel). Finish Login and Login Failed hang from the window's top as before.
+// (1.4.12) The line is gone: while the sign-in goes, the toolbar's Refresh arrow turns (MainShell's ReloadLabel; in
+// the toolbar's own colour since 1.4.15). Finish Login and Login Failed hang from the window's top as before.
 
 /// Where the sign-in behind the screens has got.
 @MainActor
