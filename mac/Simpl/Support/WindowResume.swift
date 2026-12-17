@@ -6,8 +6,9 @@ import Foundation
 /// crash. Kept for each school apart, on this Mac only, and forgotten when the student signs out.
 ///
 /// Put back: the place and its screens, the tabs of screens (assignments, discussions, pages), of pages and of files
-/// still on the Mac. Not put back: a quiz, an Alta, Macmillan or ALEKS assignment, a tool's popup, Feedback or a
-/// rubric — each is opened afresh from where it belongs.
+/// still on the Mac — (1.4.13) and of Alta, Macmillan and ALEKS assignments, each opening its tool only once its tab
+/// first comes to the front (`AppTabs.waiting`), so five kept do not start five at once. Not put back: a quiz (its
+/// attempt is Canvas's to resume), a tool's popup, Feedback or a rubric — each is opened afresh from where it belongs.
 @MainActor
 final class WindowResume {
     private struct Saved: Codable {
@@ -18,7 +19,7 @@ final class WindowResume {
     }
 
     private struct SavedTab: Codable {
-        /// "screen", "page" or "file".
+        /// "screen", "page", "file", (1.4.13) "alta" or "look".
         var kind: String
         var route: [String]?
         var launch: ToolLaunch?
@@ -28,6 +29,13 @@ final class WindowResume {
         /// (1.4.5) The assignment a page or file was opened from ("course/id"), and its name: nested under it again.
         var group: String?
         var groupTitle: String?
+        /// (1.4.13) An Alta, Macmillan or ALEKS assignment's: its course and assignment, when it is due, which look
+        /// (PageLook's name: "macmillan", "aleks") and a module's tool item instead of an assignment.
+        var course: String?
+        var assignment: String?
+        var due: String?
+        var look: String?
+        var moduleItem: String?
     }
 
     private weak var engine: Engine?
@@ -54,6 +62,12 @@ final class WindowResume {
     func restore() {
         guard !started, let engine, engine.primary == nil else { return }
         started = true
+        if let given = Self.given {
+            // (1.4.13, the screenshot suite: what to put back, given — nothing kept is read, and nothing is kept)
+            apply(given, to: engine)
+            wakeIfAsked(engine)
+            return
+        }
         guard Self.allowed else { return }
         if let data = UserDefaults.standard.data(forKey: key), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             apply(saved, to: engine)
@@ -94,7 +108,32 @@ final class WindowResume {
             tabs.append(t)
         }
         engine.tabs.restore(tabs, selected: selected)
-        if OpenClock.verbose { NSLog("[Simpl] resume: %@, %d tab(s) put back", s.place, tabs.count) }
+        if OpenClock.verbose {
+            NSLog("[Simpl] resume: %@, %d tab(s) put back, %d waiting to open", s.place, tabs.count, engine.tabs.waiting.count)
+        }
+    }
+
+    /// (1.4.13, the screenshot suite: -SimplResumeShot <file>) What to put back, as a kept one is written, from a file.
+    private static var given: Saved? {
+        guard let path = UserDefaults.standard.string(forKey: "SimplResumeShot"), !path.isEmpty else { return nil }
+        guard let data = FileManager.default.contents(atPath: path), let s = try? JSONDecoder().decode(Saved.self, from: data) else {
+            NSLog("[Simpl] resume: the file given could not be read (%@)", path)
+            return nil
+        }
+        return s
+    }
+
+    /// (1.4.13, the screenshot suite: -SimplResumeWake 1) The tab at that place brought to the front eight seconds on,
+    /// as a click on it would: its tool opens then, and only its own.
+    private func wakeIfAsked(_ engine: Engine) {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "SimplResumeWake") != nil else { return }
+        let at = d.integer(forKey: "SimplResumeWake")
+        Task { @MainActor [weak engine] in
+            try? await Task.sleep(for: .seconds(8))
+            guard let tabs = engine?.tabs, tabs.tabs.indices.contains(at) else { return }
+            tabs.select(tabs.tabs[at].id)
+        }
     }
 
     private static func tab(_ s: SavedTab) -> AppTabs.Tab? {
@@ -121,6 +160,18 @@ final class WindowResume {
             var t = AppTabs.Tab(kind: .file)
             let url = URL(fileURLWithPath: path)
             t.file = AppTabs.TabFile(file: url, name: s.name ?? url.lastPathComponent)
+            return t
+        case "alta":
+            // (1.4.13: its launch asked of Canvas afresh — a sessionless one is used once — when its tab comes to the front)
+            guard let course = s.course, let assignment = s.assignment else { return nil }
+            var t = AppTabs.Tab(kind: .alta)
+            t.alta = AltaLaunch(course: course, assignment: assignment, title: s.title ?? "Knewton Alta", dueLine: s.due)
+            return t
+        case "look":
+            guard let look = s.look, let course = s.course else { return nil }
+            var t = AppTabs.Tab(kind: .look)
+            t.look = LookLaunch(look: look, course: course, assignment: s.assignment ?? "",
+                                title: s.title ?? PageLook.named(look).fullName, dueLine: s.due, moduleItem: s.moduleItem)
             return t
         default:
             return nil
@@ -174,6 +225,14 @@ final class WindowResume {
         case .file:
             guard let f = t.file, let url = f.file else { return nil } // (1.4.9: one still coming is not kept)
             return SavedTab(kind: "file", file: url.path, name: f.name, group: t.group?.id, groupTitle: t.group?.title)
+        case .alta:
+            guard let a = t.alta else { return nil }
+            return SavedTab(kind: "alta", title: a.title, group: t.group?.id, groupTitle: t.group?.title,
+                            course: a.course, assignment: a.assignment, due: a.dueLine)
+        case .look:
+            guard let l = t.look else { return nil }
+            return SavedTab(kind: "look", title: l.title, group: t.group?.id, groupTitle: t.group?.title,
+                            course: l.course, assignment: l.assignment, due: l.dueLine, look: l.look, moduleItem: l.moduleItem)
         default:
             return nil
         }

@@ -139,6 +139,9 @@ final class AppTabs: ObservableObject {
     /// (1.4.2) What a popup's tab shows, and who put it up told when it closes.
     @Published private(set) var views: [UUID: AnyView] = [:]
     private var closers: [UUID: () -> Void] = [:]
+    /// (1.4.13) Alta's, Macmillan's and ALEKS's tabs put back after a restart (WindowResume) that have not been in front
+    /// since: each opens its tool only once it first comes to the front — five kept do not open five at once.
+    @Published private(set) var waiting: Set<UUID> = []
     private weak var engine: Engine?
     /// (1.4.2) Every window's tabs, to find a window's own by the window (a file opened from it).
     private static let all = NSHashTable<AppTabs>.weakObjects()
@@ -213,6 +216,17 @@ final class AppTabs: ObservableObject {
     private func setFront(_ id: UUID?) {
         selected = id
         if let id, let t = tabs.first(where: { $0.id == id }), let g = t.group?.id, head(of: g) != nil { groupFront[g] = id }
+        if let id, waiting.contains(id) {
+            // (1.4.13) a tab put back, in front for the first time: its tool opened now, asked of the engine as when it
+            // was first opened (Alta's session begun at once; refreshes held off while it is open)
+            waiting.remove(id)
+            let t = tabs.first { $0.id == id }
+            if let a = t?.alta { engine?.alta = a }
+            if let l = t?.look { engine?.lookTool = l }
+            if OpenClock.verbose {
+                NSLog("[Simpl] tabs: %@ opened as it came to the front, %d still waiting", t?.alta?.title ?? t?.look?.title ?? "", waiting.count)
+            }
+        }
         if let id {
             recent.removeAll { $0 == id }
             recent.append(id)
@@ -394,6 +408,8 @@ final class AppTabs: ObservableObject {
     func open(look l: LookLaunch) {
         let behind = Self.takeBehind()
         if let t = tabs.first(where: { t in t.look.map { $0.id == l.id || ($0.look == l.look && $0.course == l.course && $0.assignment == l.assignment && $0.moduleItem == l.moduleItem) } ?? false }) {
+            // (1.4.13: one put back and not opened yet opens what is asked now)
+            if waiting.contains(t.id), let i = tabs.firstIndex(where: { $0.id == t.id }) { tabs[i].look = l }
             bring(t.id, behind: behind)
             return
         }
@@ -406,6 +422,8 @@ final class AppTabs: ObservableObject {
     func open(alta a: AltaLaunch) {
         let behind = Self.takeBehind()
         if let t = tabs.first(where: { t in t.alta.map { $0.id == a.id || ($0.course == a.course && $0.assignment == a.assignment) } ?? false }) {
+            // (1.4.13: one put back and not opened yet takes this launch — the session the engine began for it)
+            if waiting.contains(t.id), let i = tabs.firstIndex(where: { $0.id == t.id }) { tabs[i].alta = a }
             bring(t.id, behind: behind)
             return
         }
@@ -457,10 +475,12 @@ final class AppTabs: ObservableObject {
     }
 
     /// (1.4.4) The tabs the window had when Simpl last quit, put back as they were (Support/WindowResume.swift) — only
-    /// into a window with none yet.
+    /// into a window with none yet. (1.4.13) Alta's, Macmillan's and ALEKS's wait to open their tool until they come to
+    /// the front (`waiting`): the one in front opens now.
     func restore(_ list: [Tab], selected index: Int?) {
         guard tabs.isEmpty, !list.isEmpty else { return }
         tabs = list
+        waiting = Set(list.filter { $0.kind == .alta || $0.kind == .look }.map(\.id))
         setFront(index.flatMap { list.indices.contains($0) ? list[$0].id : nil })
         lastOpened = Date()
     }
@@ -713,6 +733,7 @@ final class AppTabs: ObservableObject {
         if let g = gone.group?.id, groupFront[g] == id { groupFront[g] = nil }
         recent.removeAll { $0 == id }
         held.remove(id)
+        waiting.remove(id)
         asks[id] = nil
         views[id] = nil
         closers[id] = nil
@@ -1572,7 +1593,8 @@ struct AppTabPages: View {
         ZStack {
             ForEach(tabs.tabs) { t in
                 let front = tabs.selected == t.id
-                page(t, front: front)
+                // (1.4.13: a tab put back that has not been in front yet shows nothing, its tool not opened)
+                SwiftUI.Group { if !tabs.waiting.contains(t.id) { page(t, front: front) } }
                     .environment(\.popup, PopupHandle(tabs: tabs, tab: t.id))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .opacity(front ? 1 : 0)

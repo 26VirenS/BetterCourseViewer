@@ -162,7 +162,8 @@ shoot() {
   # settled picture caught it on its way in, faint, so its picture waits its whole time)
   # ((1.3.83) Desmos in a pin's panel, and a pin's Open Full Screen pressed a few seconds in: their whole time too)
   # ((1.4.11) the select probe, eight seconds after the page measures and two more held: its whole time too)
-  case " $* " in *PickerConfirm*|*" tool:"*|*" more:tool "*|*" alta:"*|*" macmillan:"*|*" aleks:"*|*" file:"*|*" modulefile:"*|*SimplHandInPreview*|*"SimplOpen whatsnew"*|*"SimplOpen mergedintro"*|*SimplPinGraph*|*SimplPinFull*|*SimplSelectProbe*) settle=NO ;; esac
+  # ((1.4.13) the tabs put back, one brought to the front eight seconds in and its Alta opening then: its whole time too)
+  case " $* " in *PickerConfirm*|*" tool:"*|*" more:tool "*|*" alta:"*|*" macmillan:"*|*" aleks:"*|*" file:"*|*" modulefile:"*|*SimplHandInPreview*|*"SimplOpen whatsnew"*|*"SimplOpen mergedintro"*|*SimplPinGraph*|*SimplPinFull*|*SimplSelectProbe*|*SimplResumeShot*) settle=NO ;; esac
   (
     rm -f "$OUT_ABS/$name.rect" "$OUT_ABS/$name.png" "$OUT_ABS/$name-app.png"
     local start=$SECONDS took=0 sampled="" home="$HOMES/home$slot"
@@ -1172,6 +1173,22 @@ select_check() {
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::select scroll: /'; return 1; fi
 }
 
+# (1.4.13) resume_check: what light-13t-resume-tools said (Support/WindowResume.swift, AppTabs.waiting), as
+# resume-check.txt — four tabs put back with two of the three tools' waiting, the second Alta's opened once it came to
+# the front, and the Macmillan one, never in front, never opened
+resume_check() {
+  local out="$OUT_ABS/resume-check.txt" f="$OUT_ABS/console-light-13t-resume-tools.txt"
+  : > "$out"
+  if grep -q 'resume: dashboard, 4 tab(s) put back, 2 waiting to open' "$f" 2>/dev/null; then echo "ok   four tabs put back, two tools waiting to open" >> "$out"
+  else echo "FAIL the tabs were not put back as kept ($(grep -o 'resume: .*' "$f" 2>/dev/null | head -1))" >> "$out"; fi
+  if grep -q 'tabs: Chapter 4 Practice opened as it came to the front, 1 still waiting' "$f" 2>/dev/null; then echo "ok   the second Alta opened once it came to the front" >> "$out"
+  else echo "FAIL the second Alta did not open as it came to the front ($(grep -o 'tabs: .*opened.*' "$f" 2>/dev/null | head -3 | tr '\n' ';'))" >> "$out"; fi
+  if grep -q 'tabs: W8 Homework: Forces in Motion opened' "$f" 2>/dev/null; then echo "FAIL the Macmillan tab opened though it never came to the front" >> "$out"
+  else echo "ok   the Macmillan tab, never in front, did not open" >> "$out"; fi
+  cat "$out"
+  if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::resume: /'; return 1; fi
+}
+
 # (1.3.207) update_prompt_check: an update kept waiting a day put to the student over the window
 # (light-23h-update-prompt, dark-23h-update-prompt: the prompt asked for with -SimplForceUpdateShot), as
 # update-prompt-check.txt
@@ -1412,6 +1429,11 @@ push_set() {
   # (1.4.11) words selected from a course page's first line into the foot of a short window, and held there: the screen
   # scrolls on and the selection with it (SimplSelectProbe; checked: select_check)
   MODE=light SIZE=1000x460 shoot light-13s-page-select-scroll 26 -SimplPlace course:101 -SimplPush /courses/101/pages/course-information -SimplSelectProbe YES
+  # (1.4.13) the tabs Simpl had when it last quit, put back (-SimplResumeShot: fixtures/resume-tools.json, as
+  # WindowResume keeps them): two Knewton Alta assignments, a Macmillan one and an assignment's screen. The first Alta's,
+  # in front, opens at once; the second's only once it is brought to the front, eight seconds in (-SimplResumeWake 1),
+  # and is in the picture; the Macmillan one never came to the front, so it never opened (checked: resume_check)
+  shoot light-13t-resume-tools 32 -SimplResumeWake 1 -SimplResumeShot "$PWD/scripts/dev/fixtures/resume-tools.json"
   # (1.3.145) a preview scrolled by a posted wheel: the console says whether it reached the preview (SimplScrollProbe)
   shoot light-12e-hand-in-preview-scroll 30 -SimplPlace course:101 -SimplPush /courses/101/assignments/1012 -SimplOpen handin -SimplScrollProbe YES -SimplHandInPreview "$PWD/scripts/dev/fixtures/long-reading.pdf"
   # (1.3.145) several files added at once, as the file chooser hands them back: the hand-in stays up, all of them in
@@ -1504,6 +1526,7 @@ if [ "${SHOTS:-full}" = check ]; then
   whatif_check || exit 1 # (M11)
   whatsnew_check || exit 1 # (M16)
   select_check || exit 1 # (1.4.11)
+  resume_check || exit 1 # (1.4.13)
   exit 0
 fi
 
@@ -1688,6 +1711,7 @@ if [ "$SHARDS" = 1 ]; then
   whatif_check || true # (M11)
   whatsnew_check || true # (M16)
   select_check || true # (1.4.11)
+  resume_check || true # (1.4.13)
 fi
 keep_crashes
 exit 0

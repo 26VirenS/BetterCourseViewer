@@ -1,0 +1,11 @@
+{
+  "place": "dashboard",
+  "path": [],
+  "selected": 0,
+  "tabs": [
+    { "kind": "alta", "course": "104", "assignment": "4003", "title": "Chapter 3 Homework" },
+    { "kind": "alta", "course": "104", "assignment": "4004", "title": "Chapter 4 Practice" },
+    { "kind": "look", "look": "macmillan", "course": "104", "assignment": "4005", "title": "W8 Homework: Forces in Motion" },
+    { "kind": "screen", "route": ["assignment", "104", "4001"], "title": "Lab Report" }
+  ]
+}
