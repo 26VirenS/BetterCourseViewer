@@ -37,7 +37,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # (1.4.16) a canary made a beta: with Beta on and nothing else, a version already out as a canary is renamed a beta
+  # (the same signed build: nothing built again), which the beta feed then offers (scripts/publish-site.sh passes over a
+  # release named "Canary"; the Site workflow runs once this one completes). Any other version already released is still
+  # refused by the release job below.
+  promote:
+    runs-on: ubuntu-latest
+    outputs:
+      promoted: ${{ steps.promote.outputs.promoted }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: promote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETA_ONLY: ${{ (inputs.beta && !inputs.test && !inputs.canary && !inputs.critical) && '1' || '' }}
+        run: |
+          VERSION="$(python3 -c "import re;print(re.search(r\"^MARKETING_VERSION = '([^']+)'\", open('scripts/dev/make-mac-project.py').read(), re.M).group(1))")"
+          TAG="mac-v$VERSION"
+          NAME="$(gh release view "$TAG" --json name -q .name 2>/dev/null || true)"
+          if [ -z "$BETA_ONLY" ] || [[ "$NAME" != *" Canary" ]]; then
+            echo "▶ nothing to promote ($TAG: ${NAME:-not released})"
+            exit 0
+          fi
+          gh release view "$TAG" --json body -q .body > notes.md
+          python3 - notes.md <<'PY'
+          import sys
+          p = sys.argv[1]
+          s = open(p).read()
+          s = s.replace(" Canary**", " Beta**", 1)
+          s = s.replace("**This is a canary.** Only Macs with *Developer ▸ Updates ▸ Get canary updates* on are offered it. It may not work.",
+                        "**This is a beta.** Only Macs with *Settings ▸ Updates ▸ Get beta updates* on are offered it.", 1)
+          open(p, "w").write(s)
+          PY
+          gh release edit "$TAG" --title "Simpl for Mac $VERSION Beta" --notes-file notes.md --prerelease
+          echo "promoted=1" >> "$GITHUB_OUTPUT"
+          echo "✅ $TAG is now a beta: the beta feed offers it once the Site workflow runs"
+
   release:
+    needs: promote
+    if: needs.promote.outputs.promoted != '1'
     runs-on: macos-26
     timeout-minutes: 60
     env:
