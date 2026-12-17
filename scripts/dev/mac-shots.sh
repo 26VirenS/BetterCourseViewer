@@ -1189,6 +1189,22 @@ resume_check() {
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::resume: /'; return 1; fi
 }
 
+# (1.4.14) flashcards_check: what light-19g-quiz-flashcards and dark-19g-quiz-flashcards-answer said
+# (Screens/QuizFlashcards.swift), as flashcards-check.txt — cards dealt from the feedback, and the first turned over
+flashcards_check() {
+  local out="$OUT_ABS/flashcards-check.txt" f
+  : > "$out"
+  for f in "$OUT_ABS"/console-light-19g-quiz-flashcards.txt "$OUT_ABS"/console-dark-19g-quiz-flashcards-answer.txt; do
+    if grep -q 'flashcards: [1-9][0-9]* card(s) dealt' "$f" 2>/dev/null; then echo "ok   $(grep -o 'flashcards: [0-9]* card(s) dealt' "$f" | head -1) ($(basename "$f" .txt))" >> "$out"
+    else echo "FAIL no flashcards were dealt ($(basename "$f" .txt))" >> "$out"; fi
+  done
+  f="$OUT_ABS/console-dark-19g-quiz-flashcards-answer.txt"
+  if grep -q 'flashcards: the first card turned over' "$f" 2>/dev/null; then echo "ok   the first card turned over" >> "$out"
+  else echo "FAIL the first card was not turned over" >> "$out"; fi
+  cat "$out"
+  if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::flashcards: /'; return 1; fi
+}
+
 # (1.3.207) update_prompt_check: an update kept waiting a day put to the student over the window
 # (light-23h-update-prompt, dark-23h-update-prompt: the prompt asked for with -SimplForceUpdateShot), as
 # update-prompt-check.txt
@@ -1400,6 +1416,10 @@ push_set() {
   shoot light-32c-rubric-level-whole 18 -SimplPlace course:104 -SimplPush /courses/104/assignments/4001 -SimplOpen rubric:1 -SimplRubricLevel 0 # (1.3.223: a level's words cut short, opened whole)
   shoot light-19d-quiz-click 18 -SimplOpen quiz:101:9011:take:1 -SimplQuizClick 4
   shoot light-19f-quiz-feedback 24 -SimplOpen quiz:101:9001:feedback
+  # (1.4.14) the feedback's Flashcards: the first card's question, and (dark) the first card turned over to its answer
+  # a second after it shows (-SimplQuizFlashcards; checked: flashcards_check)
+  shoot light-19g-quiz-flashcards 24 -SimplOpen quiz:101:9001:feedback -SimplQuizFlashcards front
+  MODE=dark shoot dark-19g-quiz-flashcards-answer 26 -SimplOpen quiz:101:9001:feedback -SimplQuizFlashcards back
   shoot light-19e-quiz-click-next 18 -SimplOpen quiz:101:9011:take:1 -SimplQuizClick next
   shoot light-35-tools-plain 10 -SimplPlace tools
   # (1.3) themes, To Do's fixed side column, a narrow window, the setup's nicknames
@@ -1527,6 +1547,7 @@ if [ "${SHOTS:-full}" = check ]; then
   whatsnew_check || exit 1 # (M16)
   select_check || exit 1 # (1.4.11)
   resume_check || exit 1 # (1.4.13)
+  flashcards_check || exit 1 # (1.4.14)
   exit 0
 fi
 
@@ -1712,6 +1733,7 @@ if [ "$SHARDS" = 1 ]; then
   whatsnew_check || true # (M16)
   select_check || true # (1.4.11)
   resume_check || true # (1.4.13)
+  flashcards_check || true # (1.4.14)
 fi
 keep_crashes
 exit 0

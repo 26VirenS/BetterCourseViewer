@@ -331,6 +331,11 @@ struct QuizFeedbackPane: View {
     @ObservedObject var run: QuizRun
     let tint: Color
     @State private var filter = 0
+    /// (1.4.14) The questions studied as flashcards (QuizFlashcards.swift) — made from the feedback shown, kept by
+    /// nothing but this screen.
+    @State private var flashcards = UserDefaults.standard.string(forKey: "SimplQuizFlashcards") != nil
+    /// A question's tile pressed while the flashcards are up: its card shown.
+    @State private var cardAsked: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -365,13 +370,30 @@ struct QuizFeedbackPane: View {
                         .frame(width: 284)
                         Divider()
                     }
-                    ScrollView {
-                        main(fb, wide: wide)
-                            .frame(maxWidth: 800, alignment: .leading)
-                            .padding(.horizontal, 40)
-                            .padding(.top, 18)
-                            .padding(.bottom, 48)
-                            .frame(maxWidth: .infinity)
+                    if flashcards, !cards(fb).isEmpty {
+                        VStack(alignment: .leading, spacing: 18) {
+                            if !wide { filterBar(fb, rows: fb.rows ?? []) }
+                            QuizFlashcardsView(cards: cards(fb), from: Self.filterNames[filter], tint: tint, goTo: $cardAsked) {
+                                withAnimation(reduceMotion ? nil : Motion.gentle) { flashcards = false }
+                            }
+                            // (another filter, another attempt: a deck of its own, dealt afresh)
+                            .id("\(filter)-\(fb.attempt ?? 1)")
+                        }
+                        .padding(.horizontal, 40)
+                        .padding(.top, 18)
+                        .padding(.bottom, 24)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(.opacity)
+                    } else {
+                        ScrollView {
+                            main(fb, wide: wide)
+                                .frame(maxWidth: 800, alignment: .leading)
+                                .padding(.horizontal, 40)
+                                .padding(.top, 18)
+                                .padding(.bottom, 48)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .transition(.opacity)
                     }
                 }
             }
@@ -387,7 +409,10 @@ struct QuizFeedbackPane: View {
                     scoreRing(fb, size: 96)
                     scoreWords(fb)
                     Spacer(minLength: 0)
-                    attemptPicker(fb)
+                    VStack(alignment: .trailing, spacing: 10) {
+                        attemptPicker(fb)
+                        flashcardsButton(fb)
+                    }
                 }
                 filterBar(fb, rows: rows)
             } else if fb.released != true {
@@ -407,6 +432,7 @@ struct QuizFeedbackPane: View {
                 scoreRing(fb, size: 108)
                 scoreWords(fb)
                 attemptPicker(fb)
+                flashcardsButton(fb)
             }
             if fb.released == true {
                 filterRows(rows)
@@ -437,6 +463,12 @@ struct QuizFeedbackPane: View {
 
     /// A chip in the column clicked: the page goes to its question (shown again if the filter had hidden it).
     private func go(to r: QuizFeedback.Row, proxy: ScrollViewProxy) {
+        // (1.4.14: the flashcards up, its card — shown again if the filter had left it out)
+        if flashcards, makesCard(r) {
+            if !passes(r) { filter = 0 }
+            DispatchQueue.main.async { cardAsked = r.n }
+            return
+        }
         let target = "fbq-\(r.n)"
         let animated = !reduceMotion
         let scroll: () -> Void = {
@@ -452,6 +484,31 @@ struct QuizFeedbackPane: View {
             filter = 0
             DispatchQueue.main.async { scroll() } // (once the question is back on the page)
         }
+    }
+
+    // MARK: (1.4.14) Flashcards
+
+    /// The flashcards of the questions the filter shows: those with an answer to study.
+    private func cards(_ fb: QuizFeedback) -> [QuizFlashcard] {
+        QuizFlashcard.deck((fb.rows ?? []).filter(passes))
+    }
+
+    /// Whether this one question makes a card.
+    private func makesCard(_ r: QuizFeedback.Row) -> Bool { !QuizFlashcard.deck([r]).isEmpty }
+
+    /// Flashcards: the questions the filter shows, studied a card at a time — or, while they are up, back to the list.
+    @ViewBuilder
+    private func flashcardsButton(_ fb: QuizFeedback) -> some View {
+        let n = cards(fb).count
+        let on = flashcards && n > 0
+        Button {
+            withAnimation(reduceMotion ? nil : Motion.gentle) { flashcards = !on }
+        } label: {
+            Label(on ? "Show the Questions" : "Flashcards", systemImage: on ? "list.bullet" : "rectangle.on.rectangle.angled")
+        }
+        .controlSize(.large)
+        .disabled(n == 0)
+        .help(n == 0 ? "No answers to study among the questions shown" : (on ? "Back to every question's feedback" : "Study \(n) \(n == 1 ? "question" : "questions") as flashcards — nothing is saved"))
     }
 
     // MARK: The score
