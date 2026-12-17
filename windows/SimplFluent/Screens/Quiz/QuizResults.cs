@@ -260,6 +260,11 @@ internal sealed class QuizFeedbackPane : IQuizPane
     private readonly bool wide;
     private readonly ContentControl host = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private int filter;
+    /// <summary>(0.3.126) The questions shown studied as flashcards, in the page in place of the list. The cards are this
+    /// pane's alone: made from the feedback in front of it, never written anywhere, gone when it closes. (The screenshots
+    /// open them with --quiz-flashcards front|back; that is read, never written.)</summary>
+    private bool cards = Support.Launch.Get("quiz-flashcards") != null;
+    private QuizFlashcardsView? fc;
     private ScrollViewer? main, rail;
     private readonly Dictionary<int, FrameworkElement> anchors = new();
 
@@ -278,7 +283,7 @@ internal sealed class QuizFeedbackPane : IQuizPane
 
     public void Update(QuizChange c) { }
 
-    public void Keys(KeyEventArgs e) { }
+    public void Keys(KeyEventArgs e) => fc?.Keys(e);
 
     private void Build()
     {
@@ -335,15 +340,26 @@ internal sealed class QuizFeedbackPane : IQuizPane
     {
         var rows = fb.Rows ?? new List<QuizFeedback.Row>();
         var shown = rows.Where(Passes).ToList();
+        var deck = QuizFlashcard.Deck(shown);
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 28, MaxWidth = 800 };
         if (!wide)
         {
             var head = K.Columns("auto, auto, *, auto", ScoreRing(fb, 96).Col(0), ScoreWords(fb).Margin(22, 0, 0, 0).Col(1));
-            if (AttemptPicker(fb) is { } picker) head.Children.Add(picker.Align(HorizontalAlignment.Right, VerticalAlignment.Center).Col(3));
+            var corner = K.V(10, AttemptPicker(fb), CardsButton(rows));
+            corner.HorizontalAlignment = HorizontalAlignment.Right;
+            corner.VerticalAlignment = VerticalAlignment.Center;
+            head.Children.Add(corner.Col(3));
             v.Children.Add(head);
             v.Children.Add(FilterBar(fb, rows));
         }
         else if (fb.Released != true) v.Children.Add(NotReleased());
+        fc = null;
+        if (cards && deck.Count > 0)
+        {
+            fc = new QuizFlashcardsView(s, deck, FilterNames[filter], () => SetCards(false));
+            v.Children.Add(fc.View);
+            return v;
+        }
         if (fb.Comments is { Count: > 0 } cs) v.Children.Add(Comments(cs));
         v.Children.Add(Questions(shown));
         return v;
@@ -356,6 +372,7 @@ internal sealed class QuizFeedbackPane : IQuizPane
         var rows = fb.Rows ?? new List<QuizFeedback.Row>();
         var v = K.V(22, K.V(14, ScoreRing(fb, 108), ScoreWords(fb), AttemptPicker(fb)));
         if (fb.Released == true) v.Children.Add(FilterRows(rows));
+        if (CardsButton(rows) is { } b) v.Children.Add(b);
         if (rows.Count > 0)
         {
             // the questions as a small card of tiles, as the attempt's are (how many were right is the filter's count)
@@ -397,6 +414,12 @@ internal sealed class QuizFeedbackPane : IQuizPane
     private void GoTo(QuizFeedback.Row r)
     {
         if (!Passes(r)) { filter = 0; Build(); }
+        if (fc != null)
+        {
+            // (the flashcards up: that question's card)
+            fc.GoTo(r.N);
+            return;
+        }
         host.Dispatcher.BeginInvoke(() =>
         {
             if (main?.Content is not UIElement content || !anchors.TryGetValue(r.N, out var a) || !a.IsVisible) return;
@@ -452,6 +475,29 @@ internal sealed class QuizFeedbackPane : IQuizPane
         box.DropDownOpened += (_, _) => s.Hold(true);
         box.DropDownClosed += (_, _) => s.Hold(false);
         return box;
+    }
+
+    // ---- the flashcards ----
+
+    /// <summary>Flashcards (or, with them up, Show the questions): there when the attempt has a question to make a card of.</summary>
+    private FrameworkElement? CardsButton(List<QuizFeedback.Row> rows)
+    {
+        if (QuizFlashcard.Deck(rows).Count == 0) return null;
+        var b = QuizUi.Button(cards ? "Show the questions" : "Flashcards", () => SetCards(!cards), icon: cards ? SymbolRegular.TextBulletListLtr24 : SymbolRegular.Copy24);
+        b.HorizontalAlignment = wide ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        b.ToolTip = cards ? "Back to every question's feedback" : "Study the questions shown, a card at a time";
+        System.Windows.Automation.AutomationProperties.SetName(b, cards ? "Show the questions" : "Flashcards");
+        return b;
+    }
+
+    private void SetCards(bool on)
+    {
+        if (cards == on) return;
+        cards = on;
+        Build();
+        Motion.FadeIn(main!, Motion.Normal);
+        // (the keys' home: the page, once the button that opened them is drawn again)
+        host.Dispatcher.BeginInvoke(() => main?.Focus(), DispatcherPriority.Loaded);
     }
 
     // ---- the filter ----
