@@ -5,6 +5,8 @@ import WebKit
 // on what they showed last time, while the school's sign-in goes on underneath (Engine.updateLink). A line runs along
 // the top of the window while it goes; when the sign-in needs the student it says Finish Login, and when it did not go
 // through, Login Failed with Try Again. Either, pressed, brings the school's page up in a sheet (SignInSheet).
+// (1.4.12) The line is gone: while the sign-in goes, the toolbar's Refresh arrow turns in its purple (MainShell's
+// ReloadLabel). Finish Login and Login Failed hang from the window's top as before.
 
 /// Where the sign-in behind the screens has got.
 @MainActor
@@ -54,9 +56,9 @@ struct SignInLayer: View {
     }
 }
 
-/// The line along the top of the window while the app signs in behind its screens (purple, as the iPhone's), and the
-/// notice that hangs from it when the sign-in needs the student (yellow, Finish Login) or did not go through (red, Login
-/// Failed, with Try Again). Pressed, the notice brings up the sign-in's page.
+/// The notice that hangs from the window's top when the sign-in needs the student (yellow, Finish Login) or did not go
+/// through (red, Login Failed, with Try Again), under a line of its colour. Pressed, the notice brings up the sign-in's
+/// page. (1.4.12: signing in, no line — the toolbar's Refresh arrow turns in the purple it had.)
 private struct SignInBar: View {
     @ObservedObject var status: SignInStatus
     let open: () -> Void
@@ -82,10 +84,8 @@ private struct SignInBar: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                if status.link == .signingIn {
-                    RunningLine(tint: tint, still: reduceMotion)
-                        .transition(.opacity)
-                } else if noticeUp {
+                // (1.4.12: signing in, nothing here — the toolbar's Refresh arrow turns in this purple instead)
+                if noticeUp {
                     Rectangle().fill(tint).transition(.opacity)
                 }
             }
@@ -148,38 +148,6 @@ private struct SignInBar: View {
         .background(tint, in: Capsule())
         .shadow(color: Theme.shadow, radius: 12, y: 4)
         .accessibilityElement(children: .contain)
-    }
-}
-
-/// The line's run: a stroke of colour across its track, again and again (under Reduce Motion, the track brightening and
-/// dimming where it stands).
-private struct RunningLine: View {
-    let tint: Color
-    let still: Bool
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            TimelineView(.animation) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(tint.opacity(0.18))
-                    if still {
-                        Rectangle().fill(tint.opacity(0.45 + 0.35 * sin(t * 3)))
-                    } else {
-                        let p = t.truncatingRemainder(dividingBy: 1.3) / 1.3
-                        let eased = p < 0.5 ? 2 * p * p : 1 - pow(-2 * p + 2, 2) / 2
-                        let seg = w * 0.36
-                        Capsule()
-                            .fill(tint)
-                            .frame(width: seg)
-                            .offset(x: -seg + (w + seg) * eased)
-                    }
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 

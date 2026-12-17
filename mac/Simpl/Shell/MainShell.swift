@@ -148,20 +148,22 @@ struct MainShell: View {
             }
             // (1.3.2) Refresh: everything asked of the school afresh, whatever screen this is (View ▸ Reload, ⌘R);
             // (1.3.241) a page's tab in front: the page loaded again
+            // (1.4.12) Its arrow is where loading shows: it turns, in the purple of the line that ran along the window's
+            // top for the sign-in behind the screens, while Refresh goes, while that sign-in goes, and while a tab's page
+            // loads (ReloadLabel)
             ToolbarItem(placement: .navigation) {
                 if let page = tabs.currentBrowser {
                     Button {
                         page.reload()
                     } label: {
-                        Label("Reload Page", systemImage: "arrow.clockwise")
+                        PageReloadLabel(browser: page)
                     }
                     .help("Reload this page")
                 } else {
                     Button {
                         engine.refresh()
                     } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                            .modifier(Turning(on: engine.refreshing))
+                        RefreshLabel(status: engine.signIn, refreshing: engine.refreshing, behind: engine.background && engine.phase == .native)
                     }
                     .disabled(engine.phase != .native || touring || tabs.selected != nil)
                     .help("Refresh (⌘R): everything read from \(engine.lmsName) again")
@@ -207,13 +209,63 @@ struct MainShell: View {
     }
 }
 
-/// (1.3.2) A symbol turning while something goes (macOS 15's rotate effect; still before it).
+/// (1.4.12) The toolbar's reload arrow, where loading shows: while something goes it turns, twice as quick as the
+/// symbol's own turn (1.3.2's was slow for a wait of a second or two), in the purple of the line that ran along the
+/// window's top while Simpl signed in behind its screens (SignInBehind.swift) — the line is gone, its run is the arrow's.
+/// Coloured as the pinned tools' symbols are, the colour on the symbol inside the label (PinnedToolButton). Under Reduce
+/// Motion it does not turn: the purple says it.
+struct ReloadLabel: View {
+    let title: String
+    let loading: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The line's purple (SignInBar's tint while signing in).
+    static let ink = Color.purple
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            if loading {
+                Image(systemName: "arrow.clockwise")
+                    .foregroundStyle(Self.ink)
+                    .modifier(Turning(on: !reduceMotion))
+            } else {
+                Image(systemName: "arrow.clockwise")
+            }
+        }
+        .accessibilityValue(loading ? "Loading" : "")
+    }
+}
+
+/// (1.4.12) Simpl's own screens: Refresh, turning while it goes or while the sign-in goes on behind the screens (the
+/// sign-in's state is an object of its own, watched here so the arrow follows it).
+private struct RefreshLabel: View {
+    @ObservedObject var status: SignInStatus
+    let refreshing: Bool
+    let behind: Bool
+
+    var body: some View {
+        ReloadLabel(title: "Refresh", loading: refreshing || (behind && status.link == .signingIn))
+    }
+}
+
+/// (1.4.12) A page's tab in front: Reload Page, turning while its page loads.
+private struct PageReloadLabel: View {
+    @ObservedObject var browser: ToolBrowser
+
+    var body: some View {
+        ReloadLabel(title: "Reload Page", loading: browser.loading)
+    }
+}
+
+/// (1.3.2) A symbol turning while something goes (macOS 15's rotate effect; still before it). (1.4.12) Twice as quick.
 private struct Turning: ViewModifier {
     let on: Bool
 
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *) {
-            content.symbolEffect(.rotate, isActive: on)
+            content.symbolEffect(.rotate, options: .speed(2), isActive: on)
         } else {
             content
         }
