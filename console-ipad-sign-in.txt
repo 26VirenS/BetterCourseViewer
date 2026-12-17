@@ -1,0 +1,5 @@
+2026-12-17 23:11:03.528 Simpl Courses[81433:214623] Session: the Keychain would not give it back (-34018)
+2026-12-17 23:11:03.528 Simpl Courses[81433:214623] Session: none kept to put back
+2026-12-17 23:11:06.007 Simpl Courses[81433:214623] CoreText note: Client requested name ".SFCompact", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[UIFont systemFontOfSize:].
+2026-12-17 23:11:06.007 Simpl Courses[81433:214623] CoreText note: Set a breakpoint on CTFontLogSystemFontNameRequest to debug.
+com.simplcourses.app: 81433
