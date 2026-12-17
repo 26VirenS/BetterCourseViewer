@@ -41,6 +41,9 @@
     if (!html) return '';
     const doc = new DOMParser().parseFromString(String(html), 'text/html');
     doc.querySelectorAll('script, style, noscript, iframe, svg').forEach((n) => n.remove());
+    // (2.99.168) Canvas's copies for screen readers alone — a formula's MathML after its picture, "Links to an external
+    // site." — which its own stylesheet hides: read out here, every formula came twice ("3 3")
+    doc.querySelectorAll('.hidden-readable, .screenreader-only').forEach((n) => n.remove());
     doc.querySelectorAll('a[href]').forEach((a) => {
       const href = a.getAttribute('href') || '';
       const text = a.textContent.trim();

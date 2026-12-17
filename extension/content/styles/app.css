@@ -5302,6 +5302,9 @@ html[data-bcv-theme="dark"] .bcv-conv__delta.is-more, html[data-bcv-theme="dark"
 .bcv-mark__bubble .bcv-mark__sep { background: rgba(255,255,255,.22); margin: 0 2px; }
 html.bcv-in-quiz #bcv-tray { display: none !important; } /* (no pinned tools, no quick menus, over a quiz attempt) */
 .bcv-qz__suma .bcv-qz__sumrich, .bcv-qz__suma .bcv-qz__sumrich p, .bcv-qz__sumq .bcv-qz__sumrich, .bcv-qz__sumq .bcv-qz__sumrich :not(math, math *) { display: inline; margin: 0; padding: 0; font: inherit; color: inherit; } /* (a formula answer on the review row: the image, in line with the words) */
+/* (2.99.168) Canvas's words for screen readers alone ("Links to an external site."): out of sight, as on Canvas, and
+   still read. (A formula's MathML copy is dropped where the prose is made: course.js prose.) */
+.bcv-prose .screenreader-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
 /* (2.99.78) a formula written as MathML is left to draw itself: its TeX source (the annotation) never shows beside it */
 .bcv-qz__sumrich :is(annotation, annotation-xml), .bcv-prose :is(annotation, annotation-xml) { display: none !important; }
 .bcv-qz__suma img.equation_image { max-height: 1.7em; }
