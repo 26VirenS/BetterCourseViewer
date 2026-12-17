@@ -4907,11 +4907,15 @@ try {
       func: () => [
         self.BCV.utils.htmlToText('<p><img class="equation_image" title="\\vec{v}" alt="LaTeX: \\vec{v}" data-equation-content="\\vec{v}"></p>'),
         self.BCV.utils.htmlToText('<p>A diagram: <img src="/x.png" alt="the free-body diagram"></p>'),
+        self.BCV.utils.htmlToText('<p><img class="equation_image" title="-3" data-equation-content="-3"><span class="hidden-readable"><math><mo>-</mo><mn>3</mn></math></span></p>'),
       ],
     });
     return result;
   }, BASE);
   check(eqText[0] === '\\vec{v}' && eqText[1] === 'A diagram: the free-body diagram', `a formula Canvas keeps as an image reads as the formula, and any image as its alt text: ${JSON.stringify(eqText)}`);
+  // (2.99.168) Canvas puts each formula's MathML after its picture, for screen readers alone: read once, never twice
+  check(eqText[2] === '-3', `a formula with Canvas's screen-reader MathML beside it reads once: ${JSON.stringify(eqText[2])}`);
+  check((await page.$$('.bcv-qfb__q[data-k="2"] .bcv-qfb__qtext math, .bcv-qfb__q[data-k="2"] .bcv-qfb__ans math, .bcv-qfb__q[data-k="2"] .bcv-fb__opts math')).length === 0, 'a formula shows once in the feedback: its MathML copy for screen readers is not drawn beside its picture');
   check([...(await page.$$eval('.bcv-qfb > .bcv-enter, .bcv-qfb__main > .bcv-enter', (els) => els.map((e) => e.style.getPropertyValue('--bcv-delay'))))].join(',') === '0ms,45ms,90ms,135ms,180ms', 'the rail and then each question arrive on a 45ms stagger');
   // getting about: a square per question coloured by how it went, the one being read outlined; a square
   // goes to its question, J and K to the next and the one before, and the filter narrows to what needs another look

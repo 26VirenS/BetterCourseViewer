@@ -1722,6 +1722,16 @@
     const doc = new DOMParser().parseFromString(`<div id="x">${html}</div>`, 'text/html');
     const root = doc.getElementById('x') || doc.body;
     root.querySelectorAll('script,style,link,meta,object,embed,form,input,button,textarea,select,noscript').forEach((n) => n.remove());
+    // (2.99.168) Canvas's copies for screen readers alone — a formula's MathML put after its picture (.hidden-readable),
+    // "Links to an external site." (.screenreader-only) — which Canvas's own stylesheet hides and the apps' text views
+    // have no rule for: drawn, every formula showed twice ("33", "−3 − 3"). Dropped, and the formula's picture told what
+    // it says (its alt, the formula read as maths) so a screen reader still reads it once.
+    root.querySelectorAll('.hidden-readable, .screenreader-only').forEach((n) => {
+      const img = n.previousElementSibling;
+      const tex = img?.tagName === 'IMG' ? img.getAttribute('data-equation-content') || (img.classList.contains('equation_image') ? img.getAttribute('title') : '') : '';
+      if (tex) img.setAttribute('alt', mathText(tex) || tex);
+      n.remove();
+    });
     for (const el of root.querySelectorAll('*')) {
       for (const at of [...el.attributes]) {
         const n = at.name.toLowerCase();

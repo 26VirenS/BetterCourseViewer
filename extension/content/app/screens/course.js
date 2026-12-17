@@ -21,6 +21,9 @@
     if (!html) return wrap;
     const doc = new DOMParser().parseFromString(String(html), 'text/html');
     doc.querySelectorAll('script, style, link, meta, object, embed').forEach((n) => n.remove());
+    // (2.99.168) a formula's MathML that Canvas puts after its picture for screen readers alone: drawn as well, every
+    // formula showed twice ("33"). The picture's alt says it to a screen reader still.
+    doc.querySelectorAll('.hidden-readable').forEach((n) => n.remove());
     doc.querySelectorAll('*').forEach((n) => {
       for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name);
     });
