@@ -74,6 +74,11 @@ jobs:
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber
+            # (2.99.167) a canary run again as a beta: the release renamed, since the beta feed passes over any
+            # release named "canary" (scripts/publish-site.sh)
+            if [ "$BETA" = "true" ] && [ "$CANARY" != "true" ]; then
+              gh release edit "$TAG" --title "Simpl Courses $VERSION beta" --prerelease
+            fi
           elif [ "$CANARY" = "true" ]; then
             gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --title "Simpl Courses $VERSION canary" --generate-notes --prerelease
           elif [ "$BETA" = "true" ]; then
