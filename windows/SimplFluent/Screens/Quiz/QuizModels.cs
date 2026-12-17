@@ -324,6 +324,8 @@ public sealed class QuizFeedback
         public List<Opt>? Options { get; set; }
         public Solution? Solution { get; set; }
         public bool NoSolution { get; set; }
+        /// <summary>(0.3.126) The question as there is to practise it (native-app.js quizFeedback's <c>practice</c>).</summary>
+        public QuizPractice? Practice { get; set; }
     }
 
     public sealed class Comment

@@ -396,6 +396,204 @@
     return [{ text: String(a), html: '', block: q.question_type === 'essay_question' && (String(a).length > 90 || /\n/.test(String(a))) }];
   }
 
+  /* ---- practice (2.99.167, Mac 1.4.15) ------------------------------------------------------------------------
+   * A finished attempt's questions asked again, each checked the moment it is answered — from what the feedback knows,
+   * and nothing more. Where the right answer shows (or the answer given was marked right), that is right and every
+   * other option wrong; where only the answer given is known to be wrong, that one is wrong and every other can't be
+   * told. A question with one right answer among its options (one option of several, one match per item, one entry
+   * per list) gives its last option away once every other is known to be wrong — the question itself says so. A
+   * question asked in words (an essay, a file) has nothing to check against. Worked out from the feedback on the
+   * screen, held by that screen alone, and never kept anywhere: the Mac's practice reads the same thing (native-app.js
+   * quizFeedback's `practice`), and judges an answer the same way (QuizModels.swift, QuizFeedback.Practice). */
+  /** A number as typed or as Canvas writes one ("1,250", "−3.15"), or null. */
+  const numOf = (t) => {
+    const s = String(t ?? '').trim().replace(/\u2212/g, '-').replace(/,/g, '');
+    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : null;
+  };
+  /** An answer in words, as a mark: for a question asked in figures, a number where it is one (a range, a margin either
+   *  side, a single figure); the words otherwise, as Canvas compares them (any case). */
+  const wordMark = (txt, mark, number = false) => {
+    const s = String(txt ?? '').replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (!number) return { text: s, mark };
+    const N = '([-+]?[\\d,]*\\.?\\d+)';
+    const between = new RegExp(`^(?:between )?${N}\\s*(?:–|—|and| to )\\s*${N}$`, 'i').exec(s);
+    if (between && numOf(between[1]) !== null && numOf(between[2]) !== null) {
+      const [lo, hi] = [numOf(between[1]), numOf(between[2])].sort((x, y) => x - y);
+      return { text: `${between[1]} – ${between[2]}`, lo, hi, mark };
+    }
+    const margin = new RegExp(`^${N}\\s*(?:±|\\+/-|margin of error \\+/-)\\s*${N}$`, 'i').exec(s);
+    if (margin && numOf(margin[1]) !== null && numOf(margin[2]) !== null) {
+      const x = numOf(margin[1]), m = Math.abs(numOf(margin[2]));
+      return { text: `${margin[1]} ± ${margin[2]}`, lo: x - m, hi: x + m, mark };
+    }
+    const n = numOf(s);
+    return n !== null ? { text: s, lo: n, hi: n, mark } : { text: s, mark };
+  };
+  /** A question's right answers in words or figures, where the feedback shows them: its own (weighted 100), else the results page's. */
+  function rightWords(q, r) {
+    const out = [];
+    const number = NUMERIC.has(q.question_type);
+    const tol = (x) => {
+      const t = String(q.answer_tolerance ?? '').trim();
+      const pct = /^([\d.]+)\s*%$/.exec(t);
+      return pct ? Math.abs(x) * Number(pct[1]) / 100 : numOf(t) ?? 0;
+    };
+    for (const a of (q.answers || []).filter((x) => Number(x.weight) === 100)) {
+      if (a.numerical_answer_type === 'range_answer' && hasNum(a.start) && hasNum(a.end)) {
+        out.push({ text: `${a.start} – ${a.end}`, lo: Math.min(Number(a.start), Number(a.end)), hi: Math.max(Number(a.start), Number(a.end)), mark: 'right' });
+      } else if (hasNum(a.exact)) {
+        const m = Math.abs(Number(a.margin) || 0);
+        out.push({ text: m ? `${a.exact} ± ${a.margin}` : String(a.exact), lo: Number(a.exact) - m, hi: Number(a.exact) + m, mark: 'right' });
+      } else if (hasNum(a.approximate)) {
+        const x = Number(a.approximate);
+        const p = Math.max(1, Number(a.precision) || 10);
+        const unit = x ? 10 ** (Math.floor(Math.log10(Math.abs(x))) - p + 1) : 10 ** -p;
+        out.push({ text: String(x), lo: x - unit / 2, hi: x + unit / 2, mark: 'right' });
+      } else if (hasNum(a.answer)) {
+        const x = Number(a.answer);
+        out.push({ text: String(x), lo: x - tol(x), hi: x + tol(x), mark: 'right' });
+      } else if (String(a.text || '').trim()) {
+        out.push(wordMark(a.text, 'right', number));
+      }
+    }
+    if (!out.length) for (const x of r.rightList || []) out.push(wordMark(x.text || htmlToText(x.html || '', 200), 'right', number));
+    if (!out.length) for (const p of r.right || []) out.push(wordMark(p.text || htmlToText(p.html || '', 200), 'right', number));
+    return out.filter(Boolean);
+  }
+  /** The question a row of the feedback holds, as something to practise: a slot per thing to answer (the question
+   *  itself, a matching item, a blank), each with its choices or a box to type in, what is known of each answer
+   *  (`marks`; anything else is `others` — wrong, or null where it can't be told), and the answer given in the attempt
+   *  (`mine`) with what it got (`mineMark`), for an answer given again just as it was. */
+  function practiceOf(r) {
+    const q = r.q;
+    const t = q.question_type;
+    const v = r.correct === true ? 'right' : r.correct === false ? 'wrong' : r.correct === 'partial' ? 'partial' : null;
+    const reveal = !!r.shown && r.correct !== null; // (as the feedback itself shows the correct answer)
+    const opts = q.answers || [];
+    const optOf = (o, j) => ({ id: String(o.id), letter: LETTERS[j] || String(j + 1), text: plainOf(o) || String(o.text || '').trim(), html: plainOf(o) ? '' : String(o.html || '') });
+    const pack = (kind, slots, mineMark = null) => ({ kind, slots, mineMark: mineMark || null, rightKnown: !!slots.length && slots.every((s) => s.marks.some((m) => m.mark === 'right')) });
+    // one right answer among the choices: once every other is known to be wrong, the one left is it
+    const lastOne = (slot) => {
+      if (!slot.choices || slot.choices.length < 2 || slot.others || slot.marks.some((m) => m.mark !== 'wrong')) return slot;
+      const wrong = new Set(slot.marks.map((m) => m.id));
+      const left = slot.choices.filter((c) => !wrong.has(c.id));
+      if (left.length === 1) { slot.marks.push({ id: left[0].id, mark: 'right' }); slot.others = 'wrong'; }
+      return slot;
+    };
+    if (t === 'essay_question' || FILE.has(t) || r.yours?.some((p) => p.block)) return pack('open', []);
+    if (CHOICE.has(t) && opts.length) {
+      const mine = answered(q.answer) && !Array.isArray(q.answer) ? String(q.answer) : null;
+      const slot = { label: null, html: '', input: 'pick', choices: opts.map(optOf), marks: [], others: null, mine };
+      const rights = reveal ? slot.choices.filter((c) => r.rightIds.has(c.id)) : [];
+      if (rights.length) { slot.marks = rights.map((c) => ({ id: c.id, mark: 'right' })); slot.others = 'wrong'; }
+      else if (mine && v === 'right') { slot.marks = [{ id: mine, mark: 'right' }]; slot.others = 'wrong'; }
+      else if (mine && v) slot.marks = [{ id: mine, mark: v }];
+      return pack('choice', [lastOne(slot)], mine ? v : null);
+    }
+    if (MULTI.has(t) && opts.length) {
+      const ids = (Array.isArray(q.answer) ? q.answer : answered(q.answer) ? [q.answer] : []).map(String);
+      const choices = opts.map(optOf);
+      const rights = reveal ? choices.filter((c) => r.rightIds.has(c.id)) : [];
+      const set = rights.length ? new Set(rights.map((c) => c.id)) : v === 'right' && ids.length ? new Set(ids) : null;
+      // (only the whole of the answer is marked: which of its ticks cost the points, the feedback doesn't say)
+      const slot = { label: null, html: '', input: 'picks', choices, marks: set ? choices.map((c) => ({ id: c.id, mark: set.has(c.id) ? 'right' : 'wrong' })) : [], others: null, mine: ids.length ? ids.slice().sort().join(',') : null };
+      return pack('multi', [slot], ids.length ? v : null);
+    }
+    if (MATCH.has(t) && opts.length) {
+      const matches = (q.matches || []).map((m, j) => ({ id: String(m.match_id), letter: LETTERS[j] || String(j + 1), text: String(m.text ?? '').trim() || '—', html: '' }));
+      const idOfText = (txt) => { const k = String(txt ?? '').trim().toLowerCase(); return k ? matches.find((m) => m.text.toLowerCase() === k)?.id ?? null : null; };
+      const set = new Map(pairsOf(q.answer).map((p) => [String(p.answer_id), String(p.match_id)]));
+      const slots = opts.map((a) => {
+        const mine = set.get(String(a.id)) ?? null;
+        const pr = r.match?.get(String(a.id)) || null;
+        let right = null;
+        if (reveal) right = (hasId(a.match_id) && matches.some((m) => m.id === String(a.match_id)) ? String(a.match_id) : null) ?? idOfText(a.right) ?? idOfText(pr?.right);
+        if (!right && mine && (pr?.ok === true || v === 'right')) right = mine;
+        const slot = { label: String(a.text || a.left || '').trim() || htmlToText(a.html || '', 160) || '—', html: plainOf(a) || !String(a.html || '').trim() ? '' : String(a.html), input: 'pick', choices: matches, marks: [], others: null, mine };
+        if (right) { slot.marks = [{ id: right, mark: 'right' }]; slot.others = 'wrong'; }
+        else if (mine && (pr?.ok === false || v === 'wrong')) slot.marks = [{ id: mine, mark: 'wrong' }];
+        return lastOne(slot);
+      });
+      return pack('match', slots, set.size ? v : null);
+    }
+    if (BLANKS.has(t)) {
+      const rank = blankRank(q);
+      const names = blanksOf(q).map(String).sort((x, y) => rank(x) - rank(y));
+      const given = filledOf(q.answer);
+      const drops = DROPS.has(t);
+      const slots = names.map((b, i) => {
+        const mine = hasId(given[b]) ? String(given[b]).trim() : null;
+        const label = /^[0-9a-f]{8,}$/i.test(b) ? `Blank ${i + 1}` : b; // (a quiz read from Canvas's own page knows a blank only by a hash of its name)
+        if (drops) {
+          const choices = opts.filter((a) => String(a.blank_id) === b).map(optOf);
+          const slot = { label, html: '', input: 'pick', choices, marks: [], others: null, mine };
+          const rights = reveal ? choices.filter((c) => r.rightIds.has(c.id)) : [];
+          if (rights.length) { slot.marks = rights.map((c) => ({ id: c.id, mark: 'right' })); slot.others = 'wrong'; }
+          else if (mine && v === 'right') { slot.marks = [{ id: mine, mark: 'right' }]; slot.others = 'wrong'; }
+          else if (mine && v === 'wrong') slot.marks = [{ id: mine, mark: 'wrong' }]; // (nothing scored: every blank was wrong)
+          return lastOne(slot);
+        }
+        const words = reveal ? [...new Set([
+          ...opts.filter((a) => String(a.blank_id) === b && Number(a.weight) === 100).map((a) => String(a.text || '').trim()),
+          ...(r.rightList || []).filter((x) => String(x.blank) === b).map((x) => String(x.text || htmlToText(x.html || '', 120)).trim()),
+        ].filter(Boolean))] : [];
+        const slot = { label, html: '', input: 'text', choices: null, marks: [], others: null, mine };
+        if (words.length) { slot.marks = words.map((w) => wordMark(w, 'right')).filter(Boolean); slot.others = 'wrong'; }
+        else if (mine && v === 'right') slot.marks = [wordMark(mine, 'right')]; // (another way of writing it may count as well: the rest can't be told)
+        else if (mine && v === 'wrong') slot.marks = [wordMark(mine, 'wrong')];
+        return slot;
+      });
+      if (!slots.length) return pack('open', []);
+      return pack(drops ? 'dropdowns' : 'blanks', slots, Object.keys(given).length ? v : null);
+    }
+    const number = NUMERIC.has(t);
+    const mine = answered(q.answer) && typeof q.answer !== 'object' ? String(q.answer).trim() : null;
+    const slot = { label: null, html: '', input: number ? 'number' : 'text', choices: null, marks: [], others: null, mine };
+    const rights = reveal ? rightWords(q, r) : [];
+    if (rights.length) { slot.marks = rights; slot.others = 'wrong'; }
+    else if (mine && v) slot.marks = [wordMark(mine, v, number)]; // (right: other ways of writing it may count too; wrong: anything else can't be told)
+    return pack(number ? 'number' : 'text', [slot], mine ? v : null);
+  }
+  const sameWords = (a, b) => String(a ?? '').replace(/\s+/g, ' ').trim().toLowerCase() === String(b ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const nearly = (n, lo, hi) => { const eps = 1e-9 * Math.max(1, Math.abs(lo), Math.abs(hi)); return n >= lo - eps && n <= hi + eps; };
+  /** What is known of one slot's answer: 'right', 'wrong', 'partial', or null where it can't be told. */
+  function practiceSlot(slot, val) {
+    if (slot.input === 'picks') {
+      if (!slot.choices?.length || slot.marks.length < slot.choices.length) return null;
+      const picked = new Set([].concat(val ?? []).map(String));
+      const right = new Set(slot.marks.filter((m) => m.mark === 'right').map((m) => m.id));
+      const hits = [...picked].filter((id) => right.has(id)).length;
+      if (hits === right.size && picked.size === right.size) return 'right';
+      return hits ? 'partial' : 'wrong';
+    }
+    if (val === null || val === undefined || String(val).trim() === '') return null;
+    if (slot.input === 'pick') return slot.marks.find((m) => m.id === String(val))?.mark ?? slot.others ?? null;
+    const n = numOf(val);
+    const hit = slot.marks.find((m) => (m.lo !== undefined && m.lo !== null ? n !== null && nearly(n, m.lo, m.hi) : sameWords(m.text, val)));
+    return hit?.mark ?? slot.others ?? null;
+  }
+  /** An answer to the slot the same as the attempt's own. */
+  const sameAsMine = (slot, val) => {
+    if (slot.input === 'picks') return [].concat(val ?? []).map(String).sort().join(',') === (slot.mine ?? '');
+    const empty = val === null || val === undefined || String(val).trim() === '';
+    if (slot.mine === null || slot.mine === undefined) return empty;
+    if (empty) return false;
+    if (slot.input === 'pick') return String(val) === slot.mine;
+    const a = numOf(val), b = numOf(slot.mine);
+    return slot.input === 'number' && a !== null && b !== null ? nearly(a, b, b) : sameWords(val, slot.mine);
+  };
+  /** An answer checked: the question's result ('right', 'wrong', 'partial', or 'unknown' — it can't be told) and each slot's. */
+  function practiceCheck(p, vals) {
+    const marks = p.slots.map((s, i) => practiceSlot(s, vals[i]));
+    let result;
+    if (marks.length && marks.every((m) => m !== null)) result = marks.every((m) => m === 'right') ? 'right' : marks.every((m) => m === 'wrong') ? 'wrong' : 'partial';
+    else if (p.mineMark && p.slots.every((s, i) => sameAsMine(s, vals[i]))) result = p.mineMark; // (the attempt's own answer, as it was marked)
+    else if (marks.some((m) => m === 'wrong' || m === 'partial')) result = marks.some((m) => m === 'right' || m === 'partial') ? 'partial' : 'wrong';
+    else result = 'unknown';
+    return { result, marks };
+  }
+
   async function render(ctx, course) {
     const { app, route } = ctx;
     const cid = course.id;
@@ -2219,6 +2417,6 @@
   BCV.screens.quiz = {
     render,
     // the rules the iPhone app's quiz shares (native-app.js): what an answer is, how one is compared, and how a finished one is read
-    logic: { LETTERS, CHOICE, MULTI, TEXT, NUMERIC, FILE, MATCH, DROPS, BLANKS, INFO, whole, hasId, answered, isAnswered, pairsOf, filledOf, tidy, blanksOf, noFields, looksHtml, htmlToPlain, plainToHtml, heldBack, HELD_LINE, canon, sameQuestion, carryOver, parseCorrect, histAnswer, fbRight, fbSolution, pageRight, hasNum, partText, answerParts: answerPartsOf },
+    logic: { LETTERS, CHOICE, MULTI, TEXT, NUMERIC, FILE, MATCH, DROPS, BLANKS, INFO, whole, hasId, answered, isAnswered, pairsOf, filledOf, tidy, blanksOf, noFields, looksHtml, htmlToPlain, plainToHtml, heldBack, HELD_LINE, canon, sameQuestion, carryOver, parseCorrect, histAnswer, fbRight, fbSolution, pageRight, hasNum, partText, answerParts: answerPartsOf, practiceOf, practiceCheck },
   };
 })();

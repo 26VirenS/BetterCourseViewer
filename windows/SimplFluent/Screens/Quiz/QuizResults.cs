@@ -260,11 +260,13 @@ internal sealed class QuizFeedbackPane : IQuizPane
     private readonly bool wide;
     private readonly ContentControl host = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private int filter;
-    /// <summary>(0.3.126) The questions shown studied as flashcards, in the page in place of the list. The cards are this
-    /// pane's alone: made from the feedback in front of it, never written anywhere, gone when it closes. (The screenshots
-    /// open them with --quiz-flashcards front|back; that is read, never written.)</summary>
-    private bool cards = Support.Launch.Get("quiz-flashcards") != null;
-    private QuizFlashcardsView? fc;
+    /// <summary>(0.3.126) Practice this quiz: every question of the attempt asked again, in the page in place of the list.
+    /// The answers are this pane's alone: checked against the feedback in front of it, never written anywhere, gone when it
+    /// closes. (The screenshots open it with --quiz-practice front|checked; that is read, never written.)</summary>
+    private bool practising = Support.Launch.Get("quiz-practice") != null;
+    private QuizPracticeView? pv;
+    /// <summary>The feedback the practice was made from: kept across the page being drawn again, made afresh for another attempt.</summary>
+    private QuizFeedback? pvFor;
     private ScrollViewer? main, rail;
     private readonly Dictionary<int, FrameworkElement> anchors = new();
 
@@ -279,11 +281,11 @@ internal sealed class QuizFeedbackPane : IQuizPane
 
     private QuizRun Run => s.Run;
 
-    public Action? Default => null;
+    public Action? Default => pv != null ? new Action(pv.Enter) : null;
 
     public void Update(QuizChange c) { }
 
-    public void Keys(KeyEventArgs e) => fc?.Keys(e);
+    public void Keys(KeyEventArgs e) => pv?.Keys(e);
 
     private void Build()
     {
@@ -340,26 +342,34 @@ internal sealed class QuizFeedbackPane : IQuizPane
     {
         var rows = fb.Rows ?? new List<QuizFeedback.Row>();
         var shown = rows.Where(Passes).ToList();
-        var deck = QuizFlashcard.Deck(shown);
+        var practice = practising && QuizPracticeView.Items(rows).Count > 0;
         var v = new Stack { Orientation = Orientation.Vertical, Spacing = 28, MaxWidth = 800 };
         if (!wide)
         {
             var head = K.Columns("auto, auto, *, auto", ScoreRing(fb, 96).Col(0), ScoreWords(fb).Margin(22, 0, 0, 0).Col(1));
-            var corner = K.V(10, AttemptPicker(fb), CardsButton(rows));
+            var corner = K.V(10, AttemptPicker(fb), PracticeButton(rows));
             corner.HorizontalAlignment = HorizontalAlignment.Right;
             corner.VerticalAlignment = VerticalAlignment.Center;
             head.Children.Add(corner.Col(3));
             v.Children.Add(head);
-            v.Children.Add(FilterBar(fb, rows));
+            // (the filter is the list's: practice asks every question)
+            if (!practice) v.Children.Add(FilterBar(fb, rows));
         }
         else if (fb.Released != true) v.Children.Add(NotReleased());
-        fc = null;
-        if (cards && deck.Count > 0)
+        if (practice)
         {
-            fc = new QuizFlashcardsView(s, deck, FilterNames[filter], () => SetCards(false));
-            v.Children.Add(fc.View);
+            // (the same practice, its answers kept, when the page is drawn again; another attempt's, made afresh)
+            if (pv == null || !ReferenceEquals(pvFor, fb))
+            {
+                pv = new QuizPracticeView(s, rows, () => SetPractice(false));
+                pvFor = fb;
+            }
+            if (pv.View.Parent is Panel was) was.Children.Remove(pv.View);
+            v.Children.Add(pv.View);
             return v;
         }
+        pv = null;
+        pvFor = null;
         if (fb.Comments is { Count: > 0 } cs) v.Children.Add(Comments(cs));
         v.Children.Add(Questions(shown));
         return v;
@@ -371,8 +381,8 @@ internal sealed class QuizFeedbackPane : IQuizPane
     {
         var rows = fb.Rows ?? new List<QuizFeedback.Row>();
         var v = K.V(22, K.V(14, ScoreRing(fb, 108), ScoreWords(fb), AttemptPicker(fb)));
-        if (fb.Released == true) v.Children.Add(FilterRows(rows));
-        if (CardsButton(rows) is { } b) v.Children.Add(b);
+        if (fb.Released == true && !practising) v.Children.Add(FilterRows(rows));
+        if (PracticeButton(rows) is { } b) v.Children.Add(b);
         if (rows.Count > 0)
         {
             // the questions as a small card of tiles, as the attempt's are (how many were right is the filter's count)
@@ -413,13 +423,13 @@ internal sealed class QuizFeedbackPane : IQuizPane
     /// <summary>A tile clicked: the page goes to its question (shown again if the filter had hidden it).</summary>
     private void GoTo(QuizFeedback.Row r)
     {
-        if (!Passes(r)) { filter = 0; Build(); }
-        if (fc != null)
+        if (pv != null)
         {
-            // (the flashcards up: that question's card)
-            fc.GoTo(r.N);
+            // (practising: that question)
+            pv.GoTo(r.N);
             return;
         }
+        if (!Passes(r)) { filter = 0; Build(); }
         host.Dispatcher.BeginInvoke(() =>
         {
             if (main?.Content is not UIElement content || !anchors.TryGetValue(r.N, out var a) || !a.IsVisible) return;
@@ -477,26 +487,26 @@ internal sealed class QuizFeedbackPane : IQuizPane
         return box;
     }
 
-    // ---- the flashcards ----
+    // ---- practice ----
 
-    /// <summary>Flashcards (or, with them up, Show the questions): there when the attempt has a question to make a card of.</summary>
-    private FrameworkElement? CardsButton(List<QuizFeedback.Row> rows)
+    /// <summary>Practice this quiz (or, practising, Show the feedback): there when the attempt has a question to practise.</summary>
+    private FrameworkElement? PracticeButton(List<QuizFeedback.Row> rows)
     {
-        if (QuizFlashcard.Deck(rows).Count == 0) return null;
-        var b = QuizUi.Button(cards ? "Show the questions" : "Flashcards", () => SetCards(!cards), icon: cards ? SymbolRegular.TextBulletListLtr24 : SymbolRegular.Copy24);
+        if (QuizPracticeView.Items(rows).Count == 0) return null;
+        var b = QuizUi.Button(practising ? "Show the feedback" : "Practice this quiz", () => SetPractice(!practising), icon: practising ? SymbolRegular.TextBulletListLtr24 : SymbolRegular.Play24);
         b.HorizontalAlignment = wide ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-        b.ToolTip = cards ? "Back to every question's feedback" : "Study the questions shown, a card at a time";
-        System.Windows.Automation.AutomationProperties.SetName(b, cards ? "Show the questions" : "Flashcards");
+        b.ToolTip = practising ? "Back to every question's feedback" : "Answer the quiz again, each question checked as you go";
+        System.Windows.Automation.AutomationProperties.SetName(b, practising ? "Show the feedback" : "Practice this quiz");
         return b;
     }
 
-    private void SetCards(bool on)
+    private void SetPractice(bool on)
     {
-        if (cards == on) return;
-        cards = on;
+        if (practising == on) return;
+        practising = on;
         Build();
         Motion.FadeIn(main!, Motion.Normal);
-        // (the keys' home: the page, once the button that opened them is drawn again)
+        // (the keys' home: the page, once the button that opened it is drawn again)
         host.Dispatcher.BeginInvoke(() => main?.Focus(), DispatcherPriority.Loaded);
     }
 
