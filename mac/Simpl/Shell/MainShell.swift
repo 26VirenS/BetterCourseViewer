@@ -209,24 +209,89 @@ struct MainShell: View {
     }
 }
 
-/// (1.4.12) The toolbar's reload arrow, where loading shows: while something goes it turns, twice as quick as the
-/// symbol's own turn (1.3.2's was slow for a wait of a second or two). (1.4.15) In the toolbar's own colour, as every
-/// other symbol in it — it was purple while it turned (the owner: "it should be like the regular bar colors"). Under
-/// Reduce Motion it does not turn; it dims a little instead, and says Loading to VoiceOver either way.
+/// (1.4.12) The toolbar's reload arrow, where loading shows. (1.4.15) In the toolbar's own colour, as every other symbol
+/// in it — it was purple while it turned (the owner: "it should be like the regular bar colors"). (1.4.16) As a browser's:
+/// while something loads the arrow morphs into a quick loading circle — the arrow swings round and shrinks away as the
+/// circle grows in its place, its arc spinning a turn every 0.6 seconds and breathing longer and shorter — and back to the
+/// arrow once it is done (the owner: "a fast, animated spinner", not a turning arrow). Held for half a second at least, so
+/// a read that is over at once never flickers it. Under Reduce Motion the circle stands still, and nothing swings; it
+/// says Loading to VoiceOver either way.
 struct ReloadLabel: View {
     let title: String
     let loading: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var spinning = false
+    @State private var since = Date.distantPast
+    @State private var settle: Task<Void, Never>?
 
     var body: some View {
         Label {
             Text(title)
         } icon: {
-            Image(systemName: "arrow.clockwise")
-                .modifier(Turning(on: loading && !reduceMotion))
-                .opacity(loading && reduceMotion ? 0.55 : 1)
+            ZStack {
+                Image(systemName: "arrow.clockwise")
+                    .opacity(spinning ? 0 : 1)
+                    .scaleEffect(spinning ? 0.5 : 1)
+                    .rotationEffect(.degrees(spinning && !reduceMotion ? 140 : 0))
+                // (there only while it shows: its clock never ticks for a circle no one sees)
+                if spinning {
+                    LoadingCircle(still: reduceMotion)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.4)))
+                }
+            }
+            .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 0.86), value: spinning)
         }
         .accessibilityValue(loading ? "Loading" : "")
+        .onAppear { if loading { begin() } }
+        .onChange(of: loading) { _, now in
+            if now { begin() } else { end() }
+        }
+    }
+
+    private func begin() {
+        settle?.cancel()
+        if !spinning { since = Date() }
+        spinning = true
+    }
+
+    /// (out once it has shown half a second at least)
+    private func end() {
+        settle?.cancel()
+        let wait = max(0, 0.5 - Date().timeIntervalSince(since))
+        settle = Task { @MainActor in
+            if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+            guard !Task.isCancelled, !loading else { return }
+            spinning = false
+        }
+    }
+}
+
+/// (1.4.16) A browser's loading circle in the toolbar's own colour: an arc spinning a turn every 0.6 seconds, growing and
+/// shrinking as it goes (every 1.3 seconds); still, three quarters round, under Reduce Motion.
+private struct LoadingCircle: View {
+    let still: Bool
+
+    var body: some View {
+        Group {
+            if still {
+                arc(0.75, turn: 0)
+            } else {
+                TimelineView(.animation) { ctx in
+                    let t = ctx.date.timeIntervalSinceReferenceDate
+                    let breath = 0.5 - 0.5 * cos(t / 1.3 * 2 * .pi)
+                    arc(0.22 + 0.5 * breath, turn: (t / 0.6).truncatingRemainder(dividingBy: 1) * 360)
+                }
+            }
+        }
+        .frame(width: 14, height: 14)
+        .accessibilityHidden(true)
+    }
+
+    private func arc(_ length: Double, turn: Double) -> some View {
+        Circle()
+            .trim(from: 0, to: length)
+            .stroke(.foreground, style: StrokeStyle(lineWidth: 1.9, lineCap: .round))
+            .rotationEffect(.degrees(turn - 90))
     }
 }
 
@@ -251,19 +316,6 @@ private struct PageReloadLabel: View {
 
     var body: some View {
         ReloadLabel(title: "Reload Page", loading: browser.loading)
-    }
-}
-
-/// (1.3.2) A symbol turning while something goes (macOS 15's rotate effect; still before it). (1.4.12) Twice as quick.
-private struct Turning: ViewModifier {
-    let on: Bool
-
-    func body(content: Content) -> some View {
-        if #available(macOS 15.0, *) {
-            content.symbolEffect(.rotate, options: .speed(2), isActive: on)
-        } else {
-            content
-        }
     }
 }
 
