@@ -220,6 +220,7 @@ struct ReloadLabel: View {
     let title: String
     let loading: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
     @State private var spinning = false
     @State private var since = Date.distantPast
     @State private var settle: Task<Void, Never>?
@@ -238,10 +239,11 @@ struct ReloadLabel: View {
                     .rotationEffect(.degrees(spinning && !reduceMotion ? 140 : 0))
                 // (there only while it shows: its clock never ticks for a circle no one sees)
                 if spinning {
-                    // (1.4.17) a point lower than the middle of the arrow's box: the toolbar sets the arrow by its own
-                    // lines, its ink a point below that box's middle, so the circle sat a point high in the button
+                    // (1.4.17) on a Retina screen a point lower than the middle of the arrow's box: there the toolbar
+                    // sets the box a point high in the button (measured: the circle's middle 2 pixels above the
+                    // button's), while on a screen of single pixels it sits in the middle (measured in the screenshots)
                     LoadingCircle(still: reduceMotion || Self.shot == "still")
-                        .offset(y: 1)
+                        .offset(y: displayScale >= 2 ? 1 : 0)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.4)))
                 }
             }
