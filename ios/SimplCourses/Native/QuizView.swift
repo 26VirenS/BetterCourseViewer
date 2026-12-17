@@ -1083,6 +1083,19 @@ private struct QuizFeedbackView: View {
     @ObservedObject var run: QuizRun
     let tint: Color
     @State private var filter = 0
+    /// (build 86) The questions shown studied as flashcards, in place of the list. The cards are this screen's alone:
+    /// made from the feedback in front of it, never written anywhere, gone when it closes. (The screenshots open them
+    /// with -SimplQuizFlashcards front|back; that is read, never written.)
+    @State private var flashcards = UserDefaults.standard.string(forKey: "SimplQuizFlashcards") != nil
+
+    private static let filterNames = ["All", "To Review", "Correct"]
+
+    /// The questions shown that make a card.
+    private func cards(_ fb: QuizFeedback) -> [QuizFlashcard] { QuizFlashcard.deck((fb.rows ?? []).filter(passes)) }
+
+    private func passes(_ r: QuizFeedback.Row) -> Bool {
+        filter == 0 || (filter == 1 && (r.verdict == "wrong" || r.verdict == "partial")) || (filter == 2 && r.verdict == "right")
+    }
 
     var body: some View {
         if let fb = run.feedback {
@@ -1092,8 +1105,15 @@ private struct QuizFeedbackView: View {
                 } description: {
                     Text(why)
                 }
+            } else if flashcards, !cards(fb).isEmpty {
+                PhoneFlashcards(cards: cards(fb), from: Self.filterNames[filter], tint: tint) {
+                    withAnimation(.snappy) { flashcards = false }
+                }
+                .id("\(filter)-\(fb.attempt ?? 1)")
+                .transition(.opacity)
             } else {
                 list(fb)
+                    .transition(.opacity)
             }
         } else {
             LoadState(error: run.feedbackError) { Task { await run.openFeedback(run.feedback?.attempt) } }
@@ -1102,8 +1122,9 @@ private struct QuizFeedbackView: View {
 
     private func list(_ fb: QuizFeedback) -> some View {
         let rows = fb.rows ?? []
-        let shown = rows.filter { filter == 0 || (filter == 1 && ($0.verdict == "wrong" || $0.verdict == "partial")) || (filter == 2 && $0.verdict == "right") }
+        let shown = rows.filter(passes)
         let color = Color(hex: fb.color)
+        let cardCount = QuizFlashcard.deck(shown).count
         return List {
             Section {
                 HStack(spacing: 18) {
@@ -1139,6 +1160,20 @@ private struct QuizFeedbackView: View {
                 }
             } else {
                 Section { Label("Canvas has not released the question results for this attempt yet — your score and the questions are shown as they stand.", systemImage: "info.circle").font(.footnote).foregroundStyle(.secondary) }
+            }
+            if cardCount > 0 {
+                Section {
+                    Button {
+                        Haptics.tap()
+                        withAnimation(.snappy) { flashcards = true }
+                    } label: {
+                        Label("Study as Flashcards", systemImage: "rectangle.on.rectangle.angled")
+                            .font(.body.weight(.semibold))
+                    }
+                    .accessibilityHint("Shows the \(cardCount == 1 ? "question" : "\(cardCount) questions") one card at a time, the answer on the back")
+                } footer: {
+                    Text("\(cardCount) \(cardCount == 1 ? "card" : "cards") from the questions shown. Nothing is saved.")
+                }
             }
             if let cs = fb.comments, !cs.isEmpty {
                 Section("Instructor Comments") {
@@ -1280,6 +1315,437 @@ private struct FeedbackCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .innerFill(r.ok == true ? Color.green.opacity(0.1) : r.ok == false ? Color.red.opacity(0.1) : Color(.tertiarySystemFill), radius: 10, minimum: 8)
             }
+        }
+    }
+}
+
+/// A finished attempt's questions as flashcards: one at a time — a tap turns the card over, a swipe goes to the next
+/// or the one before, and once its answer shows, Got It or Still Learning goes on. At the end, how it went, and the
+/// ones still being learned studied again. Every bit of it is this view's own state: nothing is written anywhere.
+private struct PhoneFlashcards: View {
+    let cards: [QuizFlashcard]
+    /// What the cards were made from ("All", "To Review", "Correct").
+    let from: String
+    let tint: Color
+    let done: () -> Void
+
+    @State private var deck: [QuizFlashcard] = []
+    @State private var at = 0
+    @State private var flipped = false
+    @State private var forward = true
+    @State private var got: Set<Int> = []
+    @State private var learning: Set<Int> = []
+    @State private var finished = false
+    @State private var shuffled = false
+    /// The card following the finger across, while a swipe is under way.
+    @State private var drag: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var card: QuizFlashcard? { deck.indices.contains(at) ? deck[at] : nil }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            header
+            progress
+            if finished {
+                summary
+                    .transition(.opacity)
+                Spacer(minLength: 0)
+            } else if let c = card {
+                cardView(c)
+                    .id(c.id)
+                    .transition(slide)
+                controls
+            }
+            Label("Made from this attempt\u{2019}s feedback, only while it is open. Nothing is saved.", systemImage: "lock")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
+        .onAppear {
+            deck = cards
+            // (the screenshots' -SimplQuizFlashcards back: the first card shown answer up)
+            if UserDefaults.standard.string(forKey: "SimplQuizFlashcards") == "back" { flipped = true }
+        }
+    }
+
+    // MARK: The head
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Flashcards").font(.title2.weight(.bold))
+                Text(countLine)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            Spacer(minLength: 8)
+            Button { setShuffled(!shuffled) } label: {
+                Image(systemName: "shuffle")
+            }
+            .buttonStyle(.bordered)
+            .tint(shuffled ? tint : .secondary)
+            .accessibilityLabel("Shuffle")
+            .accessibilityValue(shuffled ? "On" : "Off")
+            .accessibilityHint(shuffled ? "Puts the cards back in order" : "Deals the cards in another order")
+            Button("Done", action: done)
+                .buttonStyle(.bordered)
+                .fontWeight(.semibold)
+                .accessibilityHint("Back to the feedback")
+        }
+    }
+
+    private var countLine: String {
+        let only = from == "All" ? "" : " · \(from) only"
+        if finished { return "\(deck.count) \(deck.count == 1 ? "card" : "cards")\(only)" }
+        var line = "Card \(at + 1) of \(deck.count)\(only)"
+        if !got.isEmpty || !learning.isEmpty { line += " · \(got.count) got it · \(learning.count) still learning" }
+        return line
+    }
+
+    private var progress: some View {
+        let share = deck.isEmpty ? 0 : (finished ? 1 : Double(at) / Double(deck.count))
+        return GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.18))
+                Capsule().fill(tint).frame(width: max(5, g.size.width * share))
+            }
+        }
+        .frame(height: 5)
+        .animation(reduceMotion ? nil : .smooth, value: share)
+        .accessibilityElement()
+        .accessibilityLabel("Progress")
+        .accessibilityValue(finished ? "Finished" : "Card \(at + 1) of \(deck.count)")
+    }
+
+    // MARK: The card
+
+    private func cardView(_ c: QuizFlashcard) -> some View {
+        ZStack {
+            // (the card itself turns over, half a turn, and back; its faces fade out and in as it does)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.green.opacity(flipped ? 0.08 : 0)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(flipped ? Color.green.opacity(0.45) : Color.secondary.opacity(0.2), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.08), radius: 12, y: 5)
+                .rotation3DEffect(.degrees(flipped && !reduceMotion ? 180 : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+            if flipped {
+                back(c).transition(faceChange)
+            } else {
+                front(c).transition(faceChange)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 260, maxHeight: .infinity)
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .offset(x: drag)
+        .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag) / 40), anchor: .bottom)
+        .onTapGesture { flip() }
+        // (a swipe across: the card follows the finger, and past a third of the way — or flicked — goes on)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 18)
+                .onChanged { v in
+                    guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                    drag = v.translation.width
+                }
+                .onEnded { v in
+                    let across = abs(v.translation.width) > abs(v.translation.height)
+                    let reach = v.predictedEndTranslation.width
+                    if across, reach < -120 { drag = 0; step(1) }
+                    else if across, reach > 120, at > 0 { drag = 0; step(-1) }
+                    else { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { drag = 0 } }
+                }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(flipped ? "Answer to question \(c.row.n)" : "Question \(c.row.n)")
+        .accessibilityHint(flipped ? "Turns the card back to the question" : "Turns the card over to its answer")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { flip() }
+        .accessibilityAction(named: "Next card") { step(1) }
+        .accessibilityAction(named: "Previous card") { step(-1) }
+    }
+
+    private func front(_ c: QuizFlashcard) -> some View {
+        face {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Question \(c.row.n)").font(.headline).foregroundStyle(.secondary)
+                Spacer()
+                verdict(c.row)
+            }
+            ScrollView {
+                RichText(html: c.row.html)
+                    .allowsHitTesting(false)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Text("Tap the card to see the answer")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func back(_ c: QuizFlashcard) -> some View {
+        face {
+            HStack(alignment: .firstTextBaseline) {
+                Label("Answer", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(.green)
+                Spacer()
+                Text("Question \(c.row.n)").font(.subheadline).foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let a = c.answer { answer(a) }
+                    if let s = c.row.solution { solution(s) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private func face<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12, content: content)
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func verdict(_ r: QuizFeedback.Row) -> some View {
+        let ink: Color = r.verdict == "right" ? .green : (r.verdict == "wrong" ? .red : (r.verdict == "partial" ? .orange : .secondary))
+        return Text(r.verdictText)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(ink)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(ink.opacity(0.13), in: Capsule())
+    }
+
+    @ViewBuilder
+    private func answer(_ a: QuizFlashcard.Answer) -> some View {
+        switch a {
+        case .parts(let parts):
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
+                    if !p.text.isEmpty {
+                        Text(p.text).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        RichText(html: p.html).allowsHitTesting(false)
+                    }
+                }
+            }
+        case .options(let opts):
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(opts) { o in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(o.letter).font(.callout.weight(.bold)).foregroundStyle(.green).frame(width: 22, alignment: .leading)
+                        OptionLabel(text: o.text, html: o.html).font(.body.weight(.semibold))
+                    }
+                }
+            }
+        case .pairs(let pairs):
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(pairs.enumerated()), id: \.offset) { k, p in
+                    if k > 0 { Divider() }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(p.left).font(.subheadline.weight(.semibold))
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(.green).accessibilityHidden(true)
+                            Text(p.right).font(.subheadline)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 8)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func solution(_ s: QuizFeedback.Solution) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("WORKED SOLUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            if !s.html.isEmpty { RichText(html: s.html).allowsHitTesting(false) } else { Text(s.text).font(.subheadline) }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .innerFill(Color(.tertiarySystemFill), radius: 12, minimum: 10)
+    }
+
+    // MARK: The buttons under the card
+
+    private var controls: some View {
+        HStack(spacing: 10) {
+            Button { step(-1) } label: {
+                Image(systemName: "chevron.left").frame(width: 22, height: 22)
+            }
+            .buttonStyle(.bordered)
+            .disabled(at == 0)
+            .accessibilityLabel("Previous card")
+            if flipped {
+                Button { mark(false) } label: {
+                    Text("Still Learning").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(.orange)
+                .accessibilityHint("Study this one again at the end")
+                Button { mark(true) } label: {
+                    Text("Got It").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+            } else {
+                Button { flip() } label: {
+                    Text("Show Answer").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(tint)
+            }
+            Button { step(1) } label: {
+                Image(systemName: "chevron.right").frame(width: 22, height: 22)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel(at == deck.count - 1 ? "Finish" : "Next card")
+        }
+        .controlSize(.large)
+        .fontWeight(.semibold)
+    }
+
+    // MARK: The end
+
+    private var summary: some View {
+        VStack(spacing: 12) {
+            Image(systemName: learning.isEmpty ? "checkmark.seal.fill" : "rectangle.on.rectangle.angled")
+                .font(.system(size: 44))
+                .foregroundStyle(learning.isEmpty ? .green : tint)
+                .accessibilityHidden(true)
+            Text(deck.count == 1 ? "You went through the card" : "You went through all \(deck.count) cards")
+                .font(.title3.weight(.bold))
+                .multilineTextAlignment(.center)
+            Text("\(got.count) got it · \(learning.count) still learning · \(max(0, deck.count - got.count - learning.count)) not marked")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .multilineTextAlignment(.center)
+            VStack(spacing: 10) {
+                if !learning.isEmpty {
+                    Button { studyAgain() } label: { Text("Study \(learning.count) Again").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent)
+                        .tint(tint)
+                }
+                Button { startOver() } label: { Text("Start Over").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered)
+                Button { done() } label: { Text("Done").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered)
+            }
+            .controlSize(.large)
+            .fontWeight(.semibold)
+            .padding(.top, 6)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    // MARK: Moving
+
+    private var springy: Animation { reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86) }
+
+    /// A card coming in from the side it is gone to, the one before going the other way; under Reduce Motion a fade.
+    private var slide: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .offset(x: forward ? 60 : -60).combined(with: .opacity),
+                           removal: .offset(x: forward ? -60 : 60).combined(with: .opacity))
+    }
+
+    /// A face of the card: the one going fades at once, the one coming once the card is past its edge.
+    private var faceChange: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.16)),
+                           removal: .opacity.animation(.easeOut(duration: 0.1)))
+    }
+
+    private func flip() {
+        guard !finished, card != nil else { return }
+        Haptics.tap()
+        withAnimation(springy) { flipped.toggle() }
+    }
+
+    private func step(_ d: Int) {
+        guard !finished, !deck.isEmpty else { return }
+        let to = at + d
+        if to >= deck.count {
+            withAnimation(springy) { finished = true }
+            return
+        }
+        guard to >= 0 else { return }
+        show(to)
+    }
+
+    private func show(_ i: Int) {
+        forward = i >= at
+        withAnimation(springy) {
+            finished = false
+            at = i
+            flipped = false
+        }
+    }
+
+    private func mark(_ knew: Bool) {
+        guard let c = card else { return }
+        Haptics.select()
+        if knew {
+            got.insert(c.id)
+            learning.remove(c.id)
+        } else {
+            learning.insert(c.id)
+            got.remove(c.id)
+        }
+        step(1)
+    }
+
+    private func setShuffled(_ on: Bool) {
+        shuffled = on
+        let ids = Set(deck.map(\.id))
+        let kept = cards.filter { ids.contains($0.id) }
+        forward = true
+        withAnimation(springy) {
+            deck = on ? kept.shuffled() : kept
+            at = 0
+            flipped = false
+            finished = false
+        }
+    }
+
+    private func studyAgain() {
+        let again = cards.filter { learning.contains($0.id) }
+        forward = true
+        withAnimation(springy) {
+            deck = shuffled ? again.shuffled() : again
+            got = []
+            learning = []
+            at = 0
+            flipped = false
+            finished = false
+        }
+    }
+
+    private func startOver() {
+        forward = true
+        withAnimation(springy) {
+            deck = shuffled ? cards.shuffled() : cards
+            got = []
+            learning = []
+            at = 0
+            flipped = false
+            finished = false
         }
     }
 }

@@ -4945,6 +4945,37 @@ try {
   check(await eventually(async () => (await page.$$('.bcv-qfb__q:not([hidden])')).length === 4 && (await page.$eval('.bcv-qfb__filter.is-on', (e) => e.dataset.filter)) === 'all', 3000), 'a square of a question filtered away brings every question back and goes to it');
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, '22h-quiz-feedback');
+  // (2.99.167) Flashcards: the questions the filter shows, a card at a time — made on the screen, saved nowhere
+  const keptBefore = await page.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]));
+  await page.click('.bcv-qfb__fcbtn');
+  await page.waitForSelector('.bcv-qfc__card', { timeout: 4000 });
+  const fcCount = (await texts('.bcv-qfc__count'))[0];
+  const fcN = Number((/^Card 1 of (\d+)$/.exec(fcCount) || [])[1] || 0);
+  check(fcN >= 2 && (await page.$eval('.bcv-qfb__main:not(.bcv-qfc)', (e) => e.hidden)) && /^Question 1/.test((await texts('.bcv-qfc__front .bcv-qfc__side'))[0]) && (await page.$eval('.bcv-qfc__back', (e) => e.inert)) && (await page.$eval('.bcv-qfb__fcbtn', (e) => e.getAttribute('aria-pressed'))) === 'true', `Flashcards: the questions give way to the first card, its answer face out of reach: ${fcCount}`);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(600);
+  const fcBack = (await texts('.bcv-qfc__back'))[0] || '';
+  check((await page.$('.bcv-qfc__card.is-flipped')) && !(await page.$eval('.bcv-qfc__back', (e) => e.inert)) && /-3\.15 m\/s/.test(fcBack) && /Worked solution/i.test(fcBack) && (await texts('.bcv-qfc__mid .bcv-btn')).join('|') === 'Still learning|Got it', `Space turns the card over to its answer and worked solution: ${fcBack.replace(/\s+/g, ' ').slice(0, 90)}`);
+  await shot(page, '22i-quiz-flashcards');
+  await page.click('.bcv-qfc__got');
+  check(await eventually(async () => /^Card 2 of \d+ · 1 got it · 0 still learning$/.test((await texts('.bcv-qfc__count'))[0]) && !(await page.$('.bcv-qfc__card.is-flipped')), 3000), 'Got it marks the card and deals the next, question up');
+  await page.keyboard.press('ArrowRight');
+  check(await eventually(async () => /^Card 3 of/.test((await texts('.bcv-qfc__count'))[0]), 3000), '→ goes on a card');
+  await page.keyboard.press('ArrowLeft');
+  check(await eventually(async () => /^Card 2 of/.test((await texts('.bcv-qfc__count'))[0]), 3000), '← goes back');
+  await page.click('.bcv-qfc__show');
+  await page.click('.bcv-qfc__learning');
+  for (let i = 0; i < fcN; i++) { if (await page.$('.bcv-qfc__end')) break; await page.click('.bcv-qfc__next'); }
+  await page.waitForSelector('.bcv-qfc__end', { timeout: 3000 });
+  check(/^1 got it · 1 still learning · \d+ not marked$/.test((await texts('.bcv-qfc__endline'))[0]) && (await texts('.bcv-qfc__endbtns .bcv-btn')).join('|') === 'Study 1 again|Start over|Done', `the end: how it went, and the one still being learned to study again: ${(await texts('.bcv-qfc__endline'))[0]}`);
+  await page.click('.bcv-qfc__endbtns .bcv-btn--primary');
+  check(await eventually(async () => (await texts('.bcv-qfc__count'))[0] === 'Card 1 of 1', 3000), 'Study 1 again deals just that card');
+  await page.click('.bcv-qfb__filter[data-filter="wrong"]');
+  check(await eventually(async () => /^Card 1 of 1 · To review only$/.test((await texts('.bcv-qfc__count'))[0] || ''), 3000), `another filter deals its own deck: ${(await texts('.bcv-qfc__count'))[0]}`);
+  await page.click('.bcv-qfb__filter[data-filter="all"]');
+  await page.click('.bcv-qfc__headbtns .bcv-btn:last-child');
+  check(await eventually(async () => !(await page.$('.bcv-qfc')) && !(await page.$eval('.bcv-qfb__main', (e) => e.hidden)) && (await page.$$('.bcv-qfb__q:not([hidden])')).length === 4, 3000), 'Done puts the questions back');
+  check((await page.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]))) === keptBefore, 'nothing of the flashcards was kept in the page\'s storage');
   await page.click('.bcv-fb__btns .bcv-qz__big:first-child');
   await page.waitForSelector('.bcv-qz__done', { timeout: 5000 });
   check((await texts('.bcv-qz__h1'))[0] === 'Attempt submitted', 'Back to receipt returns to the submitted screen');

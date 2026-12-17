@@ -4,55 +4,7 @@ import SwiftUI
 // question whose answer the quiz shows — the question on its front; on its back the correct answer, and the worked
 // solution where there is one. The cards are made from the feedback on the screen and held only by it, in memory: they
 // are never written anywhere (no defaults, nothing kept, nothing sent), and they are gone once the screen closes.
-
-/// A question as a flashcard: its words, and what its back shows.
-struct QuizFlashcard: Identifiable {
-    struct Pair: Hashable {
-        let left: String
-        let right: String
-    }
-
-    /// The correct answer, as the feedback gives it.
-    enum Answer {
-        /// The right answer's words (or the student's own, where it was marked right and the quiz shows no other).
-        case parts([QuizFeedback.Part])
-        /// A choice question's right options.
-        case options([QuizFeedback.Opt])
-        /// A matching question's pairs (those whose right match is known).
-        case pairs([Pair])
-    }
-
-    let row: QuizFeedback.Row
-    let answer: Answer?
-    var id: Int { row.n }
-
-    /// The questions of `rows` that make a card: those with an answer or a worked solution to show — not an essay, nor
-    /// one whose answer the quiz keeps back.
-    static func deck(_ rows: [QuizFeedback.Row]) -> [QuizFlashcard] {
-        rows.compactMap { r in
-            guard !r.essay else { return nil }
-            let a = answer(of: r)
-            guard a != nil || r.solution != nil else { return nil }
-            return QuizFlashcard(row: r, answer: a)
-        }
-    }
-
-    private static func answer(of r: QuizFeedback.Row) -> Answer? {
-        if let m = r.match {
-            let pairs = m.rows.compactMap { p -> Pair? in
-                let right = (m.showRight ? p.right : nil) ?? (p.ok == true ? p.mine : nil)
-                return right.map { Pair(left: p.left, right: $0) }
-            }
-            return pairs.isEmpty ? nil : .pairs(pairs)
-        }
-        if let opts = r.options?.filter(\.right), !opts.isEmpty { return .options(opts) }
-        let right = r.right.filter { !$0.text.isEmpty || !$0.html.isEmpty }
-        if !right.isEmpty { return .parts(right) }
-        let yours = r.yours.filter { !$0.text.isEmpty || !$0.html.isEmpty }
-        if r.verdict == "right", !yours.isEmpty { return .parts(yours) }
-        return nil
-    }
-}
+// (QuizFlashcard, the deck itself, is in ios/SimplCourses/Native/QuizModels.swift: the iPhone deals the same cards.)
 
 /// The flashcards: one card at a time — a click or Space turns it over, ← and → go between them, and once its answer
 /// shows, Got It or Still Learning goes on to the next. At the end, how it went, and the ones still being learned

@@ -129,6 +129,8 @@ for mode in light dark; do
   # (1.4) a finished quiz with an attempt left (Take Quiz and See Feedback side by side); the review's lines, formulas read as maths
   launch "$mode-18b-quiz-done" 18 -SimplOpen quiz:101:9001
   launch "$mode-19b-quiz-review" 26 -SimplOpen quiz:101:9011:review
+  # (build 86) the feedback's flashcards: in light the first card's question, in dark its answer
+  launch "$mode-19c-quiz-flashcards" 26 -SimplOpen quiz:101:9001:feedback -SimplQuizFlashcards "$([ "$mode" = dark ] && echo back || echo front)"
   launch "$mode-20-tool" 20 -SimplOpen tool:101:9
   launch "$mode-21-setup" 18 -SimplOpen setup
   # (1.4.3) Settings, all of it the phone's own rows: the look, grades, the record, data

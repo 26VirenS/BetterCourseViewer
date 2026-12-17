@@ -2058,6 +2058,260 @@
       return U.enter(card, i, 45);
     }
     const toReviewAgain = (v) => v === 'wrong' || v === 'partial';
+
+    /* ---- flashcards (2.99.167) --------------------------------------------------------
+     * The feedback studied a card at a time: each question whose answer the quiz shows makes a card —
+     * the question on its front; on its back the correct answer (the right options, the right words,
+     * a matching question's pairs) and the worked solution. Made from the feedback on the screen and
+     * held only by this screen's closures: nothing is written to any storage, nothing is sent, and the
+     * cards are gone once the feedback closes. */
+    /** A card's back for one question, as nodes — or null where the quiz keeps its answer back. `dry`: only whether
+     *  it has one (nothing built). */
+    function fcBack(r, dry = false) {
+      const q = r.q;
+      const v = verdictOf(r);
+      if (r.yours?.some((p) => p.block) || q.question_type === 'essay_question') return null; // (an essay has no one answer)
+      const reveal = r.shown && r.correct !== null; // (as the feedback itself shows the correct answer)
+      let answer = null; // () => node
+      if (MATCH.has(q.question_type) && (q.answers || []).length) {
+        const set = new Map(pairsOf(q.answer).map((p) => [String(p.answer_id), String(p.match_id)]));
+        const nameOf = (mid) => (q.matches || []).find((m) => String(m.match_id) === String(mid))?.text ?? null;
+        const pairs = (q.answers || []).map((a) => {
+          const mid = set.get(String(a.id));
+          const mine = mid === undefined ? null : (nameOf(mid) ?? mid);
+          const pr = r.match?.get(String(a.id)) || null;
+          const right = (reveal ? (String(a.right || '').trim() || (hasId(a.match_id) ? nameOf(a.match_id) : null) || pr?.right || null) : null)
+            ?? ((pr?.ok === true || v === 'right') ? mine : null);
+          return right === null ? null : { a, right };
+        }).filter(Boolean);
+        if (pairs.length) {
+          answer = () => h('table', { class: 'bcv-qfb__match bcv-qfc__pairs' }, h('tbody', {}, pairs.map(({ a, right }) => h('tr', {}, [
+            h('td', { class: 'bcv-qfb__mleft' }, a.html ? CS().prose(a.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: a.text || a.left || '—' })),
+            h('td', { class: 'bcv-qfb__mright', text: right }),
+          ]))));
+        }
+      } else if ((CHOICE.has(q.question_type) || MULTI.has(q.question_type)) && (q.answers || []).length) {
+        const a = q.answer;
+        const mine = new Set((Array.isArray(a) ? a : answered(a) ? [a] : []).map(String));
+        const ids = reveal && r.rightIds.size ? r.rightIds : v === 'right' ? mine : null;
+        const opts = ids ? (q.answers || []).map((o, j) => ({ o, j })).filter(({ o }) => ids.has(String(o.id))) : [];
+        if (opts.length) {
+          answer = () => U.el('bcv-qfc__opts', opts.map(({ o, j }) => U.el('bcv-qfc__opt', [
+            h('span', { class: 'bcv-qfc__letter', text: LETTERS[j] || String(j + 1) }),
+            plainOf(o) ? h('span', { text: o.text }) : String(o.html || '').trim() ? CS().prose(o.html, { cls: 'bcv-fb__chiprich' }) : h('span', { text: '—' }),
+          ])));
+        }
+      } else {
+        const parts = reveal && r.right?.length ? r.right : v === 'right' && r.yours?.length ? r.yours : null;
+        if (parts) answer = () => h('div', { class: 'bcv-qfc__words' }, ansBody(parts));
+      }
+      if (!answer && !r.sol) return null;
+      if (dry) return true;
+      return [
+        answer ? answer() : null,
+        r.sol ? U.el('bcv-fb__sol', [
+          U.text('bcv-fb__kicker', 'Worked solution', 'span'),
+          r.sol.html ? CS().prose(r.sol.html, { cls: 'bcv-fb__solbody' }) : h('p', { class: 'bcv-fb__solbody', text: r.sol.text }),
+        ]) : null,
+      ].filter(Boolean);
+    }
+    /** The questions of `rows` that make a card. */
+    const fcDeck = (rows) => rows.map((r) => ({ r, back: null })).filter((c) => (c.back = fcBack(c.r)));
+    /** The flashcards panel over `rows` (the questions the filter shows), in place of the questions. Space or a
+     *  click turns a card over, ← and → go between cards, Got it and Still learning go on to the next; at the end,
+     *  how it went, and the ones still being learned studied again. `goTo(k)` shows question k's card. */
+    function fcPanel(rows, filterName, onDone) {
+      const cards = fcDeck(rows);
+      let deck = cards.slice();
+      let at = 0;
+      let flipped = false;
+      let finished = false;
+      let shuffled = false;
+      let forward = true;
+      const got = new Set();
+      const learning = new Set();
+      const reduce = () => !!self.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const shuffle = (list) => { const out = list.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
+      const only = filterName === 'All' ? '' : ` · ${filterName} only`;
+      const count = h('p', { class: 'bcv-qfc__count', 'aria-live': 'polite' });
+      const fill = h('div', { class: 'bcv-qfc__fill' });
+      const shuffleBtn = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__shuffle', 'aria-pressed': 'false', title: 'Deal the cards in another order' }, [U.svg('M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5', { size: 14, width: 2 }), h('span', { text: 'Shuffle' })]);
+      const doneBtn = h('button', { type: 'button', class: 'bcv-btn', text: 'Done', title: 'Back to the feedback' });
+      const stage = h('div', { class: 'bcv-qfc__stage' });
+      const panel = U.el('bcv-qfb__main bcv-qfc', [
+        U.el('bcv-qfc__head', [
+          U.el('bcv-qfc__titles', [h('h2', { class: 'bcv-qfc__title', text: 'Flashcards' }), count]),
+          U.el('bcv-qfc__headbtns', [shuffleBtn, doneBtn]),
+        ]),
+        h('div', { class: 'bcv-qfc__bar', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0' }, fill),
+        stage,
+        U.text('bcv-qfc__note', 'Made from this attempt’s feedback, only while it is open. Nothing is saved.', 'p'),
+      ]);
+      panel.setAttribute('aria-label', 'Flashcards');
+      panel.setAttribute('role', 'region');
+      panel.tabIndex = -1; // (the keys' home: Space, ← and →, once a button it had is gone with its card)
+      const keepFocus = () => { const a = document.activeElement; if (!a || a === document.body || !a.isConnected) panel.focus({ preventScroll: true }); };
+      const bar = panel.querySelector('.bcv-qfc__bar');
+      function head() {
+        count.textContent = finished ? `${U.plural(deck.length, 'card')}${only}`
+          : `Card ${at + 1} of ${deck.length}${only}${got.size || learning.size ? ` · ${got.size} got it · ${learning.size} still learning` : ''}`;
+        const share = deck.length ? (finished ? 1 : at / deck.length) : 0;
+        fill.style.width = `${Math.max(1.5, share * 100)}%`;
+        bar.setAttribute('aria-valuemax', String(deck.length));
+        bar.setAttribute('aria-valuenow', String(finished ? deck.length : at));
+        shuffleBtn.setAttribute('aria-pressed', shuffled ? 'true' : 'false');
+        shuffleBtn.classList.toggle('is-on', shuffled);
+      }
+      function cardNode(c) {
+        const r = c.r;
+        const v = verdictOf(r);
+        const [ink, tint] = inkOf(v);
+        const front = U.el('bcv-qfc__panel bcv-qfc__front', [
+          U.el('bcv-qfc__side', [h('span', { text: `Question ${r.k + 1}` }), h('span', { class: 'bcv-qfc__verdict', style: { color: ink, background: tint }, text: VERDICT[v] })]),
+          CS().prose(noFields(r.q.question_text, r.q) || r.q.question_name || '', { cls: 'bcv-fb__qtext bcv-qfb__qtext bcv-qfc__text' }),
+          U.text('bcv-qfc__hint', 'Click the card or press Space to see the answer', 'span'),
+        ]);
+        const back = U.el('bcv-qfc__panel bcv-qfc__back', [
+          U.el('bcv-qfc__side', [h('span', { class: 'bcv-qfc__answer', text: 'Answer' }), h('span', { text: `Question ${r.k + 1}` })]),
+          U.el('bcv-qfc__backbody', c.back),
+        ]);
+        const card = U.el(`bcv-qfc__card ${flipped ? 'is-flipped' : ''} ${reduce() ? '' : forward ? 'is-from-right' : 'is-from-left'}`, U.el('bcv-qfc__flipper', [front, back]));
+        card.setAttribute('role', 'group');
+        const sync = () => {
+          card.classList.toggle('is-flipped', flipped);
+          card.setAttribute('aria-label', flipped ? `Answer to question ${r.k + 1}` : `Question ${r.k + 1}`);
+          front.inert = flipped; back.inert = !flipped;
+          front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+          back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+        };
+        sync();
+        // (a link goes where it goes, and words being selected stay selected; anywhere else turns the card over)
+        card.addEventListener('click', (e) => { if (!e.target.closest('a') && !String(self.getSelection?.() || '').trim()) flip(); });
+        card._sync = sync;
+        return card;
+      }
+      let cardEl = null;
+      let controls = null;
+      function drawControls() {
+        const prev = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__prev', disabled: at === 0, title: 'The card before (←)' }, [U.svg(IC.chevron, { size: 12, width: 2.4, cls: 'bcv-qfc__back-chev' }), h('span', { text: 'Previous' })]);
+        const next = h('button', { type: 'button', class: 'bcv-btn bcv-qfc__next', title: 'The next card (→)' }, [h('span', { text: at === deck.length - 1 ? 'Finish' : 'Next' }), U.svg(IC.chevron, { size: 12, width: 2.4 })]);
+        prev.onclick = () => step(-1);
+        next.onclick = () => step(1);
+        const mid = flipped
+          ? [h('button', { type: 'button', class: 'bcv-btn bcv-qfc__learning', text: 'Still learning', onclick: () => mark(false) }),
+            h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary bcv-qfc__got', text: 'Got it', onclick: () => mark(true) })]
+          : [h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary bcv-qfc__show', text: 'Show answer', onclick: () => flip() })];
+        const row = U.el('bcv-qfc__controls', [prev, U.el('bcv-qfc__mid', mid), next]);
+        if (controls) controls.replaceWith(row); else stage.append(row);
+        controls = row;
+      }
+      function draw() {
+        head();
+        if (finished) {
+          const notMarked = Math.max(0, deck.length - got.size - learning.size);
+          const again = cards.filter((c) => learning.has(c.r.k)).length;
+          const end = U.el('bcv-qfc__end', [
+            h('h3', { class: 'bcv-qfc__endtitle', text: deck.length === 1 ? 'You went through the card' : `You went through all ${deck.length} cards` }),
+            U.text('bcv-qfc__endline', `${got.size} got it · ${learning.size} still learning · ${notMarked} not marked`, 'p'),
+            U.el('bcv-qfc__endbtns', [
+              again ? h('button', { type: 'button', class: 'bcv-btn bcv-btn--primary', text: `Study ${again} again`, onclick: studyAgain }) : null,
+              h('button', { type: 'button', class: 'bcv-btn', text: 'Start over', onclick: startOver }),
+              h('button', { type: 'button', class: 'bcv-btn', text: 'Done', onclick: () => onDone() }),
+            ]),
+          ]);
+          stage.replaceChildren(end);
+          cardEl = null; controls = null;
+          end.querySelector('button')?.focus({ preventScroll: true });
+          return;
+        }
+        const c = deck[at];
+        if (!c) return;
+        const node = cardNode(c);
+        if (cardEl && cardEl.isConnected) cardEl.replaceWith(node); else stage.replaceChildren(node);
+        cardEl = node;
+        controls = null;
+        drawControls();
+        keepFocus();
+      }
+      function flip() {
+        if (finished || !deck[at]) return;
+        flipped = !flipped;
+        cardEl?._sync();
+        cardEl?.classList.remove('is-from-right', 'is-from-left');
+        head();
+        drawControls();
+        keepFocus();
+      }
+      function show(i) {
+        forward = i >= at;
+        finished = false;
+        at = i;
+        flipped = false;
+        draw();
+      }
+      function step(d) {
+        if (finished || !deck.length) return;
+        const to = at + d;
+        if (to >= deck.length) { finished = true; draw(); return; }
+        if (to < 0) return;
+        show(to);
+      }
+      function mark(knew) {
+        const c = deck[at];
+        if (!c) return;
+        if (knew) { got.add(c.r.k); learning.delete(c.r.k); } else { learning.add(c.r.k); got.delete(c.r.k); }
+        step(1);
+      }
+      function setShuffled(on) {
+        shuffled = on;
+        const ids = new Set(deck.map((c) => c.r.k));
+        const kept = cards.filter((c) => ids.has(c.r.k));
+        deck = on ? shuffle(kept) : kept;
+        forward = true; at = 0; flipped = false; finished = false;
+        draw();
+      }
+      function studyAgain() {
+        const again = cards.filter((c) => learning.has(c.r.k));
+        deck = shuffled ? shuffle(again) : again;
+        got.clear(); learning.clear(); // (a fresh round of just those: its counts start at nothing)
+        forward = true; at = 0; flipped = false; finished = false;
+        draw();
+      }
+      function startOver() {
+        deck = shuffled ? shuffle(cards) : cards.slice();
+        got.clear(); learning.clear();
+        forward = true; at = 0; flipped = false; finished = false;
+        draw();
+      }
+      shuffleBtn.onclick = () => setShuffled(!shuffled);
+      doneBtn.onclick = () => onDone();
+      const onKey = (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || !panel.isConnected) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable || document.querySelector('.bcv-sheet-ov')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); return; }
+        // (Space turns the card over — unless a button has the focus: Space presses it, as ever)
+        if (e.key === ' ' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); flip(); }
+      };
+      document.addEventListener('keydown', onKey);
+      U.onGone(panel, () => document.removeEventListener('keydown', onKey));
+      draw();
+      return {
+        el: panel,
+        size: cards.length,
+        goTo(k) {
+          let i = deck.findIndex((c) => String(c.r.k) === String(k));
+          if (i < 0) {
+            const c = cards.find((x) => String(x.r.k) === String(k));
+            if (!c) return false;
+            deck.push(c);
+            i = deck.length - 1;
+          }
+          show(i);
+          return true;
+        },
+      };
+    }
+
     /** The rail: the score, the filter, a square per question, and the ways out. */
     function fbRail(fb, btns) {
       const { sub, rows } = fb;
@@ -2079,6 +2333,10 @@
           U.el('bcv-fb__bar', h('div', { class: 'bcv-fb__fill', style: { width: `${pct ?? 0}%` } })),
         ]),
         filters,
+        // (2.99.167) the questions the filter shows, as flashcards — made here, never saved
+        rows.some((r) => fcBack(r, true)) ? h('button', { type: 'button', class: 'bcv-qz__big bcv-qfb__fcbtn', 'aria-pressed': 'false', title: 'Study these questions as flashcards — nothing is saved' }, [
+          U.svg('M4 7h12v12H4zM8 3h12v12', { size: 15, width: 2 }), h('span', { class: 'bcv-qfb__fclbl', text: 'Flashcards' }),
+        ]) : null,
         U.text('bcv-qz__railh', 'Questions', 'div'),
         U.el('bcv-qfb__nav', rows.map((r) => {
           const v = verdictOf(r);
@@ -2125,6 +2383,29 @@
         const c = cards().find((x) => !x.hidden && x.getBoundingClientRect().bottom > at + 40);
         if (c) here(c.dataset.k);
       };
+      // (2.99.167) the flashcards, while they are up: in place of the questions, over the ones the filter shows
+      let fc = null;
+      const filterName = () => ({ all: 'All', wrong: 'To review', right: 'Correct' })[view.dataset.filter || 'all'];
+      function setCards(on) {
+        const btn = view.querySelector('.bcv-qfb__fcbtn');
+        fc?.el.remove();
+        fc = null;
+        if (on) {
+          const rows = fb.rows.filter((r) => !main.querySelector(`#bcv-fbq-${r.k}`)?.hidden);
+          fc = fcPanel(rows, filterName(), () => setCards(false));
+          if (!fc.size) { fc = null; on = false; }
+        }
+        main.hidden = !!on;
+        if (fc) { main.after(fc.el); fc.el.focus({ preventScroll: true }); }
+        view.dataset.mode = on ? 'cards' : 'list';
+        if (btn) {
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.classList.toggle('is-on', !!on);
+          btn.querySelector('.bcv-qfb__fclbl').textContent = on ? 'Show the questions' : 'Flashcards';
+        }
+        if (!on) spy();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
       function setFilter(key) {
         view.dataset.filter = key;
         for (const b of view.querySelectorAll('.bcv-qfb__filter')) { const on = b.dataset.filter === key; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
@@ -2138,6 +2419,7 @@
         const empty = main.querySelector('.bcv-qfb__empty');
         empty.hidden = shown > 0;
         empty.textContent = key === 'right' ? 'No question in this attempt was answered correctly.' : 'Nothing to review — every question in this attempt was answered correctly.';
+        if (fc) setCards(true); // (another filter: a deck of its own, dealt afresh)
         spy();
       }
       function goTo(k) {
@@ -2152,12 +2434,19 @@
       }
       view.addEventListener('click', (e) => {
         const sq = e.target.closest('.bcv-qfb__sq');
+        if (sq && fc) {
+          // (the flashcards up: that question's card — shown again if the filter had left it out)
+          if (main.querySelector(`#bcv-fbq-${sq.dataset.k}`)?.hidden) setFilter('all');
+          fc?.goTo(sq.dataset.k);
+          return;
+        }
         if (sq) { goTo(sq.dataset.k); return; }
+        if (e.target.closest('.bcv-qfb__fcbtn')) { setCards(!fc); return; }
         const f = e.target.closest('.bcv-qfb__filter');
         if (f) setFilter(f.dataset.filter);
       });
       const onKey = (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'j' && e.key !== 'k')) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'j' && e.key !== 'k') || fc) return;
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable || document.querySelector('.bcv-sheet-ov')) return;
         const vis = cards().filter((c) => !c.hidden);
         if (!vis.length) return;
