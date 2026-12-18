@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The window once Canvas is ready: the sidebar (Simpl's own — Dashboard, To Do & Calendar, Grades, Notifications, the
@@ -276,30 +277,118 @@ struct ReloadLabel: View {
 
 /// (1.4.16) A browser's loading circle in the toolbar's own colour: an arc spinning a turn every 0.6 seconds, growing and
 /// shrinking as it goes (every 1.3 seconds); still, three quarters round, under Reduce Motion.
+/// (1.4.19) Drawn and turned by Core Animation (LoadingArcView), never by SwiftUI frame by frame. As a TimelineView it
+/// redrew the toolbar's own content each frame, and each redraw asked the window to lay its toolbar out again: while
+/// the window was laying itself out for long — the quiz's receipt coming in after Submit, the work read again behind it
+/// — every pass asked for another, until AppKit gave up and Simpl quit (NSWindow's "more Update Constraints in Window
+/// passes than there are views").
 private struct LoadingCircle: View {
     let still: Bool
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        Group {
-            if still {
-                arc(0.75, turn: 0)
-            } else {
-                TimelineView(.animation) { ctx in
-                    let t = ctx.date.timeIntervalSinceReferenceDate
-                    let breath = 0.5 - 0.5 * cos(t / 1.3 * 2 * .pi)
-                    arc(0.22 + 0.5 * breath, turn: (t / 0.6).truncatingRemainder(dividingBy: 1) * 360)
-                }
-            }
-        }
-        .frame(width: 14, height: 14)
-        .accessibilityHidden(true)
+        LoadingArc(still: still, dim: !enabled)
+            .frame(width: 14, height: 14)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct LoadingArc: NSViewRepresentable {
+    let still: Bool
+    let dim: Bool
+
+    func makeNSView(context: Context) -> LoadingArcView {
+        let v = LoadingArcView()
+        v.still = still
+        v.dim = dim
+        return v
     }
 
-    private func arc(_ length: Double, turn: Double) -> some View {
-        Circle()
-            .trim(from: 0, to: length)
-            .stroke(.foreground, style: StrokeStyle(lineWidth: 1.9, lineCap: .round))
-            .rotationEffect(.degrees(turn - 90))
+    func updateNSView(_ v: LoadingArcView, context: Context) {
+        v.still = still
+        v.dim = dim
+    }
+}
+
+/// (1.4.19) The loading circle's arc as a shape layer: Core Animation turns it and makes it breathe on its own, so the
+/// view never changes while it spins.
+final class LoadingArcView: NSView {
+    private let arc = CAShapeLayer()
+    var still = false { didSet { if still != oldValue { animate() } } }
+    var dim = false { didSet { if dim != oldValue { color() } } }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        arc.fillColor = nil
+        arc.lineWidth = 1.9
+        arc.lineCap = .round
+        arc.strokeStart = 0
+        layer?.addSublayer(arc)
+        setAccessibilityElement(false)
+        color()
+        animate()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var intrinsicContentSize: NSSize { NSSize(width: 14, height: 14) }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        arc.frame = bounds
+        let r = max(0, (min(bounds.width, bounds.height) - arc.lineWidth) / 2)
+        // (a whole circle from twelve o'clock, clockwise — the layer's y goes up — trimmed by strokeEnd)
+        let path = CGMutablePath()
+        path.addArc(center: CGPoint(x: bounds.midX, y: bounds.midY), radius: r, startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi, clockwise: true)
+        arc.path = path
+        CATransaction.commit()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        color()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { animate() } // (put back in the toolbar — its » menu and back: turning again)
+    }
+
+    /// The toolbar's own colour, as its symbols' (dimmer while the button is off).
+    private func color() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            arc.strokeColor = (dim ? NSColor.tertiaryLabelColor : NSColor.labelColor).cgColor
+        }
+    }
+
+    private func animate() {
+        arc.removeAllAnimations()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        arc.setAffineTransform(.identity)
+        arc.strokeEnd = still ? 0.75 : 0.22
+        CATransaction.commit()
+        guard !still else { return }
+        let turn = CABasicAnimation(keyPath: "transform.rotation.z")
+        turn.fromValue = 0
+        turn.toValue = -2 * Double.pi // (clockwise: the layer's y goes up)
+        turn.duration = 0.6
+        turn.repeatCount = .infinity
+        turn.isRemovedOnCompletion = false
+        arc.add(turn, forKey: "turn")
+        let breath = CABasicAnimation(keyPath: "strokeEnd")
+        breath.fromValue = 0.22
+        breath.toValue = 0.72
+        breath.duration = 0.65
+        breath.autoreverses = true
+        breath.repeatCount = .infinity
+        breath.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        breath.isRemovedOnCompletion = false
+        arc.add(breath, forKey: "breath")
     }
 }
 
