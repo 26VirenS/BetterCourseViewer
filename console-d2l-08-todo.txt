@@ -1,0 +1,37 @@
+2026-12-18 02:06:16.976 Simpl[43498:116021] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:06:17.975 Simpl[43498:116021] Session: putting back 1 cookies
+2026-12-18 02:06:19.029 Simpl[43498:116021] [Simpl] window: the app's screens (/d2l/home)
+2026-12-18 02:06:19.588 Simpl[43498:116021] [Simpl] appear Dashboard: 1613 ms
+2026-12-18 02:06:19.610 Simpl[43498:116021] [Simpl] appear Dashboard: 1636 ms
+2026-12-18 02:06:20.007 Simpl[43498:116021] [Simpl] appear Calendar: 2033 ms
+2026-12-18 02:06:20.187 Simpl[43498:116021] Session: kept 1 cookies
+2026-12-18 02:06:21.470 Simpl[43498:116021] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:06:21.562 Simpl[43498:116021] [Simpl] call quietColors: 1977 ms
+2026-12-18 02:06:21.577 Simpl[43498:116021] [Simpl] call dashSkyline: 117 ms
+2026-12-18 02:06:21.578 Simpl[43498:116021] [Simpl] call dashSkyline: 1963 ms
+2026-12-18 02:06:21.580 Simpl[43498:116021] [Simpl] call calView: 1565 ms
+2026-12-18 02:06:21.583 Simpl[43498:116021] [Simpl] call dashList: 123 ms
+2026-12-18 02:06:21.584 Simpl[43498:116021] [Simpl] call dashList: 1968 ms
+2026-12-18 02:06:21.608 Simpl[43498:116021] [Simpl] call today: 145 ms
+2026-12-18 02:06:21.610 Simpl[43498:116021] [Simpl] call today: 1995 ms
+2026-12-18 02:06:23.380 Simpl[43498:116021] Session: kept 1 cookies
+2026-12-18 02:06:23.827 Simpl[43498:116021] Session: kept 1 cookies
+2026-12-18 02:06:23.916 Simpl[43498:116021] [Simpl] call todayCounts: 2355 ms
+2026-12-18 02:06:23.917 Simpl[43498:116021] [Simpl] call todayCounts: 2356 ms
+2026-12-18 02:06:23.917 Simpl[43498:116021] [Simpl] call todayCounts: 2356 ms
+2026-12-18 02:06:23.917 Simpl[43498:116021] [Simpl] call todayCounts: 2356 ms
+2026-12-18 02:06:23.917 Simpl[43498:116021] [Simpl] call dashSkyline: 2339 ms
+2026-12-18 02:06:23.918 Simpl[43498:116021] [Simpl] call dashSkyline: 2341 ms
+2026-12-18 02:06:23.918 Simpl[43498:116021] [Simpl] call snapshot: 4307 ms
+2026-12-18 02:06:24.050 Simpl[43498:116021] [Simpl] open Dashboard: 6077 ms (fetched)
+2026-12-18 02:06:25.235 Simpl[43498:116021] Session: kept 1 cookies
+2026-12-18 02:06:25.315 Simpl[43498:116021] [Simpl] call calendar: 3734 ms
+2026-12-18 02:06:25.998 Simpl[43498:116021] [Simpl] calendar month: To Do beside the month
+2026-12-18 02:06:25.998 Simpl[43498:116021] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-18 02:06:25.998 Simpl[43498:116021] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-18 02:06:26.758 Simpl[43498:116021] [Simpl] call courses: 2708 ms
+2026-12-18 02:06:26.758 Simpl[43498:116021] [Simpl] open Calendar: 8785 ms (fetched)
+2026-12-18 02:06:27.231 Simpl[43498:116021] [Simpl] call groups: 473 ms
+2026-12-18 02:06:27.487 Simpl[43498:116021] [Simpl] call todo: 728 ms
+2026-12-18 02:06:27.804 Simpl[43498:116021] [Simpl] call moreFromCanvas: 572 ms
+2026-12-18 02:06:28.019 Simpl[43498:116021] [Simpl] loading: the Refresh arrow stops

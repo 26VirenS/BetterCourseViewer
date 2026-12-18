@@ -1,0 +1,19 @@
+2026-12-18 01:52:39.992 Simpl[13441:39882] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:52:40.959 Simpl[13441:39882] Session: putting back 1 cookies
+2026-12-18 01:52:41.132 Simpl[13441:39882] [Simpl] window: the app's screens (no page)
+2026-12-18 01:52:45.282 Simpl[13441:39882] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:52:49.218 Simpl[13441:39882] [Simpl] bio launch: cell membrane:select=integral:channel:osmosis on the membrane page: osmosis on, selected part:integral:channel
+2026-12-18 01:52:56.575 Simpl[13441:39882] Session: kept 1 cookies
+2026-12-18 01:52:56.764 Simpl[13441:39882] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:52:57.606 Simpl[13441:39882] [Simpl] call quietColors: 14946 ms
+2026-12-18 01:52:57.607 Simpl[13441:39882] [Simpl] call snapshot: 394 ms
+2026-12-18 01:52:58.310 Simpl[13441:39882] Session: kept 1 cookies
+2026-12-18 01:52:58.321 Simpl[13441:39882] [Simpl] call courses: 545 ms
+2026-12-18 01:52:58.537 Simpl[13441:39882] [Simpl] call groups: 215 ms
+2026-12-18 01:52:59.559 Simpl[13441:39882] [Simpl] call moreFromCanvas: 1022 ms
+2026-12-18 01:52:59.570 Simpl[13441:39882] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:52:59.887 Simpl[13441:39882] [Simpl] bio scene: membrane|false|true|true|false|true|true made in 11244 ms, 24 objects
+2026-12-18 01:52:59.887 Simpl[13441:39882] [Simpl] bio scene: membrane|false|true|true|false|true|true made in 12150 ms, 24 objects
+2026-12-18 01:53:00.211 Simpl[13441:39882] [Simpl] bio frame membrane|false|true|true|false|true|true: view 649 × 203, model 39% across, 84% up
+2026-12-18 01:53:09.548 Simpl[13441:39882] Session: kept 1 cookies
+2026-12-18 01:53:19.013 Simpl[13441:39882] Session: kept 1 cookies

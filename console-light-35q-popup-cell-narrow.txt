@@ -1,0 +1,23 @@
+2026-12-18 01:59:46.104 Simpl[28596:78022] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:59:47.527 Simpl[28596:78022] Session: putting back 1 cookies
+2026-12-18 01:59:47.975 Simpl[28596:78022] [Simpl] window: the app's screens (no page)
+2026-12-18 01:59:52.053 Simpl[28596:78022] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:59:54.220 Simpl[28596:78022] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-18 01:59:58.842 Simpl[28596:78022] Session: kept 1 cookies
+2026-12-18 02:00:08.720 Simpl[28596:78022] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:08.737 Simpl[28596:78022] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 14794 ms, 486 objects
+2026-12-18 02:00:08.738 Simpl[28596:78022] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 15463 ms, 486 objects
+2026-12-18 02:00:09.295 Simpl[28596:78022] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|false|-: view 345 × 184, model 49% across, 75% up
+2026-12-18 02:00:10.922 Simpl[28596:78022] Session: kept 1 cookies
+2026-12-18 02:00:14.666 Simpl[28596:78022] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|false|-: view 624 × 203, model 34% across, 84% up
+2026-12-18 02:00:16.829 Simpl[28596:78022] Session: kept 1 cookies
+2026-12-18 02:00:19.733 Simpl[28596:78022] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:00:22.604 Simpl[28596:78022] Session: kept 1 cookies
+2026-12-18 02:00:23.250 Simpl[28596:78022] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:23.254 Simpl[28596:78022] [Simpl] call snapshot: 3096 ms
+2026-12-18 02:00:23.326 Simpl[28596:78022] [Simpl] call snapshot: 3167 ms
+2026-12-18 02:00:29.283 Simpl[28596:78022] [Simpl] call courses: 5957 ms
+2026-12-18 02:00:31.335 Simpl[28596:78022] [Simpl] call groups: 2051 ms
+2026-12-18 02:00:33.027 Simpl[28596:78022] [Simpl] call moreFromCanvas: 1689 ms
+2026-12-18 02:00:33.038 Simpl[28596:78022] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:00:42.257 Simpl[28596:78022] Session: kept 1 cookies

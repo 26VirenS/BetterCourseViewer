@@ -1,0 +1,31 @@
+2026-12-18 02:00:43.073 Simpl[33308:90412] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:00:43.964 Simpl[33308:90412] Session: putting back 1 cookies
+2026-12-18 02:00:44.207 Simpl[33308:90412] [Simpl] window: the app's screens (no page)
+2026-12-18 02:00:44.695 Simpl[33308:90412] [Simpl] appear Dashboard: 731 ms
+2026-12-18 02:00:45.195 Simpl[33308:90412] [Simpl] appear Dashboard: 1231 ms
+2026-12-18 02:00:49.144 Simpl[33308:90412] Session: kept 1 cookies
+2026-12-18 02:00:49.373 Simpl[33308:90412] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:54.259 Simpl[33308:90412] Session: kept 1 cookies
+2026-12-18 02:00:54.283 Simpl[33308:90412] [Simpl] open Dashboard: 10320 ms (kept)
+2026-12-18 02:00:55.189 Simpl[33308:90412] [Simpl] tabs: a quiz opened, 1 open
+2026-12-18 02:00:58.304 Simpl[33308:90412] Session: kept 1 cookies
+2026-12-18 02:00:58.324 Simpl[33308:90412] [Simpl] call todayCounts: 4063 ms
+2026-12-18 02:00:58.324 Simpl[33308:90412] [Simpl] call todayCounts: 4064 ms
+2026-12-18 02:00:58.324 Simpl[33308:90412] [Simpl] call quizIntro: 2762 ms
+2026-12-18 02:00:58.598 Simpl[33308:90412] [Simpl] call todayCounts: 4334 ms
+2026-12-18 02:00:58.598 Simpl[33308:90412] [Simpl] call todayCounts: 4338 ms
+2026-12-18 02:00:58.601 Simpl[33308:90412] [Simpl] call quietColors: 13905 ms
+2026-12-18 02:00:58.604 Simpl[33308:90412] [Simpl] call today: 9232 ms
+2026-12-18 02:00:58.605 Simpl[33308:90412] [Simpl] call today: 9233 ms
+2026-12-18 02:00:58.911 Simpl[33308:90412] [Simpl] call dashList: 9808 ms
+2026-12-18 02:00:58.912 Simpl[33308:90412] [Simpl] call dashList: 9807 ms
+2026-12-18 02:00:58.913 Simpl[33308:90412] [Simpl] call dashSkyline: 9809 ms
+2026-12-18 02:00:58.914 Simpl[33308:90412] [Simpl] call dashSkyline: 9811 ms
+2026-12-18 02:00:58.919 Simpl[33308:90412] [Simpl] call snapshot: 4294 ms
+2026-12-18 02:01:00.927 Simpl[33308:90412] [Simpl] open Dashboard: 16963 ms (live)
+2026-12-18 02:01:00.973 Simpl[33308:90412] [Simpl] call quizFeedback: 2648 ms
+2026-12-18 02:01:01.101 Simpl[33308:90412] [Simpl] practice: 9 question(s) to practise
+2026-12-18 02:01:03.777 Simpl[33308:90412] [Simpl] call courses: 4531 ms
+2026-12-18 02:01:04.632 Simpl[33308:90412] [Simpl] call groups: 854 ms
+2026-12-18 02:01:05.446 Simpl[33308:90412] [Simpl] call moreFromCanvas: 813 ms
+2026-12-18 02:01:05.448 Simpl[33308:90412] [Simpl] loading: the Refresh arrow stops

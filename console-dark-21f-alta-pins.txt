@@ -1,0 +1,30 @@
+2026-12-18 01:52:05.342 Simpl[12107:36436] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:52:06.936 Simpl[12107:36436] Session: putting back 1 cookies
+2026-12-18 01:52:07.154 Simpl[12107:36436] [Simpl] window: the app's screens (no page)
+2026-12-18 01:52:07.499 Simpl[12107:36436] [Simpl] appear Dashboard: 563 ms
+2026-12-18 01:52:07.872 Simpl[12107:36436] [Simpl] appear Dashboard: 936 ms
+2026-12-18 01:52:08.756 Simpl[12107:36436] Session: kept 1 cookies
+2026-12-18 01:52:08.773 Simpl[12107:36436] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:52:10.790 Simpl[12107:36436] [Simpl] open Dashboard: 3854 ms (kept)
+2026-12-18 01:52:12.388 Simpl[12107:36436] [Simpl] tabs: Alta opened, 1 open
+2026-12-18 01:52:13.753 Simpl[12107:36436] Session: kept 1 cookies
+2026-12-18 01:52:15.242 Simpl[12107:36436] [Simpl] call quietColors: 7744 ms
+2026-12-18 01:52:15.252 Simpl[12107:36436] [Simpl] call dashList: 6668 ms
+2026-12-18 01:52:15.252 Simpl[12107:36436] [Simpl] call todayCounts: 4488 ms
+2026-12-18 01:52:15.253 Simpl[12107:36436] [Simpl] call todayCounts: 4489 ms
+2026-12-18 01:52:15.254 Simpl[12107:36436] [Simpl] call todayCounts: 4489 ms
+2026-12-18 01:52:15.254 Simpl[12107:36436] [Simpl] call todayCounts: 4489 ms
+2026-12-18 01:52:15.255 Simpl[12107:36436] [Simpl] call dashList: 6673 ms
+2026-12-18 01:52:15.258 Simpl[12107:36436] [Simpl] call today: 6491 ms
+2026-12-18 01:52:15.259 Simpl[12107:36436] [Simpl] call today: 6493 ms
+2026-12-18 01:52:15.264 Simpl[12107:36436] [Simpl] call dashSkyline: 6680 ms
+2026-12-18 01:52:15.265 Simpl[12107:36436] [Simpl] call dashSkyline: 6684 ms
+2026-12-18 01:52:15.265 Simpl[12107:36436] [Simpl] call toolLaunch: 811 ms
+2026-12-18 01:52:15.871 Simpl[12107:36436] [Simpl] call snapshot: 3789 ms
+2026-12-18 01:52:16.058 Simpl[12107:36436] [Simpl] open Dashboard: 9122 ms (live)
+2026-12-18 01:52:16.690 Simpl[12107:36436] [Simpl] alta: view made 23 ms · asked 2568 ms · launch 3380 ms · page 3979 ms · overview 4142 ms · shown 4145 ms (overview, quiet 122 ms, 153 ms after DOMContentLoaded)
+2026-12-18 01:52:17.159 Simpl[12107:36436] [Simpl] call courses: 1103 ms
+2026-12-18 01:52:17.682 Simpl[12107:36436] [Simpl] call assignment: 822 ms
+2026-12-18 01:52:17.704 Simpl[12107:36436] [Simpl] call groups: 544 ms
+2026-12-18 01:52:18.527 Simpl[12107:36436] [Simpl] call moreFromCanvas: 822 ms
+2026-12-18 01:52:18.534 Simpl[12107:36436] [Simpl] loading: the Refresh arrow stops

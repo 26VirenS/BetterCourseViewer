@@ -1,0 +1,36 @@
+2026-12-18 02:01:53.280 Simpl[35114:95102] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:01:54.378 Simpl[35114:95102] Session: putting back 1 cookies
+2026-12-18 02:01:54.527 Simpl[35114:95102] [Simpl] window: the app's screens (no page)
+2026-12-18 02:01:55.183 Simpl[35114:95102] [Simpl] appear Course home: 807 ms
+2026-12-18 02:01:55.921 Simpl[35114:95102] [Simpl] appear Course home: 1544 ms
+2026-12-18 02:02:01.031 Simpl[35114:95102] Session: kept 1 cookies
+2026-12-18 02:02:01.041 Simpl[35114:95102] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:02:01.043 Simpl[35114:95102] [Simpl] open Course home: 6667 ms (kept)
+2026-12-18 02:02:01.468 Simpl[35114:95102] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:02:01.692 Simpl[35114:95102] [Simpl] appear Assignment: 7316 ms
+2026-12-18 02:02:02.724 Simpl[35114:95102] Session: kept 1 cookies
+2026-12-18 02:02:02.725 Simpl[35114:95102] [Simpl] call quietColors: 7544 ms
+2026-12-18 02:02:02.726 Simpl[35114:95102] [Simpl] call neighbours: 1033 ms
+2026-12-18 02:02:02.726 Simpl[35114:95102] [Simpl] call home: 3513 ms
+2026-12-18 02:02:02.897 Simpl[35114:95102] [Simpl] call home: 3830 ms
+2026-12-18 02:02:02.941 Simpl[35114:95102] [Simpl] call home: 3936 ms
+2026-12-18 02:02:02.970 Simpl[35114:95102] [Simpl] call snapshot: 1501 ms
+2026-12-18 02:02:03.334 Simpl[35114:95102] [Simpl] open Course home: 8958 ms (live)
+2026-12-18 02:02:03.589 Simpl[35114:95102] [Simpl] call assignment: 1398 ms
+2026-12-18 02:02:03.590 Simpl[35114:95102] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-18 02:02:04.286 Simpl[35114:95102] SimplMore group=Effort
+2026-12-18 02:02:04.877 Simpl[35114:95102] Session: kept 1 cookies
+2026-12-18 02:02:04.909 Simpl[35114:95102] [Simpl] open Assignment: 10533 ms (fetched)
+2026-12-18 02:02:04.909 Simpl[35114:95102] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-18 02:02:04.990 Simpl[35114:95102] [Simpl] call courses: 1657 ms
+2026-12-18 02:02:05.207 Simpl[35114:95102] [Simpl] call neighbours: 921 ms
+2026-12-18 02:02:05.330 Simpl[35114:95102] [Simpl] call groups: 339 ms
+2026-12-18 02:02:06.481 Simpl[35114:95102] SimplHandIn adding 3 files at once
+2026-12-18 02:02:06.483 Simpl[35114:95102] SimplHandIn added calendar.png (1 files)
+2026-12-18 02:02:06.493 Simpl[35114:95102] SimplHandIn added grades.png (2 files)
+2026-12-18 02:02:06.496 Simpl[35114:95102] SimplHandIn added dashboard.png (3 files)
+2026-12-18 02:02:06.552 Simpl[35114:95102] SimplHandIn added 3 files at once: 3 in
+2026-12-18 02:02:06.593 Simpl[35114:95102] SimplPreview: dashboard.png in Quick Look
+2026-12-18 02:02:07.022 Simpl[35114:95102] [Simpl] popup handin:101/1012: 977 × 560
+2026-12-18 02:02:08.094 Simpl[35114:95102] [Simpl] call moreFromCanvas: 2764 ms
+2026-12-18 02:02:08.098 Simpl[35114:95102] [Simpl] loading: the Refresh arrow stops

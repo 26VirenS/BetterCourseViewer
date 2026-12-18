@@ -1,0 +1,27 @@
+2026-12-18 01:56:20.542 Simpl[21194:59524] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:56:21.488 Simpl[21194:59524] Session: putting back 1 cookies
+2026-12-18 01:56:21.644 Simpl[21194:59524] [Simpl] window: the app's screens (no page)
+2026-12-18 01:56:22.414 Simpl[21194:59524] [Simpl] appear Calendar: 929 ms
+2026-12-18 01:56:23.288 Simpl[21194:59524] [Simpl] appear Calendar: 1803 ms
+2026-12-18 01:56:26.698 Simpl[21194:59524] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:27.057 Simpl[21194:59524] [Simpl] call quietColors: 4644 ms
+2026-12-18 01:56:27.185 Simpl[21194:59524] [Simpl] call snapshot: 213 ms
+2026-12-18 01:56:28.707 Simpl[21194:59524] Session: kept 1 cookies
+2026-12-18 01:56:28.712 Simpl[21194:59524] [Simpl] call calendar: 5423 ms
+2026-12-18 01:56:28.731 Simpl[21194:59524] [Simpl] call calendar: 6316 ms
+2026-12-18 01:56:31.719 Simpl[21194:59524] [Simpl] calendar head: one line, its tools named: none
+2026-12-18 01:56:32.675 Simpl[21194:59524] [Simpl] open Calendar: 11190 ms (fetched)
+2026-12-18 01:56:32.729 Simpl[21194:59524] [Simpl] call courses: 5323 ms
+2026-12-18 01:56:34.225 Simpl[21194:59524] [Simpl] call todo: 1547 ms
+2026-12-18 01:56:34.227 Simpl[21194:59524] [Simpl] call todo: 1552 ms
+2026-12-18 01:56:34.230 Simpl[21194:59524] [Simpl] call todo: 1554 ms
+2026-12-18 01:56:34.857 Simpl[21194:59524] [Simpl] call groups: 2109 ms
+2026-12-18 01:56:35.727 Simpl[21194:59524] [Simpl] call planDay: 1501 ms
+2026-12-18 01:56:35.728 Simpl[21194:59524] [Simpl] call planDay: 1499 ms
+2026-12-18 01:56:37.518 Simpl[21194:59524] Session: kept 1 cookies
+2026-12-18 01:56:37.537 Simpl[21194:59524] [Simpl] call moreFromCanvas: 2679 ms
+2026-12-18 01:56:37.546 Simpl[21194:59524] [Simpl] call calendar: 1818 ms
+2026-12-18 01:56:37.557 Simpl[21194:59524] [Simpl] call calendar: 1829 ms
+2026-12-18 01:56:38.205 Simpl[21194:59524] [Simpl] call planDetail: 38 ms
+2026-12-18 01:56:41.686 Simpl[21194:59524] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:56:47.840 Simpl[21194:59524] Session: kept 1 cookies

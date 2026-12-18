@@ -1,0 +1,24 @@
+2026-12-18 02:00:04.916 Simpl[31540:85820] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:00:05.870 Simpl[31540:85820] Session: putting back 1 cookies
+2026-12-18 02:00:06.098 Simpl[31540:85820] [Simpl] window: the app's screens (no page)
+2026-12-18 02:00:06.327 Simpl[31540:85820] [Simpl] appear External Tools: 460 ms
+2026-12-18 02:00:06.559 Simpl[31540:85820] [Simpl] appear External Tools: 692 ms
+2026-12-18 02:00:08.521 Simpl[31540:85820] Session: kept 1 cookies
+2026-12-18 02:00:08.646 Simpl[31540:85820] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:10.061 Simpl[31540:85820] Session: kept 1 cookies
+2026-12-18 02:00:10.180 Simpl[31540:85820] [Simpl] call quietColors: 3854 ms
+2026-12-18 02:00:10.181 Simpl[31540:85820] [Simpl] call snapshot: 215 ms
+2026-12-18 02:00:10.335 Simpl[31540:85820] [Simpl] call externalTools: 4006 ms
+2026-12-18 02:00:10.336 Simpl[31540:85820] [Simpl] tool list: opening Knewton Alta
+2026-12-18 02:00:10.336 Simpl[31540:85820] [Simpl] call externalTools: 3777 ms
+2026-12-18 02:00:10.674 Simpl[31540:85820] [Simpl] tool list: opening Knewton Alta
+2026-12-18 02:00:11.308 Simpl[31540:85820] [Simpl] tool list shown: Knewton Alta
+2026-12-18 02:00:11.876 Simpl[31540:85820] [Simpl] open External Tools: 5993 ms (fetched)
+2026-12-18 02:00:12.057 Simpl[31540:85820] [Simpl] call courses: 1729 ms
+2026-12-18 02:00:12.396 Simpl[31540:85820] [Simpl] tool logo: tool.example.com none
+2026-12-18 02:00:12.448 Simpl[31540:85820] [Simpl] call groups: 391 ms
+2026-12-18 02:00:13.348 Simpl[31540:85820] Session: kept 1 cookies
+2026-12-18 02:00:13.382 Simpl[31540:85820] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-18 02:00:14.066 Simpl[31540:85820] [Simpl] call moreFromCanvas: 1617 ms
+2026-12-18 02:00:14.081 Simpl[31540:85820] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:00:16.420 Simpl[31540:85820] [Simpl] tool logo: session.masteringphysics.com glyph

@@ -1,0 +1,15 @@
+2026-12-18 01:54:03.764 Simpl[16700:47956] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:54:04.741 Simpl[16700:47956] Session: putting back 1 cookies
+2026-12-18 01:54:04.900 Simpl[16700:47956] [Simpl] window: the app's screens (no page)
+2026-12-18 01:54:07.551 Simpl[16700:47956] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:54:12.894 Simpl[16700:47956] Session: kept 1 cookies
+2026-12-18 01:54:13.004 Simpl[16700:47956] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:54:13.576 Simpl[16700:47956] [Simpl] call quietColors: 7299 ms
+2026-12-18 01:54:13.712 Simpl[16700:47956] [Simpl] call snapshot: 278 ms
+2026-12-18 01:54:14.432 Simpl[16700:47956] Session: kept 1 cookies
+2026-12-18 01:54:14.536 Simpl[16700:47956] [Simpl] call courses: 737 ms
+2026-12-18 01:54:14.944 Simpl[16700:47956] [Simpl] bio scene: quaternary/true/true made in 4873 ms, 58 objects
+2026-12-18 01:54:15.535 Simpl[16700:47956] [Simpl] bio frame quaternary/true/true: view 649 × 182, model 30% across, 84% up
+2026-12-18 01:54:18.666 Simpl[16700:47956] [Simpl] call groups: 4129 ms
+2026-12-18 01:54:21.139 Simpl[16700:47956] [Simpl] call moreFromCanvas: 2472 ms
+2026-12-18 01:54:21.209 Simpl[16700:47956] [Simpl] loading: the Refresh arrow stops

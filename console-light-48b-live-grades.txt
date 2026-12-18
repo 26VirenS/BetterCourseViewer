@@ -1,0 +1,24 @@
+2026-12-18 02:04:34.951 Simpl[41889:112350] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:04:35.335 Simpl[41889:112350] Session: putting back 1 cookies
+2026-12-18 02:04:35.419 Simpl[41889:112350] [Simpl] window: the app's screens (no page)
+2026-12-18 02:04:35.620 Simpl[41889:112350] [Simpl] appear Grades: 286 ms
+2026-12-18 02:04:35.769 Simpl[41889:112350] [Simpl] appear Grades: 435 ms
+2026-12-18 02:04:36.350 Simpl[41889:112350] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:04:37.627 Simpl[41889:112350] [Simpl] call quietColors: 2008 ms
+2026-12-18 02:04:37.772 Simpl[41889:112350] [Simpl] call snapshot: 336 ms
+2026-12-18 02:04:37.964 Simpl[41889:112350] [Simpl] call grades: 2193 ms
+2026-12-18 02:04:38.618 Simpl[41889:112350] [Simpl] call grades: 2998 ms
+2026-12-18 02:04:38.624 Simpl[41889:112350] [Simpl] open Grades: 3289 ms (fetched)
+2026-12-18 02:04:38.667 Simpl[41889:112350] Session: kept 1 cookies
+2026-12-18 02:04:38.668 Simpl[41889:112350] [Simpl] call courses: 814 ms
+2026-12-18 02:04:38.813 Simpl[41889:112350] [Simpl] call courseGrades: 530 ms
+2026-12-18 02:04:39.284 Simpl[41889:112350] [Simpl] call groups: 615 ms
+2026-12-18 02:04:39.851 Simpl[41889:112350] [Simpl] live: grades waits (loading)
+2026-12-18 02:04:40.026 Simpl[41889:112350] [Simpl] call moreFromCanvas: 741 ms
+2026-12-18 02:04:40.031 Simpl[41889:112350] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:04:41.473 Simpl[41889:112350] [Simpl] live: grades unchanged · 0 reads
+2026-12-18 02:04:42.387 Simpl[41889:112350] [Simpl] live: dev change grade made (101)
+2026-12-18 02:04:45.549 Simpl[41889:112350] [Simpl] live: grades updated grades · 13 reads
+2026-12-18 02:04:49.800 Simpl[41889:112350] [Simpl] live: grades unchanged · 13 reads
+2026-12-18 02:04:53.845 Simpl[41889:112350] [Simpl] live: grades unchanged · 13 reads
+2026-12-18 02:04:57.951 Simpl[41889:112350] [Simpl] live: grades unchanged · 13 reads

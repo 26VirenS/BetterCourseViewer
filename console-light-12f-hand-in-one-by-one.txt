@@ -1,0 +1,47 @@
+2026-12-18 02:04:13.645 Simpl[38674:103662] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:04:15.040 Simpl[38674:103662] Session: putting back 1 cookies
+2026-12-18 02:04:15.260 Simpl[38674:103662] [Simpl] window: the app's screens (no page)
+2026-12-18 02:04:15.849 Simpl[38674:103662] [Simpl] appear Course home: 812 ms
+2026-12-18 02:04:16.215 Simpl[38674:103662] [Simpl] appear Course home: 1178 ms
+2026-12-18 02:04:17.796 Simpl[38674:103662] Session: kept 1 cookies
+2026-12-18 02:04:18.464 Simpl[38674:103662] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:04:18.464 Simpl[38674:103662] [Simpl] open Course home: 3427 ms (kept)
+2026-12-18 02:04:18.747 Simpl[38674:103662] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:04:19.093 Simpl[38674:103662] [Simpl] appear Assignment: 4056 ms
+2026-12-18 02:04:20.117 Simpl[38674:103662] SimplMore group=Effort
+2026-12-18 02:04:20.221 Simpl[38674:103662] Session: kept 1 cookies
+2026-12-18 02:04:20.700 Simpl[38674:103662] [Simpl] open Assignment: 5663 ms (kept)
+2026-12-18 02:04:20.817 Simpl[38674:103662] [Simpl] call quietColors: 4969 ms
+2026-12-18 02:04:20.857 Simpl[38674:103662] [Simpl] call neighbours: 1755 ms
+2026-12-18 02:04:20.858 Simpl[38674:103662] [Simpl] call neighbours: 741 ms
+2026-12-18 02:04:20.859 Simpl[38674:103662] [Simpl] call home: 3391 ms
+2026-12-18 02:04:21.256 Simpl[38674:103662] [Simpl] call home: 3813 ms
+2026-12-18 02:04:21.308 Simpl[38674:103662] [Simpl] call home: 3901 ms
+2026-12-18 02:04:21.311 Simpl[38674:103662] [Simpl] call snapshot: 2562 ms
+2026-12-18 02:04:23.444 Simpl[38674:103662] [Simpl] open Course home: 8407 ms (live)
+2026-12-18 02:04:23.556 Simpl[38674:103662] [Simpl] call courses: 862 ms
+2026-12-18 02:04:23.557 Simpl[38674:103662] [Simpl] call assignment: 3921 ms
+2026-12-18 02:04:23.558 Simpl[38674:103662] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-18 02:04:25.038 Simpl[38674:103662] [Simpl] open Assignment: 10001 ms (live)
+2026-12-18 02:04:25.038 Simpl[38674:103662] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-18 02:04:25.045 Simpl[38674:103662] [Simpl] call groups: 1489 ms
+2026-12-18 02:04:26.320 Simpl[38674:103662] SimplHandIn adding file 1 of 4: long-reading.pdf
+2026-12-18 02:04:26.322 Simpl[38674:103662] SimplHandIn added long-reading.pdf (1 files)
+2026-12-18 02:04:26.575 Simpl[38674:103662] SimplHandIn added file 1 of 4: 1 in
+2026-12-18 02:04:26.716 Simpl[38674:103662] SimplPreview: long-reading.pdf in PDFKit (6 pages)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-18 02:04:29.169 Simpl[38674:103662] [Simpl] popup handin:101/1012: 977 × 560
+2026-12-18 02:04:29.173 Simpl[38674:103662] SimplHandIn adding file 2 of 4: calendar.png
+2026-12-18 02:04:29.175 Simpl[38674:103662] SimplHandIn added calendar.png (2 files)
+2026-12-18 02:04:29.237 Simpl[38674:103662] SimplHandIn added file 2 of 4: 2 in
+2026-12-18 02:04:29.280 Simpl[38674:103662] SimplPreview: calendar.png in Quick Look
+2026-12-18 02:04:30.346 Simpl[38674:103662] SimplHandIn adding file 3 of 4: reading.pdf
+2026-12-18 02:04:30.351 Simpl[38674:103662] SimplHandIn added reading.pdf (3 files)
+2026-12-18 02:04:30.852 Simpl[38674:103662] SimplHandIn added file 3 of 4: 3 in
+2026-12-18 02:04:31.011 Simpl[38674:103662] SimplPreview: reading.pdf in PDFKit (2 pages)
+2026-12-18 02:04:32.251 Simpl[38674:103662] [Simpl] call moreFromCanvas: 7205 ms
+2026-12-18 02:04:32.257 Simpl[38674:103662] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:04:32.275 Simpl[38674:103662] SimplHandIn adding file 4 of 4: grades.png
+2026-12-18 02:04:32.277 Simpl[38674:103662] SimplHandIn added grades.png (4 files)
+2026-12-18 02:04:32.403 Simpl[38674:103662] SimplHandIn added file 4 of 4: 4 in
+2026-12-18 02:04:32.426 Simpl[38674:103662] SimplPreview: grades.png in Quick Look

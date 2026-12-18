@@ -1,0 +1,24 @@
+2026-12-18 01:58:30.603 Simpl[26034:71509] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:58:33.058 Simpl[26034:71509] Session: putting back 1 cookies
+2026-12-18 01:58:33.313 Simpl[26034:71509] [Simpl] window: the app's screens (no page)
+2026-12-18 01:58:34.933 Simpl[26034:71509] [Simpl] appear Calendar: 1877 ms
+2026-12-18 01:58:35.555 Simpl[26034:71509] [Simpl] appear Calendar: 2498 ms
+2026-12-18 01:58:40.664 Simpl[26034:71509] Session: kept 1 cookies
+2026-12-18 01:58:40.841 Simpl[26034:71509] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:58:41.538 Simpl[26034:71509] [Simpl] call quietColors: 6606 ms
+2026-12-18 01:58:41.540 Simpl[26034:71509] [Simpl] call calView: 5983 ms
+2026-12-18 01:58:41.543 Simpl[26034:71509] [Simpl] call calView: 6606 ms
+2026-12-18 01:58:41.647 Simpl[26034:71509] [Simpl] call snapshot: 400 ms
+2026-12-18 01:58:42.298 Simpl[26034:71509] Session: kept 1 cookies
+2026-12-18 01:58:42.305 Simpl[26034:71509] [Simpl] call courses: 506 ms
+2026-12-18 01:58:42.306 Simpl[26034:71509] [Simpl] call calendar: 762 ms
+2026-12-18 01:58:42.509 Simpl[26034:71509] [Simpl] call calendar: 967 ms
+2026-12-18 01:58:46.498 Simpl[26034:71509] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-18 01:58:46.498 Simpl[26034:71509] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-18 01:58:46.498 Simpl[26034:71509] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-18 01:58:49.164 Simpl[26034:71509] [Simpl] open Calendar: 16108 ms (fetched)
+2026-12-18 01:58:49.193 Simpl[26034:71509] [Simpl] call calSync: 2696 ms
+2026-12-18 01:58:49.193 Simpl[26034:71509] [Simpl] call calSync: 2695 ms
+2026-12-18 01:58:49.201 Simpl[26034:71509] [Simpl] call groups: 6894 ms
+2026-12-18 01:58:50.300 Simpl[26034:71509] [Simpl] call moreFromCanvas: 1098 ms
+2026-12-18 01:58:50.304 Simpl[26034:71509] [Simpl] loading: the Refresh arrow stops

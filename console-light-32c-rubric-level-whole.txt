@@ -1,0 +1,28 @@
+2026-12-18 02:03:28.642 Simpl[37270:100017] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:03:29.607 Simpl[37270:100017] Session: putting back 1 cookies
+2026-12-18 02:03:29.938 Simpl[37270:100017] [Simpl] window: the app's screens (no page)
+2026-12-18 02:03:30.220 Simpl[37270:100017] [Simpl] appear Course home: 613 ms
+2026-12-18 02:03:30.984 Simpl[37270:100017] [Simpl] appear Course home: 1377 ms
+2026-12-18 02:03:34.663 Simpl[37270:100017] Session: kept 1 cookies
+2026-12-18 02:03:34.789 Simpl[37270:100017] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:03:35.739 Simpl[37270:100017] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:03:36.789 Simpl[37270:100017] [Simpl] appear Assignment: 7182 ms
+2026-12-18 02:03:37.566 Simpl[37270:100017] Session: kept 1 cookies
+2026-12-18 02:03:37.591 Simpl[37270:100017] [Simpl] call quietColors: 7372 ms
+2026-12-18 02:03:37.622 Simpl[37270:100017] [Simpl] call home: 3097 ms
+2026-12-18 02:03:37.623 Simpl[37270:100017] [Simpl] call home: 3030 ms
+2026-12-18 02:03:37.623 Simpl[37270:100017] [Simpl] call home: 3029 ms
+2026-12-18 02:03:39.577 Simpl[37270:100017] [Simpl] call neighbours: 2787 ms
+2026-12-18 02:03:39.578 Simpl[37270:100017] [Simpl] call snapshot: 3839 ms
+2026-12-18 02:03:39.699 Simpl[37270:100017] [Simpl] open Course home: 10093 ms (fetched)
+2026-12-18 02:03:39.913 Simpl[37270:100017] [Simpl] call assignment: 2434 ms
+2026-12-18 02:03:41.622 Simpl[37270:100017] SimplMore group=Assignments
+2026-12-18 02:03:41.785 Simpl[37270:100017] [Simpl] tabs: rubric opened, 2 open
+2026-12-18 02:03:41.786 Simpl[37270:100017] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-18 02:03:46.748 Simpl[37270:100017] [Simpl] open Assignment: 17140 ms (fetched)
+2026-12-18 02:03:46.885 Simpl[37270:100017] [Simpl] call courses: 7186 ms
+2026-12-18 02:03:47.543 Simpl[37270:100017] [Simpl] call neighbours: 5920 ms
+2026-12-18 02:03:47.632 Simpl[37270:100017] [Simpl] call groups: 746 ms
+2026-12-18 02:03:49.767 Simpl[37270:100017] [Simpl] rubric: level 0 of criterion 0 opened
+2026-12-18 02:03:50.098 Simpl[37270:100017] [Simpl] call moreFromCanvas: 2463 ms
+2026-12-18 02:03:50.567 Simpl[37270:100017] [Simpl] loading: the Refresh arrow stops

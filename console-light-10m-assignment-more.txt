@@ -1,0 +1,26 @@
+2026-12-18 02:01:35.346 Simpl[33153:90037] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:01:36.674 Simpl[33153:90037] Session: putting back 1 cookies
+2026-12-18 02:01:37.066 Simpl[33153:90037] [Simpl] window: the app's screens (no page)
+2026-12-18 02:01:38.322 Simpl[33153:90037] [Simpl] appear Course home: 1650 ms
+2026-12-18 02:01:39.015 Simpl[33153:90037] [Simpl] appear Course home: 2343 ms
+2026-12-18 02:01:42.290 Simpl[33153:90037] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:01:42.594 Simpl[33153:90037] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:01:42.800 Simpl[33153:90037] [Simpl] appear Assignment: 6128 ms
+2026-12-18 02:01:43.257 Simpl[33153:90037] [Simpl] call quietColors: 4936 ms
+2026-12-18 02:01:43.299 Simpl[33153:90037] [Simpl] call snapshot: 705 ms
+2026-12-18 02:01:43.735 Simpl[33153:90037] Session: kept 1 cookies
+2026-12-18 02:01:43.737 Simpl[33153:90037] [Simpl] call home: 1749 ms
+2026-12-18 02:01:43.737 Simpl[33153:90037] [Simpl] call home: 5415 ms
+2026-12-18 02:01:43.737 Simpl[33153:90037] [Simpl] call home: 1691 ms
+2026-12-18 02:01:44.021 Simpl[33153:90037] [Simpl] call neighbours: 1220 ms
+2026-12-18 02:01:44.021 Simpl[33153:90037] [Simpl] open Course home: 7349 ms (fetched)
+2026-12-18 02:01:44.321 Simpl[33153:90037] [Simpl] call assignment: 1389 ms
+2026-12-18 02:01:44.322 Simpl[33153:90037] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-18 02:01:45.405 Simpl[33153:90037] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 19 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-18 02:01:45.785 Simpl[33153:90037] [Simpl] open Assignment: 9112 ms (fetched)
+2026-12-18 02:01:45.925 Simpl[33153:90037] [Simpl] call courses: 2496 ms
+2026-12-18 02:01:46.517 Simpl[33153:90037] [Simpl] call neighbours: 1111 ms
+2026-12-18 02:01:46.533 Simpl[33153:90037] [Simpl] call groups: 608 ms
+2026-12-18 02:01:48.873 Simpl[33153:90037] [Simpl] call moreFromCanvas: 2333 ms
+2026-12-18 02:01:48.896 Simpl[33153:90037] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:01:49.819 Simpl[33153:90037] Session: kept 1 cookies

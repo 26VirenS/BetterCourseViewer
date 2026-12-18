@@ -1,0 +1,25 @@
+2026-12-18 02:01:46.586 Simpl[34850:94326] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:01:48.431 Simpl[34850:94326] Session: putting back 1 cookies
+2026-12-18 02:01:48.638 Simpl[34850:94326] [Simpl] window: the app's screens (no page)
+2026-12-18 02:01:49.304 Simpl[34850:94326] [Simpl] appear Course home: 866 ms
+2026-12-18 02:01:49.875 Simpl[34850:94326] [Simpl] appear Course home: 1446 ms
+2026-12-18 02:01:53.615 Simpl[34850:94326] Session: kept 1 cookies
+2026-12-18 02:01:54.576 Simpl[34850:94326] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:01:54.576 Simpl[34850:94326] [Simpl] open Course home: 6146 ms (kept)
+2026-12-18 02:01:54.849 Simpl[34850:94326] Session: kept 1 cookies
+2026-12-18 02:01:55.071 Simpl[34850:94326] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:01:56.022 Simpl[34850:94326] Session: kept 1 cookies
+2026-12-18 02:01:56.075 Simpl[34850:94326] [Simpl] call quietColors: 6780 ms
+2026-12-18 02:01:56.088 Simpl[34850:94326] [Simpl] call home: 2941 ms
+2026-12-18 02:01:56.088 Simpl[34850:94326] [Simpl] call home: 2947 ms
+2026-12-18 02:01:56.088 Simpl[34850:94326] [Simpl] call home: 3121 ms
+2026-12-18 02:01:56.089 Simpl[34850:94326] [Simpl] call snapshot: 1018 ms
+2026-12-18 02:01:56.499 Simpl[34850:94326] [Simpl] open Course home: 8070 ms (live)
+2026-12-18 02:01:56.501 Simpl[34850:94326] [Simpl] call page: 522 ms
+2026-12-18 02:01:57.007 Simpl[34850:94326] [Simpl] call courses: 699 ms
+2026-12-18 02:01:57.731 Simpl[34850:94326] [Simpl] call neighbours: 965 ms
+2026-12-18 02:01:57.731 Simpl[34850:94326] [Simpl] call neighbours: 965 ms
+2026-12-18 02:01:57.752 Simpl[34850:94326] [Simpl] call groups: 745 ms
+2026-12-18 02:01:58.901 Simpl[34850:94326] [Simpl] call moreFromCanvas: 1149 ms
+2026-12-18 02:01:58.930 Simpl[34850:94326] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:02:06.468 Simpl[34850:94326] SimplSelectProbe: scrolled yes (-132 → -70, still yes before the foot), selection 466 → 504

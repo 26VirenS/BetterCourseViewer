@@ -1,0 +1,31 @@
+2026-12-18 01:50:50.828 Simpl[9109:28535] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:50:52.416 Simpl[9109:28535] Session: putting back 1 cookies
+2026-12-18 01:50:52.699 Simpl[9109:28535] [Simpl] window: the app's screens (no page)
+2026-12-18 01:50:53.161 Simpl[9109:28535] [Simpl] appear Dashboard: 747 ms
+2026-12-18 01:50:53.321 Simpl[9109:28535] [Simpl] appear Dashboard: 907 ms
+2026-12-18 01:50:54.893 Simpl[9109:28535] Session: kept 1 cookies
+2026-12-18 01:50:57.203 Simpl[9109:28535] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:50:57.208 Simpl[9109:28535] [Simpl] open Dashboard: 4794 ms (kept)
+2026-12-18 01:50:57.260 Simpl[9109:28535] Session: kept 1 cookies
+2026-12-18 01:50:57.883 Simpl[9109:28535] [Simpl] tabs: a quiz opened, 1 open
+2026-12-18 01:50:59.618 Simpl[9109:28535] Session: kept 1 cookies
+2026-12-18 01:50:59.806 Simpl[9109:28535] [Simpl] call quietColors: 6645 ms
+2026-12-18 01:50:59.807 Simpl[9109:28535] [Simpl] call todayCounts: 2603 ms
+2026-12-18 01:50:59.807 Simpl[9109:28535] [Simpl] call todayCounts: 2604 ms
+2026-12-18 01:50:59.811 Simpl[9109:28535] [Simpl] call today: 4826 ms
+2026-12-18 01:50:59.812 Simpl[9109:28535] [Simpl] call quizIntro: 1397 ms
+2026-12-18 01:50:59.918 Simpl[9109:28535] [Simpl] call dashSkyline: 5074 ms
+2026-12-18 01:50:59.921 Simpl[9109:28535] [Simpl] call today: 4934 ms
+2026-12-18 01:50:59.926 Simpl[9109:28535] [Simpl] call todayCounts: 2718 ms
+2026-12-18 01:50:59.932 Simpl[9109:28535] [Simpl] call dashSkyline: 5093 ms
+2026-12-18 01:51:00.295 Simpl[9109:28535] [Simpl] call todayCounts: 3092 ms
+2026-12-18 01:51:00.298 Simpl[9109:28535] [Simpl] call snapshot: 2796 ms
+2026-12-18 01:51:00.657 Simpl[9109:28535] [Simpl] call dashList: 5822 ms
+2026-12-18 01:51:00.661 Simpl[9109:28535] [Simpl] call dashList: 5817 ms
+2026-12-18 01:51:00.663 Simpl[9109:28535] [Simpl] open Dashboard: 8249 ms (live)
+2026-12-18 01:51:01.814 Simpl[9109:28535] Session: kept 1 cookies
+2026-12-18 01:51:02.038 Simpl[9109:28535] [Simpl] call quizBegin: 2123 ms
+2026-12-18 01:51:03.055 Simpl[9109:28535] [Simpl] call courses: 2427 ms
+2026-12-18 01:51:03.877 Simpl[9109:28535] [Simpl] call groups: 820 ms
+2026-12-18 01:51:05.927 Simpl[9109:28535] [Simpl] call moreFromCanvas: 2049 ms
+2026-12-18 01:51:05.932 Simpl[9109:28535] [Simpl] loading: the Refresh arrow stops

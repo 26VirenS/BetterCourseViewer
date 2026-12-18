@@ -1,0 +1,19 @@
+2026-12-18 01:53:15.028 Simpl[14739:43062] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:53:16.483 Simpl[14739:43062] Session: putting back 1 cookies
+2026-12-18 01:53:16.891 Simpl[14739:43062] [Simpl] window: the app's screens (no page)
+2026-12-18 01:53:22.414 Simpl[14739:43062] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:53:23.167 Simpl[14739:43062] [Simpl] bio launch: dna helix:style=atoms:pair=5: style atoms, grooves off, measure off, unzip 0.00, nucleotide DA (model3D), rna cloverleaf, step 1
+2026-12-18 01:53:28.936 Simpl[14739:43062] Session: kept 1 cookies
+2026-12-18 01:53:29.025 Simpl[14739:43062] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:53:29.626 Simpl[14739:43062] [Simpl] call quietColors: 10250 ms
+2026-12-18 01:53:29.641 Simpl[14739:43062] [Simpl] call snapshot: 210 ms
+2026-12-18 01:53:31.464 Simpl[14739:43062] Session: kept 1 cookies
+2026-12-18 01:53:31.502 Simpl[14739:43062] [Simpl] call courses: 1698 ms
+2026-12-18 01:53:32.692 Simpl[14739:43062] [Simpl] call groups: 1188 ms
+2026-12-18 01:53:33.879 Simpl[14739:43062] [Simpl] call moreFromCanvas: 1186 ms
+2026-12-18 01:53:33.886 Simpl[14739:43062] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:53:37.906 Simpl[14739:43062] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000|false made in 13549 ms, 1946 objects
+2026-12-18 01:53:37.906 Simpl[14739:43062] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000|false made in 14520 ms, 1946 objects
+2026-12-18 01:53:38.416 Simpl[14739:43062] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000: view 649 × 184, model 7% across, 84% up
+2026-12-18 01:53:42.970 Simpl[14739:43062] Session: kept 1 cookies
+2026-12-18 01:53:43.987 Simpl[14739:43062] Session: kept 1 cookies

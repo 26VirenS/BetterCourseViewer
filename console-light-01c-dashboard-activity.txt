@@ -1,0 +1,25 @@
+2026-12-18 02:05:24.069 Simpl[41391:110569] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:05:25.673 Simpl[41391:110569] Session: putting back 1 cookies
+2026-12-18 02:05:26.212 Simpl[41391:110569] [Simpl] window: the app's screens (no page)
+2026-12-18 02:05:27.539 Simpl[41391:110569] [Simpl] appear Dashboard: 1868 ms
+2026-12-18 02:05:28.301 Simpl[41391:110569] [Simpl] appear Dashboard: 2630 ms
+2026-12-18 02:05:31.618 Simpl[41391:110569] Session: kept 1 cookies
+2026-12-18 02:05:31.787 Simpl[41391:110569] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:05:34.395 Simpl[41391:110569] [Simpl] open Dashboard: 8715 ms (kept)
+2026-12-18 02:05:34.439 Simpl[41391:110569] Session: kept 1 cookies
+2026-12-18 02:05:35.511 Simpl[41391:110569] [Simpl] call quietColors: 7973 ms
+2026-12-18 02:05:35.515 Simpl[41391:110569] [Simpl] call dashActivity: 4002 ms
+2026-12-18 02:05:35.519 Simpl[41391:110569] [Simpl] call dashActivity: 4040 ms
+2026-12-18 02:05:36.400 Simpl[41391:110569] [Simpl] call today: 4610 ms
+2026-12-18 02:05:36.400 Simpl[41391:110569] [Simpl] call today: 4614 ms
+2026-12-18 02:05:36.401 Simpl[41391:110569] [Simpl] call todayCounts: 2056 ms
+2026-12-18 02:05:36.401 Simpl[41391:110569] [Simpl] call todayCounts: 2089 ms
+2026-12-18 02:05:36.401 Simpl[41391:110569] [Simpl] call snapshot: 1501 ms
+2026-12-18 02:05:40.001 Simpl[41391:110569] Session: kept 1 cookies
+2026-12-18 02:05:41.079 Simpl[41391:110569] [Simpl] open Dashboard: 15408 ms (live)
+2026-12-18 02:05:41.945 Simpl[41391:110569] [Simpl] call todayCounts: 7600 ms
+2026-12-18 02:05:41.945 Simpl[41391:110569] [Simpl] call todayCounts: 7634 ms
+2026-12-18 02:05:41.955 Simpl[41391:110569] [Simpl] call dashSkyline: 10442 ms
+2026-12-18 02:05:41.957 Simpl[41391:110569] [Simpl] call dashSkyline: 10479 ms
+2026-12-18 02:05:42.585 Simpl[41391:110569] [Simpl] call courses: 4530 ms
+2026-12-18 02:05:44.383 Simpl[41391:110569] [Simpl] call groups: 1796 ms

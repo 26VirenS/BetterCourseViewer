@@ -1,0 +1,26 @@
+2026-12-18 02:01:31.754 Simpl[33066:89784] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:01:32.723 Simpl[33066:89784] Session: putting back 1 cookies
+2026-12-18 02:01:33.064 Simpl[33066:89784] [Simpl] window: the app's screens (no page)
+2026-12-18 02:01:34.249 Simpl[33066:89784] [Simpl] appear Calendar: 1528 ms
+2026-12-18 02:01:35.184 Simpl[33066:89784] [Simpl] appear Calendar: 2463 ms
+2026-12-18 02:01:39.491 Simpl[33066:89784] Session: kept 1 cookies
+2026-12-18 02:01:39.689 Simpl[33066:89784] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:01:40.159 Simpl[33066:89784] [Simpl] call quietColors: 5916 ms
+2026-12-18 02:01:40.160 Simpl[33066:89784] [Simpl] call calView: 4975 ms
+2026-12-18 02:01:40.163 Simpl[33066:89784] [Simpl] call calView: 5906 ms
+2026-12-18 02:01:40.189 Simpl[33066:89784] [Simpl] call snapshot: 187 ms
+2026-12-18 02:01:40.834 Simpl[33066:89784] Session: kept 1 cookies
+2026-12-18 02:01:40.862 Simpl[33066:89784] [Simpl] call courses: 356 ms
+2026-12-18 02:01:40.984 Simpl[33066:89784] [Simpl] call calendar: 822 ms
+2026-12-18 02:01:40.987 Simpl[33066:89784] [Simpl] call calendar: 823 ms
+2026-12-18 02:01:42.831 Simpl[33066:89784] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-18 02:01:42.831 Simpl[33066:89784] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-18 02:01:42.831 Simpl[33066:89784] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-18 02:01:43.476 Simpl[33066:89784] [Simpl] open Calendar: 10755 ms (fetched)
+2026-12-18 02:01:43.510 Simpl[33066:89784] [Simpl] call groups: 2647 ms
+2026-12-18 02:01:45.635 Simpl[33066:89784] [Simpl] call moreFromCanvas: 2124 ms
+2026-12-18 02:01:45.642 Simpl[33066:89784] [Simpl] call assignment: 208 ms
+2026-12-18 02:01:45.734 Simpl[33066:89784] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:01:49.677 Simpl[33066:89784] Session: kept 1 cookies
+2026-12-18 02:01:50.101 Simpl[33066:89784] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-18 02:01:52.469 Simpl[33066:89784] Session: kept 1 cookies

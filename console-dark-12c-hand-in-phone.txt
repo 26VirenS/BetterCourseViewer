@@ -1,0 +1,30 @@
+2026-12-18 01:52:03.823 Simpl[11444:34815] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:52:06.600 Simpl[11444:34815] Session: putting back 1 cookies
+2026-12-18 01:52:07.631 Simpl[11444:34815] [Simpl] window: the app's screens (no page)
+2026-12-18 01:52:10.844 Simpl[11444:34815] [Simpl] appear Course home: 4264 ms
+2026-12-18 01:52:12.718 Simpl[11444:34815] [Simpl] appear Course home: 6136 ms
+2026-12-18 01:52:19.018 Simpl[11444:34815] Session: kept 1 cookies
+2026-12-18 01:52:20.133 Simpl[11444:34815] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:52:20.133 Simpl[11444:34815] [Simpl] open Course home: 13553 ms (kept)
+2026-12-18 01:52:20.177 Simpl[11444:34815] Session: kept 1 cookies
+2026-12-18 01:52:20.588 Simpl[11444:34815] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 01:52:21.570 Simpl[11444:34815] [Simpl] appear Assignment: 14990 ms
+2026-12-18 01:52:23.751 Simpl[11444:34815] Session: kept 1 cookies
+2026-12-18 01:52:24.573 Simpl[11444:34815] SimplMore group=Effort
+2026-12-18 01:52:25.097 Simpl[11444:34815] [Simpl] call quietColors: 14254 ms
+2026-12-18 01:52:25.154 Simpl[11444:34815] [Simpl] open Assignment: 18570 ms (kept)
+2026-12-18 01:52:25.194 Simpl[11444:34815] [Simpl] call home: 7036 ms
+2026-12-18 01:52:25.196 Simpl[11444:34815] [Simpl] call home: 7039 ms
+2026-12-18 01:52:25.196 Simpl[11444:34815] [Simpl] call home: 7283 ms
+2026-12-18 01:52:25.624 Simpl[11444:34815] [Simpl] call neighbours: 1051 ms
+2026-12-18 01:52:25.625 Simpl[11444:34815] [Simpl] call neighbours: 4049 ms
+2026-12-18 01:52:25.625 Simpl[11444:34815] [Simpl] open Course home: 19044 ms (live)
+2026-12-18 01:52:26.025 Simpl[11444:34815] [Simpl] call snapshot: 5436 ms
+2026-12-18 01:52:26.672 Simpl[11444:34815] [Simpl] call assignment: 2910 ms
+2026-12-18 01:52:26.673 Simpl[11444:34815] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-18 01:52:27.852 Simpl[11444:34815] [Simpl] open Assignment: 21271 ms (live)
+2026-12-18 01:52:27.852 Simpl[11444:34815] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-18 01:52:27.941 Simpl[11444:34815] [Simpl] call courses: 1714 ms
+2026-12-18 01:52:28.644 Simpl[11444:34815] [Simpl] call groups: 702 ms
+2026-12-18 01:52:30.272 Simpl[11444:34815] [Simpl] call moreFromCanvas: 1628 ms
+2026-12-18 01:52:30.278 Simpl[11444:34815] [Simpl] loading: the Refresh arrow stops

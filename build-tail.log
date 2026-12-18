@@ -1,0 +1,1369 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project mac/Simpl.xcodeproj -scheme Simpl -configuration Debug -destination platform=macOS -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES -showBuildTimingSummary build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGN_STYLE = Manual
+    COMPILER_INDEX_STORE_ENABLE = NO
+    DEVELOPMENT_TEAM = 
+    ONLY_ACTIVE_ARCH = YES
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:916f8da7d063f24e0d5febe6ed024ff2166645d0, name:My Mac }
+{ platform:macOS, arch:x86_64, id:916f8da7d063f24e0d5febe6ed024ff2166645d0, name:My Mac }
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Simpl' in project 'Simpl' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 39abeacaacccca2054299a542d4c268b
+Build description path: /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/XCBuildData/39abeacaacccca2054299a542d4c268b.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache
+Base directory status changed. Regenerating...
+
+Ld /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/__preview.dylib normal (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -L/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -install_name @rpath/Simpl.debug.dylib -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_dependency_info.dat -Xlinker -no_adhoc_codesign -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/__preview.dylib
+
+SwiftDriver Simpl normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Simpl -Onone @/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-generated-files.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-own-target-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-project-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/include -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-Swift.h -working-directory /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Simpl (in target 'Simpl' from project 'Simpl')
+
+EmitSwiftModule normal arm64 (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ MainShell.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MainShell.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MainShell.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ MacWhatsNew.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/MacWhatsNew.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/MacWhatsNew.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling MacWhatsNew.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ Engine.swift,\ Commands.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/Engine.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Commands.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/Engine.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Commands.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ Developer.swift,\ RootView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Developer.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/RootView.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Developer.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/RootView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling Engine.swift, Commands.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ SearchCommands.swift,\ WhatsNewSheet.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SearchCommands.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/WhatsNewSheet.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SearchCommands.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/WhatsNewSheet.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling Developer.swift, RootView.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Simpl (in target 'Simpl' from project 'Simpl')
+
+SwiftDriver\ Compilation\ Requirements Simpl normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Simpl -Onone @/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-generated-files.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-own-target-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-project-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/include -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-Swift.h -working-directory /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/Simpl-Swift.h /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-Swift.h (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-Swift.h -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/Simpl-Swift.h
+
+Copy /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.swiftmodule /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.swiftdoc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftdoc (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftdoc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.abi.json /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.abi.json (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.abi.json /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftsourceinfo (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftsourceinfo /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling SearchCommands.swift, WhatsNewSheet.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MainShell.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ EnzymeLabModel.swift,\ GeneExpressionModel.swift,\ GeneExpressionMutations.swift,\ GeneExpressionProcess.swift,\ HardyWeinbergModel.swift,\ PedigreeModel.swift,\ BioColors.swift,\ BioLabTool.swift,\ BiomolAminoPage.swift,\ BiomolCarbPage.swift,\ BiomoleculeTool.swift,\ BiomolLipidPage.swift,\ BiomolNodes.swift,\ BiomolNucleicPage.swift,\ BiomolProteinPage.swift,\ BiomolState.swift,\ BiomolUI.swift,\ BioSceneKit.swift,\ BioSceneView.swift,\ BioStepThrough.swift,\ BioTools.swift,\ BioUI.swift,\ CellCycleView.swift,\ CellDivisionCanvas.swift,\ CellDivisionPanels.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/EnzymeLabModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionMutations.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionProcess.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/HardyWeinbergModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/PedigreeModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioColors.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioLabTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolAminoPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolCarbPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomoleculeTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolLipidPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolNodes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolNucleicPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolProteinPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolState.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolUI.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioSceneKit.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioSceneView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioStepThrough.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioUI.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellCycleView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionCanvas.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionPanels.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/EnzymeLabModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionMutations.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/GeneExpressionProcess.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/HardyWeinbergModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/PedigreeModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioColors.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioLabTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolAminoPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolCarbPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomoleculeTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolLipidPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolNodes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolNucleicPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolProteinPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolState.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BiomolUI.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioSceneKit.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioSceneView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioStepThrough.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/BioUI.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellCycleView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionCanvas.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionPanels.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ PeriodicDetail.swift,\ PeriodicMini.swift,\ PeriodicModel.swift,\ PeriodicTable.swift,\ PeriodicTour.swift,\ PinnedTools.swift,\ ShrinkModel.swift,\ Statistics.swift,\ ToolFloat.swift,\ Tools.swift,\ UnitConverter.swift,\ WordCounter.swift,\ QuizRun.swift,\ Reminders.swift,\ Activity.swift,\ Router.swift,\ Bridge.swift,\ BridgeStore.swift,\ ContentRules.swift,\ CookieJar.swift,\ LoginAssist.swift,\ ScriptBundle.swift,\ WebController.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicDetail.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicMini.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicTable.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicTour.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PinnedTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ShrinkModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Statistics.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ToolFloat.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Tools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/UnitConverter.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/WordCounter.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/QuizRun.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Reminders.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Activity.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Router.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/Bridge.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/BridgeStore.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/ContentRules.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/CookieJar.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/LoginAssist.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/ScriptBundle.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/WebController.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicDetail.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicMini.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicTable.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PeriodicTour.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PinnedTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ShrinkModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Statistics.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ToolFloat.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Tools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/UnitConverter.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/WordCounter.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/QuizRun.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Reminders.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Activity.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Router.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/Bridge.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/BridgeStore.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/ContentRules.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/CookieJar.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/LoginAssist.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/ScriptBundle.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Web/WebController.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ PhysTools.swift,\ VectorsTool.swift,\ StudyPlan.swift,\ StudyPlanner.swift,\ VerbEngine.swift,\ VerbConjugations.swift,\ Atom3D.swift,\ Calculator.swift,\ Citations.swift,\ CompressFiles.swift,\ ElectronCloud.swift,\ FileConverter.swift,\ Flashcards.swift,\ FocusTimer.swift,\ GeoGebraTool.swift,\ GradeNeeded.swift,\ GraphTool.swift,\ ImageToText.swift,\ LewisMaker.swift,\ MatrixCalculator.swift,\ MoleculeBuilder.swift,\ MoleculeShape.swift,\ PDFAnnotator.swift,\ PDFTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/PhysTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/VectorsTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Planner/Model/StudyPlan.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Planner/StudyPlanner.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Verbs/Model/VerbEngine.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Verbs/VerbConjugations.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Atom3D.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Calculator.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Citations.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/CompressFiles.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ElectronCloud.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/FileConverter.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Flashcards.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/FocusTimer.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GeoGebraTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GradeNeeded.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GraphTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ImageToText.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/LewisMaker.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MatrixCalculator.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MoleculeBuilder.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MoleculeShape.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PDFAnnotator.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PDFTools.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/PhysTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/VectorsTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Planner/Model/StudyPlan.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Planner/StudyPlanner.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Verbs/Model/VerbEngine.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Verbs/VerbConjugations.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Atom3D.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Calculator.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Citations.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/CompressFiles.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ElectronCloud.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/FileConverter.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Flashcards.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+/Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Flashcards.swift:1456:24: warning: value 'finished' was defined but never used; consider replacing with boolean test
+                if let finished {
+                   ~~~~^
+                                != nil
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/FocusTimer.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GeoGebraTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GradeNeeded.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/GraphTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/ImageToText.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/LewisMaker.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MatrixCalculator.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MoleculeBuilder.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/MoleculeShape.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PDFAnnotator.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/PDFTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 Compiling\ MenuBarShot.swift,\ MenuBarTab.swift,\ MergedIntro.swift,\ MoreFromCanvas.swift,\ MoreWindow.swift,\ PageMotion.swift,\ PageRecorder.swift,\ PhotoInPlace.swift,\ SchoolConfirm.swift,\ SchoolHeader.swift,\ SchoolPicker.swift,\ SettingsView.swift,\ SidebarRail.swift,\ SignInBehind.swift,\ ToolWindow.swift,\ Tour.swift,\ WorkPreviewOverlay.swift,\ CalendarAccounts.swift,\ CalendarProviders.swift,\ CrashLog.swift,\ Design.swift,\ EraseAll.swift,\ MoveToApplications.swift,\ OpenClock.swift,\ PhoneServer.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MenuBarShot.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MenuBarTab.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MergedIntro.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MoreFromCanvas.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MoreWindow.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PageMotion.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PageRecorder.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PhotoInPlace.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolConfirm.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolHeader.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolPicker.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SettingsView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SidebarRail.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SignInBehind.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/ToolWindow.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Tour.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/WorkPreviewOverlay.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CalendarAccounts.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CalendarProviders.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CrashLog.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Design.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/EraseAll.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/MoveToApplications.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/OpenClock.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/PhoneServer.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MenuBarShot.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MenuBarTab.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MergedIntro.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MoreFromCanvas.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/MoreWindow.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PageMotion.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PageRecorder.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/PhotoInPlace.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolConfirm.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolHeader.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SchoolPicker.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SettingsView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SidebarRail.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/SignInBehind.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/ToolWindow.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/Tour.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/WorkPreviewOverlay.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CalendarAccounts.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CalendarProviders.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/CrashLog.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Design.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/EraseAll.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/MoveToApplications.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/OpenClock.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/PhoneServer.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+/Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/PhoneServer.swift:369:33: warning: 'interfaceNames()' was deprecated in macOS 13.0: Use -[CWWiFiClient interfaceNames] instead
+        let wifi = CWWiFiClient.interfaceNames() ?? []
+                                ^
+
+SwiftDriverJobDiscovery normal arm64 Compiling PeriodicDetail.swift, PeriodicMini.swift, PeriodicModel.swift, PeriodicTable.swift, PeriodicTour.swift, PinnedTools.swift, ShrinkModel.swift, Statistics.swift, ToolFloat.swift, Tools.swift, UnitConverter.swift, WordCounter.swift, QuizRun.swift, Reminders.swift, Activity.swift, Router.swift, Bridge.swift, BridgeStore.swift, ContentRules.swift, CookieJar.swift, LoginAssist.swift, ScriptBundle.swift, WebController.swift, GeneratedAssetSymbols.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ ContextHome.swift,\ CourseSections.swift,\ CoursesView.swift,\ DashboardCards.swift,\ DashboardCounters.swift,\ DashboardLists.swift,\ DashboardModels.swift,\ DashboardSilent.swift,\ DashboardSkyline.swift,\ DashboardView.swift,\ ExternalToolsView.swift,\ FilesBrowser.swift,\ GradesView.swift,\ HandInPreview.swift,\ InboxCompose.swift,\ InboxConversation.swift,\ InboxDrafts.swift,\ InboxShared.swift,\ InboxView.swift,\ LookQuiz.swift,\ NotificationsView.swift,\ PhoneHandIn.swift,\ PlanMove.swift,\ PlanPopover.swift,\ PlanRail.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ContextHome.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CourseSections.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CoursesView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardCards.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardCounters.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardLists.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardModels.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardSilent.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardSkyline.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ExternalToolsView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/FilesBrowser.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/GradesView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/HandInPreview.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxCompose.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxConversation.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxDrafts.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxShared.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/LookQuiz.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/NotificationsView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PhoneHandIn.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanMove.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanPopover.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanRail.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ContextHome.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CourseSections.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CoursesView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardCards.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardCounters.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardLists.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardModels.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardSilent.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardSkyline.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/DashboardView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ExternalToolsView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/FilesBrowser.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/GradesView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/HandInPreview.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxCompose.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxConversation.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxDrafts.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxShared.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/InboxView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/LookQuiz.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/NotificationsView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PhoneHandIn.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanMove.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanPopover.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/PlanRail.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling EnzymeLabModel.swift, GeneExpressionModel.swift, GeneExpressionMutations.swift, GeneExpressionProcess.swift, HardyWeinbergModel.swift, PedigreeModel.swift, BioColors.swift, BioLabTool.swift, BiomolAminoPage.swift, BiomolCarbPage.swift, BiomoleculeTool.swift, BiomolLipidPage.swift, BiomolNodes.swift, BiomolNucleicPage.swift, BiomolProteinPage.swift, BiomolState.swift, BiomolUI.swift, BioSceneKit.swift, BioSceneView.swift, BioStepThrough.swift, BioTools.swift, BioUI.swift, CellCycleView.swift, CellDivisionCanvas.swift, CellDivisionPanels.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ AppSession.swift,\ SchoolPickerView.swift,\ Models.swift,\ CourseModels.swift,\ QuizModels.swift,\ SimplApp.swift,\ ClassBoxPlot.swift,\ Components.swift,\ FileViews.swift,\ GradeBand.swift,\ NeighbourButtons.swift,\ RichText.swift,\ Rows.swift,\ WorkPreview.swift,\ AltaSession.swift,\ AnswerCache.swift,\ FilePreview.swift,\ LivePlan.swift,\ LiveRefresh.swift,\ Navigator.swift,\ ReadAhead.swift,\ AltaQuiz.swift,\ Appointments.swift,\ AssignmentView.swift,\ CalendarView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/App/AppSession.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/App/SchoolPickerView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Models.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/CourseModels.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/QuizModels.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/App/SimplApp.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/ClassBoxPlot.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/Components.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/FileViews.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/GradeBand.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/NeighbourButtons.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/RichText.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/Rows.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/WorkPreview.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/AltaSession.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/AnswerCache.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/FilePreview.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/LivePlan.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/LiveRefresh.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/Navigator.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/ReadAhead.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/AltaQuiz.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/Appointments.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/AssignmentView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CalendarView.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/App/AppSession.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/App/SchoolPickerView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/Models.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/CourseModels.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/ios/SimplCourses/Native/QuizModels.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/App/SimplApp.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/ClassBoxPlot.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/Components.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/FileViews.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/GradeBand.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/NeighbourButtons.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/RichText.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/Rows.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Components/WorkPreview.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/AltaSession.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/AnswerCache.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/FilePreview.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/LivePlan.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/LiveRefresh.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/Navigator.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Engine/ReadAhead.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/AltaQuiz.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/Appointments.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/AssignmentView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/CalendarView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling PhysTools.swift, VectorsTool.swift, StudyPlan.swift, StudyPlanner.swift, VerbEngine.swift, VerbConjugations.swift, Atom3D.swift, Calculator.swift, Citations.swift, CompressFiles.swift, ElectronCloud.swift, FileConverter.swift, Flashcards.swift, FocusTimer.swift, GeoGebraTool.swift, GradeNeeded.swift, GraphTool.swift, ImageToText.swift, LewisMaker.swift, MatrixCalculator.swift, MoleculeBuilder.swift, MoleculeShape.swift, PDFAnnotator.swift, PDFTools.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ QuizPractice.swift,\ QuizResults.swift,\ QuizScreen.swift,\ QuizTaking.swift,\ RubricPanels.swift,\ RubricPopup.swift,\ RubricRing.swift,\ RubricStage.swift,\ SearchView.swift,\ SetupScreen.swift,\ SubmissionReview.swift,\ SyncAccounts.swift,\ SyncPopup.swift,\ TodoPanel.swift,\ ToolBubbles.swift,\ TopicView.swift,\ AppearanceMode.swift,\ AppearanceViews.swift,\ AppTabs.swift,\ CommunityThemes.swift,\ DeveloperTools.swift,\ FilePreviewWindow.swift,\ FloatingPopup.swift,\ FloatingSearch.swift,\ LoginLayer.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizPractice.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizResults.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizScreen.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizTaking.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricPanels.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricPopup.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricRing.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricStage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SearchView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SetupScreen.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SubmissionReview.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SyncAccounts.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SyncPopup.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/TodoPanel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ToolBubbles.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/TopicView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppearanceMode.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppearanceViews.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppTabs.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/CommunityThemes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/DeveloperTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FilePreviewWindow.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FloatingPopup.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FloatingSearch.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/LoginLayer.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizPractice.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizResults.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizScreen.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/QuizTaking.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricPanels.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricPopup.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricRing.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/RubricStage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SearchView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SetupScreen.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SubmissionReview.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SyncAccounts.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/SyncPopup.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/TodoPanel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/ToolBubbles.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Screens/TopicView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppearanceMode.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppearanceViews.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/AppTabs.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/CommunityThemes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/DeveloperTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FilePreviewWindow.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FloatingPopup.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/FloatingSearch.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Shell/LoginLayer.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling MenuBarShot.swift, MenuBarTab.swift, MergedIntro.swift, MoreFromCanvas.swift, MoreWindow.swift, PageMotion.swift, PageRecorder.swift, PhotoInPlace.swift, SchoolConfirm.swift, SchoolHeader.swift, SchoolPicker.swift, SettingsView.swift, SidebarRail.swift, SignInBehind.swift, ToolWindow.swift, Tour.swift, WorkPreviewOverlay.swift, CalendarAccounts.swift, CalendarProviders.swift, CrashLog.swift, Design.swift, EraseAll.swift, MoveToApplications.swift, OpenClock.swift, PhoneServer.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ ChemBalance.swift,\ ChemFormula.swift,\ ChemGas.swift,\ ChemModel.swift,\ ChemSolution.swift,\ ChemStoich.swift,\ AtomsOrbitals.swift,\ ChemTools.swift,\ EquationBalancer.swift,\ GasLaws.swift,\ MolarMass.swift,\ SolutionsPH.swift,\ CommunityBrowser.swift,\ CommunityTools.swift,\ CommunityToolView.swift,\ CommunityToolFormat.swift,\ MatrixModel.swift,\ StatsModel.swift,\ StudyMath.swift,\ WordCountModel.swift,\ PhysCircuit.swift,\ PhysMotion.swift,\ PhysVectors.swift,\ CircuitTool.swift,\ Kinematics.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemBalance.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemFormula.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemGas.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemSolution.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemStoich.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/AtomsOrbitals.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/ChemTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/EquationBalancer.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/GasLaws.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/MolarMass.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/SolutionsPH.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityBrowser.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityTools.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityToolView.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/CommunityToolFormat.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/MatrixModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/StatsModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/StudyMath.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/WordCountModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysCircuit.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysMotion.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysVectors.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/CircuitTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Kinematics.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemBalance.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemFormula.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemGas.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemSolution.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/Model/ChemStoich.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/AtomsOrbitals.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/ChemTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/EquationBalancer.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/GasLaws.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/MolarMass.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Chemistry/SolutionsPH.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityBrowser.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityTools.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Community/CommunityToolView.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/CommunityToolFormat.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/MatrixModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/StatsModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/StudyMath.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Model/WordCountModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysCircuit.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysMotion.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Model/PhysVectors.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/CircuitTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Physics/Kinematics.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ContextHome.swift, CourseSections.swift, CoursesView.swift, DashboardCards.swift, DashboardCounters.swift, DashboardLists.swift, DashboardModels.swift, DashboardSilent.swift, DashboardSkyline.swift, DashboardView.swift, ExternalToolsView.swift, FilesBrowser.swift, GradesView.swift, HandInPreview.swift, InboxCompose.swift, InboxConversation.swift, InboxDrafts.swift, InboxShared.swift, InboxView.swift, LookQuiz.swift, NotificationsView.swift, PhoneHandIn.swift, PlanMove.swift, PlanPopover.swift, PlanRail.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ Platform.swift,\ QuestionExport.swift,\ QuestionShot.swift,\ Shot.swift,\ Themes.swift,\ Updater.swift,\ UpdateWindow.swift,\ Vault.swift,\ WideWindow.swift,\ WindowResume.swift,\ BioData.swift,\ BioDNA.swift,\ BioGeneticCode.swift,\ BioGenetics.swift,\ BioLabCalculators.swift,\ BioLabelLayout.swift,\ BioLabModel.swift,\ BioMath.swift,\ BioMesh.swift,\ BioMolecule.swift,\ BiomoleculeBuilderModel.swift,\ BioMoleculeMeshes.swift,\ BiomolMolecules.swift,\ BiomolPeptide.swift,\ BiomolProteins.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Platform.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/QuestionExport.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/QuestionShot.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Shot.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Themes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Updater.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/UpdateWindow.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Vault.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/WideWindow.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/WindowResume.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioData.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioDNA.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioGeneticCode.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioGenetics.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabCalculators.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabelLayout.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMath.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMesh.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMolecule.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomoleculeBuilderModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMoleculeMeshes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolMolecules.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolPeptide.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolProteins.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Platform.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/QuestionExport.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/QuestionShot.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Shot.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Themes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Updater.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/UpdateWindow.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/Vault.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/WideWindow.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Support/WindowResume.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioData.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioDNA.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioGeneticCode.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioGenetics.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabCalculators.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabelLayout.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioLabModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMath.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMesh.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMolecule.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomoleculeBuilderModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioMoleculeMeshes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolMolecules.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolPeptide.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolProteins.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling QuizPractice.swift, QuizResults.swift, QuizScreen.swift, QuizTaking.swift, RubricPanels.swift, RubricPopup.swift, RubricRing.swift, RubricStage.swift, SearchView.swift, SetupScreen.swift, SubmissionReview.swift, SyncAccounts.swift, SyncPopup.swift, TodoPanel.swift, ToolBubbles.swift, TopicView.swift, AppearanceMode.swift, AppearanceViews.swift, AppTabs.swift, CommunityThemes.swift, DeveloperTools.swift, FilePreviewWindow.swift, FloatingPopup.swift, FloatingSearch.swift, LoginLayer.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ BiomolScenes.swift,\ BioPalette.swift,\ BioSceneContent.swift,\ BioSelfCheck.swift,\ BioSequence.swift,\ BioSteps.swift,\ CellDivisionGeometry.swift,\ CellDivisionKeyframes.swift,\ CellDivisionModel.swift,\ CellDivisionPainter.swift,\ CellExplorerBuild.swift,\ CellExplorerCells.swift,\ CellExplorerChecks.swift,\ CellExplorerGeometry.swift,\ CellExplorerModel.swift,\ CellExplorerScene.swift,\ CellMembraneModel.swift,\ CrossesModel.swift,\ DNAHelixModel.swift,\ DNANucleotideModel.swift,\ DNAReplicationModel.swift,\ DNARNAModel.swift,\ DNASequenceModel.swift,\ DNAToolModel.swift,\ EnergyPathwaysModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolScenes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioPalette.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSceneContent.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSelfCheck.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSequence.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSteps.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionGeometry.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionKeyframes.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionPainter.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerBuild.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerCells.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerChecks.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerGeometry.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerScene.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellMembraneModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CrossesModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAHelixModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNANucleotideModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAReplicationModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNARNAModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNASequenceModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAToolModel.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/EnergyPathwaysModel.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BiomolScenes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioPalette.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSceneContent.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSelfCheck.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSequence.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/BioSteps.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionGeometry.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionKeyframes.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellDivisionPainter.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerBuild.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerCells.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerChecks.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerGeometry.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellExplorerScene.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CellMembraneModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/CrossesModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAHelixModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNANucleotideModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAReplicationModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNARNAModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNASequenceModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/DNAToolModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/Model/EnergyPathwaysModel.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppSession.swift, SchoolPickerView.swift, Models.swift, CourseModels.swift, QuizModels.swift, SimplApp.swift, ClassBoxPlot.swift, Components.swift, FileViews.swift, GradeBand.swift, NeighbourButtons.swift, RichText.swift, Rows.swift, WorkPreview.swift, AltaSession.swift, AnswerCache.swift, FilePreview.swift, LivePlan.swift, LiveRefresh.swift, Navigator.swift, ReadAhead.swift, AltaQuiz.swift, Appointments.swift, AssignmentView.swift, CalendarView.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftCompile normal arm64 Compiling\ CellDivisionTool.swift,\ CellExplorerPages.swift,\ CellExplorerTool.swift,\ CellExplorerViews.swift,\ CrossesChiSquare.swift,\ CrossesParts.swift,\ CrossesPedigree.swift,\ CrossesProbability.swift,\ CrossesTool.swift,\ DNAHelixPage.swift,\ DNANucleotidesPage.swift,\ DNAReplicationPage.swift,\ DNARNAPage.swift,\ DNASequencePage.swift,\ DNATool.swift,\ EnergyPathwaysTool.swift,\ EnzymeLabTool.swift,\ GeneExpressionCodonsPage.swift,\ GeneExpressionExpressPage.swift,\ GeneExpressionFramesPage.swift,\ GeneExpressionMutationsPage.swift,\ GeneExpressionScene.swift,\ GeneExpressionTool.swift,\ HardyWeinbergPages.swift,\ HardyWeinbergTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerPages.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerViews.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesChiSquare.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesParts.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesPedigree.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesProbability.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNAHelixPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNANucleotidesPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNAReplicationPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNARNAPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNASequencePage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNATool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/EnergyPathwaysTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/EnzymeLabTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionCodonsPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionExpressPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionFramesPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionMutationsPage.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionScene.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionTool.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/HardyWeinbergPages.swift /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/HardyWeinbergTool.swift (in target 'Simpl' from project 'Simpl')
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellDivisionTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerPages.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CellExplorerViews.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesChiSquare.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesParts.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesPedigree.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesProbability.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/CrossesTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNAHelixPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNANucleotidesPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNAReplicationPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNARNAPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNASequencePage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/DNATool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/EnergyPathwaysTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/EnzymeLabTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionCodonsPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionExpressPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionFramesPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionMutationsPage.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionScene.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/GeneExpressionTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/HardyWeinbergPages.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftCompile normal arm64 /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Simpl/Tools/Biology/HardyWeinbergTool.swift (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ChemBalance.swift, ChemFormula.swift, ChemGas.swift, ChemModel.swift, ChemSolution.swift, ChemStoich.swift, AtomsOrbitals.swift, ChemTools.swift, EquationBalancer.swift, GasLaws.swift, MolarMass.swift, SolutionsPH.swift, CommunityBrowser.swift, CommunityTools.swift, CommunityToolView.swift, CommunityToolFormat.swift, MatrixModel.swift, StatsModel.swift, StudyMath.swift, WordCountModel.swift, PhysCircuit.swift, PhysMotion.swift, PhysVectors.swift, CircuitTool.swift, Kinematics.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Platform.swift, QuestionExport.swift, QuestionShot.swift, Shot.swift, Themes.swift, Updater.swift, UpdateWindow.swift, Vault.swift, WideWindow.swift, WindowResume.swift, BioData.swift, BioDNA.swift, BioGeneticCode.swift, BioGenetics.swift, BioLabCalculators.swift, BioLabelLayout.swift, BioLabModel.swift, BioMath.swift, BioMesh.swift, BioMolecule.swift, BiomoleculeBuilderModel.swift, BioMoleculeMeshes.swift, BiomolMolecules.swift, BiomolPeptide.swift, BiomolProteins.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriverJobDiscovery normal arm64 Compiling BiomolScenes.swift, BioPalette.swift, BioSceneContent.swift, BioSelfCheck.swift, BioSequence.swift, BioSteps.swift, CellDivisionGeometry.swift, CellDivisionKeyframes.swift, CellDivisionModel.swift, CellDivisionPainter.swift, CellExplorerBuild.swift, CellExplorerCells.swift, CellExplorerChecks.swift, CellExplorerGeometry.swift, CellExplorerModel.swift, CellExplorerScene.swift, CellMembraneModel.swift, CrossesModel.swift, DNAHelixModel.swift, DNANucleotideModel.swift, DNAReplicationModel.swift, DNARNAModel.swift, DNASequenceModel.swift, DNAToolModel.swift, EnergyPathwaysModel.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriverJobDiscovery normal arm64 Compiling CellDivisionTool.swift, CellExplorerPages.swift, CellExplorerTool.swift, CellExplorerViews.swift, CrossesChiSquare.swift, CrossesParts.swift, CrossesPedigree.swift, CrossesProbability.swift, CrossesTool.swift, DNAHelixPage.swift, DNANucleotidesPage.swift, DNAReplicationPage.swift, DNARNAPage.swift, DNASequencePage.swift, DNATool.swift, EnergyPathwaysTool.swift, EnzymeLabTool.swift, GeneExpressionCodonsPage.swift, GeneExpressionExpressPage.swift, GeneExpressionFramesPage.swift, GeneExpressionMutationsPage.swift, GeneExpressionScene.swift, GeneExpressionTool.swift, HardyWeinbergPages.swift, HardyWeinbergTool.swift (in target 'Simpl' from project 'Simpl')
+
+SwiftDriver\ Compilation Simpl normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Simpl -Onone @/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-generated-files.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-own-target-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-project-headers.hmap -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/include -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-Swift.h -working-directory /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib normal (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -L/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -filelist /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.LinkFileList -install_name @rpath/Simpl.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/../Frameworks -Xlinker -object_path_lto -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.swiftmodule @/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-ExecutorLinkFileList-normal-arm64.txt (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    construct-stub-executor-link-file-list /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Simpl' from project 'Simpl')
+
+Ld /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl normal (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -L/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -F/Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/../Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl
+
+ExtractAppIntentsMetadata (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.RyTzBH/Metal.xctoolchain --module-name Simpl --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk --xcode-version 17F113 --platform-family macOS --deployment-target 14.0 --bundle-identifier com.simplcourses.mac --output /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Resources --target-triple arm64-apple-macos14.0 --binary-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl --dependency-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl_dependency_info.dat --stringsdata-file /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.SwiftFileList --metadata-file-list /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Objects-normal/arm64/Simpl.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-18 01:49:26.709 appintentsmetadataprocessor[5970:19941] Starting appintentsmetadataprocessor export
+2026-12-18 01:49:26.720 appintentsmetadataprocessor[5970:19941] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Info.plist /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Support/Info.plist (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-infoPlistUtility /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac/Support/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/PkgInfo -expandbuildsettings -platform macosx -additionalcontentfile /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/assetcatalog_generated_info.plist -o /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Info.plist
+
+CopySwiftLibs /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib --scan-folder /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Frameworks --scan-folder /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/PlugIns --scan-folder /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Library/SystemExtensions --scan-folder /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Extensions --platform macosx --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.RyTzBH/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+
+CodeSign /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/Simpl.debug.dylib
+
+CodeSign /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/__preview.dylib (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app/Contents/MacOS/__preview.dylib
+
+CodeSign /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Intermediates.noindex/Simpl.build/Debug/Simpl.build/Simpl.app.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app
+
+Validate /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    builtin-validationUtility /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+RegisterWithLaunchServices /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app (in target 'Simpl' from project 'Simpl')
+    cd /Users/runner/work/BetterCourseViewer/BetterCourseViewer/mac
+    /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/runner/work/BetterCourseViewer/BetterCourseViewer/build/Build/Products/Debug/Simpl.app
+
+Build Timing Summary
+
+SwiftCompile (16 tasks) | 451.042 seconds
+
+SwiftEmitModule (1 task) | 22.626 seconds
+
+SwiftDriver (1 task) | 4.376 seconds
+
+Ld (3 tasks) | 3.379 seconds
+
+CodeSign (3 tasks) | 0.830 seconds
+
+RegisterWithLaunchServices (1 task) | 0.212 seconds
+
+CopySwiftLibs (1 task) | 0.131 seconds
+
+ExtractAppIntentsMetadata (1 task) | 0.107 seconds
+
+ConstructStubExecutorLinkFileList (1 task) | 0.090 seconds
+
+Copy (4 tasks) | 0.030 seconds
+
+ProcessInfoPlistFile (1 task) | 0.019 seconds
+
+SwiftDriver Compilation (1 task) | 0.011 seconds
+
+SwiftDriver Compilation Requirements (1 task) | 0.004 seconds
+
+SwiftMergeGeneratedHeaders (1 task) | 0.002 seconds
+
+Validate (1 task) | 0.001 seconds
+
+note: Disabling hardened runtime with ad-hoc codesigning. (in target 'Simpl' from project 'Simpl')
+** BUILD SUCCEEDED **
+

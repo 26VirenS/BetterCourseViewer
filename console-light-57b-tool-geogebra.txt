@@ -1,0 +1,15 @@
+2026-12-18 01:56:20.124 Simpl[21564:60536] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:56:21.334 Simpl[21564:60536] Session: putting back 1 cookies
+2026-12-18 01:56:21.528 Simpl[21564:60536] [Simpl] window: the app's screens (no page)
+2026-12-18 01:56:25.437 Simpl[21564:60536] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:56:32.206 Simpl[21564:60536] Session: kept 1 cookies
+2026-12-18 01:56:32.226 Simpl[21564:60536] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:32.779 Simpl[21564:60536] [Simpl] calculator: its page loaded
+2026-12-18 01:56:33.301 Simpl[21564:60536] [Simpl] call quietColors: 10139 ms
+2026-12-18 01:56:33.429 Simpl[21564:60536] [Simpl] call snapshot: 582 ms
+2026-12-18 01:56:35.533 Simpl[21564:60536] Session: kept 1 cookies
+2026-12-18 01:56:35.867 Simpl[21564:60536] [Simpl] call courses: 2299 ms
+2026-12-18 01:56:36.571 Simpl[21564:60536] [Simpl] call groups: 703 ms
+2026-12-18 01:56:37.830 Simpl[21564:60536] [Simpl] call moreFromCanvas: 1259 ms
+2026-12-18 01:56:37.856 Simpl[21564:60536] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:56:39.442 Simpl[21564:60536] [Simpl] calculator: GeoGebra is ready

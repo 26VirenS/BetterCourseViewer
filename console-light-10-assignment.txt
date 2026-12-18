@@ -1,0 +1,28 @@
+2026-12-18 01:50:25.262 Simpl[7809:25232] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:50:27.204 Simpl[7809:25232] Session: putting back 1 cookies
+2026-12-18 01:50:27.594 Simpl[7809:25232] [Simpl] window: the app's screens (no page)
+2026-12-18 01:50:28.733 Simpl[7809:25232] [Simpl] appear Course home: 1530 ms
+2026-12-18 01:50:29.951 Simpl[7809:25232] [Simpl] appear Course home: 2749 ms
+2026-12-18 01:50:34.161 Simpl[7809:25232] Session: kept 1 cookies
+2026-12-18 01:50:34.473 Simpl[7809:25232] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:50:35.069 Simpl[7809:25232] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 01:50:36.016 Simpl[7809:25232] [Simpl] appear Assignment: 8814 ms
+2026-12-18 01:50:36.447 Simpl[7809:25232] Session: kept 1 cookies
+2026-12-18 01:50:36.553 Simpl[7809:25232] [Simpl] call quietColors: 7825 ms
+2026-12-18 01:50:36.591 Simpl[7809:25232] [Simpl] call neighbours: 573 ms
+2026-12-18 01:50:36.591 Simpl[7809:25232] [Simpl] call home: 2581 ms
+2026-12-18 01:50:36.592 Simpl[7809:25232] [Simpl] call home: 2540 ms
+2026-12-18 01:50:37.166 Simpl[7809:25232] [Simpl] call home: 3420 ms
+2026-12-18 01:50:38.410 Simpl[7809:25232] [Simpl] call snapshot: 3341 ms
+2026-12-18 01:50:38.675 Simpl[7809:25232] [Simpl] open Course home: 11473 ms (fetched)
+2026-12-18 01:50:38.675 Simpl[7809:25232] [Simpl] call assignment: 2248 ms
+2026-12-18 01:50:40.281 Simpl[7809:25232] SimplMore group=Effort
+2026-12-18 01:50:40.785 Simpl[7809:25232] [Simpl] open Assignment: 13582 ms (fetched)
+2026-12-18 01:50:40.828 Simpl[7809:25232] [Simpl] call quizIntro: 546 ms
+2026-12-18 01:50:40.828 Simpl[7809:25232] SimplAssignment 1001: files 0, comments 2, steps See Feedback+New Attempt, review 0, handIn 0, error -
+2026-12-18 01:50:40.884 Simpl[7809:25232] [Simpl] call neighbours: 603 ms
+2026-12-18 01:50:40.885 Simpl[7809:25232] [Simpl] call courses: 2211 ms
+2026-12-18 01:50:41.444 Simpl[7809:25232] [Simpl] call groups: 548 ms
+2026-12-18 01:50:44.468 Simpl[7809:25232] [Simpl] call moreFromCanvas: 3023 ms
+2026-12-18 01:50:44.485 Simpl[7809:25232] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:50:49.554 Simpl[7809:25232] Session: kept 1 cookies

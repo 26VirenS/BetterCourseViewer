@@ -1,0 +1,35 @@
+2026-12-18 02:02:47.438 Simpl[37256:100407] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:02:49.405 Simpl[37256:100407] Session: putting back 1 cookies
+2026-12-18 02:02:49.671 Simpl[37256:100407] [Simpl] window: the app's screens (no page)
+2026-12-18 02:02:51.148 Simpl[37256:100407] [Simpl] appear Course home: 1743 ms
+2026-12-18 02:02:51.749 Simpl[37256:100407] [Simpl] appear Course home: 2344 ms
+2026-12-18 02:02:56.949 Simpl[37256:100407] Session: kept 1 cookies
+2026-12-18 02:02:57.070 Simpl[37256:100407] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:02:57.433 Simpl[37256:100407] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:02:57.875 Simpl[37256:100407] [Simpl] appear Assignment: 8470 ms
+2026-12-18 02:02:58.427 Simpl[37256:100407] Session: kept 1 cookies
+2026-12-18 02:02:58.560 Simpl[37256:100407] [Simpl] call quietColors: 7419 ms
+2026-12-18 02:02:58.562 Simpl[37256:100407] [Simpl] call neighbours: 686 ms
+2026-12-18 02:02:58.563 Simpl[37256:100407] [Simpl] call home: 1675 ms
+2026-12-18 02:02:58.563 Simpl[37256:100407] [Simpl] call home: 1671 ms
+2026-12-18 02:02:58.954 Simpl[37256:100407] [Simpl] call snapshot: 1520 ms
+2026-12-18 02:02:59.045 Simpl[37256:100407] [Simpl] call home: 2303 ms
+2026-12-18 02:02:59.334 Simpl[37256:100407] [Simpl] open Course home: 9930 ms (fetched)
+2026-12-18 02:02:59.341 Simpl[37256:100407] [Simpl] call assignment: 973 ms
+2026-12-18 02:02:59.343 Simpl[37256:100407] SimplAssignment 1013: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-18 02:03:00.279 Simpl[37256:100407] SimplMore group=Collaboration | files=PDF only
+2026-12-18 02:03:01.142 Simpl[37256:100407] [Simpl] open Assignment: 11737 ms (fetched)
+2026-12-18 02:03:01.142 Simpl[37256:100407] [Simpl] popup handin:101/1013: 580 × 560
+2026-12-18 02:03:01.391 Simpl[37256:100407] [Simpl] call convertInfo: 1111 ms
+2026-12-18 02:03:01.537 Simpl[37256:100407] [Simpl] call courses: 2493 ms
+2026-12-18 02:03:01.887 Simpl[37256:100407] [Simpl] call neighbours: 1608 ms
+2026-12-18 02:03:02.896 Simpl[37256:100407] SimplPhone ready http://192.168.64.15:52775/8YQ0fw7I_BqG5P5sQ2DA4g/ (Ethernet)
+2026-12-18 02:03:03.124 Simpl[37256:100407] [Simpl] call groups: 1586 ms
+2026-12-18 02:03:03.342 Simpl[37256:100407] SimplPhone opened
+2026-12-18 02:03:03.855 Simpl[37256:100407] SimplPhone received IMG_0001.jpg 103579 bytes
+2026-12-18 02:03:04.024 Simpl[37256:100407] [Simpl] call moreFromCanvas: 900 ms
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-18 02:03:04.039 Simpl[37256:100407] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:03:04.287 Simpl[37256:100407] SimplHandIn added Group project.pdf (1 files)
+2026-12-18 02:03:04.352 Simpl[37256:100407] SimplPhone received IMG_0002.jpg 103579 bytes
+2026-12-18 02:03:04.752 Simpl[37256:100407] SimplHandIn added Group project.pdf (1 files)

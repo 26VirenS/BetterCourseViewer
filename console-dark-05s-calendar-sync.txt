@@ -1,0 +1,27 @@
+2026-12-18 01:56:48.679 Simpl[23380:64938] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:56:50.582 Simpl[23380:64938] Session: putting back 1 cookies
+2026-12-18 01:56:50.840 Simpl[23380:64938] [Simpl] window: the app's screens (no page)
+2026-12-18 01:56:52.082 Simpl[23380:64938] [Simpl] appear Calendar: 1518 ms
+2026-12-18 01:56:53.737 Simpl[23380:64938] [Simpl] appear Calendar: 3172 ms
+2026-12-18 01:56:56.418 Simpl[23380:64938] [Simpl] popup sync: 560 × 600
+2026-12-18 01:56:56.511 Simpl[23380:64938] Session: kept 1 cookies
+2026-12-18 01:56:56.641 Simpl[23380:64938] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:57.161 Simpl[23380:64938] [Simpl] call quietColors: 5090 ms
+2026-12-18 01:56:57.163 Simpl[23380:64938] [Simpl] call calView: 3425 ms
+2026-12-18 01:56:57.171 Simpl[23380:64938] [Simpl] call calView: 4728 ms
+2026-12-18 01:56:57.191 Simpl[23380:64938] [Simpl] call snapshot: 235 ms
+2026-12-18 01:56:57.796 Simpl[23380:64938] Session: kept 1 cookies
+2026-12-18 01:56:57.798 Simpl[23380:64938] [Simpl] call calSync: 5355 ms
+2026-12-18 01:56:58.179 Simpl[23380:64938] [Simpl] call courses: 721 ms
+2026-12-18 01:56:58.180 Simpl[23380:64938] [Simpl] call calendar: 1008 ms
+2026-12-18 01:56:58.476 Simpl[23380:64938] [Simpl] call calendar: 1306 ms
+2026-12-18 01:56:59.422 Simpl[23380:64938] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-18 01:56:59.422 Simpl[23380:64938] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-18 01:56:59.422 Simpl[23380:64938] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-18 01:56:59.737 Simpl[23380:64938] [Simpl] open Calendar: 9172 ms (fetched)
+2026-12-18 01:56:59.743 Simpl[23380:64938] [Simpl] call groups: 1564 ms
+2026-12-18 01:57:00.470 Simpl[23380:64938] [Simpl] call moreFromCanvas: 725 ms
+2026-12-18 01:57:00.473 Simpl[23380:64938] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:57:02.696 Simpl[23380:64938] Session: kept 1 cookies
+2026-12-18 01:57:02.873 Simpl[23380:64938] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-18 01:57:04.881 Simpl[23380:64938] Session: kept 1 cookies

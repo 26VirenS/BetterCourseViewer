@@ -1,0 +1,35 @@
+2026-12-18 01:49:36.291 Simpl[6458:21754] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:49:38.664 Simpl[6458:21754] Session: putting back 1 cookies
+2026-12-18 01:49:39.308 Simpl[6458:21754] [Simpl] window: the app's screens (no page)
+2026-12-18 01:49:41.479 Simpl[6458:21754] [Simpl] appear Dashboard: 2805 ms
+2026-12-18 01:49:43.641 Simpl[6458:21754] [Simpl] appear Dashboard: 4937 ms
+2026-12-18 01:49:50.095 Simpl[6458:21754] Session: kept 1 cookies
+2026-12-18 01:49:50.657 Simpl[6458:21754] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:49:58.608 Simpl[6458:21754] [Simpl] open Dashboard: 19936 ms (kept)
+2026-12-18 01:49:58.671 Simpl[6458:21754] Session: kept 1 cookies
+2026-12-18 01:50:02.592 Simpl[6458:21754] [Simpl] tabs: Alta opened, 1 open
+2026-12-18 01:50:03.805 Simpl[6458:21754] [Simpl] calculator: its page loaded
+2026-12-18 01:50:03.833 Simpl[6458:21754] Session: kept 1 cookies
+2026-12-18 01:50:06.448 Simpl[6458:21754] [Simpl] call quietColors: 24981 ms
+2026-12-18 01:50:06.457 Simpl[6458:21754] [Simpl] call dashList: 17309 ms
+2026-12-18 01:50:06.457 Simpl[6458:21754] [Simpl] call dashList: 17311 ms
+2026-12-18 01:50:06.461 Simpl[6458:21754] [Simpl] call today: 15804 ms
+2026-12-18 01:50:06.472 Simpl[6458:21754] [Simpl] call today: 15815 ms
+2026-12-18 01:50:06.473 Simpl[6458:21754] [Simpl] call todayCounts: 7885 ms
+2026-12-18 01:50:06.473 Simpl[6458:21754] [Simpl] call todayCounts: 7886 ms
+2026-12-18 01:50:06.473 Simpl[6458:21754] [Simpl] call todayCounts: 7885 ms
+2026-12-18 01:50:06.473 Simpl[6458:21754] [Simpl] call todayCounts: 7886 ms
+2026-12-18 01:50:06.474 Simpl[6458:21754] [Simpl] call dashSkyline: 17327 ms
+2026-12-18 01:50:06.475 Simpl[6458:21754] [Simpl] call dashSkyline: 17329 ms
+2026-12-18 01:50:06.483 Simpl[6458:21754] [Simpl] call toolLaunch: 1160 ms
+2026-12-18 01:50:06.599 Simpl[6458:21754] [Simpl] open Dashboard: 27936 ms (live)
+2026-12-18 01:50:07.548 Simpl[6458:21754] [Simpl] call snapshot: 6513 ms
+2026-12-18 01:50:13.792 Simpl[6458:21754] NSQuitAlwaysKeepsWindows=NO
+2026-12-18 01:50:16.498 Simpl[6458:21754] [Simpl] alta: view made 55 ms · asked 4932 ms · launch 6093 ms · page 7163 ms · overview 7384 ms · shown 7386 ms (overview, quiet 215 ms, 215 ms after DOMContentLoaded)
+2026-12-18 01:50:16.501 Simpl[6458:21754] [Simpl] calculator: GeoGebra is ready
+2026-12-18 01:50:17.597 Simpl[6458:21776] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-18 01:50:18.253 Simpl[6458:21776] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-18 01:50:19.555 Simpl[6458:21754] [Simpl] call courses: 10979 ms
+2026-12-18 01:50:20.355 Simpl[6458:21754] [Simpl] call assignment: 12807 ms
+2026-12-18 01:50:20.461 Simpl[6458:21754] [Simpl] call groups: 903 ms
+2026-12-18 01:50:36.720 Simpl[6458:21754] Session: kept 1 cookies

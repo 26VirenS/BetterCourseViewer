@@ -1,0 +1,17 @@
+2026-12-18 01:54:20.420 Simpl[16265:47078] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:54:21.804 Simpl[16265:47078] Session: putting back 1 cookies
+2026-12-18 01:54:22.287 Simpl[16265:47078] [Simpl] window: the app's screens (no page)
+2026-12-18 01:54:26.946 Simpl[16265:47078] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:54:29.322 Simpl[16265:47078] [Simpl] bio launch: gene express:eukaryote:gene=teaching:step=99: teaching gene, eukaryote, codons as a grid, lookup none, step 99 of 99
+2026-12-18 01:54:44.665 Simpl[16265:47078] Session: kept 1 cookies
+2026-12-18 01:54:44.673 Simpl[16265:47078] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:54:46.020 Simpl[16265:47078] Session: kept 1 cookies
+2026-12-18 01:54:46.024 Simpl[16265:47078] [Simpl] call quietColors: 21481 ms
+2026-12-18 01:54:46.406 Simpl[16265:47078] [Simpl] call snapshot: 1190 ms
+2026-12-18 01:54:47.206 Simpl[16265:47078] [Simpl] call courses: 576 ms
+2026-12-18 01:54:47.585 Simpl[16265:47078] [Simpl] call groups: 378 ms
+2026-12-18 01:54:49.983 Simpl[16265:47078] [Simpl] call moreFromCanvas: 2398 ms
+2026-12-18 01:54:49.988 Simpl[16265:47078] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:54:53.113 Simpl[16265:47078] Session: kept 1 cookies
+2026-12-18 01:54:53.117 Simpl[16265:47078] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-18 01:54:55.478 Simpl[16265:47078] Session: kept 1 cookies

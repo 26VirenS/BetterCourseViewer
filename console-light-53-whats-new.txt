@@ -1,0 +1,30 @@
+2026-12-18 02:01:12.519 Simpl[34509:93416] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:01:13.568 Simpl[34509:93416] Session: putting back 1 cookies
+2026-12-18 02:01:13.752 Simpl[34509:93416] [Simpl] window: the app's screens (no page)
+2026-12-18 02:01:14.260 Simpl[34509:93416] [Simpl] appear Dashboard: 692 ms
+2026-12-18 02:01:14.607 Simpl[34509:93416] [Simpl] appear Dashboard: 1039 ms
+2026-12-18 02:01:18.974 Simpl[34509:93416] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:01:20.135 Simpl[34509:93416] Session: kept 1 cookies
+2026-12-18 02:01:21.013 Simpl[34509:93416] [Simpl] open Dashboard: 7445 ms (kept)
+2026-12-18 02:01:21.917 Simpl[34509:93416] [Simpl] call quietColors: 7657 ms
+2026-12-18 02:01:21.919 Simpl[34509:93416] [Simpl] call today: 2947 ms
+2026-12-18 02:01:21.920 Simpl[34509:93416] [Simpl] call today: 2946 ms
+2026-12-18 02:01:21.922 Simpl[34509:93416] [Simpl] call dashList: 4279 ms
+2026-12-18 02:01:21.922 Simpl[34509:93416] [Simpl] call dashList: 4244 ms
+2026-12-18 02:01:22.622 Simpl[34509:93416] [Simpl] call todayCounts: 1654 ms
+2026-12-18 02:01:22.624 Simpl[34509:93416] [Simpl] call todayCounts: 1655 ms
+2026-12-18 02:01:22.624 Simpl[34509:93416] [Simpl] call todayCounts: 1656 ms
+2026-12-18 02:01:22.624 Simpl[34509:93416] [Simpl] call todayCounts: 1657 ms
+2026-12-18 02:01:22.628 Simpl[34509:93416] [Simpl] open Dashboard: 9060 ms (live)
+2026-12-18 02:01:22.646 Simpl[34509:93416] Session: kept 1 cookies
+2026-12-18 02:01:23.143 Simpl[34509:93416] [Simpl] call dashSkyline: 5464 ms
+2026-12-18 02:01:23.148 Simpl[34509:93416] [Simpl] call snapshot: 1741 ms
+2026-12-18 02:01:24.657 Simpl[34509:93416] [Simpl] call dashSkyline: 7015 ms
+2026-12-18 02:01:26.361 Simpl[34509:93416] Session: kept 1 cookies
+2026-12-18 02:01:27.504 Simpl[34509:93416] [Simpl] call courses: 2843 ms
+2026-12-18 02:01:29.802 Simpl[34509:93416] Session: kept 1 cookies
+2026-12-18 02:01:30.359 Simpl[34509:93416] [Simpl] call groups: 2854 ms
+2026-12-18 02:01:31.355 Simpl[34509:93416] [Simpl] call moreFromCanvas: 995 ms
+2026-12-18 02:01:31.368 Simpl[34509:93416] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:01:32.253 Simpl[34509:93416] [Simpl] what's new: 3 highlights of 3 notes from 2 versions (1.4.18 to 1.4.19), 0 for developers left out: Quizzes Side by Side; Submitting a Quiz; Formulas Shown Once
+2026-12-18 02:01:36.219 Simpl[34509:93416] [Simpl] popup whatsnew: 500 × 560

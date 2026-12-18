@@ -1,0 +1,15 @@
+2026-12-18 01:59:59.169 Simpl[29742:81467] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:00:00.409 Simpl[29742:81467] Session: putting back 1 cookies
+2026-12-18 02:00:00.593 Simpl[29742:81467] [Simpl] window: the app's screens (no page)
+2026-12-18 02:00:05.791 Simpl[29742:81467] [Simpl] tabs: a tool opened, 1 open
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-18 02:00:15.067 Simpl[29742:81467] Session: kept 1 cookies
+2026-12-18 02:00:15.491 Simpl[29742:81467] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:16.246 Simpl[29742:81467] Session: kept 1 cookies
+2026-12-18 02:00:16.899 Simpl[29742:81467] [Simpl] call quietColors: 13618 ms
+2026-12-18 02:00:16.987 Simpl[29742:81467] [Simpl] call snapshot: 252 ms
+2026-12-18 02:00:17.681 Simpl[29742:81467] Session: kept 1 cookies
+2026-12-18 02:00:18.665 Simpl[29742:81467] [Simpl] call courses: 1627 ms
+2026-12-18 02:00:19.236 Simpl[29742:81467] [Simpl] call groups: 553 ms
+2026-12-18 02:00:22.762 Simpl[29742:81467] [Simpl] call moreFromCanvas: 3525 ms
+2026-12-18 02:00:22.773 Simpl[29742:81467] [Simpl] loading: the Refresh arrow stops

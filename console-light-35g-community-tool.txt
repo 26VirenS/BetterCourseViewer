@@ -1,0 +1,16 @@
+2026-12-18 02:02:08.111 Simpl[34130:91799] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:02:09.312 Simpl[34130:91799] Session: putting back 1 cookies
+2026-12-18 02:02:09.616 Simpl[34130:91799] [Simpl] window: the app's screens (no page)
+2026-12-18 02:02:14.676 Simpl[34130:91799] Session: kept 1 cookies
+2026-12-18 02:02:14.778 Simpl[34130:91799] community tools: the gallery read: 14 tools, 13 to add, 1 needing a newer Simpl
+2026-12-18 02:02:14.788 Simpl[34130:91799] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:02:14.804 Simpl[34130:91799] community tools: added mockohms (Ohm’s Law, version 1)
+2026-12-18 02:02:15.158 Simpl[34130:91799] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 02:02:15.421 Simpl[34130:91799] community tools: mockohms worked out: Current 3 A · Power 36 W
+2026-12-18 02:02:17.234 Simpl[34130:91799] Session: kept 1 cookies
+2026-12-18 02:02:17.278 Simpl[34130:91799] [Simpl] call quietColors: 5921 ms
+2026-12-18 02:02:17.483 Simpl[34130:91799] [Simpl] call snapshot: 292 ms
+2026-12-18 02:02:18.163 Simpl[34130:91799] [Simpl] call courses: 547 ms
+2026-12-18 02:02:19.452 Simpl[34130:91799] [Simpl] call groups: 1288 ms
+2026-12-18 02:02:20.414 Simpl[34130:91799] [Simpl] call moreFromCanvas: 962 ms
+2026-12-18 02:02:20.421 Simpl[34130:91799] [Simpl] loading: the Refresh arrow stops

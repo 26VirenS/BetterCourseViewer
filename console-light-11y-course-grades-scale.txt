@@ -1,0 +1,21 @@
+2026-12-18 01:57:09.451 Simpl[23079:64438] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:57:11.052 Simpl[23079:64438] Session: putting back 1 cookies
+2026-12-18 01:57:11.370 Simpl[23079:64438] [Simpl] window: the app's screens (no page)
+2026-12-18 01:57:12.229 Simpl[23079:64438] [Simpl] appear Course grades: 1189 ms
+2026-12-18 01:57:12.725 Simpl[23079:64438] [Simpl] appear Course grades: 1685 ms
+2026-12-18 01:57:16.278 Simpl[23079:64438] Session: kept 1 cookies
+2026-12-18 01:57:16.639 Simpl[23079:64438] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:57:17.897 Simpl[23079:64438] Session: kept 1 cookies
+2026-12-18 01:57:18.048 Simpl[23079:64438] [Simpl] call quietColors: 5819 ms
+2026-12-18 01:57:18.123 Simpl[23079:64438] [Simpl] call home: 2163 ms
+2026-12-18 01:57:18.124 Simpl[23079:64438] [Simpl] call snapshot: 283 ms
+2026-12-18 01:57:18.581 Simpl[23079:64438] [Simpl] call courseGrades: 5855 ms
+2026-12-18 01:57:18.585 Simpl[23079:64438] [Simpl] call courseGrades: 6354 ms
+2026-12-18 01:57:23.566 Simpl[23079:64438] [Simpl] open Course grades: 12526 ms (fetched)
+2026-12-18 01:57:23.567 Simpl[23079:64438] [Simpl] popup grading-scale:101: 640 × 144
+2026-12-18 01:57:23.569 Simpl[23079:64438] [Simpl] popup grading-scale:101: 640 × 315
+2026-12-18 01:57:23.573 Simpl[23079:64438] [Simpl] popup grading-scale:101: 640 × 351
+2026-12-18 01:57:23.587 Simpl[23079:64438] [Simpl] call courses: 5009 ms
+2026-12-18 01:57:23.817 Simpl[23079:64438] [Simpl] call groups: 229 ms
+2026-12-18 01:57:24.697 Simpl[23079:64438] [Simpl] call moreFromCanvas: 880 ms
+2026-12-18 01:57:24.717 Simpl[23079:64438] [Simpl] loading: the Refresh arrow stops

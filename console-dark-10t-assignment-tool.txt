@@ -1,0 +1,27 @@
+2026-12-18 01:57:01.352 Simpl[22655:62986] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:57:03.196 Simpl[22655:62986] Session: putting back 1 cookies
+2026-12-18 01:57:03.438 Simpl[22655:62986] [Simpl] window: the app's screens (no page)
+2026-12-18 01:57:04.456 Simpl[22655:62986] [Simpl] appear Course home: 1259 ms
+2026-12-18 01:57:05.311 Simpl[22655:62986] [Simpl] appear Course home: 2115 ms
+2026-12-18 01:57:07.623 Simpl[22655:62986] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:57:07.818 Simpl[22655:62986] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 01:57:07.971 Simpl[22655:62986] [Simpl] appear Assignment: 4776 ms
+2026-12-18 01:57:08.278 Simpl[22655:62986] [Simpl] call quietColors: 3824 ms
+2026-12-18 01:57:08.280 Simpl[22655:62986] [Simpl] call neighbours: 307 ms
+2026-12-18 01:57:08.281 Simpl[22655:62986] [Simpl] call assignment: 154 ms
+2026-12-18 01:57:09.001 Simpl[22655:62986] SimplMore group=Homework | tool=lmslink.bfwpub.com
+2026-12-18 01:57:09.001 Simpl[22655:62986] SimplAssignment 6001: files 0, comments 0, steps Open Tool, review 0, handIn 0, error -
+2026-12-18 01:57:09.005 Simpl[22655:62986] [Simpl] call snapshot: 1187 ms
+2026-12-18 01:57:09.107 Simpl[22655:62986] [Simpl] call home: 1644 ms
+2026-12-18 01:57:09.275 Simpl[22655:62986] [Simpl] call home: 1813 ms
+2026-12-18 01:57:09.276 Simpl[22655:62986] [Simpl] call home: 1947 ms
+2026-12-18 01:57:09.850 Simpl[22655:62986] [Simpl] open Assignment: 6653 ms (fetched)
+2026-12-18 01:57:09.854 Simpl[22655:62986] [Simpl] open Course home: 6658 ms (fetched)
+2026-12-18 01:57:09.878 Simpl[22655:62986] Session: kept 1 cookies
+2026-12-18 01:57:09.880 Simpl[22655:62986] [Simpl] call neighbours: 879 ms
+2026-12-18 01:57:09.955 Simpl[22655:62986] [Simpl] call courses: 848 ms
+2026-12-18 01:57:10.125 Simpl[22655:62986] [Simpl] call groups: 168 ms
+2026-12-18 01:57:12.449 Simpl[22655:62986] [Simpl] call moreFromCanvas: 2322 ms
+2026-12-18 01:57:12.462 Simpl[22655:62986] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:57:15.191 Simpl[22655:62986] Session: kept 1 cookies
+2026-12-18 01:57:15.196 Simpl[22655:62986] [Simpl] shot: another copy of the app is in front; brought forward again

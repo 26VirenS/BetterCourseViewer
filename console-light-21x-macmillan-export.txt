@@ -1,0 +1,44 @@
+2026-12-18 02:00:55.755 Simpl[31817:86699] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:00:58.100 Simpl[31817:86699] Session: putting back 1 cookies
+2026-12-18 02:00:58.296 Simpl[31817:86699] [Simpl] window: the app's screens (no page)
+2026-12-18 02:00:59.135 Simpl[31817:86699] [Simpl] appear Dashboard: 1035 ms
+2026-12-18 02:01:00.271 Simpl[31817:86699] [Simpl] appear Dashboard: 2171 ms
+2026-12-18 02:01:04.699 Simpl[31817:86699] Session: kept 1 cookies
+2026-12-18 02:01:05.276 Simpl[31817:86699] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:01:09.259 Simpl[31817:86699] [Simpl] open Dashboard: 11142 ms (kept)
+2026-12-18 02:01:12.770 Simpl[31817:86699] Session: kept 1 cookies
+2026-12-18 02:01:14.323 Simpl[31817:86699] [Simpl] tabs: Macmillan/ALEKS opened, 1 open
+2026-12-18 02:01:16.177 Simpl[31817:86699] Session: kept 1 cookies
+2026-12-18 02:01:16.541 Simpl[31817:86699] [Simpl] call toolLaunch: 1232 ms
+2026-12-18 02:01:16.541 Simpl[31817:86699] [Simpl] macmillan popup: opened
+2026-12-18 02:01:16.542 Simpl[31817:86699] [Simpl] call quietColors: 17409 ms
+2026-12-18 02:01:16.867 Simpl[31817:86699] [Simpl] call todayCounts: 7626 ms
+2026-12-18 02:01:16.868 Simpl[31817:86699] [Simpl] call todayCounts: 7628 ms
+2026-12-18 02:01:16.869 Simpl[31817:86699] [Simpl] call todayCounts: 7628 ms
+2026-12-18 02:01:16.869 Simpl[31817:86699] [Simpl] call todayCounts: 7628 ms
+2026-12-18 02:01:16.874 Simpl[31817:86699] [Simpl] call today: 11611 ms
+2026-12-18 02:01:16.885 Simpl[31817:86699] [Simpl] call today: 11622 ms
+2026-12-18 02:01:16.887 Simpl[31817:86699] [Simpl] call dashList: 12449 ms
+2026-12-18 02:01:16.888 Simpl[31817:86699] [Simpl] call dashList: 12451 ms
+2026-12-18 02:01:16.889 Simpl[31817:86699] [Simpl] call dashSkyline: 12452 ms
+2026-12-18 02:01:16.890 Simpl[31817:86699] [Simpl] call dashSkyline: 12454 ms
+2026-12-18 02:01:17.304 Simpl[31817:86699] [Simpl] call snapshot: 3249 ms
+2026-12-18 02:01:17.750 Simpl[31817:86699] [Simpl] open Dashboard: 19650 ms (live)
+2026-12-18 02:01:19.313 Simpl[31817:86699] [Simpl] call courses: 1583 ms
+2026-12-18 02:01:20.522 Simpl[31817:86699] [Simpl] call groups: 1207 ms
+2026-12-18 02:01:21.466 Simpl[31817:86699] [Simpl] macmillan popup: front end, buttons Resources, Solution, Next Question
+2026-12-18 02:01:21.466 Simpl[31817:86699] [Simpl] macmillan popup: the question drawn for light glass
+2026-12-18 02:01:21.467 Simpl[31817:86699] [Simpl] macmillan popup: rail heard, 4 questions, 1 done, question 1 open
+2026-12-18 02:01:21.467 Simpl[31817:86699] [Simpl] look popup: page at 66% (its 1016 wide in 465)
+2026-12-18 02:01:21.711 Simpl[31817:86699] [Simpl] export questions: 4 to picture (macmillan)
+2026-12-18 02:01:21.928 Simpl[31817:86699] [Simpl] macmillan look: drawn in localhost:8800, 4 questions, item-1-success-row marked
+2026-12-18 02:01:24.123 Simpl[31817:86699] [Simpl] call moreFromCanvas: 3601 ms
+2026-12-18 02:01:24.133 Simpl[31817:86699] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:01:24.684 Simpl[31817:86699] [Simpl] export questions: question 1 pictured whole, 2 views laid together (483 px tall, the view 439)
+2026-12-18 02:01:28.101 Simpl[31817:86699] [Simpl] export questions: question 2 pictured whole, 3 views laid together (792 px tall, the view 439)
+2026-12-18 02:01:31.100 Simpl[31817:86699] [Simpl] export questions: question 3 pictured whole, 2 views laid together (458 px tall, the view 439)
+2026-12-18 02:01:33.751 Simpl[31817:86699] [Simpl] export questions: question 4 pictured whole, 3 views laid together (826 px tall, the view 439)
+2026-12-18 02:01:33.792 Simpl[31817:86699] [Simpl] export questions: 4 of 4 pictured, saved to W8 Homework Forces in Motion questions.zip (macmillan)
+2026-12-18 02:01:58.974 Simpl[31817:86699] Session: kept 1 cookies
+2026-12-18 02:02:00.435 Simpl[31817:86699] [Simpl] live: dashboard waits (inactive)
+2026-12-18 02:02:16.903 Simpl[31817:86699] [Simpl] live: dashboard waits (assignment popup)

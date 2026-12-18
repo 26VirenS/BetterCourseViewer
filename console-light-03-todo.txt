@@ -1,0 +1,24 @@
+2026-12-18 01:50:19.106 Simpl[7876:25519] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:50:20.509 Simpl[7876:25519] Session: putting back 1 cookies
+2026-12-18 01:50:20.680 Simpl[7876:25519] [Simpl] window: the app's screens (no page)
+2026-12-18 01:50:21.859 Simpl[7876:25519] [Simpl] appear Calendar: 1350 ms
+2026-12-18 01:50:22.283 Simpl[7876:25519] [Simpl] appear Calendar: 1775 ms
+2026-12-18 01:50:24.971 Simpl[7876:25519] Session: kept 1 cookies
+2026-12-18 01:50:25.095 Simpl[7876:25519] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:50:25.577 Simpl[7876:25519] [Simpl] call quietColors: 3722 ms
+2026-12-18 01:50:25.578 Simpl[7876:25519] [Simpl] call calView: 3294 ms
+2026-12-18 01:50:25.578 Simpl[7876:25519] [Simpl] call calView: 3707 ms
+2026-12-18 01:50:25.706 Simpl[7876:25519] [Simpl] call snapshot: 297 ms
+2026-12-18 01:50:26.119 Simpl[7876:25519] [Simpl] call calendar: 540 ms
+2026-12-18 01:50:26.124 Simpl[7876:25519] [Simpl] call calendar: 544 ms
+2026-12-18 01:50:26.821 Simpl[7876:25519] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-18 01:50:26.821 Simpl[7876:25519] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-18 01:50:26.822 Simpl[7876:25519] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-18 01:50:27.453 Simpl[7876:25519] [Simpl] open Calendar: 6945 ms (fetched)
+2026-12-18 01:50:27.467 Simpl[7876:25519] Session: kept 1 cookies
+2026-12-18 01:50:27.470 Simpl[7876:25519] [Simpl] call courses: 1663 ms
+2026-12-18 01:50:27.772 Simpl[7876:25519] [Simpl] call groups: 302 ms
+2026-12-18 01:50:29.050 Simpl[7876:25519] [Simpl] call moreFromCanvas: 1277 ms
+2026-12-18 01:50:29.055 Simpl[7876:25519] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:50:31.155 Simpl[7876:25519] Session: kept 1 cookies
+2026-12-18 01:50:31.708 Simpl[7876:25519] [Simpl] shot: another copy of the app is in front; brought forward again

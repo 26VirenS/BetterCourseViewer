@@ -1,0 +1,1 @@
+2026-12-18 01:51:15.037 Simpl[9297:29199] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState

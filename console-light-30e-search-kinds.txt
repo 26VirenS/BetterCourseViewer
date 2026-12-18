@@ -1,0 +1,27 @@
+2026-12-18 01:56:01.567 Simpl[21583:60204] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:56:02.458 Simpl[21583:60204] Session: putting back 1 cookies
+2026-12-18 01:56:02.733 Simpl[21583:60204] [Simpl] window: the app's screens (no page)
+2026-12-18 01:56:03.401 Simpl[21583:60204] [Simpl] appear Dashboard: 944 ms
+2026-12-18 01:56:03.835 Simpl[21583:60204] [Simpl] appear Dashboard: 1378 ms
+2026-12-18 01:56:12.495 Simpl[21583:60204] Session: kept 1 cookies
+2026-12-18 01:56:12.578 Simpl[21583:60204] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:12.634 Simpl[21583:60204] [Simpl] open Dashboard: 10178 ms (kept)
+2026-12-18 01:56:15.023 Simpl[21583:60204] [Simpl] call quietColors: 11623 ms
+2026-12-18 01:56:15.024 Simpl[21583:60204] [Simpl] call searchWarm: 1537 ms
+2026-12-18 01:56:15.250 Simpl[21583:60204] [Simpl] call todayCounts: 2673 ms
+2026-12-18 01:56:15.250 Simpl[21583:60204] [Simpl] call todayCounts: 2674 ms
+2026-12-18 01:56:15.250 Simpl[21583:60204] [Simpl] call todayCounts: 2674 ms
+2026-12-18 01:56:15.251 Simpl[21583:60204] [Simpl] call today: 7129 ms
+2026-12-18 01:56:15.251 Simpl[21583:60204] [Simpl] call dashSkyline: 7204 ms
+2026-12-18 01:56:15.251 Simpl[21583:60204] [Simpl] call todayCounts: 2675 ms
+2026-12-18 01:56:15.252 Simpl[21583:60204] [Simpl] call snapshot: 332 ms
+2026-12-18 01:56:17.001 Simpl[21583:60204] [Simpl] call dashSkyline: 8951 ms
+2026-12-18 01:56:17.008 Simpl[21583:60204] [Simpl] call today: 8885 ms
+2026-12-18 01:56:17.009 Simpl[21583:60204] [Simpl] call dashList: 8959 ms
+2026-12-18 01:56:17.010 Simpl[21583:60204] [Simpl] call dashList: 8962 ms
+2026-12-18 01:56:17.013 Simpl[21583:60204] [Simpl] open Dashboard: 14557 ms (live)
+2026-12-18 01:56:17.271 Simpl[21583:60204] Session: kept 1 cookies
+2026-12-18 01:56:17.352 Simpl[21583:60204] [Simpl] call courses: 1776 ms
+2026-12-18 01:56:17.849 Simpl[21583:60204] [Simpl] call groups: 496 ms
+2026-12-18 01:56:20.850 Simpl[21583:60204] [Simpl] call moreFromCanvas: 3000 ms
+2026-12-18 01:56:20.856 Simpl[21583:60204] [Simpl] loading: the Refresh arrow stops

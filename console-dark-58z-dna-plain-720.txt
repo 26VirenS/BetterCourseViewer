@@ -1,0 +1,20 @@
+2026-12-18 01:55:06.317 Simpl[18449:52614] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:55:07.666 Simpl[18449:52614] Session: putting back 1 cookies
+2026-12-18 01:55:07.870 Simpl[18449:52614] [Simpl] window: the app's screens (no page)
+2026-12-18 01:55:12.134 Simpl[18449:52614] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:55:37.659 Simpl[18449:52614] Session: kept 1 cookies
+2026-12-18 01:55:44.559 Simpl[18449:52614] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:55:44.576 Simpl[18449:52614] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 29209 ms, 108 objects
+2026-12-18 01:55:44.577 Simpl[18449:52614] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 30073 ms, 108 objects
+2026-12-18 01:55:44.713 Simpl[18449:52614] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 351 × 135, model 8% across, 84% up
+2026-12-18 01:55:45.998 Simpl[18449:52614] Session: kept 1 cookies
+2026-12-18 01:55:49.613 Simpl[18449:52614] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 563 × 184, model 7% across, 84% up
+2026-12-18 01:55:51.331 Simpl[18449:52614] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:55:53.692 Simpl[18449:52614] Session: kept 1 cookies
+2026-12-18 01:55:53.731 Simpl[18449:52614] [Simpl] call snapshot: 2146 ms
+2026-12-18 01:55:53.807 Simpl[18449:52614] [Simpl] call snapshot: 2222 ms
+2026-12-18 01:55:55.897 Simpl[18449:52614] [Simpl] call courses: 1812 ms
+2026-12-18 01:55:56.846 Simpl[18449:52614] [Simpl] call groups: 948 ms
+2026-12-18 01:55:59.897 Simpl[18449:52614] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:00.450 Simpl[18449:52614] [Simpl] call moreFromCanvas: 3603 ms
+2026-12-18 01:56:00.728 Simpl[18449:52614] [Simpl] loading: the Refresh arrow stops

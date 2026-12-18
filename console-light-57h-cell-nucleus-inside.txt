@@ -1,0 +1,17 @@
+2026-12-18 01:51:52.054 Simpl[10553:32743] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:51:54.304 Simpl[10553:32743] Session: putting back 1 cookies
+2026-12-18 01:51:54.711 Simpl[10553:32743] [Simpl] window: the app's screens (no page)
+2026-12-18 01:51:59.086 Simpl[10553:32743] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:52:03.703 Simpl[10553:32743] [Simpl] bio launch: cell animal:inside=nucleus on the animal page: scale teaching, cutaway on, explode 0.00, selected organelle:nucleus, quiz none
+2026-12-18 01:52:10.822 Simpl[10553:32743] Session: kept 1 cookies
+2026-12-18 01:52:11.706 Simpl[10553:32743] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:52:12.216 Simpl[10553:32743] [Simpl] call quietColors: 15479 ms
+2026-12-18 01:52:12.284 Simpl[10553:32743] [Simpl] call snapshot: 282 ms
+2026-12-18 01:52:12.862 Simpl[10553:32743] Session: kept 1 cookies
+2026-12-18 01:52:12.869 Simpl[10553:32743] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|nucleus|true|false|- made in 9782 ms, 118 objects
+2026-12-18 01:52:12.869 Simpl[10553:32743] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|nucleus|true|false|- made in 10744 ms, 118 objects
+2026-12-18 01:52:12.890 Simpl[10553:32743] [Simpl] bio frame animal|false|true|false|0.0|flagellum|nucleus|true|false|-: view 650 × 203, model 26% across, 84% up
+2026-12-18 01:52:12.925 Simpl[10553:32743] [Simpl] call courses: 531 ms
+2026-12-18 01:52:13.958 Simpl[10553:32743] [Simpl] call groups: 1031 ms
+2026-12-18 01:52:17.300 Simpl[10553:32743] [Simpl] call moreFromCanvas: 3341 ms
+2026-12-18 01:52:17.305 Simpl[10553:32743] [Simpl] loading: the Refresh arrow stops

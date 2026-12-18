@@ -1,0 +1,35 @@
+2026-12-18 02:02:23.911 Simpl[34751:93612] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:02:25.149 Simpl[34751:93612] Session: putting back 1 cookies
+2026-12-18 02:02:25.386 Simpl[34751:93612] [Simpl] window: the app's screens (no page)
+2026-12-18 02:02:25.941 Simpl[34751:93612] [Simpl] appear Dashboard: 793 ms
+2026-12-18 02:02:26.254 Simpl[34751:93612] [Simpl] appear Dashboard: 1106 ms
+2026-12-18 02:02:27.708 Simpl[34751:93612] Session: kept 1 cookies
+2026-12-18 02:02:31.026 Simpl[34751:93612] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:02:31.026 Simpl[34751:93612] [Simpl] open Dashboard: 5878 ms (kept)
+2026-12-18 02:02:31.082 Simpl[34751:93612] Session: kept 1 cookies
+2026-12-18 02:02:32.319 Simpl[34751:93612] [Simpl] tabs: Macmillan/ALEKS opened, 1 open
+2026-12-18 02:02:33.434 Simpl[34751:93612] Session: kept 1 cookies
+2026-12-18 02:02:33.590 Simpl[34751:93612] [Simpl] call toolLaunch: 890 ms
+2026-12-18 02:02:33.590 Simpl[34751:93612] [Simpl] aleks popup: opened
+2026-12-18 02:02:33.858 Simpl[34751:93612] [Simpl] call quietColors: 7919 ms
+2026-12-18 02:02:33.918 Simpl[34751:93612] [Simpl] call todayCounts: 2901 ms
+2026-12-18 02:02:33.918 Simpl[34751:93612] [Simpl] call todayCounts: 2904 ms
+2026-12-18 02:02:33.918 Simpl[34751:93612] [Simpl] call todayCounts: 2904 ms
+2026-12-18 02:02:33.918 Simpl[34751:93612] [Simpl] call dashList: 6231 ms
+2026-12-18 02:02:33.919 Simpl[34751:93612] [Simpl] call today: 6172 ms
+2026-12-18 02:02:33.925 Simpl[34751:93612] [Simpl] call today: 6178 ms
+2026-12-18 02:02:33.925 Simpl[34751:93612] [Simpl] call todayCounts: 2911 ms
+2026-12-18 02:02:33.925 Simpl[34751:93612] [Simpl] call dashList: 6239 ms
+2026-12-18 02:02:33.925 Simpl[34751:93612] [Simpl] call dashSkyline: 6238 ms
+2026-12-18 02:02:33.926 Simpl[34751:93612] [Simpl] call dashSkyline: 6240 ms
+2026-12-18 02:02:34.116 Simpl[34751:93612] [Simpl] open Dashboard: 8968 ms (live)
+2026-12-18 02:02:34.336 Simpl[34751:93612] [Simpl] call snapshot: 2936 ms
+2026-12-18 02:02:36.278 Simpl[34751:93612] [Simpl] call courses: 1492 ms
+2026-12-18 02:02:36.719 Simpl[34751:93612] [Simpl] aleks popup: front end, buttons Explanation, Recheck
+2026-12-18 02:02:36.719 Simpl[34751:93612] [Simpl] aleks popup: the question drawn for light glass
+2026-12-18 02:02:36.719 Simpl[34751:93612] [Simpl] aleks popup: rail heard, topic progress 0 of 5
+2026-12-18 02:02:36.719 Simpl[34751:93612] [Simpl] look popup: page at 66% (its 1024 wide in 493)
+2026-12-18 02:02:36.928 Simpl[34751:93612] [Simpl] call groups: 649 ms
+2026-12-18 02:02:38.578 Simpl[34751:93612] [Simpl] call moreFromCanvas: 1649 ms
+2026-12-18 02:02:38.582 Simpl[34751:93612] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:03:01.395 Simpl[34751:93612] Session: kept 1 cookies

@@ -1,0 +1,19 @@
+2026-12-18 01:50:59.239 Simpl[8832:27921] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:51:00.648 Simpl[8832:27921] Session: putting back 1 cookies
+2026-12-18 01:51:01.040 Simpl[8832:27921] [Simpl] window: the app's screens (no page)
+2026-12-18 01:51:01.447 Simpl[8832:27921] [Simpl] appear Section Modules: 800 ms
+2026-12-18 01:51:01.786 Simpl[8832:27921] [Simpl] appear Section Modules: 1138 ms
+2026-12-18 01:51:03.200 Simpl[8832:27921] Session: kept 1 cookies
+2026-12-18 01:51:03.326 Simpl[8832:27921] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:51:04.266 Simpl[8832:27921] Session: kept 1 cookies
+2026-12-18 01:51:05.683 Simpl[8832:27921] [Simpl] call quietColors: 4237 ms
+2026-12-18 01:51:06.008 Simpl[8832:27921] Session: kept 1 cookies
+2026-12-18 01:51:06.010 Simpl[8832:27921] [Simpl] call snapshot: 905 ms
+2026-12-18 01:51:06.213 Simpl[8832:27921] [Simpl] call modules: 3129 ms
+2026-12-18 01:51:06.297 Simpl[8832:27921] [Simpl] call modules: 3237 ms
+2026-12-18 01:51:07.975 Simpl[8832:27921] [Simpl] call home: 5001 ms
+2026-12-18 01:51:07.990 Simpl[8832:27921] [Simpl] open Section Modules: 7342 ms (fetched)
+2026-12-18 01:51:08.757 Simpl[8832:27921] [Simpl] call courses: 2544 ms
+2026-12-18 01:51:08.973 Simpl[8832:27921] [Simpl] call groups: 214 ms
+2026-12-18 01:51:09.689 Simpl[8832:27921] [Simpl] call moreFromCanvas: 715 ms
+2026-12-18 01:51:09.697 Simpl[8832:27921] [Simpl] loading: the Refresh arrow stops

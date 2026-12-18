@@ -1,0 +1,25 @@
+2026-12-18 02:06:58.218 Simpl[45163:120417] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:06:58.524 Simpl[45163:120417] Session: putting back 1 cookies
+2026-12-18 02:06:58.579 Simpl[45163:120417] [Simpl] window: the app's screens (no page)
+2026-12-18 02:06:58.751 Simpl[45163:120417] [Simpl] appear Dashboard: 228 ms
+2026-12-18 02:06:58.887 Simpl[45163:120417] [Simpl] appear Dashboard: 363 ms
+2026-12-18 02:07:00.136 Simpl[45163:120417] [Simpl] open Dashboard: 1613 ms (kept)
+2026-12-18 02:07:00.142 Simpl[45163:120417] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:07:00.890 Simpl[45163:120417] [Simpl] call quietColors: 2139 ms
+2026-12-18 02:07:00.943 Simpl[45163:120417] [Simpl] call dashList: 1475 ms
+2026-12-18 02:07:00.943 Simpl[45163:120417] [Simpl] call dashList: 1476 ms
+2026-12-18 02:07:01.003 Simpl[45163:120417] [Simpl] call today: 1505 ms
+2026-12-18 02:07:01.003 Simpl[45163:120417] [Simpl] call todayCounts: 872 ms
+2026-12-18 02:07:01.003 Simpl[45163:120417] [Simpl] call todayCounts: 873 ms
+2026-12-18 02:07:01.003 Simpl[45163:120417] [Simpl] call todayCounts: 873 ms
+2026-12-18 02:07:01.004 Simpl[45163:120417] [Simpl] call todayCounts: 873 ms
+2026-12-18 02:07:01.004 Simpl[45163:120417] [Simpl] call snapshot: 358 ms
+2026-12-18 02:07:01.356 Simpl[45163:120417] [Simpl] call today: 1859 ms
+2026-12-18 02:07:01.357 Simpl[45163:120417] [Simpl] call dashSkyline: 1889 ms
+2026-12-18 02:07:01.357 Simpl[45163:120417] [Simpl] call dashSkyline: 1891 ms
+2026-12-18 02:07:01.360 Simpl[45163:120417] [Simpl] open Dashboard: 2837 ms (live)
+2026-12-18 02:07:01.671 Simpl[45163:120417] Session: kept 1 cookies
+2026-12-18 02:07:01.685 Simpl[45163:120417] [Simpl] call courses: 529 ms
+2026-12-18 02:07:01.900 Simpl[45163:120417] [Simpl] call groups: 214 ms
+2026-12-18 02:07:02.539 Simpl[45163:120417] [Simpl] call moreFromCanvas: 639 ms
+2026-12-18 02:07:02.543 Simpl[45163:120417] [Simpl] loading: the Refresh arrow stops

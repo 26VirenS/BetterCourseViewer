@@ -1,0 +1,2 @@
+ok   Help's What's New opened on its newest highlights: what's new: 3 highlights of 3 notes from 2 versions (1.4.18 to 1.4.19), 0 for developers left out: Quizzes Side by Side; Submitting a Quiz; Formulas Shown Once
+ok   after an update, at most five highlights, the developers' notes left out: what's new: 5 highlights of 89 notes from 51 versions (1.3.207 to 1.4.19), 4 for developers left out: Practice This Quiz; Quiz Flashcards; See Your Update Finish; ⌘-Click for a Background Tab; Tab Shortcuts, as in Safari

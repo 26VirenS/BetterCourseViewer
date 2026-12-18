@@ -1,0 +1,24 @@
+2026-12-18 02:00:41.186 Simpl[31974:86929] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:00:42.222 Simpl[31974:86929] Session: putting back 1 cookies
+2026-12-18 02:00:42.337 Simpl[31974:86929] [Simpl] window: the app's screens (no page)
+2026-12-18 02:00:42.680 Simpl[31974:86929] [Simpl] appear External Tools: 459 ms
+2026-12-18 02:00:42.828 Simpl[31974:86929] [Simpl] appear External Tools: 606 ms
+2026-12-18 02:00:44.171 Simpl[31974:86929] Session: kept 1 cookies
+2026-12-18 02:00:44.285 Simpl[31974:86929] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:44.801 Simpl[31974:86929] [Simpl] call quietColors: 2121 ms
+2026-12-18 02:00:44.852 Simpl[31974:86929] [Simpl] call snapshot: 281 ms
+2026-12-18 02:00:44.971 Simpl[31974:86929] [Simpl] call externalTools: 2143 ms
+2026-12-18 02:00:44.971 Simpl[31974:86929] [Simpl] tool list: opening Macmillan Learning
+2026-12-18 02:00:45.189 Simpl[31974:86929] [Simpl] tool list shown: Macmillan Learning
+2026-12-18 02:00:45.189 Simpl[31974:86929] [Simpl] tool list shown: Macmillan Learning
+2026-12-18 02:00:45.231 Simpl[31974:86929] [Simpl] tool list closed: Macmillan Learning
+2026-12-18 02:00:45.340 Simpl[31974:86929] [Simpl] call externalTools: 2660 ms
+2026-12-18 02:00:45.340 Simpl[31974:86929] [Simpl] open External Tools: 3119 ms (fetched)
+2026-12-18 02:00:45.349 Simpl[31974:86929] [Simpl] call courses: 461 ms
+2026-12-18 02:00:45.468 Simpl[31974:86929] Session: kept 1 cookies
+2026-12-18 02:00:45.619 Simpl[31974:86929] [Simpl] call groups: 268 ms
+2026-12-18 02:00:45.764 Simpl[31974:86929] [Simpl] tool logo: tool.example.com none
+2026-12-18 02:00:46.226 Simpl[31974:86929] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-18 02:00:46.247 Simpl[31974:86929] [Simpl] call moreFromCanvas: 628 ms
+2026-12-18 02:00:46.251 Simpl[31974:86929] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:00:48.712 Simpl[31974:86929] [Simpl] tool logo: session.masteringphysics.com glyph

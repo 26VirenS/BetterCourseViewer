@@ -1,0 +1,35 @@
+2026-12-18 01:59:04.297 Simpl[27490:75769] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:59:05.529 Simpl[27490:75769] Session: putting back 1 cookies
+2026-12-18 01:59:05.758 Simpl[27490:75769] [Simpl] window: the app's screens (no page)
+2026-12-18 01:59:06.333 Simpl[27490:75769] [Simpl] appear Dashboard: 813 ms
+2026-12-18 01:59:07.018 Simpl[27490:75769] [Simpl] appear Dashboard: 1498 ms
+2026-12-18 01:59:08.923 Simpl[27490:75769] Session: kept 1 cookies
+2026-12-18 01:59:09.035 Simpl[27490:75769] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:59:12.957 Simpl[27490:75769] Session: kept 1 cookies
+2026-12-18 01:59:13.008 Simpl[27490:75769] [Simpl] open Dashboard: 7488 ms (kept)
+2026-12-18 01:59:16.632 Simpl[27490:75769] [Simpl] call quietColors: 10299 ms
+2026-12-18 01:59:16.632 Simpl[27490:75769] [Simpl] call searchWarm: 2467 ms
+2026-12-18 01:59:16.632 Simpl[27490:75769] [Simpl] call searchWarm: 2467 ms
+2026-12-18 01:59:16.801 Simpl[27490:75769] [Simpl] call dashList: 8005 ms
+2026-12-18 01:59:16.816 Simpl[27490:75769] [Simpl] call dashList: 8099 ms
+2026-12-18 01:59:16.830 Simpl[27490:75769] [Simpl] call searchLocal: 2665 ms
+2026-12-18 01:59:16.830 Simpl[27490:75769] [Simpl] call searchLocal: 2665 ms
+2026-12-18 01:59:16.830 Simpl[27490:75769] [Simpl] call searchLocal: 2665 ms
+2026-12-18 01:59:17.425 Simpl[27490:75769] Session: kept 1 cookies
+2026-12-18 01:59:17.446 Simpl[27490:75769] [Simpl] call today: 8428 ms
+2026-12-18 01:59:17.446 Simpl[27490:75769] [Simpl] call today: 8411 ms
+2026-12-18 01:59:17.446 Simpl[27490:75769] [Simpl] call todayCounts: 4487 ms
+2026-12-18 01:59:17.446 Simpl[27490:75769] [Simpl] call todayCounts: 4487 ms
+2026-12-18 01:59:17.447 Simpl[27490:75769] [Simpl] call todayCounts: 4487 ms
+2026-12-18 01:59:17.447 Simpl[27490:75769] [Simpl] call dashSkyline: 8651 ms
+2026-12-18 01:59:17.447 Simpl[27490:75769] [Simpl] call dashSkyline: 8729 ms
+2026-12-18 01:59:17.447 Simpl[27490:75769] [Simpl] call snapshot: 945 ms
+2026-12-18 01:59:17.781 Simpl[27490:75769] [Simpl] call search: 1582 ms
+2026-12-18 01:59:17.956 Simpl[27490:75769] [Simpl] call todayCounts: 4997 ms
+2026-12-18 01:59:18.316 Simpl[27490:75769] [Simpl] open Dashboard: 12796 ms (live)
+2026-12-18 01:59:19.019 Simpl[27490:75769] [Simpl] call courses: 1239 ms
+2026-12-18 01:59:19.488 Simpl[27490:75769] [Simpl] call groups: 469 ms
+2026-12-18 01:59:22.205 Simpl[27490:75769] [Simpl] call moreFromCanvas: 2712 ms
+2026-12-18 01:59:22.214 Simpl[27490:75769] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:59:29.453 Simpl[27490:75769] Session: kept 1 cookies
+2026-12-18 01:59:30.077 Simpl[27490:75769] Session: kept 1 cookies

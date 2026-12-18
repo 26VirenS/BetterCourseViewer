@@ -1,0 +1,38 @@
+2026-12-18 02:06:08.091 Simpl[43266:115357] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 02:06:09.625 Simpl[43266:115357] Session: putting back 1 cookies
+2026-12-18 02:06:10.889 Simpl[43266:115357] [Simpl] window: the app's screens (/d2l/home)
+2026-12-18 02:06:11.218 Simpl[43266:115357] [Simpl] appear Dashboard: 1594 ms
+2026-12-18 02:06:11.257 Simpl[43266:115357] [Simpl] appear Dashboard: 1632 ms
+2026-12-18 02:06:11.379 Simpl[43266:115357] [Simpl] appear Course home: 1755 ms
+2026-12-18 02:06:11.399 Simpl[43266:115357] [Simpl] tabs: a screen opened, 1 open
+2026-12-18 02:06:11.705 Simpl[43266:115357] [Simpl] appear Assignment: 2079 ms
+2026-12-18 02:06:15.162 Simpl[43266:115357] Session: kept 1 cookies
+2026-12-18 02:06:15.639 Simpl[43266:115357] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:06:16.145 Simpl[43266:115357] [Simpl] call quietColors: 4927 ms
+2026-12-18 02:06:16.615 Simpl[43266:115357] [Simpl] call snapshot: 5215 ms
+2026-12-18 02:06:16.727 Simpl[43266:115357] [Simpl] call dashSkyline: 5327 ms
+2026-12-18 02:06:16.733 Simpl[43266:115357] [Simpl] call dashList: 5333 ms
+2026-12-18 02:06:16.735 Simpl[43266:115357] [Simpl] call dashSkyline: 1446 ms
+2026-12-18 02:06:16.736 Simpl[43266:115357] [Simpl] call dashList: 1447 ms
+2026-12-18 02:06:16.736 Simpl[43266:115357] [Simpl] call neighbours: 4928 ms
+2026-12-18 02:06:16.737 Simpl[43266:115357] [Simpl] call today: 1448 ms
+2026-12-18 02:06:16.968 Simpl[43266:115357] [Simpl] call today: 5568 ms
+2026-12-18 02:06:19.823 Simpl[43266:115357] Session: kept 1 cookies
+2026-12-18 02:06:19.832 Simpl[43266:115357] [Simpl] call home: 4539 ms
+2026-12-18 02:06:19.843 Simpl[43266:115357] [Simpl] call home: 4543 ms
+2026-12-18 02:06:20.334 Simpl[43266:115357] [Simpl] call assignment: 4693 ms
+2026-12-18 02:06:20.407 Simpl[43266:115357] SimplAssignment 702: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-18 02:06:20.407 Simpl[43266:115357] [Simpl] open Dashboard: 10783 ms (fetched)
+2026-12-18 02:06:21.649 Simpl[43266:115357] [Simpl] open Course home: 12025 ms (fetched)
+2026-12-18 02:06:21.693 Simpl[43266:115357] [Simpl] open Assignment: 12068 ms (fetched)
+2026-12-18 02:06:21.828 Simpl[43266:115357] [Simpl] call todayCounts: 5566 ms
+2026-12-18 02:06:21.828 Simpl[43266:115357] [Simpl] call todayCounts: 5684 ms
+2026-12-18 02:06:21.828 Simpl[43266:115357] [Simpl] call todayCounts: 5752 ms
+2026-12-18 02:06:21.839 Simpl[43266:115357] [Simpl] call todayCounts: 5762 ms
+2026-12-18 02:06:21.990 Simpl[43266:115357] [Simpl] call dashSkyline: 5252 ms
+2026-12-18 02:06:22.022 Simpl[43266:115357] [Simpl] call dashSkyline: 5264 ms
+2026-12-18 02:06:22.023 Simpl[43266:115357] [Simpl] call courses: 5296 ms
+2026-12-18 02:06:22.913 Simpl[43266:115357] [Simpl] call neighbours: 2095 ms
+2026-12-18 02:06:22.962 Simpl[43266:115357] [Simpl] call groups: 937 ms
+2026-12-18 02:06:23.381 Simpl[43266:115357] [Simpl] call moreFromCanvas: 405 ms
+2026-12-18 02:06:23.971 Simpl[43266:115357] [Simpl] loading: the Refresh arrow stops

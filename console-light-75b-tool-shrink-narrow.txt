@@ -1,0 +1,20 @@
+2026-12-18 01:59:47.718 Simpl[29649:81102] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:59:48.943 Simpl[29649:81102] Session: putting back 1 cookies
+2026-12-18 01:59:49.140 Simpl[29649:81102] [Simpl] window: the app's screens (no page)
+2026-12-18 01:59:52.864 Simpl[29649:81102] [Simpl] tabs: a tool opened, 1 open
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-18 01:59:59.517 Simpl[29649:81102] [Simpl] shrink photo.jpg: 104 KB → 70 KB, 33% smaller
+2026-12-18 02:00:00.319 Simpl[29649:81102] Session: kept 1 cookies
+2026-12-18 02:00:02.594 Simpl[29649:81102] [Simpl] loading: the Refresh arrow turns
+2026-12-18 02:00:02.960 Simpl[29649:81102] Session: kept 1 cookies
+2026-12-18 02:00:03.534 Simpl[29649:81102] [Simpl] shrink calendar.png: 139 KB → 86 KB, 38% smaller
+2026-12-18 02:00:04.644 Simpl[29649:81102] [Simpl] call snapshot: 211 ms
+2026-12-18 02:00:06.053 Simpl[29649:81102] Session: kept 1 cookies
+2026-12-18 02:00:06.174 Simpl[29649:81102] [Simpl] call quietColors: 14573 ms
+2026-12-18 02:00:06.188 Simpl[29649:81102] [Simpl] call courses: 1467 ms
+2026-12-18 02:00:06.867 Simpl[29649:81102] [Simpl] call groups: 678 ms
+2026-12-18 02:00:09.386 Simpl[29649:81102] [Simpl] call moreFromCanvas: 2517 ms
+2026-12-18 02:00:09.403 Simpl[29649:81102] [Simpl] loading: the Refresh arrow stops
+2026-12-18 02:00:13.032 Simpl[29649:81102] Session: kept 1 cookies
+2026-12-18 02:00:13.033 Simpl[29649:81102] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-18 02:00:13.930 Simpl[29649:81102] Session: kept 1 cookies

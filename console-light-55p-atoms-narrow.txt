@@ -1,0 +1,24 @@
+2026-12-18 01:58:36.399 Simpl[26610:73485] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:58:37.223 Simpl[26610:73485] Session: putting back 1 cookies
+2026-12-18 01:58:37.336 Simpl[26610:73485] [Simpl] window: the app's screens (no page)
+2026-12-18 01:58:40.136 Simpl[26610:73485] [Simpl] tabs: a tool opened, 1 open
+2026-12-18 01:58:41.827 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 666 × 244, model 84% across, 62% up
+2026-12-18 01:58:43.140 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 666 × 224, model 84% across, 66% up
+2026-12-18 01:58:44.563 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 649 × 224, model 84% across, 65% up
+2026-12-18 01:58:46.362 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 649 × 226, model 84% across, 65% up
+2026-12-18 01:58:46.822 Simpl[26610:73485] Session: kept 1 cookies
+2026-12-18 01:58:47.123 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 623 × 226, model 84% across, 62% up
+2026-12-18 01:58:48.052 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 345 × 226, model 84% across, 38% up
+2026-12-18 01:58:51.371 Simpl[26610:73485] Session: kept 1 cookies
+2026-12-18 01:58:51.390 Simpl[26610:73485] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:58:51.888 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 454 × 226, model 84% across, 48% up
+2026-12-18 01:58:52.851 Simpl[26610:73485] [Simpl] atom frame 8-orbitals-2p: view 624 × 226, model 84% across, 63% up
+2026-12-18 01:58:53.473 Simpl[26610:73485] [Simpl] call quietColors: 14264 ms
+2026-12-18 01:58:53.569 Simpl[26610:73485] [Simpl] call snapshot: 231 ms
+2026-12-18 01:58:54.430 Simpl[26610:73485] Session: kept 1 cookies
+2026-12-18 01:58:54.489 Simpl[26610:73485] [Simpl] call courses: 810 ms
+2026-12-18 01:58:54.938 Simpl[26610:73485] [Simpl] call groups: 445 ms
+2026-12-18 01:58:56.082 Simpl[26610:73485] [Simpl] call moreFromCanvas: 1144 ms
+2026-12-18 01:58:56.087 Simpl[26610:73485] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:58:58.986 Simpl[26610:73485] Session: kept 1 cookies
+2026-12-18 01:58:59.032 Simpl[26610:73485] [Simpl] shot: another copy of the app is in front; brought forward again

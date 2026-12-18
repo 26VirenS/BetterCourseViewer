@@ -1,0 +1,24 @@
+2026-12-18 01:56:41.763 Simpl[23073:64148] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/jn/h2s6tv791h76hrvb66f711gm0000gn/T/com.simplcourses.mac.savedState
+2026-12-18 01:56:42.792 Simpl[23073:64148] Session: putting back 1 cookies
+2026-12-18 01:56:42.950 Simpl[23073:64148] [Simpl] window: the app's screens (no page)
+2026-12-18 01:56:43.716 Simpl[23073:64148] [Simpl] appear Calendar: 925 ms
+2026-12-18 01:56:44.500 Simpl[23073:64148] [Simpl] appear Calendar: 1707 ms
+2026-12-18 01:56:49.262 Simpl[23073:64148] Session: kept 1 cookies
+2026-12-18 01:56:49.467 Simpl[23073:64148] [Simpl] loading: the Refresh arrow turns
+2026-12-18 01:56:50.047 Simpl[23073:64148] [Simpl] call quietColors: 6332 ms
+2026-12-18 01:56:50.048 Simpl[23073:64148] [Simpl] call snapshot: 294 ms
+2026-12-18 01:56:50.836 Simpl[23073:64148] [Simpl] call calendar: 6334 ms
+2026-12-18 01:56:50.865 Simpl[23073:64148] [Simpl] call calendar: 7147 ms
+2026-12-18 01:56:55.288 Simpl[23073:64148] [Simpl] calendar month: To Do beside the month
+2026-12-18 01:56:55.288 Simpl[23073:64148] [Simpl] calendar month: days 91 pt across, items by name
+2026-12-18 01:56:55.289 Simpl[23073:64148] [Simpl] calendar head: one line, its tools named: none
+2026-12-18 01:56:55.319 Simpl[23073:64148] Session: kept 1 cookies
+2026-12-18 01:56:55.826 Simpl[23073:64148] [Simpl] open Calendar: 13035 ms (fetched)
+2026-12-18 01:56:55.834 Simpl[23073:64148] [Simpl] call courses: 5416 ms
+2026-12-18 01:56:56.576 Simpl[23073:64148] [Simpl] call groups: 741 ms
+2026-12-18 01:56:58.025 Simpl[23073:64148] [Simpl] call todo: 2199 ms
+2026-12-18 01:56:59.205 Simpl[23073:64148] [Simpl] call moreFromCanvas: 2628 ms
+2026-12-18 01:56:59.211 Simpl[23073:64148] [Simpl] loading: the Refresh arrow stops
+2026-12-18 01:57:02.166 Simpl[23073:64148] Session: kept 1 cookies
+2026-12-18 01:57:02.170 Simpl[23073:64148] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-18 01:57:04.444 Simpl[23073:64148] Session: kept 1 cookies
