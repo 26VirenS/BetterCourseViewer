@@ -88,6 +88,12 @@ struct PopupHandle {
         if let tab { tabs?.setAsk(tab, ask) }
     }
 
+    /// (1.4.19) In a tab: a quiz's attempt is under way in it (the same quiz asked for again only brings it forward).
+    @MainActor
+    func busy(_ on: Bool) {
+        if let tab { tabs?.setBusy(tab, on) }
+    }
+
     /// (1.3.79) What it shows, measured by itself: the popup made that size, and no longer measured from outside — for
     /// one as large as what it shows asks that draws its own glass (a counter's list, a work's card) and knows its own
     /// size best.

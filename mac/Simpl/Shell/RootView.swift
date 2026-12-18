@@ -100,8 +100,9 @@ struct EngineSheets: ViewModifier {
             }
             // (1.3.241) a quiz, a Knewton Alta assignment, (1.3.199) a Macmillan Learning or ALEKS one: each in a tab of the
             //  window now (Shell/AppTabs.swift, which holds updates off while one is open, as their sheet and popups did)
-            // (1.4.6) an Alta, Macmillan or ALEKS assignment each in a tab of its own, never in place of another's
-            .onChange(of: engine.quiz?.id) { _, _ in engine.tabs.follow(quiz: engine.quiz != nil) }
+            // (1.4.6) an Alta, Macmillan or ALEKS assignment each in a tab of its own, never in place of another's —
+            //  (1.4.19) a quiz too
+            .onChange(of: engine.quiz?.id) { _, _ in if let q = engine.quiz { engine.tabs.open(quiz: q) } }
             .onChange(of: engine.alta?.id) { _, _ in if let a = engine.alta { engine.tabs.open(alta: a) } }
             .onChange(of: engine.lookTool?.id) { _, _ in if let l = engine.lookTool { engine.tabs.open(look: l) } }
             .onAppear { followTabs() }
@@ -121,7 +122,7 @@ struct EngineSheets: ViewModifier {
     }
 
     private func followTabs() {
-        engine.tabs.follow(quiz: engine.quiz != nil)
+        if let q = engine.quiz { engine.tabs.open(quiz: q) }
         if let a = engine.alta { engine.tabs.open(alta: a) }
         if let l = engine.lookTool { engine.tabs.open(look: l) }
     }

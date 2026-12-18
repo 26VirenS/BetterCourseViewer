@@ -1207,6 +1207,10 @@ practice_check() {
   f="$OUT_ABS/console-dark-19g-quiz-practice-checked.txt"
   if grep -q 'practice: question 1 checked (wrong)' "$f" 2>/dev/null; then echo "ok   question 1, a wrong option picked, checked wrong" >> "$out"
   else echo "FAIL question 1 was not checked wrong: $(grep -o 'practice: .*' "$f" 2>/dev/null | tail -1)" >> "$out"; fi
+  # (1.4.19) light-19h-quiz-two-tabs: a second quiz opened beside the first, not in its place
+  f="$OUT_ABS/console-light-19h-quiz-two-tabs.txt"
+  if grep -q 'quizzes: 2 open, each in a tab' "$f" 2>/dev/null; then echo "ok   two quizzes open, each in a tab of its own" >> "$out"
+  else echo "FAIL the second quiz did not open beside the first: $(grep -o 'quizzes: .*' "$f" 2>/dev/null | tail -1)" >> "$out"; fi
   cat "$out"
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::practice: /'; return 1; fi
 }
@@ -1439,6 +1443,9 @@ push_set() {
   # feedback knows is wrong, its right answer shown, a second after it shows (-SimplQuizPractice; checked: practice_check)
   shoot light-19g-quiz-practice 24 -SimplOpen quiz:101:9001:feedback -SimplQuizPractice front
   MODE=dark shoot dark-19g-quiz-practice-checked 26 -SimplOpen quiz:101:9001:feedback -SimplQuizPractice checked
+  # (1.4.19) two quizzes open at once, each in a tab of its own: the first's feedback, then another quiz beside it
+  # (-SimplQuizAlso; the console says how many quiz tabs are open)
+  shoot light-19h-quiz-two-tabs 26 -SimplOpen quiz:101:9001:feedback -SimplQuizAlso 101:9011
   shoot light-19e-quiz-click-next 18 -SimplOpen quiz:101:9011:take:1 -SimplQuizClick next
   shoot light-35-tools-plain 10 -SimplPlace tools
   # (1.3) themes, To Do's fixed side column, a narrow window, the setup's nicknames

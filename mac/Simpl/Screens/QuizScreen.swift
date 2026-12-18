@@ -70,6 +70,7 @@ struct QuizScreen: View {
             return true
         }
         .task { await start() }
+        .onChange(of: inAttempt, initial: true) { _, on in tab.busy(on) } // (1.4.19: its tab's quiz asked again mid-attempt: only brought forward)
         .onReceive(clock) { t in run.checkClock(t) }
         .onChange(of: engine.dataVersion) { _, _ in
             if run.stage == .intro { Task { await run.loadIntro() } } // (View ▸ Reload: the intro read again)

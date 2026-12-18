@@ -681,6 +681,16 @@ final class Engine: ObservableObject, ShellListener {
         if let q = LaunchOpen.take("quiz:") {
             let parts = q.split(separator: ":").map(String.init)
             if parts.count >= 2 { quiz = QuizLaunch(course: parts[0], quiz: parts[1], title: "Quiz", begin: parts.count > 2 && (parts[2] == "take" || parts[2] == "review"), startAt: parts.count > 3 ? Int(parts[3]) : nil, feedback: parts.count > 2 && parts[2] == "feedback", review: parts.count > 2 && parts[2] == "review") }
+            // (1.4.19: -SimplQuizAlso 101:9011 — a second quiz opened after the first, in a tab of its own beside it)
+            if let also = UserDefaults.standard.string(forKey: "SimplQuizAlso")?.split(separator: ":").map(String.init), also.count >= 2 {
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    guard let self else { return }
+                    self.quiz = QuizLaunch(course: also[0], quiz: also[1], title: "Quiz \(also[1])", feedback: also.count > 2 && also[2] == "feedback")
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    NSLog("[Simpl] quizzes: %d open, each in a tab", self.tabs.tabs.filter { $0.kind == .quiz }.count)
+                }
+            }
         } else if let t = LaunchOpen.take("tool:") {
             let parts = t.split(separator: ":").map(String.init)
             if parts.count == 2 { tool = .courseTool(course: parts[0], id: parts[1], title: "Tool") }

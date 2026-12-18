@@ -25,8 +25,9 @@ final class AppTabs: ObservableObject {
     enum Kind: Hashable {
         /// An external tool, a page of the school's own, another site: a web page (as many as are opened).
         case page
-        /// The quiz being taken (`Engine.quiz`), Knewton Alta's assignment (`Engine.alta`), Macmillan's or ALEKS's
-        /// (`Engine.lookTool`), Simpl's own tool (ToolsCenter): one of each at a time, as their popups were.
+        /// A quiz (`Engine.quiz`), Knewton Alta's assignment (`Engine.alta`), Macmillan's or ALEKS's
+        /// (`Engine.lookTool`): (1.4.6) each in a tab of its own, (1.4.19) a quiz's too. Simpl's own tool (ToolsCenter):
+        /// one at a time, as its popup was.
         case quiz, alta, look, tool
         /// (1.4.2) A file from the school, previewed (as many as are opened).
         case file
@@ -127,6 +128,8 @@ final class AppTabs: ObservableObject {
         var look: LookLaunch?
         /// (1.4.6) A Knewton Alta assignment's tab: the assignment (each in a tab of its own).
         var alta: AltaLaunch?
+        /// (1.4.19) A quiz's tab: the quiz (each in a tab of its own — another opened never takes its place).
+        var quiz: QuizLaunch?
     }
 
     @Published private(set) var tabs: [Tab] = []
@@ -134,6 +137,8 @@ final class AppTabs: ObservableObject {
     @Published private(set) var selected: UUID?
     /// Held open by what they show for now (Alta's dialog up): their × does nothing meanwhile.
     private var held: Set<UUID> = []
+    /// (1.4.19) A quiz's tab in the middle of an attempt: the same quiz asked for again only brings it forward.
+    private var busy: Set<UUID> = []
     /// What a tab's × asks first (a quiz's attempt: Leave the quiz?) — false keeps it open.
     private var asks: [UUID: () -> Bool] = [:]
     /// (1.4.2) What a popup's tab shows, and who put it up told when it closes.
@@ -432,6 +437,25 @@ final class AppTabs: ObservableObject {
         insert(t, behind: behind)
     }
 
+    /// (1.4.19) A quiz in a tab of its own, as Alta's and Macmillan's — never in place of another quiz's — nested under the
+    /// assignment it was opened from. The tab already showing that quiz is brought to the front instead: shown what is
+    /// asked now (its feedback, say) unless an attempt is under way in it. A quiz always opens in front, ⌘-clicked or not.
+    func open(quiz q: QuizLaunch) {
+        _ = Self.takeBehind()
+        if let i = tabs.firstIndex(where: { t in t.quiz.map { $0.course == q.course && $0.quiz == q.quiz } ?? false }) {
+            let t = tabs[i]
+            if let old = t.quiz, !busy.contains(t.id), old.id != q.id,
+               old.feedback != q.feedback || old.review != q.review || old.begin != q.begin || old.startAt != q.startAt {
+                tabs[i].quiz = q
+            }
+            bring(t.id, behind: false)
+            return
+        }
+        var t = Tab(kind: .quiz)
+        t.quiz = q
+        insert(t)
+    }
+
     /// (1.4.3) A screen in a tab of its own: the tab already showing it brought to the front, else a new one after the
     /// tab in front — or in place of the tab whose Previous or Next asked for it (`replacing`; (1.4.9) ⌘-clicked, a new
     /// tab behind instead).
@@ -569,28 +593,18 @@ final class AppTabs: ObservableObject {
         if let t = tabs.first(where: { $0.kind == .view(key) }) { select(t.id) }
     }
 
-    /// The tab of a kind there is one of at a time, brought to the front (made if there is none).
+    /// The tab of a kind there is one of at a time (Simpl's own tool), brought to the front (made if there is none).
     func show(_ kind: Kind) {
-        // (1.4.9: Simpl's own tool ⌘-clicked opens behind; the quiz being taken always comes to the front)
+        // (1.4.9: Simpl's own tool ⌘-clicked opens behind)
         let behind = Self.takeBehind() && kind == .tool
-        if let i = tabs.firstIndex(where: { $0.kind == kind }) {
-            var t = tabs[i]
-            // (1.4.6) asked again from another assignment's tab (another quiz in the one quiz tab): moved under that one
-            if kind.nests, t.id != selected, let g = current?.group, head(of: g.id) != nil, t.group?.id != g.id {
-                t.group = g
-                t.from = selected
-                withAnimation(Self.motion) {
-                    tabs.remove(at: i)
-                    tabs.insert(t, at: place(for: t))
-                }
-            }
+        if let t = tabs.first(where: { $0.kind == kind }) {
             bring(t.id, behind: behind)
             return
         }
         insert(Tab(kind: kind), behind: behind)
     }
 
-    /// The tab of that kind taken away — what it showed is gone already (the quiz closed from within it).
+    /// The tab of that kind taken away — what it showed is gone already (Simpl's own tool let go).
     func remove(_ kind: Kind) {
         if let t = tabs.first(where: { $0.kind == kind }) { drop(t.id) }
     }
@@ -613,7 +627,7 @@ final class AppTabs: ObservableObject {
         if !isHead(t) { remember(t) } // (1.4.8: for Reopen Last Closed Tab — an assignment's after its pieces, below)
         switch t.kind {
         case .page: t.browser?.webView?.stopLoading()
-        case .quiz: engine?.quiz = nil
+        case .quiz: if !has(.quiz) { engine?.quiz = nil } // (1.4.19: each its own tab; the last closed lets it go)
         case .alta: if !has(.alta) { engine?.alta = nil } // (1.4.6: each its own tab; the last closed lets it go)
         case .look: if !has(.look) { engine?.lookTool = nil }
         case .tool: ToolsCenter.shared.tabClosed(from: engine)
@@ -671,12 +685,9 @@ final class AppTabs: ObservableObject {
         asks[id] = ask
     }
 
-    /// The window's tabs as the engine's requests say: a quiz, an Alta or Macmillan/ALEKS assignment asked for gets its
-    /// tab, one let go loses it (Shell/RootView.swift, EngineSheets).
-    /// (1.4.6) Alta's and Macmillan's or ALEKS's assignments each have a tab of their own now (`open(alta:)`,
-    /// `open(look:)`); the quiz being taken is still one at a time.
-    func follow(quiz: Bool) {
-        if quiz { show(.quiz) } else { remove(.quiz) }
+    /// (1.4.19) A quiz's tab is in an attempt (or no longer).
+    func setBusy(_ id: UUID, _ on: Bool) {
+        if on { busy.insert(id) } else { busy.remove(id) }
     }
 
     /// (Safari's way: a new tab next to the one it came from, in front.) (1.4.5) What opens from an assignment's tab or
@@ -733,6 +744,7 @@ final class AppTabs: ObservableObject {
         if let g = gone.group?.id, groupFront[g] == id { groupFront[g] = nil }
         recent.removeAll { $0 == id }
         held.remove(id)
+        busy.remove(id)
         waiting.remove(id)
         asks[id] = nil
         views[id] = nil
@@ -743,7 +755,7 @@ final class AppTabs: ObservableObject {
     private static func name(_ k: Kind) -> String {
         switch k {
         case .page: return "a page"
-        case .quiz: return "the quiz"
+        case .quiz: return "a quiz"
         case .alta: return "Alta"
         case .look: return "Macmillan/ALEKS"
         case .tool: return "a tool"
@@ -990,7 +1002,7 @@ struct AppTabBar: View {
         let tools = ToolsCenter.shared
         switch t.kind {
         case .page: return t.launch?.title ?? "Page"
-        case .quiz: return engine.quiz?.title ?? "Quiz"
+        case .quiz: return t.quiz?.title ?? "Quiz"
         case .alta: return t.alta?.title ?? "Knewton Alta"
         case .look: return t.look?.title ?? PageLook.named(t.look?.look ?? "").fullName
         case .tool: return tools.popup?.name ?? tools.community?.title ?? "Tool"
@@ -1611,7 +1623,7 @@ struct AppTabPages: View {
         case .page:
             if let b = t.browser { SitePage(launch: t.launch, browser: b, inTab: true) }
         case .quiz:
-            if let q = engine.quiz {
+            if let q = t.quiz { // (1.4.19: each tab its own quiz)
                 QuizScreen(launch: q)
                     .id(q.id)
                     .modifier(UpdateHold(quiz: true)) // (1.2.19: no update while a quiz is open — 1.3.207: not even a forced one)
