@@ -426,6 +426,7 @@
     let installed = null;
     try { installed = BCV.api.runtime.getManifest().version || null; } catch { /* no version to note */ }
     await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true, 'welcome:search': true, ...(installed ? { 'whatsnew:seen': installed } : {}) });
+    await termSeen().catch(() => {}); // (2.99.169: today's courses, the ones chosen from)
     gradeCache.clear();
     return { ok: true, courses: on.size };
   }
@@ -458,8 +459,45 @@
     await store.setFavorites(ids).catch(() => {}); // (and Canvas's favourites, so its dashboard shows the same)
     await store.setPref('setupDone', true).catch(() => {});
     await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true }).catch(() => {});
+    await termSeen().catch(() => {});
     gradeCache.clear();
     return { ok: true, courses: ids.length };
+  }
+
+  // ---- (2.99.169) a new term: the current courses changed since the student last chose theirs ------------------------------
+  // The school's current courses, as they stood when the student last chose theirs (the setup, Choose Courses), are kept
+  // per school. When the current courses differ — a course added (a new term begun), one gone (a term ended) — termCheck
+  // says so, with each one's name, and the app asks the student to choose their courses again, from none ticked. A
+  // training course comes and goes without asking (the setup never ticks one); the first look after this update keeps
+  // today's courses and asks nothing.
+  const termKey = () => `courses:seen:${location.host}`;
+  const termNow = (all) => {
+    const current = (all || []).filter((c) => c.state === 'current');
+    const training = (c) => !!store.isTraining?.(c) && !current.every((x) => store.isTraining(x));
+    return current.filter((c) => !training(c)).map((c) => ({ id: String(c.id), label: c.nickname || c.name || c.code || 'Course' }));
+  };
+  async function termSeen(all = null) {
+    const list = termNow(all || await store.courses({ force: true }));
+    await BCV.api.storage.local.set({ [termKey()]: list });
+    return list;
+  }
+  /** Whether the current courses changed since they were last chosen: { changed, added, removed } (names; addedIds, the
+   *  added ones' ids, for the chooser to mark them new). `since`, for the
+   *  screenshot suites: the courses to compare against in place of the ones kept. */
+  async function termCheck({ since = null } = {}) {
+    if (!(await setupDone())) return { changed: false, added: [], removed: [] }; // (the first run's setup asks anyway)
+    const all = await store.courses({ force: true }).catch(() => null);
+    if (!all) return { changed: false, added: [], removed: [] };
+    const now = termNow(all);
+    let kept = Array.isArray(since) ? since : null;
+    if (!kept) { try { kept = (await BCV.api.storage.local.get(termKey()))?.[termKey()]; } catch { kept = null; } }
+    if (!Array.isArray(kept)) { await termSeen(all).catch(() => {}); return { changed: false, added: [], removed: [] }; }
+    const was = new Set(kept.map((c) => String(c?.id ?? c)));
+    const is = new Set(now.map((c) => c.id));
+    const fresh = now.filter((c) => !was.has(c.id));
+    const added = fresh.map((c) => c.label);
+    const removed = kept.filter((c) => !is.has(String(c?.id ?? c))).map((c) => (c && c.label) || all.find((x) => String(x.id) === String(c?.id ?? c))?.name || 'A course');
+    return { changed: added.length > 0 || removed.length > 0, added, removed, addedIds: fresh.map((c) => c.id) };
   }
 
   // Today: the six counters, the list for the day, the week's load per course — phone.js today()'s numbers
@@ -3580,7 +3618,7 @@
 
   const CALLS = { quietColors, calSync, feedState, feedOn, feedOff, feedSend, feedEvents, calLink, calShow, calUnlink, calRefresh, planSlots, planPut, planMove, planClear, planDay, planDetail, planEdit, planJoin, setScale, convertInfo, convertFile, snapshot, today, todayCounts, todaySheet, clearOverdue, dashCourses, dashList, dashSilent, dashActivity, dashSeen, dashSkyline, courses, allCourses, coursesProgress, setNickname, setColor, todo, todoDismiss, todoRestore, reminders, watchInfo, complete, setPriority, deleteTask, addTask, grades, setGoal, setTarget, calendar, setCalendars, calView, appointments, reserveAppointment, cancelReservation, notifications, notifMark, search, searchLocal, searchWarm, searchRecent, appearance, whatsNew, whatsNewSeen, refresh,
     home, announcements, discussions, topic, reply, modules, markDone, assignments, assignment, submit, commentOn, pages, page, files, fileInfo, people, quizzes, syllabus, courseGrades, groups, inbox, conversation, sendReply, star, recipients, composeContexts, sendMessage, messageUpload,
-    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, courseChoices, chooseCourses, widgetFeed, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
+    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, courseChoices, chooseCourses, termCheck, widgetFeed, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
   // (Mac 1.2) Grade needed: a course's score now (by the student's own weights where set, as the Grades screen) and each
   // piece of work not yet graded with its share of the final grade — tools/need.js pieces(), for the Mac's own tool
   async function gradeNeeded({ id, age = NO_AGE } = {}) {

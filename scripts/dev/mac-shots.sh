@@ -1211,6 +1211,10 @@ practice_check() {
   f="$OUT_ABS/console-light-19h-quiz-two-tabs.txt"
   if grep -q 'quizzes: 2 open, each in a tab' "$f" 2>/dev/null; then echo "ok   two quizzes open, each in a tab of its own" >> "$out"
   else echo "FAIL the second quiz did not open beside the first: $(grep -o 'quizzes: .*' "$f" 2>/dev/null | tail -1)" >> "$out"; fi
+  # (1.4.20) light-22c-setup-new-term: the courses changed since chosen, and the setup up for it with none ticked
+  f="$OUT_ABS/console-light-22c-setup-new-term.txt"
+  if grep -q 'setup: a new term, 0 of [1-9][0-9]* ticked' "$f" 2>/dev/null; then echo "ok   $(grep -o 'setup: a new term, .*' "$f" | head -1)" >> "$out"
+  else echo "FAIL the setup did not come up for a new term with none ticked: $(grep -o 'new term.*' "$f" 2>/dev/null | tail -1)" >> "$out"; fi
   cat "$out"
   if grep -q '^FAIL' "$out"; then grep '^FAIL' "$out" | sed 's/^/::error::practice: /'; return 1; fi
 }
@@ -1446,6 +1450,9 @@ push_set() {
   # (1.4.19) two quizzes open at once, each in a tab of its own: the first's feedback, then another quiz beside it
   # (-SimplQuizAlso; the console says how many quiz tabs are open)
   shoot light-19h-quiz-two-tabs 26 -SimplOpen quiz:101:9001:feedback -SimplQuizAlso 101:9011
+  # (1.4.20) a new term: the courses chosen last term gone, today's new — the setup up for them, none ticked
+  # (-SimplNewTerm; checked: practice_check)
+  shoot light-22c-setup-new-term 20 -SimplNewTerm YES
   shoot light-19e-quiz-click-next 18 -SimplOpen quiz:101:9011:take:1 -SimplQuizClick next
   shoot light-35-tools-plain 10 -SimplPlace tools
   # (1.3) themes, To Do's fixed side column, a narrow window, the setup's nicknames

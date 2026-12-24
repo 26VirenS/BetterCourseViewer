@@ -60,6 +60,7 @@ struct RootView: View {
             guard engine.phase == .native else { return }
             Task { await Reminders.shared.reschedule(engine) }
             Task { await Activity.shared.sync(engine) }
+            Task { await engine.checkTerm() } // (1.4.20: a Mac left open from one term into the next)
         }
         .onChange(of: reminders.opening) { _, _ in openReminder() }
         .onChange(of: engine.phase) { _, _ in openReminder() }

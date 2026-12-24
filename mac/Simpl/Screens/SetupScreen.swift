@@ -51,6 +51,9 @@ struct SetupScreen: View {
     @State private var seeded = false
     @State private var saving = false
     @State private var error: String?
+    /// (1.4.20) Up for a new term's courses (Engine.checkTerm): which were added and which have gone, kept as the sheet
+    /// came up — none ticked, the new ones marked, Later for a way past it.
+    @State private var term: TermChange?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -101,7 +104,11 @@ struct SetupScreen: View {
 
     private func courses(_ d: SetupChoices) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepHeading("Which courses should Simpl show?", coursesLine)
+            if let term {
+                stepHeading("Your Courses Changed", termLine(term))
+            } else {
+                stepHeading("Which courses should Simpl show?", coursesLine)
+            }
             Form {
                 if d.courses.isEmpty {
                     Section {
@@ -140,6 +147,19 @@ struct SetupScreen: View {
         return engine.onBrightspace ? "\(shown). \(gpa)" : "\(shown), and become your Canvas favourites. \(gpa)"
     }
 
+    /// (1.4.20) What changed, by name — a few of each, and how many more — and what to do about it.
+    private func termLine(_ t: TermChange) -> String {
+        func names(_ list: [String]) -> String {
+            let shown = list.prefix(3).joined(separator: ", ")
+            return list.count > 3 ? "\(shown) and \(list.count - 3) more" : shown
+        }
+        var parts: [String] = []
+        if !t.added.isEmpty { parts.append("New on \(engine.lmsName): \(names(t.added)).") }
+        if !t.removed.isEmpty { parts.append("Ended: \(names(t.removed)).") }
+        parts.append("Tick the courses you’re taking now.")
+        return parts.joined(separator: " ")
+    }
+
     /// A course to tick, on one line (onboarding-30): the name the sidebar will show, and what is new about it beside it.
     private func courseRow(_ c: SetupChoices.Course) -> some View {
         Toggle(isOn: Binding(get: { chosen.contains(c.id) }, set: { pick(c.id, $0) })) {
@@ -155,11 +175,22 @@ struct SetupScreen: View {
     private func courseLine(_ c: SetupChoices.Course) -> some View {
         let name = shown(c)
         let more = detail(c, under: name)
+        let isNew = term?.addedIds?.contains(c.id) == true
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(name)
                 .fontWeight(.semibold)
                 .lineLimit(1)
                 .layoutPriority(1)
+            if isNew {
+                // (1.4.20) a course added since the courses were last chosen
+                Text("New")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .accessibilityLabel(Text("New course"))
+            }
             Spacer(minLength: 0)
             if !more.isEmpty {
                 Text(more)
@@ -336,7 +367,13 @@ struct SetupScreen: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
-            if canCancel {
+            if term != nil && info.data != nil {
+                // (1.4.20) a new term's courses: chosen another time (asked again at the next launch)
+                Button("Later") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(saving)
+                    .help("Keep the courses shown now. Simpl asks again the next time it opens.")
+            } else if canCancel {
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .disabled(saving)
@@ -468,6 +505,7 @@ struct SetupScreen: View {
         await info.load(engine, "setupInfo")
         guard var d = info.data, !seeded else { return }
         seeded = true
+        term = engine.newTerm
         // (the screenshot suite: -SimplSetupFirstRun YES draws the setup as a first run has it — no course ticked, Set Up
         // Later — for a student who has set up already; nothing is saved unless it is finished)
         if UserDefaults.standard.bool(forKey: "SimplSetupFirstRun"), d.done {
@@ -476,7 +514,9 @@ struct SetupScreen: View {
         }
         // (1.3.128) a first run ticks nothing: the student picks the courses they take (the school's list holds old ones
         // too); run again later, the setup starts from the courses chosen then
-        chosen = d.done ? Set(d.courses.filter(\.on).map(\.id)) : []
+        // (1.4.20) a new term's: none ticked either — the student picks the courses they take now
+        chosen = d.done && term == nil ? Set(d.courses.filter(\.on).map(\.id)) : []
+        if term != nil { NSLog("[Simpl] setup: a new term, %d of %d ticked", chosen.count, d.courses.count) }
         nicknames = Dictionary(d.courses.map { ($0.id, $0.nickname) }, uniquingKeysWith: { first, _ in first })
         targets = Dictionary(d.courses.map { ($0.id, $0.target) }, uniquingKeysWith: { first, _ in first })
         tracking = d.tracking

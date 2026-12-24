@@ -39,6 +39,16 @@ private struct LiveHead: Decodable {
     var error: String?
 }
 
+/// (1.4.20) The school's current courses since the student last chose theirs (`termCheck`): the names of the ones added
+/// (a new term begun) and gone (a term ended).
+struct TermChange: Decodable, Equatable {
+    var changed: Bool
+    var added: [String]
+    var removed: [String]
+    /// The added courses' ids: marked New in the chooser.
+    var addedIds: [String]?
+}
+
 /// What's New as a sheet's item.
 struct WhatsNewSheetItem: Identifiable {
     let id = UUID()
@@ -167,8 +177,17 @@ final class Engine: ObservableObject, ShellListener {
     lazy var tabs = AppTabs(engine: self)
     /// The guided setup (a sheet): the first run, and Settings ▸ General ▸ Courses shown and goals.
     @Published var setup = false {
-        didSet { if !setup && oldValue { schedulePopups() } }
+        didSet {
+            guard !setup && oldValue else { return }
+            newTerm = nil // (1.4.20: put off with Later, or chosen — asked again at the next launch if not chosen)
+            schedulePopups()
+        }
     }
+    /// (1.4.20) The courses changed since the student chose theirs: the setup comes up for it with none ticked.
+    @Published var newTerm: TermChange?
+    /// (1.4.20) When the courses were last compared with the ones chosen (at launch, and when Simpl comes to the front
+    /// after a long while).
+    private var termChecked: Date?
     @Published var whatsNew: WhatsNewSheetItem? {
         didSet { if whatsNew == nil && oldValue != nil { schedulePopups() } }
     }
@@ -782,6 +801,7 @@ final class Engine: ObservableObject, ShellListener {
             return
         }
         Task { await NotificationAsk.afterSetup(self, delay: 4) } // (1.2.1: a setup made before this one asks, once)
+        Task { await checkTerm() } // (1.4.20: a new term's courses — chosen again, from none ticked)
         if LaunchOpen.take("whatsnew") != nil {
             // (M16, the screenshot suite: -SimplWhatsNewFrom 1.3.206 — as if just updated from that version, the highlights of
             //  the versions since)
@@ -870,8 +890,29 @@ final class Engine: ObservableObject, ShellListener {
 
     enum Popup {
         case setup
+        /// (1.4.20) The setup again, for a new term's courses: none ticked.
+        case newTerm(TermChange)
         case whatsNew(WhatsNewData)
         case mergedIntro
+    }
+
+    /// (1.4.20) The school's current courses compared with the ones there when the student last chose theirs: a course
+    /// added or gone, and the setup comes up with none ticked, saying which. Once at launch; again when Simpl comes to
+    /// the front six hours or more after the last look (a Mac left open from one term into the next). Later puts it off
+    /// until the next look; choosing the courses makes today's courses the ones compared with.
+    func checkTerm(force: Bool = false) async {
+        guard primary == nil, phase == .native, snapshot?.setupDone == true else { return }
+        if !force, let t = termChecked, Date().timeIntervalSince(t) < 6 * 3600 { return }
+        termChecked = Date()
+        guard !setup, newTerm == nil, !queuedPopups.contains(where: { if case .newTerm = $0 { return true }; return false }) else { return }
+        // (the screenshot suite: -SimplNewTerm YES — as if the courses chosen last term were a course that has gone since)
+        var args: [String: Any] = [:]
+        if UserDefaults.standard.bool(forKey: "SimplNewTerm") {
+            args["since"] = [["id": "0", "label": "Intro to Programming"]]
+        }
+        guard let t = try? await call("termCheck", args, as: TermChange.self), t.changed else { return }
+        NSLog("[Simpl] new term: %d added, %d gone — courses to choose again", t.added.count, t.removed.count)
+        queuePopup(.newTerm(t))
     }
 
     func queuePopup(_ p: Popup) {
@@ -901,6 +942,9 @@ final class Engine: ObservableObject, ShellListener {
         }
         switch queuedPopups.removeFirst() {
         case .setup: setup = true
+        case .newTerm(let t):
+            newTerm = t
+            setup = true
         case .whatsNew(let d): whatsNew = WhatsNewSheetItem(data: d)
         case .mergedIntro: mergedIntro = MergedIntroItem()
         }

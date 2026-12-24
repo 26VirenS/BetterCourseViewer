@@ -843,6 +843,20 @@ try {
     && ch1.courses.filter((c) => c.on).map((c) => c.id).join() === chKeep.join() && !(chTab.rows || []).some((r) => r.id === chDropped) && /at least one/.test(chNone.error || '')
     && chBack.ok && ch2.courses.filter((c) => c.on).map((c) => c.id).join() === chWas.join(),
     `the selected courses chosen on their own: every current course listed, the ticked ones selected exactly, the Courses tab without the one left out, none refused: ${JSON.stringify({ was: chWas, keep: chKeep, after: ch1.courses?.filter((c) => c.on).map((c) => c.id), tab: chTab.rows?.map((r) => r.id), none: chNone })}`);
+  // (2.99.169) a new term: the current courses compared with the ones there when the courses were last chosen — nothing
+  // changed just after choosing; a course gone and one added since, each by name, and the added one's id to mark it new
+  const tm0 = await nc('termCheck');
+  const tmKey = `courses:seen:${new URL(sp.url()).host}`;
+  const tmKept = await sp.evaluate((k) => self.BCV.api.storage.local.get(k).then((r) => r?.[k] || null), tmKey);
+  const tmLater = (tmKept || []).slice(1).concat([{ id: '0', label: 'Intro to Programming' }]);
+  await sp.evaluate(([k, v]) => self.BCV.api.storage.local.set({ [k]: v }), [tmKey, tmLater]);
+  const tm1 = await nc('termCheck');
+  const tm2 = await nc('termCheck', { since: tmKept });
+  await nc('chooseCourses', { courses: chWas }); // (chosen again: today's courses the ones compared with)
+  const tm3 = await nc('termCheck');
+  check(tm0.changed === false && Array.isArray(tmKept) && tmKept.length >= 2 && tm1.changed === true && tm1.removed.join() === 'Intro to Programming'
+    && tm1.added.length === 1 && tm1.added[0] === tmKept[0].label && (tm1.addedIds || [])[0] === tmKept[0].id && tm2.changed === false && tm3.changed === false,
+    `a new term's courses: none changed after choosing, one gone and one added since named, nothing after choosing again: ${JSON.stringify({ tm0, kept: tmKept?.length, tm1, tm2: tm2.changed, tm3: tm3.changed })}`);
   // (iPhone 1.9) On the iPhone (its web view says Mobile/15E148) the selected courses are the app's own: Canvas's favourites
   // cleared — none starred, so Canvas calls every course one — leave Today, Courses and Grades on the courses chosen; and a
   // choice the app had not kept yet comes back from the courses the iPhone's setup gave targets to
