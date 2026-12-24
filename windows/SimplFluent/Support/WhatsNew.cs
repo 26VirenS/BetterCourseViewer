@@ -28,6 +28,8 @@ public static class WhatsNew
 
     public static readonly List<Release> Releases = new()
     {
+        R("0.3.128", "2026-12-24",
+            ("new", "New term, new courses", "When your courses change, pick the ones you take now.")),
         R("0.3.127", "2026-12-17",
             ("fixed", "Formulas shown once", "Numbers and formulas in a quiz's answers no longer show twice.")),
         R("0.3.126", "2026-12-17",

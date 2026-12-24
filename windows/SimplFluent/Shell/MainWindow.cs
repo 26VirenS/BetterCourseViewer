@@ -120,6 +120,8 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         if (Shot.Asked || Fx.Opaque) SetResourceReference(BackgroundProperty, B.Window);
         if (Shot.Asked) ToolTipService.SetIsEnabled(this, false);
         Placement.Restore(this, "main", 1280, 820, 720, 520);
+        // (0.3.128) the window to the front: the courses compared with the ones chosen, if six hours have passed (Engine.CheckTerm)
+        Activated += (_, _) => { if (engine is { } e) _ = e.CheckTerm(); };
 
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(TitleBarHeight) });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -269,6 +271,8 @@ public sealed class MainWindow : FluentWindow, ISheetWindow
         // (0.3.80: seen once it is up, the update's What's New with it — the account menu's What's new has those notes)
         engine.MergedIntroRequested += () => WhenInSight(() => { MergedIntro.MarkSeen(); WhatsNew.MarkSeen(); MergedIntroSheet.Show(engine, this); });
         engine.SetupRequested += () => SetupSheet.Show(engine, this);
+        // (0.3.128) a new term's courses: the setup, none ticked; looked at again when the window comes to the front
+        engine.NewTermRequested += t => WhenInSight(() => { if (engine is { } e) SetupSheet.Show(e, this, t); });
         engine.NewMessageRequested += () => Simpl.Screens.ComposeSheet.Show(engine, this);
         Simpl.Screens.CourseCompose.Hook = (to, context) => Simpl.Screens.ComposeSheet.Show(engine, this, new[] { to }, context);
         engine.NewTaskRequested += () =>

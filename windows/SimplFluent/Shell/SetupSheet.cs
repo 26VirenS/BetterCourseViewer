@@ -67,14 +67,19 @@ public sealed class SetupSheet
     private bool tracking = true;
     private double goal = 4;
 
-    public static void Show(Engine.Engine engine, Window over) => new SetupSheet(engine).Open(over);
+    public static void Show(Engine.Engine engine, Window over, TermChange? term = null) => new SetupSheet(engine, term).Open(over);
+
+    /// <summary>(0.3.128) Up for a new term's courses (Engine.CheckTerm): which were added and which have gone — none
+    /// ticked, the new ones marked, Later for a way past it.</summary>
+    private readonly TermChange? term;
 
     /// <summary>Shown and put away this run, finished or not (the Mac's sawSetup): the tour may follow it.</summary>
     public static bool Seen { get; private set; }
 
-    private SetupSheet(Engine.Engine engine)
+    private SetupSheet(Engine.Engine engine, TermChange? term)
     {
         this.engine = engine;
+        this.term = term;
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -100,13 +105,16 @@ public sealed class SetupSheet
             if (Launch.IsDevelopment && Launch.Flag("setup-first")) d.Done = false;
             foreach (var c in d.Courses)
             {
-                if (c.On && d.Done) chosen.Add(c.Id); // (0.3.40) a first run ticks nothing: the student picks the courses they take; run again, it starts from those chosen then
+                // (0.3.40) a first run ticks nothing: the student picks the courses they take; run again, it starts from those
+                // chosen then — (0.3.128) a new term's, nothing either
+                if (c.On && d.Done && term == null) chosen.Add(c.Id);
                 nicknames[c.Id] = c.Nickname ?? "";
                 targets[c.Id] = string.IsNullOrEmpty(c.Target) ? "A+" : c.Target;
             }
             tracking = d.Tracking;
             goal = GoalFigure.Value(d.Goal);
             sheet.Modal = !d.Done;
+            if (term != null) Log.Write($"setup: a new term, {chosen.Count} of {d.Courses.Count} ticked");
         }
         catch (Exception e) { loadError = e.Message; sheet.Modal = false; }
         Draw();
@@ -173,19 +181,29 @@ public sealed class SetupSheet
     /// <summary>A course on one line (onboarding-30): the pane's name for it, bold, and after it in grey what that name
     /// does not say, cut with an ellipsis where it runs out of room — the whole of it in the tooltip — so a term's list
     /// is in view.</summary>
-    private static FrameworkElement Line(string name, string more)
+    private static FrameworkElement Line(string name, string more, bool isNew = false)
     {
         var bold = K.Text(name, Ty.BodyStrong);
         bold.TextTrimming = TextTrimming.CharacterEllipsis;
-        bold.MaxWidth = 300;
-        var line = K.Columns("auto, *", bold.Col(0));
+        bold.MaxWidth = isNew ? 250 : 300;
+        var line = K.Columns("auto, auto, *", bold.Col(0));
+        if (isNew)
+        {
+            // (0.3.128) a course added since the courses were last chosen
+            var word = K.Text("New", Ty.Caption, B.OnAccent);
+            word.FontWeight = FontWeights.SemiBold;
+            var tag = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 0, 7, 1), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = word };
+            tag.SetResourceReference(Border.BackgroundProperty, B.Accent);
+            System.Windows.Automation.AutomationProperties.SetName(tag, "New course");
+            line.Children.Add(tag.Col(1));
+        }
         if (more.Length > 0)
         {
             var grey = K.Text(more, Ty.Body, B.Text2);
             grey.TextTrimming = TextTrimming.CharacterEllipsis;
             grey.Margin = new Thickness(12, 0, 0, 0);
             grey.VerticalAlignment = VerticalAlignment.Center;
-            line.Children.Add(grey.Col(1));
+            line.Children.Add(grey.Col(2));
         }
         line.ToolTip = more.Length > 0 ? $"{name} · {more}" : name;
         return line;
@@ -211,7 +229,9 @@ public sealed class SetupSheet
         // courses that count towards your GPA", which hid a lab's or a pass/fail course's work
         const string shownWhere = "Ticked courses show in the navigation pane and on your Dashboard";
         const string gpa = "Pass/Fail, on the Grades step, keeps a course out of your GPA.";
-        var head = Heading("Which courses should Simpl show?", engine.OnBrightspace ? $"{shownWhere}. {gpa}" : $"{shownWhere}, and become your Canvas favourites. {gpa}");
+        var head = term != null
+            ? Heading("Your courses changed", TermLine(term))
+            : Heading("Which courses should Simpl show?", engine.OnBrightspace ? $"{shownWhere}. {gpa}" : $"{shownWhere}, and become your Canvas favourites. {gpa}");
         if (data.Courses.Count == 0)
             return K.Rows("auto, *", head.Row(0), Scroll(K.Row(SymbolRegular.Info24, "No active courses right now", "You can finish now and choose courses later from Settings.")).Row(1));
         var count = K.Text($"{chosen.Count} of {data.Courses.Count} selected", Ty.Body, B.Text2);
@@ -226,7 +246,7 @@ public sealed class SetupSheet
         foreach (var c in data.Courses)
         {
             var name = Shown(c);
-            var cb = new CheckBox { IsChecked = chosen.Contains(c.Id), Content = Line(name, Detail(c, name)), VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(10, 0, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+            var cb = new CheckBox { IsChecked = chosen.Contains(c.Id), Content = Line(name, Detail(c, name), term?.AddedIds?.Contains(c.Id) == true), VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(10, 0, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
             System.Windows.Automation.AutomationProperties.SetName(cb, name);
             var id = c.Id;
             cb.Checked += (_, _) => { chosen.Add(id); count.Text = $"{chosen.Count} of {data.Courses.Count} selected"; Footer(); };
@@ -239,6 +259,17 @@ public sealed class SetupSheet
         }
         var list = K.V(8, bar.Margin(2, 0, 2, 0), K.Card(rows, new Thickness(0), 4));
         return K.Rows("auto, *", head.Row(0), Scroll(list).Row(1));
+    }
+
+    /// <summary>(0.3.128) What changed, by name — a few of each, and how many more — and what to do about it.</summary>
+    private string TermLine(TermChange t)
+    {
+        static string Names(List<string> list) => list.Count > 3 ? $"{string.Join(", ", list.Take(3))} and {list.Count - 3} more" : string.Join(", ", list);
+        var parts = new List<string>();
+        if (t.Added.Count > 0) parts.Add($"New on {engine.LmsName}: {Names(t.Added)}.");
+        if (t.Removed.Count > 0) parts.Add($"Ended: {Names(t.Removed)}.");
+        parts.Add("Tick the courses you’re taking now.");
+        return string.Join(" ", parts);
     }
 
     private void Redraw()
@@ -329,7 +360,14 @@ public sealed class SetupSheet
         foot.ColumnDefinitions.Clear();
         foreach (var w in new[] { "auto", "*", "auto" }) foot.ColumnDefinitions.Add(new ColumnDefinition { Width = K.Length(w) });
         var canCancel = d?.Done == true || (d == null && loadError != null);
-        if (canCancel) foot.Children.Add(K.Button("Cancel", () => sheet.Close()).Col(0));
+        if (canCancel && term != null && d != null)
+        {
+            // (0.3.128) a new term's courses: chosen another time (asked again the next time Simpl opens)
+            var later = Enabled(K.Button("Later", () => sheet.Close()), !saving);
+            later.ToolTip = "Keep the courses shown now. Simpl asks again the next time it opens";
+            foot.Children.Add(later.Col(0));
+        }
+        else if (canCancel) foot.Children.Add(K.Button("Cancel", () => sheet.Close()).Col(0));
         else if (d != null)
         {
             // (onboarding-4) the first run's way past it — a save that failed too: never a dead end; the app works as it

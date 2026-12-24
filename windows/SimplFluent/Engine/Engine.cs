@@ -95,6 +95,11 @@ public sealed partial class Engine : Observable, IShellListener
     public event Action<LookLaunch>? LookRequested;
     public event Action<ToolLaunch>? ToolRequested;
     public event Action? SetupRequested;
+    /// <summary>(0.3.128) The courses changed since the student chose theirs: the setup, none ticked, saying which.</summary>
+    public event Action<Simpl.Models.TermChange>? NewTermRequested;
+    /// <summary>(0.3.128) When the courses were last compared with the ones chosen (at launch, and when the window comes to
+    /// the front six hours or more after).</summary>
+    private DateTime? termChecked;
     public event Action<WhatsNewData>? WhatsNewRequested;
     /// <summary>(0.3.80) To Do and the calendar as one, and Quick Plan: once, after an update (Shell/MergedIntroSheet.cs).</summary>
     public event Action? MergedIntroRequested;
@@ -633,6 +638,33 @@ public sealed partial class Engine : Observable, IShellListener
         else if (Launch.Take("mergedintro") != null) MergedIntroRequested?.Invoke();
         else if (Launch.Take("settings") != null) SettingsRequested?.Invoke();
         else AfterUpdate();
+        _ = CheckTerm(); // (0.3.128: a new term's courses — chosen again, from none ticked)
+    }
+
+    /// <summary>
+    /// (0.3.128) The school's current courses compared with the ones there when the student last chose theirs: a course
+    /// added or gone, and the setup comes up with none ticked, saying which (after What's New, if that is up: the sheets
+    /// wait their turn). Once at launch; again when the window comes to the front six hours or more after the last look
+    /// (a PC left on from one term into the next). Later puts it off until the next look; choosing the courses makes
+    /// today's courses the ones compared with.
+    /// </summary>
+    public async Task CheckTerm()
+    {
+        if (Phase != Phase.Native || Snapshot?.SetupDone != true) return;
+        if (termChecked is { } at && DateTime.Now - at < TimeSpan.FromHours(6)) return;
+        termChecked = DateTime.Now;
+        // (a development run's --new-term yes: as if the courses chosen last term were a course that has gone since)
+        object args = Launch.IsDevelopment && Launch.Flag("new-term")
+            ? new { since = new[] { new { id = "0", label = "Intro to Programming" } } }
+            : new { };
+        try
+        {
+            var t = await Call<Simpl.Models.TermChange>("termCheck", args);
+            if (!t.Changed) return;
+            Log.Write($"new term: {t.Added.Count} added, {t.Removed.Count} gone — courses to choose again");
+            NewTermRequested?.Invoke(t);
+        }
+        catch (Exception e) { Log.Write("new term: the courses could not be compared: " + e.Message); }
     }
 
     /// <summary>After an update: what changed since the version last seen — (0.3.80) the first update to it brings up To

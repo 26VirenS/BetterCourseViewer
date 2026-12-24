@@ -426,6 +426,7 @@
     let installed = null;
     try { installed = BCV.api.runtime.getManifest().version || null; } catch { /* no version to note */ }
     await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true, 'welcome:search': true, ...(installed ? { 'whatsnew:seen': installed } : {}) });
+    await termSeen().catch(() => {}); // (2.99.169: today's courses, the ones chosen from)
     gradeCache.clear();
     return { ok: true, courses: on.size };
   }
@@ -458,8 +459,17 @@
     await store.setFavorites(ids).catch(() => {}); // (and Canvas's favourites, so its dashboard shows the same)
     await store.setPref('setupDone', true).catch(() => {});
     await BCV.api.storage.local.set({ 'setup:done': true, 'setup:offered': true }).catch(() => {});
+    await termSeen().catch(() => {});
     gradeCache.clear();
     return { ok: true, courses: ids.length };
+  }
+
+  // ---- (2.99.169) a new term: the current courses changed since the student last chose theirs (store.js termCheck) ---------
+  const termSeen = () => store.termSeen();
+  /** { changed, added, removed, addedIds }: the courses added and gone since they were last chosen. `since`, for the
+   *  screenshot suites: the courses to compare against in place of the ones kept. */
+  async function termCheck({ since = null } = {}) {
+    return store.termCheck({ since, done: await setupDone() });
   }
 
   // Today: the six counters, the list for the day, the week's load per course — phone.js today()'s numbers
@@ -3589,7 +3599,7 @@
 
   const CALLS = { todoCount, quietColors, calSync, feedState, feedOn, feedOff, feedSend, feedEvents, calLink, calShow, calUnlink, calRefresh, planSlots, planPut, planMove, planClear, planDay, planDetail, planEdit, planJoin, setScale, convertInfo, convertFile, snapshot, today, todayCounts, todaySheet, clearOverdue, dashCourses, dashList, dashSilent, dashActivity, dashSeen, dashSkyline, courses, allCourses, coursesProgress, setNickname, setColor, todo, todoDismiss, todoRestore, reminders, watchInfo, complete, setPriority, deleteTask, addTask, grades, setGoal, setTarget, calendar, setCalendars, calView, appointments, reserveAppointment, cancelReservation, notifications, notifMark, search, searchLocal, searchWarm, searchRecent, appearance, whatsNew, whatsNewSeen, refresh,
     home, announcements, discussions, topic, reply, modules, markDone, assignments, assignment, submit, commentOn, pages, page, files, fileInfo, people, quizzes, syllabus, courseGrades, groups, inbox, conversation, sendReply, star, recipients, composeContexts, sendMessage, messageUpload,
-    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, courseChoices, chooseCourses, widgetFeed, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
+    toolLaunch, externalTools, resolveUrl, pageFor, setupInfo, setupSave, courseChoices, chooseCourses, termCheck, widgetFeed, settingsInfo, settingsSave, historyImport, historyExport, recordImport, recordClear, settingsExport, settingsImport, resetEverything, quizIntro, quizAssignment, quizBegin, quizAttempt, quizAnswer, quizFlag, quizUpload, quizGo, quizSubmit, quizFeedback, neighbours };
   // (Mac 1.2) Grade needed: a course's score now (by the student's own weights where set, as the Grades screen) and each
   // piece of work not yet graded with its share of the final grade — tools/need.js pieces(), for the Mac's own tool
   async function gradeNeeded({ id, age = NO_AGE } = {}) {

@@ -783,6 +783,8 @@ jobs:
           # earlier versions
           Shot 'sign-in-school' '1024x681' 14 ($login + @('--appearance', 'light', '--school-name', 'University of California, Merced'))
           Shot 'setup-first' '1024x681' 45 ($mock + @('--appearance', 'light', '--open', 'setup', '--setup-first', 'yes'))
+          # (0.3.128) a new term: the courses chosen last term gone, today's new — the setup up for them, none ticked
+          Shot 'setup-new-term' '1024x681' 45 ($mock + @('--appearance', 'light', '--new-term', 'yes'))
           Shot 'settings-find' '1024x681' 45 ($mock + @('--appearance', 'light', '--open', 'settings', '--settings-tab', 'general', '--settings-find', 'beta'))
           Shot 'settings-updates-earlier' '1024x681' 45 ($mock + @('--appearance', 'light', '--open', 'settings', '--settings-tab', 'updates', '--settings-earlier', 'yes', '--settings-scroll', '4000'))
           # pins in the Alta and quiz popups' headers; files attached to a new message and to a reply; a rubric's
@@ -1725,6 +1727,13 @@ jobs:
             if (-not (Test-Path $saved)) { Write-Error "setup-saved made no log"; exit 1 }
             $bad = Select-String -Path $saved -Pattern 'setup save:|setup saved, then|bridge ' -SimpleMatch:$false
             if ($bad) { Write-Host "--- setup-saved: what failed"; Get-Content $saved; Write-Error "setup's save failed or something after it did (shots/profile-setup-saved.log)"; exit 1 }
+          }
+          # (0.3.128) a new term's setup: up for the courses that changed, none ticked
+          if ($script:mine -contains 'setup-new-term') {
+            $term = 'shots/profile-setup-new-term.log'
+            $line = if (Test-Path $term) { Select-String -Path $term -Pattern 'setup: a new term, 0 of [1-9]\d* ticked' | Select-Object -First 1 } else { $null }
+            if (-not $line) { Write-Error "setup-new-term: the setup did not come up for a new term with none ticked (shots/profile-setup-new-term.log)"; exit 1 }
+            Write-Host "new term: $($line.Matches[0].Value)"
           }
           # the biology toolkit's self-check, as tools-biology ran it in the app (--bio-check): a summary, every line OK
           if ($script:mine -contains 'tools-biology') {
