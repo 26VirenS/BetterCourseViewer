@@ -362,6 +362,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outl
 .page--fr .row__code { font: 400 15.5px/1.3 var(--font); letter-spacing: -.012em; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s ease; }
 .page--fr .row.is-on .row__code { font-weight: 600; color: var(--ink); }
 .page--fr .row__name { margin-top: 2px; font: 400 12px/1.3 var(--font); color: var(--ink4); }
+/* (2.99.169) a new term's courses: a course added since the courses were last chosen, and Later in the top bar */
+.page--fr .row__new { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px; font: 600 10.5px/1.5 var(--font); letter-spacing: .01em; color: #0058c2; background: rgba(10,132,255,.12); }
+:host([data-theme="dark"]) .page--fr .row__new, html[data-theme="dark"] .page--fr .row__new { color: #78b8ff; background: rgba(10,132,255,.22); }
+.fr__later { flex: none; height: 30px; margin-left: 10px; padding: 0 14px; font-size: 13.5px; }
 .page--fr .row__nick { flex: none; width: 92px; height: auto; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; background: transparent; padding: 0 0 3px; font: 400 12.5px/1.3 var(--font); color: var(--ink2); text-align: right; }
 .page--fr .row__nick:focus { border-color: var(--blue); }
 .page--fr .row:not(.is-on) .row__nick { display: none; }

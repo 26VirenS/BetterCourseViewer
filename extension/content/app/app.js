@@ -2483,6 +2483,21 @@
     }
   }
 
+  /** (2.99.169) The current courses changed since the student chose theirs (store.js termCheck): the setup's courses
+   *  and grades again, none ticked, the new ones marked — its Later leaves this tab alone. Looked at once every six
+   *  hours, and on every page while a change waits to be chosen. */
+  async function termAsk(busy) {
+    try { if (sessionStorage.getItem('bcv:term-later') === '1') return; } catch { /* private window */ }
+    const key = `courses:checked:${location.host}`;
+    const f = await BCV.api.storage.local.get(['setup:done', key]);
+    if (!f?.['setup:done'] || Date.now() - (Number(f[key]) || 0) < 6 * 3600e3) return;
+    const t = await store.termCheck();
+    if (!t.changed) { await BCV.api.storage.local.set({ [key]: Date.now() }); return; }
+    await BCV.lazy?.load?.('setup');
+    if (!BCV.setup || busy() || BCV.whatsnew?.active?.() || inQuiz()) return; // (What's New first: asked on the next page)
+    BCV.setup.open(BCV.app, { term: t });
+  }
+
   async function boot() {
     if (window.self !== window.top) return; // framed Canvas pages (tool pickers, previews) are left alone
     if (BCV.exttool?.isToolTab?.()) { html.classList.remove('bcv-on'); return; } // the tool has this tab; its bar is the only thing of ours on it
@@ -2553,6 +2568,8 @@
       const change = await BCV.whatsnew.due();
       if (change && !busy()) BCV.whatsnew.open(BCV.app, change);
     }
+    // (2.99.169) a new term: the courses changed since the student chose theirs — the setup's courses again, none ticked
+    if (state.lookOn && !nativeShell && !html.classList.contains('bcv-native-shell') && !inQuiz()) termAsk(busy).catch(() => {});
     BCV.extras?.prime?.(BCV.app);
     // (2.99.60) Appearance open when its Light / Dark changed the look (a fresh load): back into it
     try { if (state.lookOn && !phone() && sessionStorage.getItem('bcv:appearance:again') === '1') BCV.appearance.resume(BCV.app); } catch { /* private window */ }

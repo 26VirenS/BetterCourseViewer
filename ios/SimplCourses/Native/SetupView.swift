@@ -56,6 +56,9 @@ struct SetupScreen: View {
     @State private var picking: CoursePicker.State = .idle
     /// A tick changed by hand: what Apple Intelligence says afterwards does not undo it.
     @State private var touched = false
+    /// (build 89) Up for a new term's courses (Engine.checkTerm): which were added and which have gone, kept as the sheet
+    /// came up — none ticked, the new ones marked, Later for a way past it.
+    @State private var term: TermChange?
 
     var body: some View {
         NavigationStack {
@@ -70,7 +73,8 @@ struct SetupScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if info.data?.done == true {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
+                    // (build 89) a new term's courses: chosen another time (asked again at the next launch)
+                    ToolbarItem(placement: .cancellationAction) { Button(term != nil ? "Later" : "Cancel") { dismiss() }.disabled(saving) }
                 }
                 if step != .welcome {
                     ToolbarItem(placement: .principal) { progress }
@@ -85,7 +89,10 @@ struct SetupScreen: View {
         await info.load(engine, "setupInfo")
         guard let d = info.data, !seeded else { return }
         seeded = true
-        chosen = Set(d.courses.filter(\.on).map(\.id))
+        term = engine.newTerm
+        // (build 89) a new term's: none ticked — the student picks the courses they take now
+        chosen = term != nil ? [] : Set(d.courses.filter(\.on).map(\.id))
+        if term != nil { NSLog("[Simpl] setup: a new term, %d of %d ticked", chosen.count, d.courses.count) }
         nicknames = Dictionary(uniqueKeysWithValues: d.courses.map { ($0.id, $0.nickname) })
         targets = Dictionary(uniqueKeysWithValues: d.courses.map { ($0.id, $0.target) })
         tracking = d.tracking
@@ -176,8 +183,13 @@ struct SetupScreen: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Which classes are you in?").font(.title2.weight(.bold))
-                    Text("Only select the courses that count towards your GPA.").font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+                    if let term {
+                        Text("Your Courses Changed").font(.title2.weight(.bold))
+                        Text(termLine(term)).font(.subheadline).foregroundStyle(.secondary)
+                    } else {
+                        Text("Which classes are you in?").font(.title2.weight(.bold))
+                        Text("Only select the courses that count towards your GPA.").font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
+                    }
                     picker
                 }
                 .listRowBackground(Color.clear)
@@ -208,6 +220,19 @@ struct SetupScreen: View {
             }
         }
         .listStyle(.insetGrouped)
+    }
+
+    /// (build 89) What changed, by name — a few of each, and how many more — and what to do about it.
+    private func termLine(_ t: TermChange) -> String {
+        func names(_ list: [String]) -> String {
+            let shown = list.prefix(3).joined(separator: ", ")
+            return list.count > 3 ? "\(shown) and \(list.count - 3) more" : shown
+        }
+        var parts: [String] = []
+        if !t.added.isEmpty { parts.append("New on \(engine.lmsName): \(names(t.added)).") }
+        if !t.removed.isEmpty { parts.append("Ended: \(names(t.removed)).") }
+        parts.append("Tick the courses you’re taking now.")
+        return parts.joined(separator: " ")
     }
 
     /// (build 81) What Apple Intelligence is doing with the ticks: choosing, or what it chose.
@@ -249,7 +274,19 @@ struct SetupScreen: View {
                         .contentTransition(.symbolEffect(.replace))
                     Circle().fill(Color(hex: c.color)).frame(width: 10, height: 10)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(c.code).font(.body.weight(.semibold)).lineLimit(1)
+                        HStack(spacing: 6) {
+                            Text(c.code).font(.body.weight(.semibold)).lineLimit(1)
+                            if term?.addedIds?.contains(c.id) == true {
+                                // (build 89) a course added since the courses were last chosen
+                                Text("New")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.tint)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 1)
+                                    .background(Capsule().fill(Color.accentColor.opacity(0.14)))
+                                    .accessibilityLabel("New course")
+                            }
+                        }
                         Text(c.name).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                     }
                     Spacer(minLength: 0)

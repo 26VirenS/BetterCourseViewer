@@ -30,6 +30,9 @@
     expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   };
   self.BCV_WHATS_NEW = [
+    { version: '2.99.169', date: '2026-12-24', notes: [
+      { kind: 'new', title: 'New Term, New Courses', body: 'When your courses change, pick the ones you take now.', icon: P.cal },
+    ] },
     { version: '2.99.168', date: '2026-12-17', notes: [
       { kind: 'fixed', title: 'Formulas Shown Once', body: 'Numbers and formulas in answers no longer show twice.', icon: P.check },
     ] },

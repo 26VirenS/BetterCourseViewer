@@ -83,8 +83,16 @@ final class Engine: ObservableObject, ShellListener {
     @Published var quiz: QuizLaunch?
     /// The guided setup (SetupScreen): on the first run, and from Settings → Courses and Goals.
     @Published var setup = false {
-        didSet { if !setup && oldValue { schedulePopups() } }
+        didSet {
+            guard !setup && oldValue else { return }
+            newTerm = nil // (build 89: put off with Later, or chosen — asked again at the next launch if not chosen)
+            schedulePopups()
+        }
     }
+    /// (build 89) The courses changed since the student chose theirs: the setup comes up for it with none ticked.
+    @Published var newTerm: TermChange?
+    /// (build 89) When the courses were last compared with the ones chosen (at launch, and back in the app after a while).
+    private var termChecked: Date?
     /// The app's Settings sheet is up (RootView says so): nothing else is put up over it.
     var settingsOpen = false {
         didSet { if !settingsOpen && oldValue { schedulePopups() } }
@@ -468,6 +476,7 @@ final class Engine: ObservableObject, ShellListener {
         }
         Tour.shared.launched(self) // (build 72: a tour left unfinished begins again; the simulator suite's, -SimplTour)
         Task { await NotificationAsk.afterSetup(self, delay: 4) } // (a setup made before this one asks, once)
+        Task { await checkTerm() } // (build 89: a new term's courses — chosen again, from none ticked)
         // after an update: what changed (seen once its sheet is really up — a sign-in still under way only delays it)
         if let wn = try? await call("whatsNew", ["due": true, "peek": true], as: WhatsNewData.self), !wn.releases.isEmpty {
             queuePopup(.whatsNew(wn))
@@ -480,6 +489,7 @@ final class Engine: ObservableObject, ShellListener {
     /// after (checkSignIn).
     func returned() {
         checkSignIn()
+        Task { await checkTerm() } // (build 89: an iPhone that kept Simpl open from one term into the next)
     }
 
     /// A notification pressed or a link opened: opened once the school is known to have the student signed in and the
@@ -562,7 +572,28 @@ final class Engine: ObservableObject, ShellListener {
 
     enum Popup {
         case setup
+        /// (build 89) The setup again, for a new term's courses: none ticked.
+        case newTerm(TermChange)
         case whatsNew(WhatsNewData)
+    }
+
+    /// (build 89) The school's current courses compared with the ones there when the student last chose theirs: a course
+    /// added or gone, and the setup comes up with none ticked, saying which. At launch, and back in the app six hours or
+    /// more after the last look. Later puts it off until the next look; choosing the courses makes today's courses the
+    /// ones compared with.
+    func checkTerm() async {
+        guard phase == .native, snapshot?.setupDone == true else { return }
+        if let t = termChecked, Date().timeIntervalSince(t) < 6 * 3600 { return }
+        termChecked = Date()
+        guard !setup, newTerm == nil, !queuedPopups.contains(where: { if case .newTerm = $0 { return true }; return false }) else { return }
+        // (the screenshot suite: -SimplNewTerm YES — as if the courses chosen last term were a course that has gone since)
+        var args: [String: Any] = [:]
+        if UserDefaults.standard.bool(forKey: "SimplNewTerm") {
+            args["since"] = [["id": "0", "label": "Intro to Programming"]]
+        }
+        guard let t = try? await call("termCheck", args, as: TermChange.self), t.changed else { return }
+        NSLog("[Simpl] new term: %d added, %d gone — courses to choose again", t.added.count, t.removed.count)
+        queuePopup(.newTerm(t))
     }
 
     /// A popup to show when the screen is free for it.
@@ -597,6 +628,9 @@ final class Engine: ObservableObject, ShellListener {
         }
         switch queuedPopups.removeFirst() {
         case .setup: setup = true
+        case .newTerm(let t):
+            newTerm = t
+            setup = true
         case .whatsNew(let d): whatsNew = WhatsNewSheetItem(data: d)
         }
     }

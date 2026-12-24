@@ -368,6 +368,44 @@
     await Promise.all([C.invalidate('courses:all'), C.invalidate('cards')]);
   }
 
+  // ---- (2.99.169) a new term: the current courses changed since the student last chose theirs ----------------------------
+  // The school's current courses, as they stood when the student last chose theirs (the setup, Choose Courses), are kept
+  // per school. When the current courses differ — a course added (a new term begun), one gone (a term ended) — termCheck
+  // says so, with each one's name, and every app asks the student to choose their courses again, from none ticked. A
+  // training course comes and goes without asking (the setup never ticks one); the first look after this update keeps
+  // today's courses and asks nothing.
+  const termKey = () => `courses:seen:${location.host}`;
+  const termNow = (all) => {
+    const current = (all || []).filter((c) => c.state === 'current');
+    const training = (c) => isTraining(c) && !current.every((x) => isTraining(x));
+    return current.filter((c) => !training(c)).map((c) => ({ id: String(c.id), label: c.nickname || c.name || c.code || 'Course' }));
+  };
+  /** Today's current courses kept as the ones chosen from (a setup finished, the courses chosen). */
+  async function termSeen(all = null) {
+    const list = termNow(all || await courses({ force: true }));
+    await api.storage.local.set({ [termKey()]: list });
+    return list;
+  }
+  /** Whether the current courses changed since they were last chosen: { changed, added, removed } (names), and addedIds
+   *  (the added ones', for a chooser to mark them new). `since`, for the screenshot suites: the courses to compare against
+   *  in place of the ones kept. Asks nothing before a setup is finished (the first run's setup asks anyway). */
+  async function termCheck({ since = null, done = true } = {}) {
+    const none = { changed: false, added: [], removed: [], addedIds: [] };
+    if (!done) return none;
+    const all = await courses({ force: true }).catch(() => null);
+    if (!all) return none;
+    const now = termNow(all);
+    let kept = Array.isArray(since) ? since : null;
+    if (!kept) { try { kept = (await api.storage.local.get(termKey()))?.[termKey()]; } catch { kept = null; } }
+    if (!Array.isArray(kept)) { await termSeen(all).catch(() => {}); return none; }
+    const idOf = (c) => String(c?.id ?? c);
+    const was = new Set(kept.map(idOf));
+    const is = new Set(now.map((c) => c.id));
+    const fresh = now.filter((c) => !was.has(c.id));
+    const removed = kept.filter((c) => !is.has(idOf(c))).map((c) => (c && c.label) || all.find((x) => String(x.id) === idOf(c))?.name || 'A course');
+    return { changed: fresh.length > 0 || removed.length > 0, added: fresh.map((c) => c.label), removed, addedIds: fresh.map((c) => c.id) };
+  }
+
   /** A course nickname, Canvas's own: every course list then carries it as the name (the real
    *  name stays as original_name). An empty name removes it. */
   async function setNickname(courseId, name) {
@@ -2142,7 +2180,7 @@
   BCV.store = {
     keptAssignments, // (2.98.92)
     restoreKept, forgetKept, // (2.99.33)
-    env, pref, prefNow, setPref, mergePref, updatePref, isTraining, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
+    env, pref, prefNow, setPref, mergePref, updatePref, isTraining, me, account, colors, courses, favorites, cards, setFavorite, setFavorites, termSeen, termCheck, setNickname, currentTerm, dashboardView, setDashboardView, freshness, invalidateGrades,
     planner, classify, todo, todoWindow, setComplete, dismiss, restore, invalidatePlanner, plannerOverrides, createNote, createNotes, deleteNote, deleteNotes, REPEATS, repeatDates, activity, activitySummary, unreadCount, groups, group, workStatus, workFlags,
     announcementsFeed, streamSeen, markStreamSeen, setColor, history, helpLinks,
     calendarContexts, ownContexts, selectedContexts, setSelectedContexts, calendarEvents, plannerRange, appointmentGroups, reserveAppointment, cancelReservation,

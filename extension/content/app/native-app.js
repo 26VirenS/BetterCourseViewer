@@ -464,40 +464,12 @@
     return { ok: true, courses: ids.length };
   }
 
-  // ---- (2.99.169) a new term: the current courses changed since the student last chose theirs ------------------------------
-  // The school's current courses, as they stood when the student last chose theirs (the setup, Choose Courses), are kept
-  // per school. When the current courses differ — a course added (a new term begun), one gone (a term ended) — termCheck
-  // says so, with each one's name, and the app asks the student to choose their courses again, from none ticked. A
-  // training course comes and goes without asking (the setup never ticks one); the first look after this update keeps
-  // today's courses and asks nothing.
-  const termKey = () => `courses:seen:${location.host}`;
-  const termNow = (all) => {
-    const current = (all || []).filter((c) => c.state === 'current');
-    const training = (c) => !!store.isTraining?.(c) && !current.every((x) => store.isTraining(x));
-    return current.filter((c) => !training(c)).map((c) => ({ id: String(c.id), label: c.nickname || c.name || c.code || 'Course' }));
-  };
-  async function termSeen(all = null) {
-    const list = termNow(all || await store.courses({ force: true }));
-    await BCV.api.storage.local.set({ [termKey()]: list });
-    return list;
-  }
-  /** Whether the current courses changed since they were last chosen: { changed, added, removed } (names; addedIds, the
-   *  added ones' ids, for the chooser to mark them new). `since`, for the
+  // ---- (2.99.169) a new term: the current courses changed since the student last chose theirs (store.js termCheck) ---------
+  const termSeen = () => store.termSeen();
+  /** { changed, added, removed, addedIds }: the courses added and gone since they were last chosen. `since`, for the
    *  screenshot suites: the courses to compare against in place of the ones kept. */
   async function termCheck({ since = null } = {}) {
-    if (!(await setupDone())) return { changed: false, added: [], removed: [] }; // (the first run's setup asks anyway)
-    const all = await store.courses({ force: true }).catch(() => null);
-    if (!all) return { changed: false, added: [], removed: [] };
-    const now = termNow(all);
-    let kept = Array.isArray(since) ? since : null;
-    if (!kept) { try { kept = (await BCV.api.storage.local.get(termKey()))?.[termKey()]; } catch { kept = null; } }
-    if (!Array.isArray(kept)) { await termSeen(all).catch(() => {}); return { changed: false, added: [], removed: [] }; }
-    const was = new Set(kept.map((c) => String(c?.id ?? c)));
-    const is = new Set(now.map((c) => c.id));
-    const fresh = now.filter((c) => !was.has(c.id));
-    const added = fresh.map((c) => c.label);
-    const removed = kept.filter((c) => !is.has(String(c?.id ?? c))).map((c) => (c && c.label) || all.find((x) => String(x.id) === String(c?.id ?? c))?.name || 'A course');
-    return { changed: added.length > 0 || removed.length > 0, added, removed, addedIds: fresh.map((c) => c.id) };
+    return store.termCheck({ since, done: await setupDone() });
   }
 
   // Today: the six counters, the list for the day, the week's load per course — phone.js today()'s numbers

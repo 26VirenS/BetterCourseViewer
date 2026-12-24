@@ -578,6 +578,15 @@ struct WhatsNewData: Codable {
     var releases: [Release]
 }
 
+/// (Mac 1.4.20, iPhone build 89) The school's current courses since the student last chose theirs (`termCheck`): the
+/// names of the ones added (a new term begun) and gone (a term ended), and the added ones' ids (marked New).
+struct TermChange: Decodable, Equatable {
+    var changed: Bool
+    var added: [String]
+    var removed: [String]
+    var addedIds: [String]?
+}
+
 struct OK: Codable {
     var ok: Bool?
     var done: Bool?

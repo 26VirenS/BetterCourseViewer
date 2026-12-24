@@ -327,5 +327,5 @@
     );
   }
 
-  BCV.whatsnew = { open, invite, close, dismiss, due, version, since, markSeen, notesReady };
+  BCV.whatsnew = { open, invite, close, dismiss, due, version, since, markSeen, notesReady, active: () => !!ui };
 })();

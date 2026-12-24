@@ -133,6 +133,8 @@ for mode in light dark; do
   launch "$mode-19c-quiz-practice" 26 -SimplOpen quiz:101:9001:feedback -SimplQuizPractice "$([ "$mode" = dark ] && echo checked || echo front)"
   launch "$mode-20-tool" 20 -SimplOpen tool:101:9
   launch "$mode-21-setup" 18 -SimplOpen setup
+  # (build 89) a new term: the courses chosen last term gone, today's new — the setup up for them, none ticked
+  launch "$mode-21b-setup-new-term" 20 -SimplNewTerm YES
   # (1.4.3) Settings, all of it the phone's own rows: the look, grades, the record, data
   launch "$mode-22-settings" 18 -SimplOpen settings
   # (1.9, build 72) the tour after the first setup, step by step

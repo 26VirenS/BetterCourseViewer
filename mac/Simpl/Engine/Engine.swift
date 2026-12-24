@@ -39,16 +39,6 @@ private struct LiveHead: Decodable {
     var error: String?
 }
 
-/// (1.4.20) The school's current courses since the student last chose theirs (`termCheck`): the names of the ones added
-/// (a new term begun) and gone (a term ended).
-struct TermChange: Decodable, Equatable {
-    var changed: Bool
-    var added: [String]
-    var removed: [String]
-    /// The added courses' ids: marked New in the chooser.
-    var addedIds: [String]?
-}
-
 /// What's New as a sheet's item.
 struct WhatsNewSheetItem: Identifiable {
     let id = UUID()

@@ -3706,6 +3706,73 @@ try {
   await setSettings({ appearance: { sidebar: '' } });
   await sw.evaluate((v) => self.BCV.api.storage.local.set({ 'whatsnew:seen': v }), manifest.version);
   } // one sidebar
+  if (on('new term')) {
+
+  // ---- (2.99.169) a new term: the courses changed since they were chosen — the setup's courses again, none ticked ----
+  console.log('new term');
+  const termHost = new URL(BASE).host;
+  const seenKey = `courses:seen:${termHost}`;
+  const checkedKey = `courses:checked:${termHost}`;
+  const termStore = (patch) => sw.evaluate((p) => self.BCV.api.storage.local.set(p), patch);
+  const termRead = (k) => sw.evaluate((key) => self.BCV.api.storage.local.get(key).then((r) => r?.[key] ?? null), k);
+  const apiJson = (path, method = 'GET') => fetch(`${BASE}${path}`, { method, headers: { 'x-csrf-token': 'mock+csrf/token=' } }).then((r) => r.text()).then((t) => JSON.parse(t.replace(/^while\(1\);/, '') || 'null'));
+  const favsBefore = (await apiJson('/api/v1/dashboard/dashboard_cards')).map((c) => String(c.id));
+  const prefsKey = `prefs:${termHost}`;
+  const prefsBefore = await termRead(prefsKey);
+  // the first look after the update keeps today's courses and asks nothing
+  await sw.evaluate(([a, b]) => self.BCV.api.storage.local.remove([a, b]), [seenKey, checkedKey]);
+  try { await page.evaluate(() => sessionStorage.removeItem('bcv:term-later')); } catch { /* no page yet */ }
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector('.bcv-nav__item', { timeout: 15000 });
+  const firstSeen = await eventually(async () => Array.isArray(await termRead(seenKey)), 6000);
+  const seen = await termRead(seenKey);
+  check(firstSeen && seen.length >= 3 && !(await page.$('#bcv-setup')), `the first look after the update keeps today's courses and asks nothing: ${seen?.length} kept`);
+  // then a course added since (the first left out of the ones kept) and one ended (a course no longer current)
+  const added = seen[0];
+  await termStore({ [seenKey]: [...seen.slice(1), { id: '0', label: 'Intro to Programming' }], [checkedKey]: 0 });
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector(su('.fr__h1'), { timeout: 15000 });
+  await page.waitForFunction(() => /changed/.test(document.querySelector('#bcv-setup')?.shadowRoot?.querySelector('.fr__h1')?.textContent || ''), null, { timeout: 15000 });
+  const termCard = await page.evaluate((id) => {
+    const root = document.querySelector('#bcv-setup').shadowRoot;
+    const rows = [...root.querySelectorAll('.row[data-course]')];
+    return { h1: root.querySelector('.fr__h1')?.textContent || '', blurb: root.querySelector('.fr__blurb')?.textContent || '', rows: rows.length, ticked: rows.filter((r) => r.classList.contains('is-on')).length,
+      fresh: rows.filter((r) => r.querySelector('.row__new')).map((r) => r.dataset.course), later: !!root.querySelector('.fr__later'), steps: root.querySelectorAll('.rail__item').length, intro: !root.querySelector('.intro')?.hidden };
+  }, added.id);
+  await page.waitForTimeout(700); // (the rows in)
+  await shot(page, 'setup-new-term');
+  check(termCard.h1 === 'Your courses changed' && termCard.blurb.includes(`New on Canvas: ${added.label}.`) && termCard.blurb.includes('Ended: Intro to Programming.') && termCard.rows >= 3 && termCard.ticked === 0
+    && termCard.fresh.join() === added.id && termCard.later && termCard.steps === 2 && !termCard.intro,
+    `a new term: the setup's courses and grades, none ticked, the added course marked new, the ended one named, Later, no word-mark: ${JSON.stringify(termCard)}`);
+  // Later: the card goes, nothing saved, and this tab is not asked again
+  await page.click(su('.fr__later'));
+  await page.waitForFunction(() => !document.querySelector('#bcv-setup'), null, { timeout: 5000 });
+  await page.goto(`${BASE}/courses`);
+  await page.waitForSelector('.bcv-nav__item', { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  check(!(await page.$('#bcv-setup')) && (await page.evaluate(() => sessionStorage.getItem('bcv:term-later'))) === '1', 'Later puts the new term off for this tab: the next page asks nothing');
+  // chosen: two courses ticked, through the grades, Save courses — the page loads afresh with exactly those, and asks no more
+  await page.evaluate(() => sessionStorage.removeItem('bcv:term-later'));
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector(su('.row[data-course]'), { timeout: 15000 });
+  const pickIds = await page.evaluate(() => [...document.querySelector('#bcv-setup').shadowRoot.querySelectorAll('.row[data-course]')].slice(0, 2).map((r) => r.dataset.course));
+  for (const id of pickIds) await page.click(su(`.row[data-course="${id}"]`));
+  await page.click(su('#next'));
+  await page.waitForFunction(() => /2 of 2|Grades/.test(document.querySelector('#bcv-setup')?.shadowRoot?.querySelector('#stepLabel')?.textContent + document.querySelector('#bcv-setup')?.shadowRoot?.querySelector('.fr__h1')?.textContent), null, { timeout: 8000 });
+  await page.click(su('#next'));
+  await page.waitForFunction(() => /Save courses/.test(document.querySelector('#bcv-setup')?.shadowRoot?.querySelector('#next')?.textContent || ''), null, { timeout: 8000 });
+  await Promise.all([page.waitForNavigation({ timeout: 20000 }).catch(() => null), page.click(su('#next'))]);
+  await page.waitForSelector('.bcv-nav__item', { timeout: 15000 });
+  const favsAfter = (await apiJson('/api/v1/dashboard/dashboard_cards')).map((c) => String(c.id)).sort();
+  const seenAfter = await termRead(seenKey);
+  await page.waitForTimeout(1500);
+  check(favsAfter.join() === [...pickIds].sort().join() && Array.isArray(seenAfter) && seenAfter.length === seen.length && seenAfter.some((c) => c.id === added.id) && !(await page.$('#bcv-setup')),
+    `the new term's courses saved: exactly the two ticked as Canvas's favourites, today's courses the ones compared with, nothing asked after: ${JSON.stringify({ favsAfter, picked: pickIds, seen: seenAfter?.length })}`);
+  // as the rest of the suite was written: the favourites and the preferences as they were
+  for (const id of favsAfter) if (!favsBefore.includes(id)) await apiJson(`/api/v1/users/self/favorites/courses/${id}`, 'DELETE');
+  for (const id of favsBefore) if (!favsAfter.includes(id)) await apiJson(`/api/v1/users/self/favorites/courses/${id}`, 'POST');
+  if (prefsBefore) await termStore({ [prefsKey]: prefsBefore });
+  } // new term
   if (on('course')) {
 
   // ---- course home ---------------------------------------------------------------------------
