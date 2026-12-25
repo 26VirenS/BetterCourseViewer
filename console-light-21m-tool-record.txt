@@ -1,0 +1,35 @@
+2026-12-25 00:58:02.682 Simpl[24630:68936] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:58:03.746 Simpl[24630:68936] Session: putting back 1 cookies
+2026-12-25 00:58:03.885 Simpl[24630:68936] [Simpl] window: the app's screens (no page)
+2026-12-25 00:58:04.713 Simpl[24630:68936] [Simpl] appear Dashboard: 969 ms
+2026-12-25 00:58:05.516 Simpl[24630:68936] [Simpl] appear Dashboard: 1771 ms
+2026-12-25 00:58:08.664 Simpl[24630:68936] Session: kept 1 cookies
+2026-12-25 00:58:08.763 Simpl[24630:68936] Session: kept 1 cookies
+2026-12-25 00:58:08.831 Simpl[24630:68936] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:58:12.867 Simpl[24630:68936] [Simpl] open Dashboard: 9119 ms (kept)
+2026-12-25 00:58:12.903 Simpl[24630:68936] Session: kept 1 cookies
+2026-12-25 00:58:13.327 Simpl[24630:68936] [Simpl] tabs: a page opened, 1 open
+2026-12-25 00:58:14.526 Simpl[24630:68936] Session: kept 1 cookies
+2026-12-25 00:58:14.552 Simpl[24630:68936] [Simpl] call toolLaunch: 1160 ms
+2026-12-25 00:58:14.804 Simpl[24630:68936] [Simpl] call quietColors: 10087 ms
+2026-12-25 00:58:15.092 Simpl[24630:68936] [Simpl] call todayCounts: 2297 ms
+2026-12-25 00:58:15.093 Simpl[24630:68936] [Simpl] call todayCounts: 2298 ms
+2026-12-25 00:58:15.093 Simpl[24630:68936] [Simpl] call todayCounts: 2298 ms
+2026-12-25 00:58:15.093 Simpl[24630:68936] [Simpl] call todayCounts: 2298 ms
+2026-12-25 00:58:15.094 Simpl[24630:68936] [Simpl] call today: 6262 ms
+2026-12-25 00:58:15.099 Simpl[24630:68936] [Simpl] call today: 6263 ms
+2026-12-25 00:58:15.101 Simpl[24630:68936] [Simpl] call dashSkyline: 6565 ms
+2026-12-25 00:58:15.107 Simpl[24630:68936] [Simpl] call dashList: 6571 ms
+2026-12-25 00:58:15.107 Simpl[24630:68936] [Simpl] call snapshot: 1999 ms
+2026-12-25 00:58:15.443 Simpl[24630:68936] [Simpl] call dashSkyline: 6908 ms
+2026-12-25 00:58:15.443 Simpl[24630:68936] [Simpl] call dashList: 6908 ms
+2026-12-25 00:58:17.783 Simpl[24630:68936] [Simpl] open Dashboard: 14033 ms (live)
+2026-12-25 00:58:18.046 Simpl[24630:68936] [Simpl] recorder: on, into /tmp/simpl-shots.IpfLcy/own-light-21m-tool-record/Downloads/Simpl Recordings/Smartwork- CH05HW (Part 2) 2026-12-25 at 00.58.18
+2026-12-25 00:58:18.787 Simpl[24630:68936] [Simpl] tool window: the school's page for the tool, its launch sent on in this window
+2026-12-25 00:58:19.448 Simpl[24630:68936] [Simpl] call courses: 4004 ms
+2026-12-25 00:58:19.899 Simpl[24630:68936] [Simpl] recorder: step 1 (0001 page.html.gz, 0001 screenshot.jpg, 0001 data.json), 35620 bytes so far
+2026-12-25 00:58:20.482 Simpl[24630:68936] Session: kept 1 cookies
+2026-12-25 00:58:20.548 Simpl[24630:68936] [Simpl] call groups: 1098 ms
+2026-12-25 00:58:21.537 Simpl[24630:68936] [Simpl] call moreFromCanvas: 987 ms
+2026-12-25 00:58:21.542 Simpl[24630:68936] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:58:21.557 Simpl[24630:68936] [Simpl] call termCheck: 14 ms

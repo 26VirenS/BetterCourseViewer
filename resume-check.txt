@@ -1,0 +1,3 @@
+ok   four tabs put back, two tools waiting to open
+ok   the second Alta opened once it came to the front
+ok   the Macmillan tab, never in front, did not open

@@ -1,0 +1,30 @@
+2026-12-24 02:05:05.348 Simpl[21822:61518] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:05:06.205 Simpl[21822:61518] Session: putting back 1 cookies
+2026-12-24 02:05:06.342 Simpl[21822:61518] [Simpl] window: the app's screens (no page)
+2026-12-24 02:05:06.690 Simpl[21822:61518] [Simpl] appear Course home: 486 ms
+2026-12-24 02:05:07.041 Simpl[21822:61518] [Simpl] appear Course home: 836 ms
+2026-12-24 02:05:08.277 Simpl[21822:61518] Session: kept 1 cookies
+2026-12-24 02:05:08.422 Simpl[21822:61518] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:05:08.692 Simpl[21822:61518] [Simpl] tabs: a screen opened, 1 open
+2026-12-24 02:05:09.013 Simpl[21822:61518] [Simpl] appear Assignment: 2807 ms
+2026-12-24 02:05:09.450 Simpl[21822:61518] [Simpl] call quietColors: 2760 ms
+2026-12-24 02:05:09.451 Simpl[21822:61518] [Simpl] call home: 1205 ms
+2026-12-24 02:05:10.264 Simpl[21822:61518] [Simpl] call home: 2018 ms
+2026-12-24 02:05:10.272 Simpl[21822:61518] [Simpl] call home: 2073 ms
+2026-12-24 02:05:10.274 Simpl[21822:61518] [Simpl] open Course home: 4067 ms (fetched)
+2026-12-24 02:05:10.455 Simpl[21822:61518] Session: kept 1 cookies
+2026-12-24 02:05:10.536 Simpl[21822:61518] [Simpl] call neighbours: 1522 ms
+2026-12-24 02:05:10.537 Simpl[21822:61518] [Simpl] call snapshot: 1844 ms
+2026-12-24 02:05:10.843 Simpl[21822:61518] [Simpl] call assignment: 1540 ms
+2026-12-24 02:05:10.843 Simpl[21822:61518] SimplAssignment 1013: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-24 02:05:11.520 Simpl[21822:61518] SimplMore group=Collaboration | files=PDF only
+2026-12-24 02:05:12.084 Simpl[21822:61518] [Simpl] open Assignment: 5877 ms (fetched)
+2026-12-24 02:05:12.092 Simpl[21822:61518] [Simpl] popup handin:101/1013: 580 × 560
+2026-12-24 02:05:12.199 Simpl[21822:61518] [Simpl] call convertInfo: 677 ms
+2026-12-24 02:05:12.267 Simpl[21822:61518] [Simpl] call courses: 1651 ms
+2026-12-24 02:05:12.434 Simpl[21822:61518] [Simpl] call neighbours: 913 ms
+2026-12-24 02:05:12.484 Simpl[21822:61518] [Simpl] call groups: 217 ms
+2026-12-24 02:05:13.820 Simpl[21822:61518] [Simpl] call moreFromCanvas: 1335 ms
+2026-12-24 02:05:13.825 Simpl[21822:61518] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:05:13.836 Simpl[21822:61518] [Simpl] call termCheck: 11 ms
+2026-12-24 02:05:17.109 Simpl[21822:61518] Session: kept 1 cookies

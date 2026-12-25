@@ -1,0 +1,25 @@
+2026-12-25 00:39:46.421 Simpl[32235:88669] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:39:47.910 Simpl[32235:88669] Session: putting back 1 cookies
+2026-12-25 00:39:48.200 Simpl[32235:88669] [Simpl] window: the app's screens (no page)
+2026-12-25 00:39:49.192 Simpl[32235:88669] [Simpl] appear External Tools: 1283 ms
+2026-12-25 00:39:50.014 Simpl[32235:88669] [Simpl] appear External Tools: 2106 ms
+2026-12-25 00:39:53.577 Simpl[32235:88669] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:39:54.431 Simpl[32235:88669] Session: kept 1 cookies
+2026-12-25 00:39:54.688 Simpl[32235:88669] [Simpl] call quietColors: 5495 ms
+2026-12-25 00:39:54.775 Simpl[32235:88669] [Simpl] call snapshot: 176 ms
+2026-12-25 00:39:55.230 Simpl[32235:88669] [Simpl] call termCheck: 1888 ms
+2026-12-25 00:39:55.230 Simpl[32235:88669] [Simpl] call externalTools: 5217 ms
+2026-12-25 00:39:55.231 Simpl[32235:88669] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:39:55.231 Simpl[32235:88669] [Simpl] call externalTools: 6039 ms
+2026-12-25 00:39:55.231 Simpl[32235:88669] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:39:55.760 Simpl[32235:88669] [Simpl] tool list shown: Knewton Alta
+2026-12-25 00:39:55.760 Simpl[32235:88669] [Simpl] tool list shown: Knewton Alta
+2026-12-25 00:39:55.803 Simpl[32235:88669] [Simpl] tool list closed: Knewton Alta
+2026-12-25 00:39:55.970 Simpl[32235:88669] [Simpl] open External Tools: 8062 ms (fetched)
+2026-12-25 00:39:55.996 Simpl[32235:88669] [Simpl] call courses: 1059 ms
+2026-12-25 00:39:56.258 Simpl[32235:88669] [Simpl] tool logo: tool.example.com none
+2026-12-25 00:39:56.298 Simpl[32235:88669] [Simpl] call groups: 302 ms
+2026-12-25 00:39:56.940 Simpl[32235:88669] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-25 00:39:57.042 Simpl[32235:88669] [Simpl] call moreFromCanvas: 743 ms
+2026-12-25 00:39:57.047 Simpl[32235:88669] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:39:59.867 Simpl[32235:88669] [Simpl] tool logo: session.masteringphysics.com glyph

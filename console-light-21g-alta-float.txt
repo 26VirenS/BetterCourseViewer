@@ -1,0 +1,37 @@
+2026-12-24 02:05:27.583 Simpl[7556:24536] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:05:28.834 Simpl[7556:24536] Session: putting back 1 cookies
+2026-12-24 02:05:29.164 Simpl[7556:24536] [Simpl] window: the app's screens (no page)
+2026-12-24 02:05:29.746 Simpl[7556:24536] [Simpl] appear Dashboard: 906 ms
+2026-12-24 02:05:30.319 Simpl[7556:24536] [Simpl] appear Dashboard: 1485 ms
+2026-12-24 02:05:32.699 Simpl[7556:24536] Session: kept 1 cookies
+2026-12-24 02:05:32.809 Simpl[7556:24536] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:05:36.023 Simpl[7556:24536] [Simpl] open Dashboard: 7185 ms (kept)
+2026-12-24 02:05:36.380 Simpl[7556:24536] Session: kept 1 cookies
+2026-12-24 02:05:37.761 Simpl[7556:24536] [Simpl] tabs: Alta opened, 1 open
+2026-12-24 02:05:39.604 Simpl[7556:24536] [Simpl] calculator: its page loaded
+2026-12-24 02:05:39.999 Simpl[7556:24536] Session: kept 1 cookies
+2026-12-24 02:05:40.979 Simpl[7556:24536] [Simpl] call toolLaunch: 1058 ms
+2026-12-24 02:05:41.002 Simpl[7556:24536] [Simpl] call quietColors: 11258 ms
+2026-12-24 02:05:41.276 Simpl[7556:24536] [Simpl] call dashSkyline: 8654 ms
+2026-12-24 02:05:41.276 Simpl[7556:24536] [Simpl] call dashSkyline: 8702 ms
+2026-12-24 02:05:41.277 Simpl[7556:24536] [Simpl] call today: 8464 ms
+2026-12-24 02:05:41.334 Simpl[7556:24536] [Simpl] call today: 8521 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call dashList: 8715 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call dashList: 8763 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call todayCounts: 5331 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call todayCounts: 5331 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call todayCounts: 5331 ms
+2026-12-24 02:05:41.337 Simpl[7556:24536] [Simpl] call todayCounts: 5331 ms
+2026-12-24 02:05:44.628 Simpl[7556:24536] [Simpl] calculator: GeoGebra is ready
+2026-12-24 02:05:44.785 Simpl[7556:24536] [Simpl] open Dashboard: 15943 ms (live)
+2026-12-24 02:05:44.873 Simpl[7556:24536] [Simpl] alta: view made 52 ms · asked 2987 ms · launch 4046 ms · page 7707 ms · overview 7851 ms · shown 7852 ms (overview, quiet 124 ms, 142 ms after DOMContentLoaded)
+2026-12-24 02:05:45.266 Simpl[7556:24947] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-24 02:05:46.091 Simpl[7556:24947] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-24 02:05:46.430 Simpl[7556:24536] [Simpl] call snapshot: 9351 ms
+2026-12-24 02:05:46.741 Simpl[7556:25712] NSSpellServer dataFromGeneratingCandidatesForSelectedRange timed out, index is 0
+2026-12-24 02:05:48.067 Simpl[7556:24536] [Simpl] call assignment: 3283 ms
+2026-12-24 02:05:48.152 Simpl[7556:24536] [Simpl] call courses: 1568 ms
+2026-12-24 02:05:49.472 Simpl[7556:24536] [Simpl] call groups: 1319 ms
+2026-12-24 02:05:50.096 Simpl[7556:24536] [Simpl] call moreFromCanvas: 623 ms
+2026-12-24 02:05:50.107 Simpl[7556:24536] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:05:50.893 Simpl[7556:24536] [Simpl] call termCheck: 785 ms

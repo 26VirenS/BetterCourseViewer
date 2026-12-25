@@ -1,0 +1,51 @@
+2026-12-25 00:38:17.474 Simpl[28527:79585] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:38:18.368 Simpl[28527:79585] Session: putting back 1 cookies
+2026-12-25 00:38:18.564 Simpl[28527:79585] [Simpl] window: the app's screens (no page)
+2026-12-25 00:38:18.957 Simpl[28527:79585] [Simpl] appear Dashboard: 594 ms
+2026-12-25 00:38:19.308 Simpl[28527:79585] [Simpl] appear Dashboard: 945 ms
+2026-12-25 00:38:20.983 Simpl[28527:79585] Session: kept 1 cookies
+2026-12-25 00:38:23.557 Simpl[28527:79585] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:38:23.608 Simpl[28527:79585] [Simpl] open Dashboard: 5246 ms (kept)
+2026-12-25 00:38:23.646 Simpl[28527:79585] Session: kept 1 cookies
+2026-12-25 00:38:24.063 Simpl[28527:79585] [Simpl] call quietColors: 5114 ms
+2026-12-25 00:38:24.135 Simpl[28527:79585] [Simpl] call dashList: 3171 ms
+2026-12-25 00:38:24.136 Simpl[28527:79585] [Simpl] call dashList: 3176 ms
+2026-12-25 00:38:24.157 Simpl[28527:79585] [Simpl] call today: 3082 ms
+2026-12-25 00:38:24.159 Simpl[28527:79585] [Simpl] call today: 3114 ms
+2026-12-25 00:38:24.159 Simpl[28527:79585] [Simpl] call todayCounts: 602 ms
+2026-12-25 00:38:24.159 Simpl[28527:79585] [Simpl] call todayCounts: 604 ms
+2026-12-25 00:38:24.530 Simpl[28527:79585] [Simpl] open Dashboard: 6167 ms (live)
+2026-12-25 00:38:24.710 Simpl[28527:79585] [Simpl] call todayCounts: 1154 ms
+2026-12-25 00:38:24.711 Simpl[28527:79585] [Simpl] call todayCounts: 1156 ms
+2026-12-25 00:38:24.711 Simpl[28527:79585] [Simpl] call dashSkyline: 3747 ms
+2026-12-25 00:38:24.712 Simpl[28527:79585] [Simpl] call snapshot: 811 ms
+2026-12-25 00:38:25.336 Simpl[28527:79585] Session: kept 1 cookies
+2026-12-25 00:38:25.393 Simpl[28527:79585] [Simpl] call dashSkyline: 4432 ms
+2026-12-25 00:38:25.685 Simpl[28527:79585] [Simpl] call courses: 593 ms
+2026-12-25 00:38:26.237 Simpl[28527:79585] [Simpl] walk: on:/courses/101/files
+2026-12-25 00:38:26.939 Simpl[28527:79585] [Simpl] appear Files: 701 ms
+2026-12-25 00:38:28.282 Simpl[28527:79585] [Simpl] call groups: 2597 ms
+2026-12-25 00:38:29.224 Simpl[28527:79585] [Simpl] call files: 974 ms
+2026-12-25 00:38:30.144 Simpl[28527:79585] [Simpl] open Files: 3906 ms (fetched)
+2026-12-25 00:38:30.148 Simpl[28527:79585] [Simpl] call moreFromCanvas: 1865 ms
+2026-12-25 00:38:30.150 Simpl[28527:79585] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:38:30.163 Simpl[28527:79585] [Simpl] call termCheck: 12 ms
+2026-12-25 00:38:31.204 Simpl[28527:79585] [Simpl] walk: at dashboard, 1 pushed
+2026-12-25 00:38:31.205 Simpl[28527:79585] [Simpl] walk: again
+2026-12-25 00:38:32.354 Simpl[28527:79585] [Simpl] open Dashboard: 1149 ms (alive)
+2026-12-25 00:38:32.613 Simpl[28527:79585] [Simpl] read ahead calView: 56 ms
+2026-12-25 00:38:32.616 Simpl[28527:79585] [Simpl] read ahead todo: 58 ms
+2026-12-25 00:38:32.656 Simpl[28527:79585] [Simpl] read ahead calendar: 41 ms
+2026-12-25 00:38:32.789 Simpl[28527:79585] [Simpl] read ahead notifications: 8 ms
+2026-12-25 00:38:32.794 Simpl[28527:79585] [Simpl] read ahead grades: 41 ms
+2026-12-25 00:38:32.919 Simpl[28527:79585] [Simpl] read ahead inbox: 6 ms
+2026-12-25 00:38:32.931 Simpl[28527:79585] [Simpl] read ahead allCourses: 12 ms
+2026-12-25 00:38:33.075 Simpl[28527:79585] [Simpl] read ahead coursesProgress: 13 ms
+2026-12-25 00:38:33.087 Simpl[28527:79585] [Simpl] read ahead home: 25 ms
+2026-12-25 00:38:33.216 Simpl[28527:79585] [Simpl] read ahead home: 8 ms
+2026-12-25 00:38:33.222 Simpl[28527:79585] [Simpl] read ahead home: 13 ms
+2026-12-25 00:38:33.358 Simpl[28527:79585] [Simpl] read ahead home: 14 ms
+2026-12-25 00:38:33.358 Simpl[28527:79585] [Simpl] read ahead home: 14 ms
+2026-12-25 00:38:33.428 Simpl[28527:79585] [Simpl] walk: at dashboard, 0 pushed
+2026-12-25 00:38:33.428 Simpl[28527:79585] [Simpl] walk: done
+2026-12-25 00:38:37.292 Simpl[28527:79585] [Simpl] shot: the window came back empty; asked again (1)

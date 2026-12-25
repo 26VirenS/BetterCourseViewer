@@ -1,0 +1,27 @@
+2026-12-25 00:58:08.682 Simpl[25051:69923] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:58:09.628 Simpl[25051:69923] Session: putting back 1 cookies
+2026-12-25 00:58:09.933 Simpl[25051:69923] [Simpl] window: the app's screens (no page)
+2026-12-25 00:58:11.098 Simpl[25051:69923] [Simpl] appear Course home: 1473 ms
+2026-12-25 00:58:12.147 Simpl[25051:69923] [Simpl] appear Course home: 2521 ms
+2026-12-25 00:58:16.044 Simpl[25051:69923] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:58:16.044 Simpl[25051:69923] [Simpl] open Course home: 6417 ms (kept)
+2026-12-25 00:58:17.115 Simpl[25051:69923] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:58:17.876 Simpl[25051:69923] [Simpl] appear Assignment: 8248 ms
+2026-12-25 00:58:19.634 Simpl[25051:69923] Session: kept 1 cookies
+2026-12-25 00:58:20.138 Simpl[25051:69923] [Simpl] call quietColors: 9034 ms
+2026-12-25 00:58:20.153 Simpl[25051:69923] [Simpl] call termCheck: 4709 ms
+2026-12-25 00:58:20.156 Simpl[25051:69923] [Simpl] call home: 4756 ms
+2026-12-25 00:58:20.156 Simpl[25051:69923] [Simpl] call home: 4726 ms
+2026-12-25 00:58:20.156 Simpl[25051:69923] [Simpl] call home: 4732 ms
+2026-12-25 00:58:20.156 Simpl[25051:69923] [Simpl] call neighbours: 2279 ms
+2026-12-25 00:58:20.157 Simpl[25051:69923] [Simpl] call snapshot: 3039 ms
+2026-12-25 00:58:20.903 Simpl[25051:69923] [Simpl] open Course home: 11273 ms (live)
+2026-12-25 00:58:20.914 Simpl[25051:69923] [Simpl] call assignment: 926 ms
+2026-12-25 00:58:20.915 Simpl[25051:69923] SimplAssignment 1008: files 1, comments 0, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-25 00:58:21.915 Simpl[25051:69923] SimplMore group=Effort
+2026-12-25 00:58:22.587 Simpl[25051:69923] [Simpl] open Assignment: 12956 ms (fetched)
+2026-12-25 00:58:22.619 Simpl[25051:69923] [Simpl] call courses: 2022 ms
+2026-12-25 00:58:22.932 Simpl[25051:69923] [Simpl] call neighbours: 1016 ms
+2026-12-25 00:58:23.440 Simpl[25051:69923] [Simpl] call groups: 821 ms
+2026-12-25 00:58:25.892 Simpl[25051:69923] [Simpl] call moreFromCanvas: 2450 ms
+2026-12-25 00:58:25.898 Simpl[25051:69923] [Simpl] loading: the Refresh arrow stops

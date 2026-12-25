@@ -1,0 +1,22 @@
+2026-12-25 00:57:38.085 Simpl[23580:66299] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:57:39.153 Simpl[23580:66299] Session: putting back 1 cookies
+2026-12-25 00:57:39.306 Simpl[23580:66299] [Simpl] window: the app's screens (no page)
+2026-12-25 00:57:39.812 Simpl[23580:66299] [Simpl] appear External Tools: 659 ms
+2026-12-25 00:57:40.221 Simpl[23580:66299] [Simpl] appear External Tools: 1068 ms
+2026-12-25 00:57:42.077 Simpl[23580:66299] Session: kept 1 cookies
+2026-12-25 00:57:42.153 Simpl[23580:66299] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:57:42.695 Simpl[23580:66299] [Simpl] call quietColors: 2882 ms
+2026-12-25 00:57:42.702 Simpl[23580:66299] [Simpl] call snapshot: 305 ms
+2026-12-25 00:57:43.091 Simpl[23580:66299] [Simpl] call externalTools: 2866 ms
+2026-12-25 00:57:43.093 Simpl[23580:66299] [Simpl] call externalTools: 3279 ms
+2026-12-25 00:57:43.288 Simpl[23580:66299] [Simpl] open External Tools: 4134 ms (fetched)
+2026-12-25 00:57:43.289 Simpl[23580:66299] [Simpl] call courses: 518 ms
+2026-12-25 00:57:43.394 Simpl[23580:66299] Session: kept 1 cookies
+2026-12-25 00:57:44.140 Simpl[23580:66299] [Simpl] tool logo: tool.example.com none
+2026-12-25 00:57:44.157 Simpl[23580:66299] [Simpl] call termCheck: 1092 ms
+2026-12-25 00:57:44.169 Simpl[23580:66299] [Simpl] call groups: 876 ms
+2026-12-25 00:57:44.574 Simpl[23580:66299] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-25 00:57:44.624 Simpl[23580:66299] [Simpl] call moreFromCanvas: 455 ms
+2026-12-25 00:57:44.629 Simpl[23580:66299] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:57:47.528 Simpl[23580:66299] Session: kept 1 cookies
+2026-12-25 00:57:47.685 Simpl[23580:66299] [Simpl] tool logo: session.masteringphysics.com glyph

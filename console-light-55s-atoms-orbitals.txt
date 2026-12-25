@@ -1,0 +1,19 @@
+2026-12-25 00:39:08.438 Simpl[30493:84338] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:39:11.863 Simpl[30493:84338] Session: putting back 1 cookies
+2026-12-25 00:39:12.214 Simpl[30493:84338] [Simpl] window: the app's screens (no page)
+2026-12-25 00:39:16.722 Simpl[30493:84338] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:39:17.794 Simpl[30493:84338] [Simpl] atom frame 26-orbitals-3d: view 666 × 246, model 84% across, 33% up
+2026-12-25 00:39:18.639 Simpl[30493:84338] [Simpl] atom frame 26-orbitals-3d: view 666 × 226, model 84% across, 36% up
+2026-12-25 00:39:19.692 Simpl[30493:84338] [Simpl] atom frame 26-orbitals-3d: view 649 × 226, model 84% across, 35% up
+2026-12-25 00:39:20.115 Simpl[30493:84338] Session: kept 1 cookies
+2026-12-25 00:39:20.117 Simpl[30493:84338] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:39:21.078 Simpl[30493:84338] [Simpl] call quietColors: 6237 ms
+2026-12-25 00:39:21.081 Simpl[30493:84338] [Simpl] call snapshot: 408 ms
+2026-12-25 00:39:21.423 Simpl[30493:84338] Session: kept 1 cookies
+2026-12-25 00:39:21.425 Simpl[30493:84338] [Simpl] call courses: 239 ms
+2026-12-25 00:39:22.248 Simpl[30493:84338] [Simpl] call groups: 823 ms
+2026-12-25 00:39:23.193 Simpl[30493:84338] [Simpl] call moreFromCanvas: 945 ms
+2026-12-25 00:39:23.208 Simpl[30493:84338] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:39:23.249 Simpl[30493:84338] [Simpl] call termCheck: 38 ms
+2026-12-25 00:39:26.217 Simpl[30493:84338] [Simpl] atom frame 26-orbitals-3d: view 649 × 224, model 84% across, 35% up
+2026-12-25 00:39:29.941 Simpl[30493:84338] Session: kept 1 cookies

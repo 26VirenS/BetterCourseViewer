@@ -1,0 +1,24 @@
+2026-12-24 02:12:14.391 Simpl[24174:67132] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:12:15.924 Simpl[24174:67132] Session: putting back 1 cookies
+2026-12-24 02:12:16.126 Simpl[24174:67132] [Simpl] window: the app's screens (no page)
+2026-12-24 02:12:18.344 Simpl[24174:67132] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:12:22.247 Simpl[24174:67132] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-24 02:12:35.210 Simpl[24174:67132] Session: kept 1 cookies
+2026-12-24 02:12:38.680 Simpl[24174:67132] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:12:38.681 Simpl[24174:67132] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|true|- made in 17432 ms, 486 objects
+2026-12-24 02:12:38.681 Simpl[24174:67132] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|true|- made in 18343 ms, 486 objects
+2026-12-24 02:12:38.796 Simpl[24174:67132] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|true|-: view 345 × 184, model 49% across, 75% up
+2026-12-24 02:12:38.828 Simpl[24174:67132] Session: kept 1 cookies
+2026-12-24 02:12:41.932 Simpl[24174:67132] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|true|-: view 624 × 203, model 34% across, 84% up
+2026-12-24 02:12:45.714 Simpl[24174:67132] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:12:46.419 Simpl[24174:67132] Session: kept 1 cookies
+2026-12-24 02:12:46.434 Simpl[24174:67132] [Simpl] call snapshot: 636 ms
+2026-12-24 02:12:46.490 Simpl[24174:67132] [Simpl] call snapshot: 693 ms
+2026-12-24 02:12:47.297 Simpl[24174:67132] [Simpl] call courses: 523 ms
+2026-12-24 02:12:48.020 Simpl[24174:67132] [Simpl] call groups: 723 ms
+2026-12-24 02:12:49.577 Simpl[24174:67132] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:12:49.604 Simpl[24174:67132] [Simpl] call moreFromCanvas: 1584 ms
+2026-12-24 02:12:49.628 Simpl[24174:67132] [Simpl] call termCheck: 17 ms
+2026-12-24 02:12:50.965 Simpl[24174:67132] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:12:56.694 Simpl[24174:67132] Session: kept 1 cookies
+2026-12-24 02:13:02.601 Simpl[24174:67132] Session: kept 1 cookies

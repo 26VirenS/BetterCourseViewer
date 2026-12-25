@@ -1,0 +1,21 @@
+2026-12-25 00:53:16.999 Simpl[13600:40573] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:53:18.058 Simpl[13600:40573] Session: putting back 1 cookies
+2026-12-25 00:53:18.308 Simpl[13600:40573] [Simpl] window: the app's screens (no page)
+2026-12-25 00:53:22.234 Simpl[13600:40573] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:53:36.416 Simpl[13600:40573] Session: kept 1 cookies
+2026-12-25 00:53:39.927 Simpl[13600:40573] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:53:39.927 Simpl[13600:40573] [Simpl] bio scene: amino/F/false/ballStick/true/true/element/true/true made in 14308 ms, 50 objects
+2026-12-25 00:53:39.927 Simpl[13600:40573] [Simpl] bio scene: amino/F/false/ballStick/true/true/element/true/true made in 15557 ms, 50 objects
+2026-12-25 00:53:40.022 Simpl[13600:40573] [Simpl] bio frame amino/F/false/ballStick/true/true/element/true/true: view 334 × 173, model 23% across, 84% up
+2026-12-25 00:53:40.706 Simpl[13600:40573] Session: kept 1 cookies
+2026-12-25 00:53:42.309 Simpl[13600:40573] [Simpl] bio frame amino/F/false/ballStick/true/true/element/true/true: view 563 × 182, model 14% across, 84% up
+2026-12-25 00:53:45.901 Simpl[13600:40573] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:53:53.725 Simpl[13600:40573] Session: kept 1 cookies
+2026-12-25 00:53:54.212 Simpl[13600:40573] [Simpl] call snapshot: 841 ms
+2026-12-25 00:53:54.265 Simpl[13600:40573] [Simpl] call snapshot: 891 ms
+2026-12-25 00:53:55.088 Simpl[13600:40573] [Simpl] call courses: 605 ms
+2026-12-25 00:53:57.552 Simpl[13600:40573] [Simpl] call groups: 2462 ms
+2026-12-25 00:53:58.772 Simpl[13600:40573] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:53:59.431 Simpl[13600:40573] [Simpl] call moreFromCanvas: 1878 ms
+2026-12-25 00:53:59.437 Simpl[13600:40573] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:53:59.460 Simpl[13600:40573] [Simpl] call termCheck: 23 ms

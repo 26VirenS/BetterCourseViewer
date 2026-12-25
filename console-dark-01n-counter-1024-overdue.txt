@@ -1,0 +1,35 @@
+2026-12-25 00:39:38.492 Simpl[32089:88226] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:39:39.562 Simpl[32089:88226] Session: putting back 1 cookies
+2026-12-25 00:39:39.780 Simpl[32089:88226] [Simpl] window: the app's screens (no page)
+2026-12-25 00:39:40.451 Simpl[32089:88226] [Simpl] appear Dashboard: 895 ms
+2026-12-25 00:39:40.969 Simpl[32089:88226] [Simpl] appear Dashboard: 1408 ms
+2026-12-25 00:39:42.872 Simpl[32089:88226] Session: kept 1 cookies
+2026-12-25 00:39:43.019 Simpl[32089:88226] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:39:44.794 Simpl[32089:88226] [Simpl] open Dashboard: 5238 ms (kept)
+2026-12-25 00:39:44.818 Simpl[32089:88226] Session: kept 1 cookies
+2026-12-25 00:39:48.576 Simpl[32089:88226] Session: kept 1 cookies
+2026-12-25 00:39:48.874 Simpl[32089:88226] [Simpl] call quietColors: 8423 ms
+2026-12-25 00:39:48.875 Simpl[32089:88226] [Simpl] call today: 5856 ms
+2026-12-25 00:39:48.886 Simpl[32089:88226] [Simpl] call dashList: 6076 ms
+2026-12-25 00:39:48.887 Simpl[32089:88226] [Simpl] call todayCounts: 4111 ms
+2026-12-25 00:39:48.888 Simpl[32089:88226] [Simpl] call dashList: 6080 ms
+2026-12-25 00:39:48.889 Simpl[32089:88226] [Simpl] call todayCounts: 4112 ms
+2026-12-25 00:39:48.889 Simpl[32089:88226] [Simpl] call todayCounts: 4112 ms
+2026-12-25 00:39:48.889 Simpl[32089:88226] [Simpl] call todayCounts: 4113 ms
+2026-12-25 00:39:48.891 Simpl[32089:88226] [Simpl] call dashSkyline: 6082 ms
+2026-12-25 00:39:48.894 Simpl[32089:88226] [Simpl] call dashSkyline: 6083 ms
+2026-12-25 00:39:48.896 Simpl[32089:88226] [Simpl] call termCheck: 306 ms
+2026-12-25 00:39:48.901 Simpl[32089:88226] [Simpl] call today: 5879 ms
+2026-12-25 00:39:49.410 Simpl[32089:88226] [Simpl] counter: overdue fades in (Reduce Motion)
+2026-12-25 00:39:49.412 Simpl[32089:88226] [Simpl] call snapshot: 818 ms
+2026-12-25 00:39:50.591 Simpl[32089:88226] [Simpl] open Dashboard: 11034 ms (live)
+2026-12-25 00:39:53.607 Simpl[32089:88226] [Simpl] counter: overdue fades in (Reduce Motion)
+2026-12-25 00:39:54.875 Simpl[32089:88226] [Simpl] call courses: 4290 ms
+2026-12-25 00:39:55.577 Simpl[32089:88226] [Simpl] call todaySheet: 1236 ms
+2026-12-25 00:39:56.203 Simpl[32089:88226] [Simpl] call groups: 1328 ms
+2026-12-25 00:39:57.426 Simpl[32089:88226] [Simpl] call moreFromCanvas: 1222 ms
+2026-12-25 00:39:57.431 Simpl[32089:88226] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:40:01.072 Simpl[32089:88226] Session: kept 1 cookies
+2026-12-25 00:40:01.076 Simpl[32089:88226] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:40:04.456 Simpl[32089:88226] Session: kept 1 cookies
+2026-12-25 00:40:07.610 Simpl[32089:88226] Session: kept 1 cookies

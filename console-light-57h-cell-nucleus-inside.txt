@@ -1,0 +1,19 @@
+2026-12-24 01:59:29.925 Simpl[6868:22885] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 01:59:30.721 Simpl[6868:22885] Session: putting back 1 cookies
+2026-12-24 01:59:30.843 Simpl[6868:22885] [Simpl] window: the app's screens (no page)
+2026-12-24 01:59:36.708 Simpl[6868:22885] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 01:59:36.883 Simpl[6868:22885] [Simpl] bio launch: cell animal:inside=nucleus on the animal page: scale teaching, cutaway on, explode 0.00, selected organelle:nucleus, quiz none
+2026-12-24 01:59:36.883 Simpl[6868:22885] [Simpl] bio launch: cell animal:inside=nucleus on the animal page: scale teaching, cutaway on, explode 0.00, selected organelle:nucleus, quiz none
+2026-12-24 01:59:43.271 Simpl[6868:22885] Session: kept 1 cookies
+2026-12-24 01:59:43.315 Simpl[6868:22885] [Simpl] loading: the Refresh arrow turns
+2026-12-24 01:59:43.848 Simpl[6868:22885] [Simpl] call quietColors: 11725 ms
+2026-12-24 01:59:43.867 Simpl[6868:22885] [Simpl] call snapshot: 125 ms
+2026-12-24 01:59:44.155 Simpl[6868:22885] [Simpl] call courses: 210 ms
+2026-12-24 01:59:44.271 Simpl[6868:22885] [Simpl] call groups: 113 ms
+2026-12-24 01:59:44.580 Simpl[6868:22885] Session: kept 1 cookies
+2026-12-24 01:59:44.605 Simpl[6868:22885] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|nucleus|true|false|- made in 8472 ms, 118 objects
+2026-12-24 01:59:44.605 Simpl[6868:22885] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|nucleus|true|false|- made in 9276 ms, 118 objects
+2026-12-24 01:59:44.900 Simpl[6868:22885] [Simpl] bio frame animal|false|true|false|0.0|flagellum|nucleus|true|false|-: view 650 × 203, model 26% across, 84% up
+2026-12-24 01:59:45.492 Simpl[6868:22885] [Simpl] call moreFromCanvas: 1220 ms
+2026-12-24 01:59:45.494 Simpl[6868:22885] [Simpl] loading: the Refresh arrow stops
+2026-12-24 01:59:45.503 Simpl[6868:22885] [Simpl] call termCheck: 8 ms

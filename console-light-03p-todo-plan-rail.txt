@@ -1,0 +1,24 @@
+2026-12-24 02:02:46.759 Simpl[15373:44963] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:02:48.143 Simpl[15373:44963] Session: putting back 1 cookies
+2026-12-24 02:02:48.369 Simpl[15373:44963] [Simpl] window: the app's screens (no page)
+2026-12-24 02:02:49.704 Simpl[15373:44963] [Simpl] appear Calendar: 1561 ms
+2026-12-24 02:02:50.353 Simpl[15373:44963] [Simpl] appear Calendar: 2211 ms
+2026-12-24 02:02:51.687 Simpl[15373:44963] Session: kept 1 cookies
+2026-12-24 02:02:51.846 Simpl[15373:44963] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:02:52.531 Simpl[15373:44963] Session: kept 1 cookies
+2026-12-24 02:02:52.646 Simpl[15373:44963] [Simpl] call quietColors: 2941 ms
+2026-12-24 02:02:52.646 Simpl[15373:44963] [Simpl] call calView: 2938 ms
+2026-12-24 02:02:52.653 Simpl[15373:44963] [Simpl] call calView: 2297 ms
+2026-12-24 02:02:52.823 Simpl[15373:44963] [Simpl] call snapshot: 290 ms
+2026-12-24 02:02:53.578 Simpl[15373:44963] [Simpl] call calendar: 862 ms
+2026-12-24 02:02:53.581 Simpl[15373:44963] [Simpl] call calendar: 933 ms
+2026-12-24 02:02:55.230 Simpl[15373:44963] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-24 02:02:55.230 Simpl[15373:44963] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-24 02:02:55.230 Simpl[15373:44963] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:02:56.285 Simpl[15373:44963] [Simpl] open Calendar: 8139 ms (fetched)
+2026-12-24 02:02:56.941 Simpl[15373:44963] Session: kept 1 cookies
+2026-12-24 02:02:57.146 Simpl[15373:44963] [Simpl] call courses: 4233 ms
+2026-12-24 02:02:57.429 Simpl[15373:44963] [Simpl] call groups: 283 ms
+2026-12-24 02:02:57.898 Simpl[15373:44963] [Simpl] call moreFromCanvas: 469 ms
+2026-12-24 02:02:57.901 Simpl[15373:44963] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:02:57.912 Simpl[15373:44963] [Simpl] call termCheck: 9 ms

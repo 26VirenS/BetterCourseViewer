@@ -1,0 +1,25 @@
+2026-12-25 00:35:03.202 Simpl[20940:60091] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:35:03.897 Simpl[20940:60091] Session: putting back 1 cookies
+2026-12-25 00:35:04.191 Simpl[20940:60091] [Simpl] window: the app's screens (no page)
+2026-12-25 00:35:05.046 Simpl[20940:60091] [Simpl] appear Calendar: 1149 ms
+2026-12-25 00:35:05.449 Simpl[20940:60091] [Simpl] appear Calendar: 1552 ms
+2026-12-25 00:35:08.058 Simpl[20940:60091] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:35:08.658 Simpl[20940:60091] Session: kept 1 cookies
+2026-12-25 00:35:08.742 Simpl[20940:60091] [Simpl] call quietColors: 3697 ms
+2026-12-25 00:35:08.743 Simpl[20940:60091] [Simpl] call calView: 3280 ms
+2026-12-25 00:35:08.743 Simpl[20940:60091] [Simpl] call calView: 3697 ms
+2026-12-25 00:35:08.786 Simpl[20940:60091] [Simpl] call snapshot: 127 ms
+2026-12-25 00:35:09.154 Simpl[20940:60091] [Simpl] call termCheck: 1239 ms
+2026-12-25 00:35:09.170 Simpl[20940:60091] [Simpl] call calendar: 426 ms
+2026-12-25 00:35:09.171 Simpl[20940:60091] [Simpl] call calendar: 427 ms
+2026-12-25 00:35:10.961 Simpl[20940:60091] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-25 00:35:10.962 Simpl[20940:60091] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-25 00:35:10.962 Simpl[20940:60091] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-25 00:35:12.711 Simpl[20940:60091] [Simpl] open Calendar: 8814 ms (fetched)
+2026-12-25 00:35:12.745 Simpl[20940:60091] [Simpl] call courses: 3834 ms
+2026-12-25 00:35:14.279 Simpl[20940:60091] [Simpl] call calSync: 3317 ms
+2026-12-25 00:35:14.279 Simpl[20940:60091] [Simpl] call calSync: 3317 ms
+2026-12-25 00:35:14.947 Simpl[20940:60091] Session: kept 1 cookies
+2026-12-25 00:35:15.125 Simpl[20940:60091] [Simpl] call groups: 2378 ms
+2026-12-25 00:35:15.847 Simpl[20940:60091] [Simpl] call moreFromCanvas: 722 ms
+2026-12-25 00:35:15.852 Simpl[20940:60091] [Simpl] loading: the Refresh arrow stops

@@ -1,0 +1,25 @@
+2026-12-24 02:04:02.964 Simpl[18842:53976] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:04:03.299 Simpl[18842:53976] Session: putting back 1 cookies
+2026-12-24 02:04:03.422 Simpl[18842:53976] [Simpl] window: the app's screens (no page)
+2026-12-24 02:04:05.182 Simpl[18842:53976] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:04:05.783 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 666 × 246, model 84% across, 62% up
+2026-12-24 02:04:06.217 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 666 × 226, model 84% across, 66% up
+2026-12-24 02:04:07.696 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 649 × 226, model 84% across, 65% up
+2026-12-24 02:04:09.978 Simpl[18842:53976] Session: kept 1 cookies
+2026-12-24 02:04:10.665 Simpl[18842:53976] Session: kept 1 cookies
+2026-12-24 02:04:10.921 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 623 × 226, model 84% across, 62% up
+2026-12-24 02:04:11.508 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 364 × 226, model 84% across, 40% up
+2026-12-24 02:04:12.346 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 345 × 226, model 84% across, 38% up
+2026-12-24 02:04:12.485 Simpl[18842:53976] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:04:12.586 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 353 × 226, model 84% across, 39% up
+2026-12-24 02:04:13.189 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 535 × 226, model 84% across, 55% up
+2026-12-24 02:04:13.590 Simpl[18842:53976] [Simpl] atom frame 8-orbitals-2p: view 624 × 226, model 84% across, 63% up
+2026-12-24 02:04:13.850 Simpl[18842:53976] Session: kept 1 cookies
+2026-12-24 02:04:13.884 Simpl[18842:53976] [Simpl] call quietColors: 9100 ms
+2026-12-24 02:04:13.922 Simpl[18842:53976] [Simpl] call snapshot: 225 ms
+2026-12-24 02:04:14.301 Simpl[18842:53976] [Simpl] call courses: 334 ms
+2026-12-24 02:04:14.524 Simpl[18842:53976] [Simpl] call groups: 223 ms
+2026-12-24 02:04:15.067 Simpl[18842:53976] [Simpl] call moreFromCanvas: 542 ms
+2026-12-24 02:04:15.070 Simpl[18842:53976] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:04:15.086 Simpl[18842:53976] [Simpl] call termCheck: 16 ms
+2026-12-24 02:04:19.007 Simpl[18842:53976] Session: kept 1 cookies

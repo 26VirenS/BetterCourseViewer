@@ -1,0 +1,15 @@
+2026-12-25 00:36:45.575 Simpl[24845:70153] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:36:46.429 Simpl[24845:70153] Session: putting back 1 cookies
+2026-12-25 00:36:46.584 Simpl[24845:70153] [Simpl] window: the app's screens (no page)
+2026-12-25 00:36:48.704 Simpl[24845:70153] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:36:55.244 Simpl[24845:70153] Session: kept 1 cookies
+2026-12-25 00:36:56.668 Simpl[24845:70153] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:36:56.685 Simpl[24845:70153] Session: kept 1 cookies
+2026-12-25 00:36:59.952 Simpl[24845:70153] [Simpl] call quietColors: 12518 ms
+2026-12-25 00:36:59.953 Simpl[24845:70153] [Simpl] call snapshot: 252 ms
+2026-12-25 00:37:01.056 Simpl[24845:70153] Session: kept 1 cookies
+2026-12-25 00:37:01.648 Simpl[24845:70153] [Simpl] call courses: 1584 ms
+2026-12-25 00:37:03.925 Simpl[24845:70153] [Simpl] call groups: 2266 ms
+2026-12-25 00:37:06.317 Simpl[24845:70153] [Simpl] call moreFromCanvas: 2391 ms
+2026-12-25 00:37:06.325 Simpl[24845:70153] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:37:06.344 Simpl[24845:70153] [Simpl] call termCheck: 17 ms

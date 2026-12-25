@@ -1,0 +1,24 @@
+2026-12-24 02:07:58.442 Simpl[29077:81192] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:07:58.822 Simpl[29077:81192] Session: putting back 1 cookies
+2026-12-24 02:07:58.885 Simpl[29077:81192] [Simpl] window: the app's screens (no page)
+2026-12-24 02:07:59.021 Simpl[29077:81192] [Simpl] appear Grades: 199 ms
+2026-12-24 02:07:59.130 Simpl[29077:81192] [Simpl] appear Grades: 308 ms
+2026-12-24 02:07:59.745 Simpl[29077:81192] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:08:00.986 Simpl[29077:81192] [Simpl] call quietColors: 1965 ms
+2026-12-24 02:08:01.108 Simpl[29077:81192] [Simpl] call snapshot: 307 ms
+2026-12-24 02:08:01.204 Simpl[29077:81192] [Simpl] call termCheck: 1609 ms
+2026-12-24 02:08:01.207 Simpl[29077:81192] [Simpl] call grades: 2184 ms
+2026-12-24 02:08:01.208 Simpl[29077:81192] [Simpl] call grades: 2077 ms
+2026-12-24 02:08:01.591 Simpl[29077:81192] [Simpl] open Grades: 2768 ms (fetched)
+2026-12-24 02:08:01.606 Simpl[29077:81192] Session: kept 1 cookies
+2026-12-24 02:08:01.606 Simpl[29077:81192] [Simpl] call courses: 461 ms
+2026-12-24 02:08:01.715 Simpl[29077:81192] [Simpl] call groups: 108 ms
+2026-12-24 02:08:01.777 Simpl[29077:81192] [Simpl] call courseGrades: 399 ms
+2026-12-24 02:08:02.424 Simpl[29077:81192] [Simpl] call moreFromCanvas: 708 ms
+2026-12-24 02:08:02.432 Simpl[29077:81192] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:08:03.910 Simpl[29077:81192] [Simpl] live: grades unchanged · 0 reads
+2026-12-24 02:08:05.967 Simpl[29077:81192] [Simpl] live: dev change grade made (101)
+2026-12-24 02:08:08.099 Simpl[29077:81192] [Simpl] live: grades updated grades · 13 reads
+2026-12-24 02:08:12.103 Simpl[29077:81192] [Simpl] live: grades unchanged · 13 reads
+2026-12-24 02:08:16.274 Simpl[29077:81192] [Simpl] live: grades unchanged · 13 reads
+2026-12-24 02:08:20.332 Simpl[29077:81192] [Simpl] live: grades unchanged · 13 reads

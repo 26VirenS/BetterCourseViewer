@@ -1,0 +1,30 @@
+2026-12-24 02:03:09.435 Simpl[16130:47102] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:03:10.095 Simpl[16130:47102] Session: putting back 1 cookies
+2026-12-24 02:03:10.281 Simpl[16130:47102] [Simpl] window: the app's screens (no page)
+2026-12-24 02:03:10.753 Simpl[16130:47102] [Simpl] appear Dashboard: 682 ms
+2026-12-24 02:03:11.164 Simpl[16130:47102] [Simpl] appear Dashboard: 1093 ms
+2026-12-24 02:03:12.255 Simpl[16130:47102] Session: kept 1 cookies
+2026-12-24 02:03:13.752 Simpl[16130:47102] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:03:13.753 Simpl[16130:47102] [Simpl] open Dashboard: 3681 ms (kept)
+2026-12-24 02:03:14.061 Simpl[16130:47102] Session: kept 1 cookies
+2026-12-24 02:03:14.918 Simpl[16130:47102] [Simpl] call quietColors: 4164 ms
+2026-12-24 02:03:14.919 Simpl[16130:47102] [Simpl] call today: 2618 ms
+2026-12-24 02:03:15.083 Simpl[16130:47102] [Simpl] call today: 2782 ms
+2026-12-24 02:03:15.084 Simpl[16130:47102] [Simpl] call dashList: 2867 ms
+2026-12-24 02:03:15.085 Simpl[16130:47102] [Simpl] call dashList: 2875 ms
+2026-12-24 02:03:15.086 Simpl[16130:47102] [Simpl] call todayCounts: 1347 ms
+2026-12-24 02:03:15.086 Simpl[16130:47102] [Simpl] call todayCounts: 1350 ms
+2026-12-24 02:03:15.086 Simpl[16130:47102] [Simpl] call todayCounts: 1347 ms
+2026-12-24 02:03:15.086 Simpl[16130:47102] [Simpl] call todayCounts: 1350 ms
+2026-12-24 02:03:15.087 Simpl[16130:47102] [Simpl] call dashSkyline: 2870 ms
+2026-12-24 02:03:15.088 Simpl[16130:47102] [Simpl] call dashSkyline: 2877 ms
+2026-12-24 02:03:15.089 Simpl[16130:47102] [Simpl] open Dashboard: 5017 ms (live)
+2026-12-24 02:03:15.186 Simpl[16130:47102] [Simpl] call snapshot: 452 ms
+2026-12-24 02:03:16.043 Simpl[16130:47102] Session: kept 1 cookies
+2026-12-24 02:03:16.058 Simpl[16130:47102] [Simpl] call courses: 706 ms
+2026-12-24 02:03:17.129 Simpl[16130:47102] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:03:17.129 Simpl[16130:47102] [Simpl] pin full screen: need (carried: goal, now, worth)
+2026-12-24 02:03:18.279 Simpl[16130:47102] [Simpl] call groups: 2220 ms
+2026-12-24 02:03:19.776 Simpl[16130:47102] [Simpl] call moreFromCanvas: 1495 ms
+2026-12-24 02:03:19.779 Simpl[16130:47102] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:03:19.792 Simpl[16130:47102] [Simpl] call termCheck: 12 ms

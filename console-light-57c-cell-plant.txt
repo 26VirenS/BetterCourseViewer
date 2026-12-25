@@ -1,0 +1,21 @@
+2026-12-25 00:30:57.682 Simpl[11462:35278] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:31:00.401 Simpl[11462:35278] Session: putting back 1 cookies
+2026-12-25 00:31:00.934 Simpl[11462:35278] [Simpl] window: the app's screens (no page)
+2026-12-25 00:31:10.210 Simpl[11462:35278] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:31:13.111 Simpl[11462:35278] [Simpl] bio launch: cell plant:select=chloroplast on the plant page: scale teaching, cutaway on, explode 0.00, selected organelle:chloroplast, quiz none
+2026-12-25 00:31:18.494 Simpl[11462:35278] Session: kept 1 cookies
+2026-12-25 00:31:19.701 Simpl[11462:35278] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:31:20.071 Simpl[11462:35278] Session: kept 1 cookies
+2026-12-25 00:31:20.949 Simpl[11462:35278] [Simpl] call quietColors: 15954 ms
+2026-12-25 00:31:21.109 Simpl[11462:35278] [Simpl] call snapshot: 552 ms
+2026-12-25 00:31:21.935 Simpl[11462:35278] Session: kept 1 cookies
+2026-12-25 00:31:22.195 Simpl[11462:35278] [Simpl] call courses: 823 ms
+2026-12-25 00:31:22.659 Simpl[11462:35278] [Simpl] call groups: 463 ms
+2026-12-25 00:31:23.722 Simpl[11462:35278] [Simpl] call moreFromCanvas: 1062 ms
+2026-12-25 00:31:23.727 Simpl[11462:35278] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:31:23.742 Simpl[11462:35278] [Simpl] call termCheck: 15 ms
+2026-12-25 00:31:27.581 Simpl[11462:35278] [Simpl] bio scene: plant|false|true|false|0.0|amyloplast|-|false|false|- made in 14793 ms, 645 objects
+2026-12-25 00:31:27.582 Simpl[11462:35278] [Simpl] bio scene: plant|false|true|false|0.0|amyloplast|-|false|false|- made in 15712 ms, 645 objects
+2026-12-25 00:31:28.568 Simpl[11462:35278] [Simpl] bio frame plant|false|true|false|0.0|amyloplast|-|false|false|-: view 649 × 203, model 28% across, 84% up
+2026-12-25 00:31:34.884 Simpl[11462:35278] Session: kept 1 cookies
+2026-12-25 00:31:34.951 Simpl[11462:35278] [Simpl] shot: another copy of the app is in front; brought forward again

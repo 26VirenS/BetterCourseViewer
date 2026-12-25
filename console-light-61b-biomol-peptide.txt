@@ -1,0 +1,19 @@
+2026-12-25 00:51:22.289 Simpl[9061:28958] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:51:23.299 Simpl[9061:28958] Session: putting back 1 cookies
+2026-12-25 00:51:23.863 Simpl[9061:28958] [Simpl] window: the app's screens (no page)
+2026-12-25 00:51:30.415 Simpl[9061:28958] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:51:34.844 Simpl[9061:28958] Session: kept 1 cookies
+2026-12-25 00:51:35.691 Simpl[9061:28958] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:51:36.216 Simpl[9061:28958] [Simpl] call quietColors: 8229 ms
+2026-12-25 00:51:36.332 Simpl[9061:28958] [Simpl] call snapshot: 312 ms
+2026-12-25 00:51:37.200 Simpl[9061:28958] [Simpl] bio scene: peptide/1/true/over/ballStick/false/true/part/true/false/0 made in 2587 ms, 390 objects
+2026-12-25 00:51:37.293 Simpl[9061:28958] [Simpl] bio frame peptide/1/true/over/ballStick/false/true/part/true/false/0: view 650 × 182, model 34% across, 84% up
+2026-12-25 00:51:37.384 Simpl[9061:28958] Session: kept 1 cookies
+2026-12-25 00:51:38.343 Simpl[9061:28958] [Simpl] call termCheck: 2649 ms
+2026-12-25 00:51:38.345 Simpl[9061:28958] [Simpl] call courses: 1940 ms
+2026-12-25 00:51:39.287 Simpl[9061:28958] [Simpl] call groups: 940 ms
+2026-12-25 00:51:41.048 Simpl[9061:28958] [Simpl] call moreFromCanvas: 1760 ms
+2026-12-25 00:51:41.775 Simpl[9061:28958] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:51:44.192 Simpl[9061:28958] Session: kept 1 cookies
+2026-12-25 00:51:44.676 Simpl[9061:28958] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:51:46.219 Simpl[9061:28958] Session: kept 1 cookies

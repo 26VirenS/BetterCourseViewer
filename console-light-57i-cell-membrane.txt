@@ -1,0 +1,21 @@
+2026-12-25 00:31:10.489 Simpl[12250:37171] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:31:11.434 Simpl[12250:37171] Session: putting back 1 cookies
+2026-12-25 00:31:11.555 Simpl[12250:37171] [Simpl] window: the app's screens (no page)
+2026-12-25 00:31:13.619 Simpl[12250:37171] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:31:17.117 Simpl[12250:37171] [Simpl] bio launch: cell membrane:select=integral:channel:osmosis on the membrane page: osmosis on, selected part:integral:channel
+2026-12-25 00:31:24.442 Simpl[12250:37171] Session: kept 1 cookies
+2026-12-25 00:31:24.964 Simpl[12250:37171] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:31:26.920 Simpl[12250:37171] Session: kept 1 cookies
+2026-12-25 00:31:27.507 Simpl[12250:37171] [Simpl] call quietColors: 14847 ms
+2026-12-25 00:31:27.509 Simpl[12250:37171] [Simpl] call snapshot: 299 ms
+2026-12-25 00:31:27.998 Simpl[12250:37171] [Simpl] call termCheck: 1155 ms
+2026-12-25 00:31:28.008 Simpl[12250:37171] Session: kept 1 cookies
+2026-12-25 00:31:28.052 Simpl[12250:37171] [Simpl] call courses: 436 ms
+2026-12-25 00:31:28.368 Simpl[12250:37171] [Simpl] call groups: 316 ms
+2026-12-25 00:31:28.914 Simpl[12250:37171] [Simpl] bio scene: membrane|false|true|true|false|true|true made in 12271 ms, 24 objects
+2026-12-25 00:31:28.914 Simpl[12250:37171] [Simpl] bio scene: membrane|false|true|true|false|true|true made in 13211 ms, 24 objects
+2026-12-25 00:31:29.430 Simpl[12250:37171] [Simpl] bio frame membrane|false|true|true|false|true|true: view 649 × 203, model 39% across, 84% up
+2026-12-25 00:31:31.834 Simpl[12250:37171] [Simpl] call moreFromCanvas: 3464 ms
+2026-12-25 00:31:31.846 Simpl[12250:37171] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:31:34.694 Simpl[12250:37171] Session: kept 1 cookies
+2026-12-25 00:31:35.325 Simpl[12250:37171] [Simpl] shot: another copy of the app is in front; brought forward again

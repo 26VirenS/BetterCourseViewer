@@ -1,0 +1,21 @@
+2026-12-24 02:03:47.062 Simpl[18174:52282] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:03:47.853 Simpl[18174:52282] Session: putting back 1 cookies
+2026-12-24 02:03:47.970 Simpl[18174:52282] [Simpl] window: the app's screens (no page)
+2026-12-24 02:03:49.650 Simpl[18174:52282] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:03:54.614 Simpl[18174:52282] Session: kept 1 cookies
+2026-12-24 02:03:55.049 Simpl[18174:52282] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:03:55.050 Simpl[18174:52282] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|false made in 3826 ms, 108 objects
+2026-12-24 02:03:55.050 Simpl[18174:52282] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|false made in 4492 ms, 108 objects
+2026-12-24 02:03:55.207 Simpl[18174:52282] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 623 × 185, model 6% across, 84% up
+2026-12-24 02:03:55.383 Simpl[18174:52282] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 362 × 158, model 10% across, 84% up
+2026-12-24 02:03:55.668 Simpl[18174:52282] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 623 × 184, model 6% across, 84% up
+2026-12-24 02:03:56.949 Simpl[18174:52282] Session: kept 1 cookies
+2026-12-24 02:03:57.379 Simpl[18174:52282] [Simpl] call quietColors: 8464 ms
+2026-12-24 02:03:57.380 Simpl[18174:52282] [Simpl] call snapshot: 185 ms
+2026-12-24 02:03:57.665 Simpl[18174:52282] [Simpl] call courses: 243 ms
+2026-12-24 02:03:57.832 Simpl[18174:52282] [Simpl] call groups: 166 ms
+2026-12-24 02:03:58.525 Simpl[18174:52282] Session: kept 1 cookies
+2026-12-24 02:03:58.822 Simpl[18174:52282] [Simpl] call moreFromCanvas: 989 ms
+2026-12-24 02:03:58.824 Simpl[18174:52282] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:03:58.835 Simpl[18174:52282] [Simpl] call termCheck: 11 ms
+2026-12-24 02:04:02.067 Simpl[18174:52282] Session: kept 1 cookies

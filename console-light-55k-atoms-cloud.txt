@@ -1,0 +1,28 @@
+2026-12-24 02:06:23.334 Simpl[25085:70371] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:06:24.884 Simpl[25085:70371] Session: putting back 1 cookies
+2026-12-24 02:06:25.013 Simpl[25085:70371] [Simpl] window: the app's screens (no page)
+2026-12-24 02:06:26.761 Simpl[25085:70371] [Simpl] tabs: a tool opened, 1 open
+cloud-check rng6 bd64a5d9adefe000 72419db23951df99 0e6c7d0372aa2f46
+cloud-check Z1 n=13500 frame=3.14792238833 sum=253.14171671 60.7323960712 -75.5403961334 r=20197.8161726
+cloud-check Z1 p0=-0.177735941799 0.838351691527 1.20333837304 last=-1.01438603445 -0.473394814177 -0.350434167379
+cloud-check Z6 n=21000 frame=2.81648029701 sum=-55.76534385 156.269136434 83.9483366891 r=23359.568543
+cloud-check Z6 p0=0.0381909083961 0.243622476949 -0.231348113122 last=-1.3115491475 1.18486360259 -0.0223706524593
+cloud-check Z26 n=39988 frame=6.29792217141 sum=-81.3688495422 111.736743219 92.3165155567 r=40050.8284201
+cloud-check Z26 p0=-0.0128816562008 -0.0601147995995 -0.0482823930071 last=-1.51417584912 -6.07343865539 4.48285275237
+cloud-check Z79 n=40068 frame=7.75907182098 sum=-212.558168524 32.5746298946 21.7257147385 r=27162.9762341
+cloud-check Z79 p0=0.0106174195128 -0.00537249579094 0.0131906489733 last=2.84010210028 -1.21600078173 6.25358804688
+2026-12-24 02:06:29.006 Simpl[25085:70371] [Simpl] atom frame 6-cloud-*-false: view 666 × 244, model 29% across, 80% up
+2026-12-24 02:06:30.211 Simpl[25085:70371] [Simpl] atom frame 6-cloud-*-false: view 666 × 224, model 27% across, 80% up
+2026-12-24 02:06:31.385 Simpl[25085:70371] [Simpl] atom frame 6-cloud-*-false: view 650 × 224, model 28% across, 80% up
+2026-12-24 02:06:31.761 Simpl[25085:70371] [Simpl] atom frame 6-cloud-*-false: view 650 × 226, model 28% across, 80% up
+2026-12-24 02:06:31.844 Simpl[25085:70371] Session: kept 1 cookies
+2026-12-24 02:06:31.964 Simpl[25085:70371] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:06:32.352 Simpl[25085:70371] [Simpl] call quietColors: 6285 ms
+2026-12-24 02:06:32.367 Simpl[25085:70371] [Simpl] call snapshot: 160 ms
+2026-12-24 02:06:32.568 Simpl[25085:70371] [Simpl] call courses: 167 ms
+2026-12-24 02:06:32.679 Simpl[25085:70371] [Simpl] call groups: 107 ms
+2026-12-24 02:06:33.039 Simpl[25085:70371] Session: kept 1 cookies
+2026-12-24 02:06:33.385 Simpl[25085:70371] [Simpl] call moreFromCanvas: 706 ms
+2026-12-24 02:06:33.394 Simpl[25085:70371] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:06:33.431 Simpl[25085:70371] [Simpl] call termCheck: 36 ms
+2026-12-24 02:06:35.163 Simpl[25085:70371] [Simpl] atom frame 6-cloud-*-false: view 650 × 224, model 28% across, 80% up

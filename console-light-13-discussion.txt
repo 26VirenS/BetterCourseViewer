@@ -1,0 +1,29 @@
+2026-12-25 00:48:50.250 Simpl[2836:12301] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:48:51.054 Simpl[2836:12301] Session: putting back 1 cookies
+2026-12-25 00:48:51.177 Simpl[2836:12301] [Simpl] window: the app's screens (no page)
+2026-12-25 00:48:51.410 Simpl[2836:12301] [Simpl] appear Course home: 356 ms
+2026-12-25 00:48:51.608 Simpl[2836:12301] [Simpl] appear Course home: 554 ms
+2026-12-25 00:48:53.399 Simpl[2836:12301] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:48:53.695 Simpl[2836:12301] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:48:54.302 Simpl[2836:12301] [Simpl] appear Discussion: 3247 ms
+2026-12-25 00:48:55.436 Simpl[2836:12301] Session: kept 1 cookies
+2026-12-25 00:48:55.553 Simpl[2836:12301] [Simpl] call quietColors: 4144 ms
+2026-12-25 00:48:55.557 Simpl[2836:12301] [Simpl] call home: 2490 ms
+2026-12-25 00:48:55.562 Simpl[2836:12301] [Simpl] call home: 2498 ms
+2026-12-25 00:48:55.563 Simpl[2836:12301] [Simpl] call home: 2530 ms
+2026-12-25 00:48:55.862 Simpl[2836:12301] [Simpl] call snapshot: 2165 ms
+2026-12-25 00:48:56.785 Simpl[2836:12301] [Simpl] open Course home: 5729 ms (fetched)
+2026-12-25 00:48:56.785 Simpl[2836:12301] [Simpl] call termCheck: 3676 ms
+2026-12-25 00:48:56.786 Simpl[2836:12301] [Simpl] call topic: 1376 ms
+2026-12-25 00:48:57.245 Simpl[2836:12301] [Simpl] open Discussion: 6188 ms (fetched)
+2026-12-25 00:48:57.335 Simpl[2836:12301] [Simpl] call courses: 1150 ms
+2026-12-25 00:48:57.692 Simpl[2836:12301] [Simpl] call neighbours: 620 ms
+2026-12-25 00:48:57.692 Simpl[2836:12301] [Simpl] call neighbours: 624 ms
+2026-12-25 00:48:58.086 Simpl[2836:12301] [Simpl] call groups: 750 ms
+2026-12-25 00:48:59.318 Simpl[2836:12301] Session: kept 1 cookies
+2026-12-25 00:48:59.454 Simpl[2836:12301] [Simpl] call moreFromCanvas: 1367 ms
+2026-12-25 00:48:59.456 Simpl[2836:12301] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:49:01.253 Simpl[2836:12301] Session: kept 1 cookies
+2026-12-25 00:49:01.681 Simpl[2836:12301] Session: kept 1 cookies
+2026-12-25 00:49:01.969 Simpl[2836:12301] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:49:02.679 Simpl[2836:12301] Session: kept 1 cookies

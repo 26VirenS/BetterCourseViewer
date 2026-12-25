@@ -1,0 +1,26 @@
+2026-12-25 00:37:56.589 Simpl[27605:77180] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:37:57.501 Simpl[27605:77180] Session: putting back 1 cookies
+2026-12-25 00:37:57.701 Simpl[27605:77180] [Simpl] window: the app's screens (no page)
+2026-12-25 00:37:58.098 Simpl[27605:77180] [Simpl] appear External Tools: 597 ms
+2026-12-25 00:37:58.435 Simpl[27605:77180] [Simpl] appear External Tools: 934 ms
+2026-12-25 00:38:01.329 Simpl[27605:77180] Session: kept 1 cookies
+2026-12-25 00:38:01.369 Simpl[27605:77180] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:38:01.860 Simpl[27605:77180] [Simpl] call quietColors: 3745 ms
+2026-12-25 00:38:02.016 Simpl[27605:77180] [Simpl] call termCheck: 995 ms
+2026-12-25 00:38:02.024 Simpl[27605:77180] [Simpl] call snapshot: 386 ms
+2026-12-25 00:38:02.374 Simpl[27605:77180] [Simpl] call externalTools: 3939 ms
+2026-12-25 00:38:02.376 Simpl[27605:77180] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:38:02.376 Simpl[27605:77180] [Simpl] call externalTools: 4278 ms
+2026-12-25 00:38:02.376 Simpl[27605:77180] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:38:02.698 Simpl[27605:77180] [Simpl] tool list shown: Knewton Alta
+2026-12-25 00:38:02.698 Simpl[27605:77180] [Simpl] tool list shown: Knewton Alta
+2026-12-25 00:38:02.742 Simpl[27605:77180] [Simpl] tool list closed: Knewton Alta
+2026-12-25 00:38:02.905 Simpl[27605:77180] [Simpl] open External Tools: 5404 ms (fetched)
+2026-12-25 00:38:02.914 Simpl[27605:77180] Session: kept 1 cookies
+2026-12-25 00:38:02.941 Simpl[27605:77180] [Simpl] call courses: 816 ms
+2026-12-25 00:38:03.323 Simpl[27605:77180] [Simpl] call groups: 381 ms
+2026-12-25 00:38:04.456 Simpl[27605:77180] [Simpl] tool logo: tool.example.com none
+2026-12-25 00:38:04.589 Simpl[27605:77180] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-25 00:38:05.969 Simpl[27605:77180] [Simpl] call moreFromCanvas: 2646 ms
+2026-12-25 00:38:05.973 Simpl[27605:77180] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:38:07.425 Simpl[27605:77180] [Simpl] tool logo: session.masteringphysics.com glyph

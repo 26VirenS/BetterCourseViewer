@@ -1,0 +1,145 @@
+2026-12-24 02:17:58.920 Simpl[38019:102682] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:17:59.391 Simpl[38019:102682] Session: putting back 1 cookies
+2026-12-24 02:17:59.567 Simpl[38019:102682] [Simpl] window: the app's screens (no page)
+2026-12-24 02:17:59.808 Simpl[38019:102682] [Simpl] appear Dashboard: 419 ms
+2026-12-24 02:18:00.046 Simpl[38019:102682] [Simpl] appear Dashboard: 657 ms
+2026-12-24 02:18:00.862 Simpl[38019:102682] Session: kept 1 cookies
+2026-12-24 02:18:02.369 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:02.404 Simpl[38019:102682] [Simpl] open Dashboard: 3015 ms (kept)
+2026-12-24 02:18:02.416 Simpl[38019:102682] Session: kept 1 cookies
+2026-12-24 02:18:03.121 Simpl[38019:102682] [Simpl] call quietColors: 3313 ms
+2026-12-24 02:18:03.479 Simpl[38019:102682] Session: kept 1 cookies
+2026-12-24 02:18:03.733 Simpl[38019:102682] [Simpl] call dashList: 2960 ms
+2026-12-24 02:18:03.734 Simpl[38019:102682] [Simpl] call dashList: 2963 ms
+2026-12-24 02:18:03.868 Simpl[38019:102682] [Simpl] call today: 2949 ms
+2026-12-24 02:18:03.869 Simpl[38019:102682] [Simpl] call today: 2950 ms
+2026-12-24 02:18:03.870 Simpl[38019:102682] [Simpl] call todayCounts: 1500 ms
+2026-12-24 02:18:03.870 Simpl[38019:102682] [Simpl] call todayCounts: 1500 ms
+2026-12-24 02:18:03.872 Simpl[38019:102682] [Simpl] call snapshot: 1005 ms
+2026-12-24 02:18:04.923 Simpl[38019:102682] [Simpl] open Dashboard: 5534 ms (live)
+2026-12-24 02:18:05.054 Simpl[38019:102682] [Simpl] call todayCounts: 2684 ms
+2026-12-24 02:18:05.054 Simpl[38019:102682] [Simpl] call todayCounts: 2685 ms
+2026-12-24 02:18:05.054 Simpl[38019:102682] [Simpl] call dashSkyline: 4283 ms
+2026-12-24 02:18:05.055 Simpl[38019:102682] [Simpl] call dashSkyline: 4283 ms
+2026-12-24 02:18:05.117 Simpl[38019:102682] [Simpl] call courses: 665 ms
+2026-12-24 02:18:05.859 Simpl[38019:102682] [Simpl] call groups: 741 ms
+2026-12-24 02:18:07.243 Simpl[38019:102682] [Simpl] call moreFromCanvas: 1383 ms
+2026-12-24 02:18:07.250 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:07.406 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:07.520 Simpl[38019:102682] [Simpl] call termCheck: 269 ms
+2026-12-24 02:18:07.907 Simpl[38019:102682] [Simpl] walk: todo
+2026-12-24 02:18:08.310 Simpl[38019:102682] [Simpl] appear Calendar: 402 ms
+2026-12-24 02:18:09.257 Simpl[38019:102682] [Simpl] call calView: 945 ms
+2026-12-24 02:18:09.534 Simpl[38019:102682] [Simpl] call calendar: 277 ms
+2026-12-24 02:18:10.228 Simpl[38019:102682] [Simpl] calendar month: To Do beside the month
+2026-12-24 02:18:10.228 Simpl[38019:102682] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-24 02:18:10.229 Simpl[38019:102682] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:18:10.477 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:10.477 Simpl[38019:102682] [Simpl] open Calendar: 2570 ms (fetched)
+2026-12-24 02:18:10.484 Simpl[38019:102682] [Simpl] call todo: 7 ms
+2026-12-24 02:18:11.792 Simpl[38019:102682] [Simpl] read ahead todayCounts: 5 ms
+2026-12-24 02:18:11.792 Simpl[38019:102682] [Simpl] read ahead today: 6 ms
+2026-12-24 02:18:11.933 Simpl[38019:102682] [Simpl] read ahead dashSkyline: 4 ms
+2026-12-24 02:18:11.935 Simpl[38019:102682] [Simpl] read ahead dashList: 5 ms
+2026-12-24 02:18:11.970 Simpl[38019:102682] [Simpl] walk: grades
+2026-12-24 02:18:12.125 Simpl[38019:102682] [Simpl] appear Grades: 155 ms
+2026-12-24 02:18:12.766 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:12.851 Simpl[38019:102682] [Simpl] call grades: 725 ms
+2026-12-24 02:18:13.768 Simpl[38019:102682] [Simpl] open Grades: 1798 ms (fetched)
+2026-12-24 02:18:13.781 Simpl[38019:102682] [Simpl] call courseGrades: 500 ms
+2026-12-24 02:18:14.192 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:14.212 Simpl[38019:102682] [Simpl] read ahead notifications: 18 ms
+2026-12-24 02:18:14.585 Simpl[38019:102682] [Simpl] read ahead inbox: 261 ms
+2026-12-24 02:18:14.865 Simpl[38019:102682] [Simpl] read ahead allCourses: 525 ms
+2026-12-24 02:18:15.215 Simpl[38019:102682] [Simpl] walk: calendar
+2026-12-24 02:18:15.356 Simpl[38019:102682] [Simpl] appear Calendar: 140 ms
+2026-12-24 02:18:16.073 Simpl[38019:102682] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-24 02:18:16.073 Simpl[38019:102682] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-24 02:18:16.073 Simpl[38019:102682] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:18:16.621 Simpl[38019:102682] [Simpl] open Calendar: 1405 ms (cached)
+2026-12-24 02:18:16.862 Simpl[38019:102682] [Simpl] read ahead coursesProgress: 2152 ms
+2026-12-24 02:18:16.862 Simpl[38019:102682] [Simpl] read ahead home: 1876 ms
+2026-12-24 02:18:17.347 Simpl[38019:102682] [Simpl] read ahead home: 350 ms
+2026-12-24 02:18:17.525 Simpl[38019:102682] [Simpl] read ahead home: 528 ms
+2026-12-24 02:18:17.730 Simpl[38019:102682] [Simpl] read ahead home: 259 ms
+2026-12-24 02:18:17.867 Simpl[38019:102682] [Simpl] walk: notifications
+2026-12-24 02:18:17.999 Simpl[38019:102682] [Simpl] appear Notifications: 132 ms
+2026-12-24 02:18:18.758 Simpl[38019:102682] [Simpl] open Notifications: 891 ms (cached)
+2026-12-24 02:18:18.968 Simpl[38019:102682] [Simpl] read ahead home: 1322 ms
+2026-12-24 02:18:19.973 Simpl[38019:102682] [Simpl] walk: inbox
+2026-12-24 02:18:20.069 Simpl[38019:102682] [Simpl] appear Inbox: 95 ms
+2026-12-24 02:18:20.289 Simpl[38019:102682] [Simpl] open Inbox: 316 ms (cached)
+2026-12-24 02:18:20.665 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:20.669 Simpl[38019:102682] [Simpl] call inbox: 600 ms
+2026-12-24 02:18:21.339 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:21.671 Simpl[38019:102682] [Simpl] walk: course:101
+2026-12-24 02:18:21.836 Simpl[38019:102682] [Simpl] appear Course home: 165 ms
+2026-12-24 02:18:22.357 Simpl[38019:102682] [Simpl] open Course home: 686 ms (cached)
+2026-12-24 02:18:22.705 Simpl[38019:102682] [Simpl] call home: 351 ms
+2026-12-24 02:18:23.663 Simpl[38019:102682] [Simpl] walk: externaltools
+2026-12-24 02:18:23.843 Simpl[38019:102682] [Simpl] appear External Tools: 180 ms
+2026-12-24 02:18:24.297 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:24.651 Simpl[38019:102682] [Simpl] call externalTools: 807 ms
+2026-12-24 02:18:24.833 Simpl[38019:102682] [Simpl] open External Tools: 1170 ms (fetched)
+2026-12-24 02:18:25.011 Simpl[38019:102682] [Simpl] tool logo: tool.example.com none
+2026-12-24 02:18:25.086 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:25.855 Simpl[38019:102682] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-24 02:18:25.949 Simpl[38019:102682] [Simpl] walk: dashboard
+2026-12-24 02:18:26.199 Simpl[38019:102682] [Simpl] open Dashboard: 250 ms (alive)
+2026-12-24 02:18:27.450 Simpl[38019:102682] [Simpl] walk: todo
+2026-12-24 02:18:27.541 Simpl[38019:102682] [Simpl] appear Calendar: 91 ms
+2026-12-24 02:18:28.322 Simpl[38019:102682] [Simpl] calendar month: To Do beside the month
+2026-12-24 02:18:28.322 Simpl[38019:102682] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-24 02:18:28.322 Simpl[38019:102682] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:18:29.107 Simpl[38019:102682] [Simpl] open Calendar: 1657 ms (cached)
+2026-12-24 02:18:29.110 Simpl[38019:102682] [Simpl] tool logo: session.masteringphysics.com glyph
+2026-12-24 02:18:30.602 Simpl[38019:102682] [Simpl] walk: grades
+2026-12-24 02:18:30.755 Simpl[38019:102682] [Simpl] appear Grades: 153 ms
+2026-12-24 02:18:31.733 Simpl[38019:102682] [Simpl] open Grades: 1130 ms (cached)
+2026-12-24 02:18:33.090 Simpl[38019:102682] [Simpl] walk: calendar
+2026-12-24 02:18:33.195 Simpl[38019:102682] [Simpl] appear Calendar: 104 ms
+2026-12-24 02:18:33.812 Simpl[38019:102682] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-24 02:18:33.812 Simpl[38019:102682] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-24 02:18:33.812 Simpl[38019:102682] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:18:34.107 Simpl[38019:102682] [Simpl] open Calendar: 1017 ms (cached)
+2026-12-24 02:18:35.362 Simpl[38019:102682] [Simpl] walk: notifications
+2026-12-24 02:18:35.459 Simpl[38019:102682] [Simpl] appear Notifications: 97 ms
+2026-12-24 02:18:36.172 Simpl[38019:102682] [Simpl] open Notifications: 810 ms (cached)
+2026-12-24 02:18:37.396 Simpl[38019:102682] [Simpl] walk: inbox
+2026-12-24 02:18:37.568 Simpl[38019:102682] [Simpl] appear Inbox: 171 ms
+2026-12-24 02:18:38.108 Simpl[38019:102682] [Simpl] open Inbox: 712 ms (cached)
+2026-12-24 02:18:38.317 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:38.381 Simpl[38019:102682] [Simpl] call inbox: 813 ms
+2026-12-24 02:18:39.098 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:39.363 Simpl[38019:102682] [Simpl] walk: course:101
+2026-12-24 02:18:39.569 Simpl[38019:102682] [Simpl] appear Course home: 205 ms
+2026-12-24 02:18:40.017 Simpl[38019:102682] [Simpl] open Course home: 654 ms (cached)
+2026-12-24 02:18:41.225 Simpl[38019:102682] [Simpl] walk: push:/courses/101/assignments/1001
+2026-12-24 02:18:41.226 Simpl[38019:102682] [Simpl] tabs: a screen opened, 1 open
+2026-12-24 02:18:41.414 Simpl[38019:102682] [Simpl] appear Assignment: 2050 ms
+2026-12-24 02:18:41.868 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:41.907 Simpl[38019:102682] [Simpl] call neighbours: 477 ms
+2026-12-24 02:18:42.227 Simpl[38019:102682] [Simpl] call assignment: 796 ms
+2026-12-24 02:18:42.594 Simpl[38019:102682] SimplMore group=Effort
+2026-12-24 02:18:42.825 Simpl[38019:102682] [Simpl] open Assignment: 3462 ms (fetched)
+2026-12-24 02:18:42.857 Simpl[38019:102682] [Simpl] call quizIntro: 629 ms
+2026-12-24 02:18:42.857 Simpl[38019:102682] SimplAssignment 1001: files 0, comments 2, steps See Feedback+New Attempt, review 0, handIn 0, error -
+2026-12-24 02:18:42.932 Simpl[38019:102682] [Simpl] call neighbours: 338 ms
+2026-12-24 02:18:42.964 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:43.989 Simpl[38019:102682] [Simpl] walk: back
+2026-12-24 02:18:44.197 Simpl[38019:102682] [Simpl] appear Inbox: 207 ms
+2026-12-24 02:18:45.345 Simpl[38019:102682] [Simpl] open Inbox: 1355 ms (cached)
+2026-12-24 02:18:45.615 Simpl[38019:102682] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:18:45.618 Simpl[38019:102682] [Simpl] call inbox: 1400 ms
+2026-12-24 02:18:46.378 Simpl[38019:102682] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:18:46.701 Simpl[38019:102682] [Simpl] walk: externaltools
+2026-12-24 02:18:46.860 Simpl[38019:102682] [Simpl] appear External Tools: 159 ms
+2026-12-24 02:18:47.219 Simpl[38019:102682] [Simpl] open External Tools: 518 ms (cached)
+2026-12-24 02:18:48.399 Simpl[38019:102682] [Simpl] walk: dashboard
+2026-12-24 02:18:48.704 Simpl[38019:102682] [Simpl] open Dashboard: 304 ms (alive)
+2026-12-24 02:18:49.950 Simpl[38019:102682] [Simpl] walk: push:/courses/101/assignments/1001
+2026-12-24 02:19:05.080 Simpl[38019:102682] [Simpl] live: dashboard waits (inactive)
+2026-12-24 02:19:06.063 Simpl[38019:102682] [Simpl] walk: back
+2026-12-24 02:19:06.228 Simpl[38019:102682] [Simpl] appear External Tools: 165 ms
+2026-12-24 02:19:06.553 Simpl[38019:102682] [Simpl] open External Tools: 490 ms (cached)
+2026-12-24 02:19:07.785 Simpl[38019:102682] [Simpl] walk: done

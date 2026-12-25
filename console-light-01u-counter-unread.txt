@@ -1,0 +1,30 @@
+2026-12-24 02:09:56.265 Simpl[18478:52512] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:09:57.251 Simpl[18478:52512] Session: putting back 1 cookies
+2026-12-24 02:09:57.390 Simpl[18478:52512] [Simpl] window: the app's screens (no page)
+2026-12-24 02:09:58.021 Simpl[18478:52512] [Simpl] appear Dashboard: 784 ms
+2026-12-24 02:09:58.676 Simpl[18478:52512] [Simpl] appear Dashboard: 1438 ms
+2026-12-24 02:10:02.353 Simpl[18478:52512] Session: kept 1 cookies
+2026-12-24 02:10:02.955 Simpl[18478:52512] [Simpl] open Dashboard: 5715 ms (kept)
+2026-12-24 02:10:02.955 Simpl[18478:52512] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:10:03.486 Simpl[18478:52512] [Simpl] call quietColors: 5463 ms
+2026-12-24 02:10:03.490 Simpl[18478:52512] [Simpl] call dashList: 2485 ms
+2026-12-24 02:10:03.492 Simpl[18478:52512] [Simpl] call dashList: 2488 ms
+2026-12-24 02:10:03.493 Simpl[18478:52512] [Simpl] call dashSkyline: 2488 ms
+2026-12-24 02:10:03.493 Simpl[18478:52512] [Simpl] call dashSkyline: 2489 ms
+2026-12-24 02:10:03.494 Simpl[18478:52512] [Simpl] call snapshot: 231 ms
+2026-12-24 02:10:04.861 Simpl[18478:52512] Session: kept 1 cookies
+2026-12-24 02:10:04.863 Simpl[18478:52512] [Simpl] call todayCounts: 1900 ms
+2026-12-24 02:10:04.863 Simpl[18478:52512] [Simpl] call todayCounts: 1901 ms
+2026-12-24 02:10:04.864 Simpl[18478:52512] [Simpl] call todayCounts: 1900 ms
+2026-12-24 02:10:04.864 Simpl[18478:52512] [Simpl] call today: 1953 ms
+2026-12-24 02:10:04.865 Simpl[18478:52512] [Simpl] call todayCounts: 1903 ms
+2026-12-24 02:10:04.871 Simpl[18478:52512] [Simpl] call today: 3865 ms
+2026-12-24 02:10:04.872 Simpl[18478:52512] [Simpl] counter: unread fades in (Reduce Motion)
+2026-12-24 02:10:05.379 Simpl[18478:52512] [Simpl] call courses: 1339 ms
+2026-12-24 02:10:05.383 Simpl[18478:52512] [Simpl] open Dashboard: 8142 ms (live)
+2026-12-24 02:10:05.665 Simpl[18478:52512] [Simpl] counter: unread fades in (Reduce Motion)
+2026-12-24 02:10:05.892 Simpl[18478:52512] [Simpl] call groups: 512 ms
+2026-12-24 02:10:06.424 Simpl[18478:52512] [Simpl] call todaySheet: 626 ms
+2026-12-24 02:10:07.560 Simpl[18478:52512] [Simpl] call moreFromCanvas: 1667 ms
+2026-12-24 02:10:07.569 Simpl[18478:52512] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:10:07.612 Simpl[18478:52512] [Simpl] call termCheck: 41 ms

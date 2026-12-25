@@ -1,0 +1,24 @@
+2026-12-24 02:02:48.070 Simpl[15396:45029] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:02:49.734 Simpl[15396:45029] Session: putting back 1 cookies
+2026-12-24 02:02:49.910 Simpl[15396:45029] [Simpl] window: the app's screens (no page)
+2026-12-24 02:02:50.630 Simpl[15396:45029] [Simpl] appear Course grades: 896 ms
+2026-12-24 02:02:51.178 Simpl[15396:45029] [Simpl] appear Course grades: 1443 ms
+2026-12-24 02:02:56.253 Simpl[15396:45029] Session: kept 1 cookies
+2026-12-24 02:02:56.417 Simpl[15396:45029] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:02:56.970 Simpl[15396:45029] [Simpl] call quietColors: 6337 ms
+2026-12-24 02:02:56.970 Simpl[15396:45029] [Simpl] call home: 888 ms
+2026-12-24 02:02:57.260 Simpl[15396:45029] [Simpl] call courseGrades: 6032 ms
+2026-12-24 02:02:57.261 Simpl[15396:45029] [Simpl] call courseGrades: 6627 ms
+2026-12-24 02:02:58.725 Simpl[15396:45029] [Simpl] open Course grades: 8986 ms (fetched)
+2026-12-24 02:02:58.725 Simpl[15396:45029] [Simpl] popup grading-scale:101: 640 × 144
+2026-12-24 02:02:58.727 Simpl[15396:45029] [Simpl] popup grading-scale:101: 640 × 315
+2026-12-24 02:02:58.729 Simpl[15396:45029] [Simpl] popup grading-scale:101: 640 × 351
+2026-12-24 02:02:58.739 Simpl[15396:45029] Session: kept 1 cookies
+2026-12-24 02:02:58.743 Simpl[15396:45029] [Simpl] call snapshot: 2035 ms
+2026-12-24 02:02:59.268 Simpl[15396:45029] [Simpl] call courses: 424 ms
+2026-12-24 02:02:59.979 Simpl[15396:45029] [Simpl] call groups: 710 ms
+2026-12-24 02:03:01.053 Simpl[15396:45029] [Simpl] call moreFromCanvas: 1073 ms
+2026-12-24 02:03:01.057 Simpl[15396:45029] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:03:01.075 Simpl[15396:45029] [Simpl] call termCheck: 17 ms
+2026-12-24 02:03:04.189 Simpl[15396:45029] Session: kept 1 cookies
+2026-12-24 02:03:04.194 Simpl[15396:45029] [Simpl] shot: another copy of the app is in front; brought forward again

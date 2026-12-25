@@ -1,0 +1,29 @@
+2026-12-24 02:17:12.280 Simpl[36532:98474] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:17:13.360 Simpl[36532:98474] Session: putting back 1 cookies
+2026-12-24 02:17:14.159 Simpl[36532:98474] [Simpl] window: the app's screens (/d2l/home)
+2026-12-24 02:17:14.495 Simpl[36532:98474] [Simpl] appear Dashboard: 1136 ms
+2026-12-24 02:17:14.566 Simpl[36532:98474] [Simpl] appear Dashboard: 1207 ms
+2026-12-24 02:17:16.319 Simpl[36532:98474] Session: kept 1 cookies
+2026-12-24 02:17:16.415 Simpl[36532:98474] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:17:16.576 Simpl[36532:98474] [Simpl] call quietColors: 2082 ms
+2026-12-24 02:17:16.579 Simpl[36532:98474] [Simpl] call dashSkyline: 2067 ms
+2026-12-24 02:17:16.580 Simpl[36532:98474] [Simpl] call dashList: 2068 ms
+2026-12-24 02:17:16.580 Simpl[36532:98474] [Simpl] call dashList: 254 ms
+2026-12-24 02:17:16.581 Simpl[36532:98474] [Simpl] call today: 166 ms
+2026-12-24 02:17:16.582 Simpl[36532:98474] [Simpl] call snapshot: 2071 ms
+2026-12-24 02:17:17.423 Simpl[36532:98474] [Simpl] call dashSkyline: 1096 ms
+2026-12-24 02:17:19.439 Simpl[36532:98474] [Simpl] call today: 4927 ms
+2026-12-24 02:17:19.440 Simpl[36532:98474] [Simpl] open Dashboard: 6081 ms (fetched)
+2026-12-24 02:17:19.445 Simpl[36532:98474] [Simpl] call todayCounts: 2870 ms
+2026-12-24 02:17:19.445 Simpl[36532:98474] [Simpl] call todayCounts: 2870 ms
+2026-12-24 02:17:19.446 Simpl[36532:98474] [Simpl] call todayCounts: 2871 ms
+2026-12-24 02:17:19.446 Simpl[36532:98474] [Simpl] call todayCounts: 2871 ms
+2026-12-24 02:17:19.912 Simpl[36532:98474] [Simpl] call dashSkyline: 2489 ms
+2026-12-24 02:17:19.913 Simpl[36532:98474] [Simpl] call dashSkyline: 3333 ms
+2026-12-24 02:17:20.300 Simpl[36532:98474] [Simpl] call courses: 2887 ms
+2026-12-24 02:17:20.604 Simpl[36532:98474] [Simpl] call groups: 304 ms
+2026-12-24 02:17:20.840 Simpl[36532:98474] [Simpl] call moreFromCanvas: 236 ms
+2026-12-24 02:17:21.197 Simpl[36532:98474] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:17:21.235 Simpl[36532:98474] [Simpl] call watchInfo: 37 ms
+2026-12-24 02:17:21.243 Simpl[36532:98474] [Simpl] call termCheck: 45 ms
+activity-probe lms=d2l courses=4 events=7 [grades] Midterm Quiz graded / BIO 110: Cells and Systems / 41 / 50 -> /courses/31001/grades | [announcements] Lab 2 moved to Thursday / BIO 110: Cells and Systems / The osmosis lab is on Thursday this week. -> /courses/31001/discussion_topics/3000001102 | [grades] Participation graded / BIO 110: Cells and Systems / 9 / 10 -> /courses/31001/grades | [announcements] Reading for Monday / HIST 205: Modern Europe / Hobsbawm, chapter two. -> /courses/31002/discussion_topics/3000001121 | [grades] Lab 1: Microscopy graded / BIO 110: Cells and Systems / 18 / 20 -> /courses/31001/grades | [comments] Feedback on Lab 1: Microscopy / BIO 110: Cells and Systems / “Clear drawings. Label the nucleolus next time.” -> /courses/31001/grades | [announcements] Welcome to BIO 110 / BIO 110: Cells and Systems / The syllabus is under Content. Labs start in week two. -> /courses/31001/discussion_topics/3000001101

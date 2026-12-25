@@ -1,0 +1,25 @@
+2026-12-24 02:11:05.628 Simpl[21275:59610] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:11:08.687 Simpl[21275:59610] Session: putting back 1 cookies
+2026-12-24 02:11:09.213 Simpl[21275:59610] [Simpl] window: the app's screens (no page)
+2026-12-24 02:11:10.684 Simpl[21275:59610] [Simpl] appear Course grades: 1994 ms
+2026-12-24 02:11:12.153 Simpl[21275:59610] [Simpl] appear Course grades: 3467 ms
+2026-12-24 02:11:16.025 Simpl[21275:59610] Session: kept 1 cookies
+2026-12-24 02:11:16.392 Simpl[21275:59610] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:11:16.843 Simpl[21275:59610] [Simpl] call quietColors: 6214 ms
+2026-12-24 02:11:17.013 Simpl[21275:59610] [Simpl] call snapshot: 350 ms
+2026-12-24 02:11:17.332 Simpl[21275:59610] [Simpl] call home: 1404 ms
+2026-12-24 02:11:17.442 Simpl[21275:59610] [Simpl] call courseGrades: 5286 ms
+2026-12-24 02:11:17.442 Simpl[21275:59610] [Simpl] call courseGrades: 6753 ms
+2026-12-24 02:11:21.368 Simpl[21275:59610] [Simpl] call courses: 4208 ms
+2026-12-24 02:11:21.376 Simpl[21275:59610] [Simpl] open Course grades: 12686 ms (fetched)
+2026-12-24 02:11:21.376 Simpl[21275:59610] [Simpl] popup grading-scale:101: 640 × 144
+2026-12-24 02:11:21.399 Simpl[21275:59610] [Simpl] popup grading-scale:101: 640 × 315
+2026-12-24 02:11:21.401 Simpl[21275:59610] [Simpl] popup grading-scale:101: 640 × 351
+2026-12-24 02:11:21.611 Simpl[21275:59610] Session: kept 1 cookies
+2026-12-24 02:11:22.114 Simpl[21275:59610] [Simpl] call groups: 738 ms
+2026-12-24 02:11:23.709 Simpl[21275:59610] [Simpl] call moreFromCanvas: 1594 ms
+2026-12-24 02:11:23.714 Simpl[21275:59610] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:11:23.740 Simpl[21275:59610] [Simpl] call termCheck: 25 ms
+2026-12-24 02:11:25.409 Simpl[21275:59610] Session: kept 1 cookies
+2026-12-24 02:11:26.078 Simpl[21275:59610] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-24 02:11:28.050 Simpl[21275:59610] Session: kept 1 cookies

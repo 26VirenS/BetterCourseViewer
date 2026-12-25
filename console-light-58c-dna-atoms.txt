@@ -1,0 +1,21 @@
+2026-12-25 00:31:38.374 Simpl[12973:39408] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:31:39.291 Simpl[12973:39408] Session: putting back 1 cookies
+2026-12-25 00:31:39.423 Simpl[12973:39408] [Simpl] window: the app's screens (no page)
+2026-12-25 00:31:41.596 Simpl[12973:39408] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:31:42.378 Simpl[12973:39408] [Simpl] bio launch: dna helix:style=atoms:pair=5: style atoms, grooves off, measure off, unzip 0.00, nucleotide DA (model3D), rna cloverleaf, step 1
+2026-12-25 00:31:47.714 Simpl[12973:39408] Session: kept 1 cookies
+2026-12-25 00:31:47.828 Simpl[12973:39408] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:31:49.899 Simpl[12973:39408] Session: kept 1 cookies
+2026-12-25 00:31:50.114 Simpl[12973:39408] [Simpl] call quietColors: 9680 ms
+2026-12-25 00:31:50.123 Simpl[12973:39408] [Simpl] call snapshot: 298 ms
+2026-12-25 00:31:51.724 Simpl[12973:39408] [Simpl] call courses: 991 ms
+2026-12-25 00:31:52.409 Simpl[12973:39408] [Simpl] call groups: 685 ms
+2026-12-25 00:31:54.058 Simpl[12973:39408] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000|false made in 10875 ms, 1946 objects
+2026-12-25 00:31:54.059 Simpl[12973:39408] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000|false made in 11370 ms, 1946 objects
+2026-12-25 00:31:54.472 Simpl[12973:39408] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|atoms|true|false|false|true|0.000: view 649 × 184, model 7% across, 84% up
+2026-12-25 00:31:57.816 Simpl[12973:39408] [Simpl] call moreFromCanvas: 5407 ms
+2026-12-25 00:31:57.821 Simpl[12973:39408] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:31:57.859 Simpl[12973:39408] [Simpl] call termCheck: 37 ms
+2026-12-25 00:32:02.979 Simpl[12973:39408] Session: kept 1 cookies
+2026-12-25 00:32:03.132 Simpl[12973:39408] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:32:05.715 Simpl[12973:39408] Session: kept 1 cookies

@@ -1,0 +1,24 @@
+2026-12-25 00:30:25.917 Simpl[10447:32591] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:30:26.806 Simpl[10447:32591] Session: putting back 1 cookies
+2026-12-25 00:30:26.943 Simpl[10447:32591] [Simpl] window: the app's screens (no page)
+2026-12-25 00:30:27.705 Simpl[10447:32591] [Simpl] appear Calendar: 901 ms
+2026-12-25 00:30:28.589 Simpl[10447:32591] [Simpl] appear Calendar: 1784 ms
+2026-12-25 00:30:30.502 Simpl[10447:32591] Session: kept 1 cookies
+2026-12-25 00:30:30.676 Simpl[10447:32591] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:30:32.630 Simpl[10447:32591] Session: kept 1 cookies
+2026-12-25 00:30:33.070 Simpl[10447:32591] [Simpl] call quietColors: 5366 ms
+2026-12-25 00:30:33.071 Simpl[10447:32591] [Simpl] call calView: 4480 ms
+2026-12-25 00:30:33.072 Simpl[10447:32591] [Simpl] call calView: 5365 ms
+2026-12-25 00:30:33.094 Simpl[10447:32591] [Simpl] call snapshot: 2055 ms
+2026-12-25 00:30:33.539 Simpl[10447:32591] [Simpl] call termCheck: 905 ms
+2026-12-25 00:30:33.541 Simpl[10447:32591] [Simpl] call calendar: 470 ms
+2026-12-25 00:30:36.220 Simpl[10447:32591] [Simpl] calendar month: To Do beside the month
+2026-12-25 00:30:36.221 Simpl[10447:32591] [Simpl] calendar month: days 60 pt across, items as dots
+2026-12-25 00:30:36.225 Simpl[10447:32591] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-25 00:30:37.211 Simpl[10447:32591] [Simpl] call calendar: 4118 ms
+2026-12-25 00:30:37.212 Simpl[10447:32591] [Simpl] open Calendar: 10407 ms (fetched)
+2026-12-25 00:30:37.236 Simpl[10447:32591] [Simpl] call courses: 4000 ms
+2026-12-25 00:30:37.624 Simpl[10447:32591] [Simpl] call todo: 411 ms
+2026-12-25 00:30:39.100 Simpl[10447:32591] [Simpl] call groups: 1863 ms
+2026-12-25 00:30:40.951 Simpl[10447:32591] [Simpl] call moreFromCanvas: 1850 ms
+2026-12-25 00:30:40.961 Simpl[10447:32591] [Simpl] loading: the Refresh arrow stops

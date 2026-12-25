@@ -1,0 +1,2 @@
+ok   alta: back to Simpl Look, the page scrolled to the top (0 part(s) had been scrolled)
+ok   alta: Simpl Look ready again (its parts read again)

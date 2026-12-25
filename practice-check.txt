@@ -1,0 +1,5 @@
+ok   practice: 9 question(s) to practise (console-light-19g-quiz-practice)
+ok   practice: 9 question(s) to practise (console-dark-19g-quiz-practice-checked)
+ok   question 1, a wrong option picked, checked wrong
+ok   two quizzes open, each in a tab of its own
+ok   setup: a new term, 0 of 8 ticked

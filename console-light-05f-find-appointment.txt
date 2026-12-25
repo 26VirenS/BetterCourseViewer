@@ -1,0 +1,27 @@
+2026-12-24 02:10:44.037 Simpl[20266:57091] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:10:44.919 Simpl[20266:57091] Session: putting back 1 cookies
+2026-12-24 02:10:45.068 Simpl[20266:57091] [Simpl] window: the app's screens (no page)
+2026-12-24 02:10:45.796 Simpl[20266:57091] [Simpl] appear Calendar: 877 ms
+2026-12-24 02:10:46.446 Simpl[20266:57091] [Simpl] appear Calendar: 1505 ms
+2026-12-24 02:10:48.029 Simpl[20266:57091] [Simpl] popup appointments: 580 × 560
+2026-12-24 02:10:48.061 Simpl[20266:57091] Session: kept 1 cookies
+2026-12-24 02:10:48.180 Simpl[20266:57091] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:10:49.048 Simpl[20266:57091] [Simpl] call quietColors: 3252 ms
+2026-12-24 02:10:49.068 Simpl[20266:57091] [Simpl] call calView: 2619 ms
+2026-12-24 02:10:49.069 Simpl[20266:57091] [Simpl] call calView: 3190 ms
+2026-12-24 02:10:49.109 Simpl[20266:57091] [Simpl] call appointments: 3228 ms
+2026-12-24 02:10:49.159 Simpl[20266:57091] [Simpl] call snapshot: 735 ms
+2026-12-24 02:10:49.379 Simpl[20266:57091] [Simpl] call termCheck: 1339 ms
+2026-12-24 02:10:49.380 Simpl[20266:57091] [Simpl] call calendar: 311 ms
+2026-12-24 02:10:50.359 Simpl[20266:57091] [Simpl] call calendar: 1290 ms
+2026-12-24 02:10:51.677 Simpl[20266:57091] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-24 02:10:51.678 Simpl[20266:57091] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-24 02:10:51.678 Simpl[20266:57091] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:10:52.645 Simpl[20266:57091] Session: kept 1 cookies
+2026-12-24 02:10:54.058 Simpl[20266:57091] Session: kept 1 cookies
+2026-12-24 02:10:54.703 Simpl[20266:57091] [Simpl] open Calendar: 9780 ms (fetched)
+2026-12-24 02:10:54.749 Simpl[20266:57091] [Simpl] call courses: 5371 ms
+2026-12-24 02:10:57.101 Simpl[20266:57091] [Simpl] call groups: 2349 ms
+2026-12-24 02:10:58.877 Simpl[20266:57091] Session: kept 1 cookies
+2026-12-24 02:10:59.179 Simpl[20266:57091] [Simpl] call moreFromCanvas: 2077 ms
+2026-12-24 02:10:59.188 Simpl[20266:57091] [Simpl] loading: the Refresh arrow stops

@@ -1,0 +1,27 @@
+2026-12-25 00:54:07.892 Simpl[15329:45033] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:54:08.633 Simpl[15329:45033] Session: putting back 1 cookies
+2026-12-25 00:54:08.781 Simpl[15329:45033] [Simpl] window: the app's screens (no page)
+2026-12-25 00:54:10.065 Simpl[15329:45033] [Simpl] appear Calendar: 1432 ms
+2026-12-25 00:54:10.932 Simpl[15329:45033] [Simpl] appear Calendar: 2298 ms
+2026-12-25 00:54:12.030 Simpl[15329:45033] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:54:12.323 Simpl[15329:45033] Session: kept 1 cookies
+2026-12-25 00:54:12.527 Simpl[15329:45033] [Simpl] call quietColors: 2461 ms
+2026-12-25 00:54:12.585 Simpl[15329:45033] [Simpl] call snapshot: 225 ms
+2026-12-25 00:54:12.758 Simpl[15329:45033] [Simpl] call termCheck: 917 ms
+2026-12-25 00:54:12.761 Simpl[15329:45033] [Simpl] call calendar: 2682 ms
+2026-12-25 00:54:12.763 Simpl[15329:45033] [Simpl] call calendar: 1830 ms
+2026-12-25 00:54:13.649 Simpl[15329:45033] [Simpl] calendar head: one line, its tools named: none
+2026-12-25 00:54:14.003 Simpl[15329:45033] [Simpl] call courses: 1370 ms
+2026-12-25 00:54:14.013 Simpl[15329:45033] [Simpl] open Calendar: 5378 ms (fetched)
+2026-12-25 00:54:15.429 Simpl[15329:45033] Session: kept 1 cookies
+2026-12-25 00:54:15.533 Simpl[15329:45033] [Simpl] call todo: 1519 ms
+2026-12-25 00:54:15.533 Simpl[15329:45033] [Simpl] call groups: 1520 ms
+2026-12-25 00:54:16.320 Simpl[15329:45033] [Simpl] call todo: 2305 ms
+2026-12-25 00:54:16.320 Simpl[15329:45033] [Simpl] call todo: 2306 ms
+2026-12-25 00:54:17.290 Simpl[15329:45033] [Simpl] call planDay: 1757 ms
+2026-12-25 00:54:17.493 Simpl[15329:45033] [Simpl] call planDay: 1172 ms
+2026-12-25 00:54:17.495 Simpl[15329:45033] [Simpl] call moreFromCanvas: 1953 ms
+2026-12-25 00:54:17.501 Simpl[15329:45033] [Simpl] call calendar: 208 ms
+2026-12-25 00:54:17.953 Simpl[15329:45033] [Simpl] call calendar: 459 ms
+2026-12-25 00:54:17.953 Simpl[15329:45033] [Simpl] call planDetail: 36 ms
+2026-12-25 00:54:20.406 Simpl[15329:45033] [Simpl] loading: the Refresh arrow stops

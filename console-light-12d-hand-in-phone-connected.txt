@@ -1,0 +1,36 @@
+2026-12-25 00:38:58.510 Simpl[30231:83698] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:39:00.332 Simpl[30231:83698] Session: putting back 1 cookies
+2026-12-25 00:39:00.735 Simpl[30231:83698] [Simpl] window: the app's screens (no page)
+2026-12-25 00:39:01.349 Simpl[30231:83698] [Simpl] appear Course home: 1037 ms
+2026-12-25 00:39:01.647 Simpl[30231:83698] [Simpl] appear Course home: 1335 ms
+2026-12-25 00:39:04.107 Simpl[30231:83698] Session: kept 1 cookies
+2026-12-25 00:39:04.776 Simpl[30231:83698] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:39:04.776 Simpl[30231:83698] [Simpl] open Course home: 4464 ms (kept)
+2026-12-25 00:39:05.254 Simpl[30231:83698] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:39:05.792 Simpl[30231:83698] [Simpl] appear Assignment: 5480 ms
+2026-12-25 00:39:06.477 Simpl[30231:83698] Session: kept 1 cookies
+2026-12-25 00:39:08.162 Simpl[30231:83698] SimplMore group=Effort
+2026-12-25 00:39:08.999 Simpl[30231:83698] [Simpl] call quietColors: 7651 ms
+2026-12-25 00:39:09.087 Simpl[30231:83698] [Simpl] open Assignment: 8775 ms (kept)
+2026-12-25 00:39:09.134 Simpl[30231:83698] [Simpl] call home: 5503 ms
+2026-12-25 00:39:09.136 Simpl[30231:83698] [Simpl] call home: 5506 ms
+2026-12-25 00:39:09.138 Simpl[30231:83698] [Simpl] call home: 5624 ms
+2026-12-25 00:39:09.807 Simpl[30231:83698] [Simpl] call neighbours: 1644 ms
+2026-12-25 00:39:09.807 Simpl[30231:83698] [Simpl] call neighbours: 4015 ms
+2026-12-25 00:39:09.807 Simpl[30231:83698] [Simpl] open Course home: 9495 ms (live)
+2026-12-25 00:39:09.862 Simpl[30231:83698] [Simpl] call snapshot: 4607 ms
+2026-12-25 00:39:10.212 Simpl[30231:83698] [Simpl] call assignment: 3735 ms
+2026-12-25 00:39:10.213 Simpl[30231:83698] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-25 00:39:12.535 Simpl[30231:83698] [Simpl] open Assignment: 12223 ms (live)
+2026-12-25 00:39:12.536 Simpl[30231:83698] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-25 00:39:12.557 Simpl[30231:83698] [Simpl] call courses: 2603 ms
+2026-12-25 00:39:13.278 Simpl[30231:83698] [Simpl] call groups: 708 ms
+2026-12-25 00:39:14.225 Simpl[30231:83698] SimplPhone ready http://192.168.64.9:54808/cTKk5wPmyz2Hje97GkEXFg/ (Ethernet)
+2026-12-25 00:39:14.608 Simpl[30231:83698] SimplPhone opened
+2026-12-25 00:39:14.643 Simpl[30231:83698] [Simpl] call moreFromCanvas: 1363 ms
+2026-12-25 00:39:14.658 Simpl[30231:83698] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:39:14.724 Simpl[30231:83698] [Simpl] call termCheck: 65 ms
+2026-12-25 00:39:15.085 Simpl[30231:83698] SimplPhone received Photo from phone.jpg 103579 bytes
+2026-12-25 00:39:15.130 Simpl[30231:83698] SimplHandIn added Photo from phone.jpg (1 files)
+2026-12-25 00:39:15.357 Simpl[30231:83698] SimplPhone received Notes.txt 37 bytes
+2026-12-25 00:39:15.411 Simpl[30231:83698] SimplHandIn added Notes.txt (2 files)

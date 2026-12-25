@@ -1,0 +1,30 @@
+2026-12-25 00:38:26.828 Simpl[29123:80993] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:38:27.605 Simpl[29123:80993] Session: putting back 1 cookies
+2026-12-25 00:38:27.780 Simpl[29123:80993] [Simpl] window: the app's screens (no page)
+2026-12-25 00:38:28.344 Simpl[29123:80993] [Simpl] appear Course home: 741 ms
+2026-12-25 00:38:28.884 Simpl[29123:80993] [Simpl] appear Course home: 1280 ms
+2026-12-25 00:38:31.216 Simpl[29123:80993] Session: kept 1 cookies
+2026-12-25 00:38:31.864 Simpl[29123:80993] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:38:31.864 Simpl[29123:80993] [Simpl] open Course home: 4261 ms (kept)
+2026-12-25 00:38:32.235 Simpl[29123:80993] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:38:32.683 Simpl[29123:80993] [Simpl] appear Assignment: 5080 ms
+2026-12-25 00:38:33.112 Simpl[29123:80993] Session: kept 1 cookies
+2026-12-25 00:38:33.959 Simpl[29123:80993] SimplMore group=Assignments
+2026-12-25 00:38:34.276 Simpl[29123:80993] [Simpl] call quietColors: 5935 ms
+2026-12-25 00:38:34.286 Simpl[29123:80993] [Simpl] open Assignment: 6683 ms (kept)
+2026-12-25 00:38:34.314 Simpl[29123:80993] [Simpl] call home: 3724 ms
+2026-12-25 00:38:34.315 Simpl[29123:80993] [Simpl] call home: 3748 ms
+2026-12-25 00:38:34.315 Simpl[29123:80993] [Simpl] call home: 3773 ms
+2026-12-25 00:38:34.710 Simpl[29123:80993] [Simpl] call neighbours: 750 ms
+2026-12-25 00:38:34.710 Simpl[29123:80993] [Simpl] call neighbours: 2026 ms
+2026-12-25 00:38:34.711 Simpl[29123:80993] [Simpl] call snapshot: 2475 ms
+2026-12-25 00:38:34.787 Simpl[29123:80993] [Simpl] open Course home: 7184 ms (live)
+2026-12-25 00:38:35.417 Simpl[29123:80993] [Simpl] call assignment: 2027 ms
+2026-12-25 00:38:35.465 Simpl[29123:80993] [Simpl] tabs: rubric opened, 2 open
+2026-12-25 00:38:35.465 Simpl[29123:80993] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-25 00:38:38.659 Simpl[29123:80993] [Simpl] open Assignment: 11055 ms (live)
+2026-12-25 00:38:38.786 Simpl[29123:80993] [Simpl] call courses: 3984 ms
+2026-12-25 00:38:39.377 Simpl[29123:80993] [Simpl] call groups: 589 ms
+2026-12-25 00:38:40.211 Simpl[29123:80993] [Simpl] call moreFromCanvas: 832 ms
+2026-12-25 00:38:40.215 Simpl[29123:80993] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:38:40.241 Simpl[29123:80993] [Simpl] call termCheck: 25 ms

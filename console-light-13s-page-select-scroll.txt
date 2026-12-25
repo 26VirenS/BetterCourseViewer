@@ -1,0 +1,27 @@
+2026-12-24 02:15:36.465 Simpl[31873:86908] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:15:37.836 Simpl[31873:86908] Session: putting back 1 cookies
+2026-12-24 02:15:38.137 Simpl[31873:86908] [Simpl] window: the app's screens (no page)
+2026-12-24 02:15:38.695 Simpl[31873:86908] [Simpl] appear Course home: 860 ms
+2026-12-24 02:15:39.286 Simpl[31873:86908] [Simpl] appear Course home: 1451 ms
+2026-12-24 02:15:42.185 Simpl[31873:86908] Session: kept 1 cookies
+2026-12-24 02:15:42.591 Simpl[31873:86908] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:15:43.021 Simpl[31873:86908] [Simpl] tabs: a screen opened, 1 open
+2026-12-24 02:15:44.660 Simpl[31873:86908] Session: kept 1 cookies
+2026-12-24 02:15:44.790 Simpl[31873:86908] [Simpl] call quietColors: 6095 ms
+2026-12-24 02:15:44.799 Simpl[31873:86908] [Simpl] call home: 2664 ms
+2026-12-24 02:15:44.801 Simpl[31873:86908] [Simpl] call home: 2767 ms
+2026-12-24 02:15:44.818 Simpl[31873:86908] [Simpl] call home: 2832 ms
+2026-12-24 02:15:48.488 Simpl[31873:86908] [Simpl] open Course home: 10653 ms (fetched)
+2026-12-24 02:15:48.490 Simpl[31873:86908] [Simpl] call snapshot: 5468 ms
+2026-12-24 02:15:49.415 Simpl[31873:86908] [Simpl] call page: 4929 ms
+2026-12-24 02:15:50.759 Simpl[31873:86908] [Simpl] call courses: 1967 ms
+2026-12-24 02:15:51.334 Simpl[31873:86908] [Simpl] call neighbours: 1566 ms
+2026-12-24 02:15:51.335 Simpl[31873:86908] [Simpl] call neighbours: 1567 ms
+2026-12-24 02:15:51.459 Simpl[31873:86908] [Simpl] call groups: 700 ms
+2026-12-24 02:15:52.848 Simpl[31873:86908] [Simpl] call moreFromCanvas: 1388 ms
+2026-12-24 02:15:52.856 Simpl[31873:86908] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:15:52.953 Simpl[31873:86908] [Simpl] call termCheck: 93 ms
+2026-12-24 02:15:59.296 Simpl[31873:86908] SimplSelectProbe: scrolled yes (-132 → -70, still yes before the foot), selection 466 → 504
+2026-12-24 02:16:11.198 Simpl[31873:86908] Session: kept 1 cookies
+2026-12-24 02:16:11.201 Simpl[31873:86908] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-24 02:16:12.238 Simpl[31873:86908] Session: kept 1 cookies

@@ -1,0 +1,24 @@
+2026-12-25 00:34:59.064 Simpl[20686:59482] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:35:00.191 Simpl[20686:59482] Session: putting back 1 cookies
+2026-12-25 00:35:00.322 Simpl[20686:59482] [Simpl] window: the app's screens (no page)
+2026-12-25 00:35:01.710 Simpl[20686:59482] [Simpl] appear Calendar: 1519 ms
+2026-12-25 00:35:02.216 Simpl[20686:59482] [Simpl] appear Calendar: 2025 ms
+2026-12-25 00:35:03.657 Simpl[20686:59482] Session: kept 1 cookies
+2026-12-25 00:35:03.770 Simpl[20686:59482] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:35:04.124 Simpl[20686:59482] [Simpl] call quietColors: 2425 ms
+2026-12-25 00:35:04.235 Simpl[20686:59482] [Simpl] call snapshot: 212 ms
+2026-12-25 00:35:04.456 Simpl[20686:59482] [Simpl] call calendar: 2239 ms
+2026-12-25 00:35:06.088 Simpl[20686:59482] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-25 00:35:06.088 Simpl[20686:59482] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-25 00:35:06.089 Simpl[20686:59482] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-25 00:35:06.588 Simpl[20686:59482] [Simpl] call calendar: 4877 ms
+2026-12-25 00:35:06.613 Simpl[20686:59482] [Simpl] open Calendar: 6422 ms (fetched)
+2026-12-25 00:35:06.641 Simpl[20686:59482] Session: kept 1 cookies
+2026-12-25 00:35:06.644 Simpl[20686:59482] [Simpl] call courses: 2371 ms
+2026-12-25 00:35:06.907 Simpl[20686:59482] [Simpl] call groups: 262 ms
+2026-12-25 00:35:07.626 Simpl[20686:59482] [Simpl] call moreFromCanvas: 718 ms
+2026-12-25 00:35:07.630 Simpl[20686:59482] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:35:07.676 Simpl[20686:59482] [Simpl] call termCheck: 40 ms
+2026-12-25 00:35:10.258 Simpl[20686:59482] Session: kept 1 cookies
+2026-12-25 00:35:10.259 Simpl[20686:59482] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:35:11.147 Simpl[20686:59482] Session: kept 1 cookies

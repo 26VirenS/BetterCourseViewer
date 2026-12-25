@@ -1,0 +1,51 @@
+2026-12-24 02:07:21.564 Simpl[27731:77056] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:07:22.038 Simpl[27731:77056] Session: putting back 1 cookies
+2026-12-24 02:07:22.100 Simpl[27731:77056] [Simpl] window: the app's screens (no page)
+2026-12-24 02:07:22.348 Simpl[27731:77056] [Simpl] appear Course home: 310 ms
+2026-12-24 02:07:22.492 Simpl[27731:77056] [Simpl] appear Course home: 454 ms
+2026-12-24 02:07:23.277 Simpl[27731:77056] Session: kept 1 cookies
+2026-12-24 02:07:23.336 Simpl[27731:77056] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:07:23.539 Simpl[27731:77056] [Simpl] tabs: a screen opened, 1 open
+2026-12-24 02:07:23.720 Simpl[27731:77056] [Simpl] appear Assignment: 1681 ms
+2026-12-24 02:07:24.049 Simpl[27731:77056] [Simpl] call quietColors: 1704 ms
+2026-12-24 02:07:24.067 Simpl[27731:77056] [Simpl] call neighbours: 346 ms
+2026-12-24 02:07:24.068 Simpl[27731:77056] [Simpl] call home: 877 ms
+2026-12-24 02:07:24.230 Simpl[27731:77056] [Simpl] call home: 1060 ms
+2026-12-24 02:07:24.249 Simpl[27731:77056] [Simpl] call snapshot: 710 ms
+2026-12-24 02:07:24.324 Simpl[27731:77056] [Simpl] call home: 1135 ms
+2026-12-24 02:07:24.602 Simpl[27731:77056] [Simpl] call assignment: 648 ms
+2026-12-24 02:07:24.602 Simpl[27731:77056] SimplAssignment 4002: files 0, comments 0, steps Hand In, review 0, handIn 0, error -
+2026-12-24 02:07:24.802 Simpl[27731:77056] SimplMore group=Assignments | peer=2 classmates’ work to review · assigned Dec 25 at 9:00 AM | files=PDF, DOCX, PNG or JPG only | similarity=Turnitin checks it for copied work
+2026-12-24 02:07:24.881 Simpl[27731:77056] [Simpl] open Course home: 2842 ms (fetched)
+2026-12-24 02:07:24.954 Simpl[27731:77056] Session: kept 1 cookies
+2026-12-24 02:07:25.001 Simpl[27731:77056] [Simpl] open Assignment: 2961 ms (fetched)
+2026-12-24 02:07:25.059 Simpl[27731:77056] [Simpl] call courses: 735 ms
+2026-12-24 02:07:25.059 Simpl[27731:77056] [Simpl] call termCheck: 177 ms
+2026-12-24 02:07:25.188 Simpl[27731:77056] [Simpl] call neighbours: 385 ms
+2026-12-24 02:07:25.206 Simpl[27731:77056] [Simpl] call groups: 147 ms
+2026-12-24 02:07:25.781 Simpl[27731:77056] [Simpl] call moreFromCanvas: 574 ms
+2026-12-24 02:07:25.785 Simpl[27731:77056] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:07:27.021 Simpl[27731:77056] [Simpl] walk: filelink
+2026-12-24 02:07:27.117 Simpl[27731:77056] [Simpl] tabs: a file opened, 2 open
+2026-12-24 02:07:27.745 Simpl[27731:77056] [Simpl] read ahead todayCounts: 721 ms
+2026-12-24 02:07:27.745 Simpl[27731:77056] [Simpl] call fileInfo: 517 ms
+2026-12-24 02:07:27.751 Simpl[27731:77056] [Simpl] read ahead today: 726 ms
+2026-12-24 02:07:27.996 Simpl[27731:77056] [files] Tab: download.pdf in
+2026-12-24 02:07:28.022 Simpl[27731:77056] SimplPreview: download.pdf in PDFKit (3 pages)
+2026-12-24 02:07:28.182 Simpl[27731:77056] [Simpl] walk: file link http://localhost:8800/courses/101/files/f1?wrap=1, Quick Look checked
+2026-12-24 02:07:28.182 Simpl[27731:77056] [Simpl] walk: done
+2026-12-24 02:07:28.201 Simpl[27731:77056] [Simpl] read ahead dashSkyline: 15 ms
+2026-12-24 02:07:28.201 Simpl[27731:77056] [Simpl] read ahead dashList: 15 ms
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-24 02:07:28.381 Simpl[27731:77056] [Simpl] read ahead calView: 11 ms
+2026-12-24 02:07:28.387 Simpl[27731:77056] [Simpl] read ahead todo: 17 ms
+2026-12-24 02:07:28.450 Simpl[27731:77056] [Simpl] read ahead calendar: 67 ms
+2026-12-24 02:07:28.541 Simpl[27731:77056] [Simpl] read ahead grades: 24 ms
+2026-12-24 02:07:28.612 Simpl[27731:77056] [Simpl] read ahead notifications: 25 ms
+2026-12-24 02:07:28.684 Simpl[27731:77056] [Simpl] read ahead inbox: 7 ms
+2026-12-24 02:07:28.855 Simpl[27731:77056] [Simpl] read ahead allCourses: 76 ms
+2026-12-24 02:07:28.858 Simpl[27731:77056] [Simpl] read ahead coursesProgress: 34 ms
+2026-12-24 02:07:29.002 Simpl[27731:77056] [Simpl] read ahead home: 10 ms
+2026-12-24 02:07:29.013 Simpl[27731:77056] [Simpl] read ahead home: 22 ms
+2026-12-24 02:07:29.158 Simpl[27731:77056] [Simpl] read ahead home: 17 ms
+2026-12-24 02:07:29.160 Simpl[27731:77056] [Simpl] read ahead home: 20 ms

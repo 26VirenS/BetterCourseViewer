@@ -1,0 +1,24 @@
+2026-12-25 00:49:35.085 Simpl[4603:17431] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:49:35.945 Simpl[4603:17431] Session: putting back 1 cookies
+2026-12-25 00:49:36.084 Simpl[4603:17431] [Simpl] window: the app's screens (no page)
+2026-12-25 00:49:37.029 Simpl[4603:17431] [Simpl] appear Calendar: 1087 ms
+2026-12-25 00:49:37.496 Simpl[4603:17431] [Simpl] appear Calendar: 1555 ms
+2026-12-25 00:49:40.517 Simpl[4603:17431] Session: kept 1 cookies
+2026-12-25 00:49:40.649 Simpl[4603:17431] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:49:40.998 Simpl[4603:17431] [Simpl] call quietColors: 3970 ms
+2026-12-25 00:49:40.999 Simpl[4603:17431] [Simpl] call calView: 3500 ms
+2026-12-25 00:49:41.000 Simpl[4603:17431] [Simpl] call calView: 3964 ms
+2026-12-25 00:49:41.006 Simpl[4603:17431] [Simpl] call snapshot: 177 ms
+2026-12-25 00:49:41.620 Simpl[4603:17431] [Simpl] call calendar: 619 ms
+2026-12-25 00:49:41.622 Simpl[4603:17431] [Simpl] call calendar: 622 ms
+2026-12-25 00:49:42.712 Simpl[4603:17431] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-25 00:49:42.712 Simpl[4603:17431] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-25 00:49:42.712 Simpl[4603:17431] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-25 00:49:42.844 Simpl[4603:17431] [Simpl] open Calendar: 6900 ms (fetched)
+2026-12-25 00:49:42.852 Simpl[4603:17431] Session: kept 1 cookies
+2026-12-25 00:49:42.853 Simpl[4603:17431] [Simpl] call courses: 1773 ms
+2026-12-25 00:49:43.411 Simpl[4603:17431] [Simpl] call groups: 557 ms
+2026-12-25 00:49:44.051 Simpl[4603:17431] [Simpl] call moreFromCanvas: 639 ms
+2026-12-25 00:49:44.055 Simpl[4603:17431] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:49:44.098 Simpl[4603:17431] [Simpl] call termCheck: 42 ms
+2026-12-25 00:49:46.584 Simpl[4603:17431] [Simpl] shot: another copy of the app is in front; brought forward again

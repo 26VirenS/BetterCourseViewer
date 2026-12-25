@@ -1,0 +1,20 @@
+2026-12-25 00:55:32.667 Simpl[18644:54087] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:55:33.267 Simpl[18644:54087] Session: putting back 1 cookies
+2026-12-25 00:55:33.424 Simpl[18644:54087] [Simpl] window: the app's screens (no page)
+2026-12-25 00:55:41.665 Simpl[18644:54087] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:55:42.302 Simpl[18644:54087] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-25 00:55:42.302 Simpl[18644:54087] [Simpl] bio launch: cell animal on the animal page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-25 00:55:53.449 Simpl[18644:54087] Session: kept 1 cookies
+2026-12-25 00:55:53.465 Simpl[18644:54087] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:55:59.610 Simpl[18644:54087] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 18649 ms, 486 objects
+2026-12-25 00:55:59.610 Simpl[18644:54087] [Simpl] bio scene: animal|false|true|false|0.0|flagellum|-|false|false|- made in 20656 ms, 486 objects
+2026-12-25 00:55:59.694 Simpl[18644:54087] [Simpl] bio frame animal|false|true|false|0.0|flagellum|-|false|false|-: view 624 × 203, model 34% across, 84% up
+2026-12-25 00:55:59.773 Simpl[18644:54087] Session: kept 1 cookies
+2026-12-25 00:56:00.521 Simpl[18644:54087] [Simpl] call quietColors: 25070 ms
+2026-12-25 00:56:00.612 Simpl[18644:54087] [Simpl] call snapshot: 162 ms
+2026-12-25 00:56:01.307 Simpl[18644:54087] Session: kept 1 cookies
+2026-12-25 00:56:01.321 Simpl[18644:54087] [Simpl] call courses: 562 ms
+2026-12-25 00:56:01.719 Simpl[18644:54087] [Simpl] call groups: 398 ms
+2026-12-25 00:56:03.480 Simpl[18644:54087] [Simpl] call moreFromCanvas: 1759 ms
+2026-12-25 00:56:03.748 Simpl[18644:54087] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:56:03.835 Simpl[18644:54087] [Simpl] call termCheck: 87 ms

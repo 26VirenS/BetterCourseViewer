@@ -1,0 +1,30 @@
+2026-12-25 00:59:38.900 Simpl[28759:79408] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:59:40.210 Simpl[28759:79408] Session: putting back 1 cookies
+2026-12-25 00:59:40.493 Simpl[28759:79408] [Simpl] window: the app's screens (no page)
+2026-12-25 00:59:41.093 Simpl[28759:79408] [Simpl] appear Course home: 874 ms
+2026-12-25 00:59:41.626 Simpl[28759:79408] [Simpl] appear Course home: 1417 ms
+2026-12-25 00:59:44.133 Simpl[28759:79408] Session: kept 1 cookies
+2026-12-25 00:59:44.277 Simpl[28759:79408] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:59:45.644 Simpl[28759:79408] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:59:45.837 Simpl[28759:79408] [Simpl] appear Assignment: 5626 ms
+2026-12-25 00:59:46.109 Simpl[28759:79408] Session: kept 1 cookies
+2026-12-25 00:59:48.055 Simpl[28759:79408] [Simpl] call termCheck: 2410 ms
+2026-12-25 00:59:48.055 Simpl[28759:79408] [Simpl] call quietColors: 6974 ms
+2026-12-25 00:59:48.064 Simpl[28759:79408] [Simpl] call home: 4054 ms
+2026-12-25 00:59:48.065 Simpl[28759:79408] [Simpl] call home: 3985 ms
+2026-12-25 00:59:48.535 Simpl[28759:79408] [Simpl] call home: 4489 ms
+2026-12-25 00:59:50.402 Simpl[28759:79408] Session: kept 1 cookies
+2026-12-25 00:59:50.405 Simpl[28759:79408] [Simpl] open Course home: 10191 ms (fetched)
+2026-12-25 00:59:50.405 Simpl[28759:79408] [Simpl] call neighbours: 4562 ms
+2026-12-25 00:59:50.460 Simpl[28759:79408] [Simpl] call snapshot: 4813 ms
+2026-12-25 00:59:50.653 Simpl[28759:79408] [Simpl] call assignment: 2666 ms
+2026-12-25 00:59:51.238 Simpl[28759:79408] SimplMore group=Assignments
+2026-12-25 00:59:51.302 Simpl[28759:79408] [Simpl] tabs: rubric opened, 2 open
+2026-12-25 00:59:51.302 Simpl[28759:79408] SimplAssignment 4001: files 1, comments 3, steps See Feedback+Hand In Again, review 0, handIn 0, error -
+2026-12-25 00:59:54.025 Simpl[28759:79408] [Simpl] open Assignment: 13804 ms (fetched)
+2026-12-25 00:59:55.599 Simpl[28759:79408] Session: kept 1 cookies
+2026-12-25 00:59:55.672 Simpl[28759:79408] [Simpl] call courses: 5135 ms
+2026-12-25 00:59:55.886 Simpl[28759:79408] [Simpl] call neighbours: 4646 ms
+2026-12-25 00:59:55.919 Simpl[28759:79408] [Simpl] call groups: 247 ms
+2026-12-25 00:59:56.953 Simpl[28759:79408] [Simpl] call moreFromCanvas: 1033 ms
+2026-12-25 00:59:56.960 Simpl[28759:79408] [Simpl] loading: the Refresh arrow stops

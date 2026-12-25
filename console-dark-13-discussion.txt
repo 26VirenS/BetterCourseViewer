@@ -1,0 +1,26 @@
+2026-12-25 00:30:19.090 Simpl[10272:32050] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:30:19.952 Simpl[10272:32050] Session: putting back 1 cookies
+2026-12-25 00:30:20.071 Simpl[10272:32050] [Simpl] window: the app's screens (no page)
+2026-12-25 00:30:21.238 Simpl[10272:32050] [Simpl] appear Course home: 1286 ms
+2026-12-25 00:30:21.625 Simpl[10272:32050] [Simpl] appear Course home: 1672 ms
+2026-12-25 00:30:23.178 Simpl[10272:32050] Session: kept 1 cookies
+2026-12-25 00:30:23.484 Simpl[10272:32050] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:30:23.484 Simpl[10272:32050] [Simpl] open Course home: 3533 ms (kept)
+2026-12-25 00:30:23.760 Simpl[10272:32050] [Simpl] tabs: a screen opened, 1 open
+2026-12-25 00:30:24.401 Simpl[10272:32050] [Simpl] appear Discussion: 4442 ms
+2026-12-25 00:30:25.357 Simpl[10272:32050] Session: kept 1 cookies
+2026-12-25 00:30:25.743 Simpl[10272:32050] [Simpl] call quietColors: 4508 ms
+2026-12-25 00:30:25.749 Simpl[10272:32050] [Simpl] call home: 2997 ms
+2026-12-25 00:30:25.750 Simpl[10272:32050] [Simpl] call home: 3011 ms
+2026-12-25 00:30:25.750 Simpl[10272:32050] [Simpl] call snapshot: 1990 ms
+2026-12-25 00:30:25.913 Simpl[10272:32050] [Simpl] call home: 3185 ms
+2026-12-25 00:30:26.513 Simpl[10272:32050] [Simpl] open Course home: 6561 ms (live)
+2026-12-25 00:30:26.523 Simpl[10272:32050] [Simpl] call topic: 1308 ms
+2026-12-25 00:30:27.236 Simpl[10272:32050] [Simpl] call courses: 1323 ms
+2026-12-25 00:30:27.237 Simpl[10272:32050] [Simpl] open Discussion: 7285 ms (fetched)
+2026-12-25 00:30:27.540 Simpl[10272:32050] [Simpl] call neighbours: 646 ms
+2026-12-25 00:30:27.541 Simpl[10272:32050] [Simpl] call neighbours: 646 ms
+2026-12-25 00:30:27.541 Simpl[10272:32050] [Simpl] call groups: 305 ms
+2026-12-25 00:30:28.317 Simpl[10272:32050] [Simpl] call moreFromCanvas: 753 ms
+2026-12-25 00:30:28.320 Simpl[10272:32050] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:30:28.336 Simpl[10272:32050] [Simpl] call termCheck: 15 ms

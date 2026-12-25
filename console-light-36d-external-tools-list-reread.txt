@@ -1,0 +1,30 @@
+2026-12-25 00:37:59.730 Simpl[27668:77361] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:38:00.729 Simpl[27668:77361] Session: putting back 1 cookies
+2026-12-25 00:38:01.072 Simpl[27668:77361] [Simpl] window: the app's screens (no page)
+2026-12-25 00:38:02.090 Simpl[27668:77361] [Simpl] appear External Tools: 1361 ms
+2026-12-25 00:38:02.485 Simpl[27668:77361] [Simpl] appear External Tools: 1757 ms
+2026-12-25 00:38:06.624 Simpl[27668:77361] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:38:07.567 Simpl[27668:77361] [Simpl] call quietColors: 5478 ms
+2026-12-25 00:38:07.570 Simpl[27668:77361] [Simpl] call snapshot: 658 ms
+2026-12-25 00:38:07.664 Simpl[27668:77361] [Simpl] call externalTools: 5178 ms
+2026-12-25 00:38:07.816 Simpl[27668:77361] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:38:07.817 Simpl[27668:77361] [Simpl] call externalTools: 5727 ms
+2026-12-25 00:38:07.818 Simpl[27668:77361] [Simpl] tool list: opening Knewton Alta
+2026-12-25 00:38:07.818 Simpl[27668:77361] [Simpl] call termCheck: 1351 ms
+2026-12-25 00:38:08.042 Simpl[27668:77361] [Simpl] tool list shown: Knewton Alta
+2026-12-25 00:38:08.437 Simpl[27668:77361] [Simpl] open External Tools: 7708 ms (fetched)
+2026-12-25 00:38:08.460 Simpl[27668:77361] Session: kept 1 cookies
+2026-12-25 00:38:08.521 Simpl[27668:77361] [Simpl] call courses: 858 ms
+2026-12-25 00:38:08.745 Simpl[27668:77361] [Simpl] tool logo: tool.example.com none
+2026-12-25 00:38:08.827 Simpl[27668:77361] [Simpl] call groups: 306 ms
+2026-12-25 00:38:09.576 Simpl[27668:77361] Session: kept 1 cookies
+2026-12-25 00:38:10.857 Simpl[27668:77361] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-25 00:38:10.899 Simpl[27668:77361] [Simpl] tool list: the tools read again with Knewton Alta's list open
+2026-12-25 00:38:10.905 Simpl[27668:77361] [Simpl] call moreFromCanvas: 2078 ms
+2026-12-25 00:38:10.910 Simpl[27668:77361] [Simpl] call externalTools: 11 ms
+2026-12-25 00:38:10.939 Simpl[27668:77361] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:38:11.386 Simpl[27668:77361] [Simpl] tool logo: session.masteringphysics.com glyph
+2026-12-25 00:38:11.529 Simpl[27668:77361] [Simpl] tool list: read again; Knewton Alta's list still open
+2026-12-25 00:38:14.013 Simpl[27668:77361] Session: kept 1 cookies
+2026-12-25 00:38:14.052 Simpl[27668:77361] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-25 00:38:15.407 Simpl[27668:77361] Session: kept 1 cookies

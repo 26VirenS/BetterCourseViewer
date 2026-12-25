@@ -1,0 +1,19 @@
+2026-12-24 02:07:01.241 Simpl[11236:34250] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:07:02.301 Simpl[11236:34250] Session: putting back 1 cookies
+2026-12-24 02:07:02.477 Simpl[11236:34250] [Simpl] window: the app's screens (no page)
+2026-12-24 02:07:05.756 Simpl[11236:34250] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:07:08.694 Simpl[11236:34250] [Simpl] bio launch: cell plant:select=chloroplast on the plant page: scale teaching, cutaway on, explode 0.00, selected organelle:chloroplast, quiz none
+2026-12-24 02:07:14.590 Simpl[11236:34250] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:07:15.122 Simpl[11236:34250] [Simpl] call quietColors: 10879 ms
+2026-12-24 02:07:15.281 Simpl[11236:34250] [Simpl] call snapshot: 264 ms
+2026-12-24 02:07:16.211 Simpl[11236:34250] Session: kept 1 cookies
+2026-12-24 02:07:16.211 Simpl[11236:34250] [Simpl] call termCheck: 2371 ms
+2026-12-24 02:07:16.215 Simpl[11236:34250] [Simpl] call courses: 836 ms
+2026-12-24 02:07:17.529 Simpl[11236:34250] [Simpl] call groups: 1310 ms
+2026-12-24 02:07:19.093 Simpl[11236:34250] [Simpl] call moreFromCanvas: 1549 ms
+2026-12-24 02:07:19.100 Simpl[11236:34250] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:07:19.777 Simpl[11236:34250] [Simpl] bio scene: plant|false|true|false|0.0|amyloplast|-|false|true|- made in 11661 ms, 645 objects
+2026-12-24 02:07:19.777 Simpl[11236:34250] [Simpl] bio scene: plant|false|true|false|0.0|amyloplast|-|false|true|- made in 12622 ms, 645 objects
+2026-12-24 02:07:20.075 Simpl[11236:34250] [Simpl] bio frame plant|false|true|false|0.0|amyloplast|-|false|true|-: view 649 × 203, model 28% across, 84% up
+2026-12-24 02:07:24.038 Simpl[11236:34250] Session: kept 1 cookies
+2026-12-24 02:07:29.564 Simpl[11236:34250] Session: kept 1 cookies

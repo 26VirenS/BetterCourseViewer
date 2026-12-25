@@ -1,0 +1,34 @@
+2026-12-25 00:49:49.660 Simpl[5424:19566] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:49:50.216 Simpl[5424:19566] Session: putting back 1 cookies
+2026-12-25 00:49:50.344 Simpl[5424:19566] [Simpl] window: the app's screens (no page)
+2026-12-25 00:49:50.591 Simpl[5424:19566] [Simpl] appear Dashboard: 375 ms
+2026-12-25 00:49:50.781 Simpl[5424:19566] [Simpl] appear Dashboard: 565 ms
+2026-12-25 00:49:51.867 Simpl[5424:19566] Session: kept 1 cookies
+2026-12-25 00:49:55.262 Simpl[5424:19566] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:49:55.307 Simpl[5424:19566] [Simpl] open Dashboard: 5088 ms (kept)
+2026-12-25 00:49:55.322 Simpl[5424:19566] Session: kept 1 cookies
+2026-12-25 00:49:56.956 Simpl[5424:19566] [Simpl] tabs: Alta opened, 1 open
+2026-12-25 00:49:58.427 Simpl[5424:19566] Session: kept 1 cookies
+2026-12-25 00:49:58.485 Simpl[5424:19566] [Simpl] call quietColors: 7890 ms
+2026-12-25 00:49:58.485 Simpl[5424:19566] [Simpl] call toolLaunch: 84 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call todayCounts: 3231 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call todayCounts: 3232 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call todayCounts: 3232 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call todayCounts: 3232 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call today: 6597 ms
+2026-12-25 00:49:58.495 Simpl[5424:19566] [Simpl] call today: 6598 ms
+2026-12-25 00:49:58.496 Simpl[5424:19566] [Simpl] call dashSkyline: 6642 ms
+2026-12-25 00:49:58.498 Simpl[5424:19566] [Simpl] call dashSkyline: 6645 ms
+2026-12-25 00:49:58.499 Simpl[5424:19566] [Simpl] call dashList: 6645 ms
+2026-12-25 00:49:58.499 Simpl[5424:19566] [Simpl] call dashList: 6646 ms
+2026-12-25 00:49:58.582 Simpl[5424:19566] [Simpl] call snapshot: 2610 ms
+2026-12-25 00:49:58.748 Simpl[5424:19566] [Simpl] open Dashboard: 8528 ms (live)
+2026-12-25 00:49:59.880 Simpl[5424:19566] [Simpl] call courses: 1132 ms
+2026-12-25 00:50:00.235 Simpl[5424:19566] [Simpl] alta: view made 39 ms · asked 2878 ms · launch 2961 ms · page 4295 ms · cover 4424 ms · shown 4424 ms (overview, quiet 127 ms, 127 ms after DOMContentLoaded)
+2026-12-25 00:50:00.475 Simpl[5424:19566] [Simpl] call groups: 594 ms
+2026-12-25 00:50:01.237 Simpl[5424:19566] [Simpl] call moreFromCanvas: 761 ms
+2026-12-25 00:50:01.241 Simpl[5424:19566] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:50:01.255 Simpl[5424:19566] [Simpl] call termCheck: 14 ms
+2026-12-25 00:50:04.603 Simpl[5424:19566] NSQuitAlwaysKeepsWindows=NO
+2026-12-25 00:50:05.291 Simpl[5424:19566] Session: kept 1 cookies
+2026-12-25 00:50:16.317 Simpl[5424:19566] Session: kept 1 cookies

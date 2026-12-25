@@ -1,0 +1,28 @@
+2026-12-24 02:06:23.357 Simpl[9949:30881] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:06:25.427 Simpl[9949:30881] Session: putting back 1 cookies
+2026-12-24 02:06:26.008 Simpl[9949:30881] [Simpl] window: the app's screens (no page)
+2026-12-24 02:06:27.082 Simpl[9949:30881] [Simpl] appear Course home: 1656 ms
+2026-12-24 02:06:28.106 Simpl[9949:30881] [Simpl] appear Course home: 2679 ms
+2026-12-24 02:06:31.269 Simpl[9949:30881] Session: kept 1 cookies
+2026-12-24 02:06:31.425 Simpl[9949:30881] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:06:31.825 Simpl[9949:30881] [Simpl] tabs: a screen opened, 1 open
+2026-12-24 02:06:32.225 Simpl[9949:30881] [Simpl] appear Assignment: 6796 ms
+2026-12-24 02:06:32.996 Simpl[9949:30881] Session: kept 1 cookies
+2026-12-24 02:06:33.072 Simpl[9949:30881] [Simpl] call quietColors: 5983 ms
+2026-12-24 02:06:33.088 Simpl[9949:30881] [Simpl] call home: 1922 ms
+2026-12-24 02:06:33.089 Simpl[9949:30881] [Simpl] call snapshot: 1263 ms
+2026-12-24 02:06:33.514 Simpl[9949:30881] [Simpl] call home: 2278 ms
+2026-12-24 02:06:33.515 Simpl[9949:30881] [Simpl] call neighbours: 1277 ms
+2026-12-24 02:06:33.517 Simpl[9949:30881] [Simpl] call home: 2268 ms
+2026-12-24 02:06:35.591 Simpl[9949:30881] [Simpl] open Course home: 10158 ms (fetched)
+2026-12-24 02:06:35.602 Simpl[9949:30881] [Simpl] call assignment: 2650 ms
+2026-12-24 02:06:35.603 Simpl[9949:30881] SimplAssignment 1012: files 0, comments 0, steps Hand In, review 0, handIn 1, error -
+2026-12-24 02:06:36.723 Simpl[9949:30881] SimplMore group=Effort
+2026-12-24 02:06:37.097 Simpl[9949:30881] [Simpl] open Assignment: 11665 ms (fetched)
+2026-12-24 02:06:37.098 Simpl[9949:30881] [Simpl] popup handin:101/1012: 580 × 560
+2026-12-24 02:06:37.191 Simpl[9949:30881] [Simpl] call courses: 3676 ms
+2026-12-24 02:06:37.656 Simpl[9949:30881] [Simpl] call neighbours: 932 ms
+2026-12-24 02:06:37.787 Simpl[9949:30881] [Simpl] call groups: 594 ms
+2026-12-24 02:06:39.034 Simpl[9949:30881] [Simpl] call moreFromCanvas: 1246 ms
+2026-12-24 02:06:39.038 Simpl[9949:30881] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:06:39.054 Simpl[9949:30881] [Simpl] call termCheck: 15 ms

@@ -1,0 +1,21 @@
+2026-12-25 00:31:40.104 Simpl[13074:39670] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:31:40.765 Simpl[13074:39670] Session: putting back 1 cookies
+2026-12-25 00:31:40.892 Simpl[13074:39670] [Simpl] window: the app's screens (no page)
+2026-12-25 00:31:42.637 Simpl[13074:39670] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:31:43.272 Simpl[13074:39670] [Simpl] bio launch: dna nucleotides:mol=DT:numbers:compare: style cartoon, grooves off, measure off, unzip 0.00, nucleotide DT (model3D), rna cloverleaf, step 1
+2026-12-25 00:31:49.956 Simpl[13074:39670] Session: kept 1 cookies
+2026-12-25 00:31:49.973 Simpl[13074:39670] [Simpl] bio scene: nt|DT|ballStick|true|true|true|true|true|false made in 6061 ms, 76 objects
+2026-12-25 00:31:49.973 Simpl[13074:39670] [Simpl] bio scene: nt|DT|ballStick|true|true|true|true|true|false made in 6508 ms, 76 objects
+2026-12-25 00:31:50.753 Simpl[13074:39670] [Simpl] bio frame nt|DT|ballStick|true|true|true|true|true|false: view 650 × 184, model 26% across, 84% up
+2026-12-25 00:31:50.754 Simpl[13074:39670] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:31:52.124 Simpl[13074:39670] Session: kept 1 cookies
+2026-12-25 00:31:53.173 Simpl[13074:39670] [Simpl] call quietColors: 11448 ms
+2026-12-25 00:31:53.174 Simpl[13074:39670] [Simpl] call snapshot: 323 ms
+2026-12-25 00:31:55.212 Simpl[13074:39670] Session: kept 1 cookies
+2026-12-25 00:31:55.254 Simpl[13074:39670] [Simpl] call courses: 2003 ms
+2026-12-25 00:31:55.776 Simpl[13074:39670] [Simpl] call groups: 521 ms
+2026-12-25 00:31:58.601 Simpl[13074:39670] Session: kept 1 cookies
+2026-12-25 00:31:59.541 Simpl[13074:39670] [Simpl] call moreFromCanvas: 3764 ms
+2026-12-25 00:31:59.544 Simpl[13074:39670] [Simpl] call termCheck: 933 ms
+2026-12-25 00:31:59.544 Simpl[13074:39670] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:32:03.544 Simpl[13074:39670] Session: kept 1 cookies

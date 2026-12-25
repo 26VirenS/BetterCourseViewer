@@ -1,0 +1,19 @@
+2026-12-24 02:07:42.681 Simpl[13030:38681] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:07:44.182 Simpl[13030:38681] Session: putting back 1 cookies
+2026-12-24 02:07:44.506 Simpl[13030:38681] [Simpl] window: the app's screens (no page)
+2026-12-24 02:07:47.338 Simpl[13030:38681] [Simpl] tabs: a tool opened, 1 open
+2026-12-24 02:07:48.152 Simpl[13030:38681] [Simpl] bio launch: dna sequence: style cartoon, grooves off, measure off, unzip 0.00, nucleotide DA (model3D), rna cloverleaf, step 1
+2026-12-24 02:07:54.051 Simpl[13030:38681] Session: kept 1 cookies
+2026-12-24 02:07:56.024 Simpl[13030:38681] Session: kept 1 cookies
+2026-12-24 02:07:56.152 Simpl[13030:38681] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:07:56.542 Simpl[13030:38681] [Simpl] call quietColors: 10360 ms
+2026-12-24 02:07:56.560 Simpl[13030:38681] [Simpl] call snapshot: 177 ms
+2026-12-24 02:07:58.030 Simpl[13030:38681] [Simpl] call termCheck: 4125 ms
+2026-12-24 02:07:58.067 Simpl[13030:38681] Session: kept 1 cookies
+2026-12-24 02:07:58.069 Simpl[13030:38681] [Simpl] call courses: 1453 ms
+2026-12-24 02:07:58.380 Simpl[13030:38681] [Simpl] call groups: 310 ms
+2026-12-24 02:07:58.953 Simpl[13030:38681] [Simpl] call moreFromCanvas: 572 ms
+2026-12-24 02:07:58.959 Simpl[13030:38681] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:08:02.039 Simpl[13030:38681] Session: kept 1 cookies
+2026-12-24 02:08:02.040 Simpl[13030:38681] [Simpl] shot: another copy of the app is in front; brought forward again
+2026-12-24 02:08:03.464 Simpl[13030:38681] Session: kept 1 cookies

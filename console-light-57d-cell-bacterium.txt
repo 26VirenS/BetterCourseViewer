@@ -1,0 +1,18 @@
+2026-12-25 00:50:13.947 Simpl[6340:21968] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:50:16.184 Simpl[6340:21968] Session: putting back 1 cookies
+2026-12-25 00:50:16.782 Simpl[6340:21968] [Simpl] window: the app's screens (no page)
+2026-12-25 00:50:21.312 Simpl[6340:21968] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:50:22.588 Simpl[6340:21968] [Simpl] bio launch: cell bacterium on the bacterium page: scale teaching, cutaway on, explode 0.00, selected none, quiz none
+2026-12-25 00:50:24.646 Simpl[6340:21968] Session: kept 1 cookies
+2026-12-25 00:50:24.649 Simpl[6340:21968] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:50:25.167 Simpl[6340:21968] [Simpl] call quietColors: 5663 ms
+2026-12-25 00:50:25.265 Simpl[6340:21968] [Simpl] call snapshot: 314 ms
+2026-12-25 00:50:25.811 Simpl[6340:21968] Session: kept 1 cookies
+2026-12-25 00:50:25.863 Simpl[6340:21968] [Simpl] call courses: 481 ms
+2026-12-25 00:50:26.532 Simpl[6340:21968] [Simpl] call groups: 667 ms
+2026-12-25 00:50:26.749 Simpl[6340:21968] [Simpl] bio scene: bacterium|false|true|false|0.0||-|false|false|- made in 4347 ms, 257 objects
+2026-12-25 00:50:26.749 Simpl[6340:21968] [Simpl] bio scene: bacterium|false|true|false|0.0||-|false|false|- made in 4708 ms, 257 objects
+2026-12-25 00:50:26.819 Simpl[6340:21968] [Simpl] bio frame bacterium|false|true|false|0.0||-|false|false|-: view 650 × 203, model 46% across, 82% up
+2026-12-25 00:50:28.763 Simpl[6340:21968] [Simpl] call moreFromCanvas: 2229 ms
+2026-12-25 00:50:28.765 Simpl[6340:21968] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:50:28.801 Simpl[6340:21968] [Simpl] call termCheck: 35 ms

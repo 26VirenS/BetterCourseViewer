@@ -1,0 +1,26 @@
+2026-12-24 02:05:19.352 Simpl[22209:62603] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:05:21.097 Simpl[22209:62603] Session: putting back 1 cookies
+2026-12-24 02:05:21.355 Simpl[22209:62603] [Simpl] window: the app's screens (no page)
+2026-12-24 02:05:21.762 Simpl[22209:62603] [Simpl] appear External Tools: 665 ms
+2026-12-24 02:05:22.114 Simpl[22209:62603] [Simpl] appear External Tools: 1017 ms
+2026-12-24 02:05:22.938 Simpl[22209:62603] Session: kept 1 cookies
+2026-12-24 02:05:23.053 Simpl[22209:62603] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:05:23.927 Simpl[22209:62603] [Simpl] call quietColors: 2165 ms
+2026-12-24 02:05:23.928 Simpl[22209:62603] [Simpl] call externalTools: 2164 ms
+2026-12-24 02:05:23.929 Simpl[22209:62603] [Simpl] tool list: opening Macmillan Learning
+2026-12-24 02:05:23.929 Simpl[22209:62603] [Simpl] call externalTools: 1814 ms
+2026-12-24 02:05:23.930 Simpl[22209:62603] [Simpl] tool list: opening Macmillan Learning
+2026-12-24 02:05:24.194 Simpl[22209:62603] [Simpl] tool list shown: Macmillan Learning
+2026-12-24 02:05:24.194 Simpl[22209:62603] [Simpl] tool list shown: Macmillan Learning
+2026-12-24 02:05:24.212 Simpl[22209:62603] [Simpl] tool list closed: Macmillan Learning
+2026-12-24 02:05:24.373 Simpl[22209:62603] [Simpl] open External Tools: 3275 ms (fetched)
+2026-12-24 02:05:24.413 Simpl[22209:62603] Session: kept 1 cookies
+2026-12-24 02:05:24.619 Simpl[22209:62603] [Simpl] call snapshot: 1416 ms
+2026-12-24 02:05:24.969 Simpl[22209:62603] [Simpl] tool logo: tool.example.com none
+2026-12-24 02:05:24.990 Simpl[22209:62603] [Simpl] call courses: 276 ms
+2026-12-24 02:05:25.106 Simpl[22209:62603] [Simpl] call groups: 115 ms
+2026-12-24 02:05:25.615 Simpl[22209:62603] [Simpl] tool logo: lmslink.bfwpub.com glyph
+2026-12-24 02:05:25.738 Simpl[22209:62603] [Simpl] call moreFromCanvas: 631 ms
+2026-12-24 02:05:25.744 Simpl[22209:62603] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:05:25.768 Simpl[22209:62603] [Simpl] call termCheck: 23 ms
+2026-12-24 02:05:28.913 Simpl[22209:62603] [Simpl] tool logo: session.masteringphysics.com glyph

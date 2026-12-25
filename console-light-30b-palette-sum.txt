@@ -1,0 +1,30 @@
+2026-12-24 02:01:47.161 Simpl[12815:38129] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:01:48.166 Simpl[12815:38129] Session: putting back 1 cookies
+2026-12-24 02:01:48.244 Simpl[12815:38129] [Simpl] window: the app's screens (no page)
+2026-12-24 02:01:48.760 Simpl[12815:38129] [Simpl] appear Dashboard: 594 ms
+2026-12-24 02:01:49.297 Simpl[12815:38129] [Simpl] appear Dashboard: 1131 ms
+2026-12-24 02:01:52.836 Simpl[12815:38129] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:01:54.141 Simpl[12815:38129] [Simpl] open Dashboard: 5972 ms (kept)
+2026-12-24 02:01:55.788 Simpl[12815:38129] Session: kept 1 cookies
+2026-12-24 02:01:56.055 Simpl[12815:38129] Session: kept 1 cookies
+2026-12-24 02:02:00.277 Simpl[12815:38129] Session: kept 1 cookies
+2026-12-24 02:02:00.527 Simpl[12815:38129] [Simpl] call quietColors: 11761 ms
+2026-12-24 02:02:00.528 Simpl[12815:38129] [Simpl] call todayCounts: 6387 ms
+2026-12-24 02:02:00.528 Simpl[12815:38129] [Simpl] call todayCounts: 6387 ms
+2026-12-24 02:02:00.528 Simpl[12815:38129] [Simpl] call today: 7688 ms
+2026-12-24 02:02:00.528 Simpl[12815:38129] [Simpl] call searchWarm: 2489 ms
+2026-12-24 02:02:00.529 Simpl[12815:38129] [Simpl] call searchWarm: 2489 ms
+2026-12-24 02:02:00.529 Simpl[12815:38129] [Simpl] call today: 7689 ms
+2026-12-24 02:02:00.737 Simpl[12815:38129] [Simpl] call dashList: 8354 ms
+2026-12-24 02:02:00.738 Simpl[12815:38129] [Simpl] call dashList: 8876 ms
+2026-12-24 02:02:00.739 Simpl[12815:38129] [Simpl] call todayCounts: 6598 ms
+2026-12-24 02:02:00.739 Simpl[12815:38129] [Simpl] call todayCounts: 6598 ms
+2026-12-24 02:02:00.739 Simpl[12815:38129] [Simpl] call dashSkyline: 8356 ms
+2026-12-24 02:02:00.740 Simpl[12815:38129] [Simpl] call dashSkyline: 8878 ms
+2026-12-24 02:02:00.743 Simpl[12815:38129] [Simpl] open Dashboard: 12570 ms (live)
+2026-12-24 02:02:00.749 Simpl[12815:38129] [Simpl] call termCheck: 8362 ms
+2026-12-24 02:02:00.749 Simpl[12815:38129] [Simpl] call snapshot: 359 ms
+2026-12-24 02:02:01.524 Simpl[12815:38129] [Simpl] call courses: 488 ms
+2026-12-24 02:02:01.934 Simpl[12815:38129] [Simpl] call groups: 409 ms
+2026-12-24 02:02:02.690 Simpl[12815:38129] [Simpl] call moreFromCanvas: 752 ms
+2026-12-24 02:02:02.696 Simpl[12815:38129] [Simpl] loading: the Refresh arrow stops

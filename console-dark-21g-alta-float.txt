@@ -1,0 +1,33 @@
+2026-12-24 01:59:06.063 Simpl[5739:19775] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 01:59:06.352 Simpl[5739:19775] Session: putting back 1 cookies
+2026-12-24 01:59:06.441 Simpl[5739:19775] [Simpl] window: the app's screens (no page)
+2026-12-24 01:59:06.597 Simpl[5739:19775] [Simpl] appear Dashboard: 245 ms
+2026-12-24 01:59:06.727 Simpl[5739:19775] [Simpl] appear Dashboard: 374 ms
+2026-12-24 01:59:09.083 Simpl[5739:19775] Session: kept 1 cookies
+2026-12-24 01:59:09.131 Simpl[5739:19775] [Simpl] loading: the Refresh arrow turns
+2026-12-24 01:59:10.527 Simpl[5739:19775] [Simpl] open Dashboard: 4173 ms (kept)
+2026-12-24 01:59:12.004 Simpl[5739:19775] [Simpl] calculator: its page loaded
+2026-12-24 01:59:13.166 Simpl[5739:19775] [Simpl] tabs: Alta opened, 1 open
+2026-12-24 01:59:15.795 Simpl[5739:19775] Session: kept 1 cookies
+2026-12-24 01:59:16.288 Simpl[5739:19775] [Simpl] call quietColors: 9686 ms
+2026-12-24 01:59:16.289 Simpl[5739:19775] [Simpl] call dashList: 7835 ms
+2026-12-24 01:59:16.290 Simpl[5739:19775] [Simpl] call dashList: 7835 ms
+2026-12-24 01:59:16.291 Simpl[5739:19775] [Simpl] call dashSkyline: 7836 ms
+2026-12-24 01:59:16.291 Simpl[5739:19775] [Simpl] call dashSkyline: 7837 ms
+2026-12-24 01:59:16.291 Simpl[5739:19775] [Simpl] call todayCounts: 5783 ms
+2026-12-24 01:59:16.291 Simpl[5739:19775] [Simpl] call todayCounts: 5784 ms
+2026-12-24 01:59:16.291 Simpl[5739:19775] [Simpl] call todayCounts: 5784 ms
+2026-12-24 01:59:16.292 Simpl[5739:19775] [Simpl] call todayCounts: 5784 ms
+2026-12-24 01:59:16.292 Simpl[5739:19775] [Simpl] call today: 7170 ms
+2026-12-24 01:59:16.293 Simpl[5739:19775] [Simpl] call today: 7171 ms
+2026-12-24 01:59:16.294 Simpl[5739:19775] [Simpl] call termCheck: 7802 ms
+2026-12-24 01:59:16.591 Simpl[5739:19775] [Simpl] call toolLaunch: 534 ms
+2026-12-24 01:59:16.597 Simpl[5739:19775] [Simpl] open Dashboard: 10239 ms (live)
+2026-12-24 01:59:16.727 Simpl[5739:19775] [Simpl] call snapshot: 3965 ms
+2026-12-24 01:59:17.015 Simpl[5739:19775] [Simpl] call courses: 193 ms
+2026-12-24 01:59:17.366 Simpl[5739:19775] [Simpl] calculator: GeoGebra is ready
+2026-12-24 01:59:17.452 Simpl[5739:19775] [Simpl] call assignment: 440 ms
+2026-12-24 01:59:17.453 Simpl[5739:19775] [Simpl] call groups: 438 ms
+2026-12-24 01:59:18.052 Simpl[5739:19775] [Simpl] alta: view made 42 ms · asked 3970 ms · launch 4505 ms · page 5317 ms · overview 5527 ms · shown 5530 ms (overview, quiet 128 ms, 211 ms after DOMContentLoaded)
+2026-12-24 01:59:18.437 Simpl[5739:19775] [Simpl] call moreFromCanvas: 970 ms
+2026-12-24 01:59:18.440 Simpl[5739:19775] [Simpl] loading: the Refresh arrow stops

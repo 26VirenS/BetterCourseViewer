@@ -1,0 +1,28 @@
+2026-12-24 02:02:40.406 Simpl[15063:44196] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:02:41.063 Simpl[15063:44196] Session: putting back 1 cookies
+2026-12-24 02:02:41.214 Simpl[15063:44196] [Simpl] window: the app's screens (no page)
+2026-12-24 02:02:42.005 Simpl[15063:44196] [Simpl] appear Calendar: 942 ms
+2026-12-24 02:02:42.442 Simpl[15063:44196] [Simpl] appear Calendar: 1378 ms
+2026-12-24 02:02:44.890 Simpl[15063:44196] [Simpl] popup sync: 560 × 600
+2026-12-24 02:02:44.917 Simpl[15063:44196] Session: kept 1 cookies
+2026-12-24 02:02:45.041 Simpl[15063:44196] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:02:45.431 Simpl[15063:44196] [Simpl] call quietColors: 3427 ms
+2026-12-24 02:02:45.434 Simpl[15063:44196] [Simpl] call calView: 2990 ms
+2026-12-24 02:02:45.437 Simpl[15063:44196] [Simpl] call calView: 3282 ms
+2026-12-24 02:02:45.563 Simpl[15063:44196] [Simpl] call snapshot: 301 ms
+2026-12-24 02:02:45.843 Simpl[15063:44196] [Simpl] call calSync: 3687 ms
+2026-12-24 02:02:46.117 Simpl[15063:44196] [Simpl] call calendar: 679 ms
+2026-12-24 02:02:46.122 Simpl[15063:44196] [Simpl] call calendar: 686 ms
+2026-12-24 02:02:48.313 Simpl[15063:44196] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-24 02:02:48.314 Simpl[15063:44196] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-24 02:02:48.315 Simpl[15063:44196] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-24 02:02:50.213 Simpl[15063:44196] Session: kept 1 cookies
+2026-12-24 02:02:50.231 Simpl[15063:44196] Session: kept 1 cookies
+2026-12-24 02:02:50.276 Simpl[15063:44196] [Simpl] open Calendar: 9204 ms (fetched)
+2026-12-24 02:02:50.497 Simpl[15063:44196] [Simpl] call courses: 4843 ms
+2026-12-24 02:02:50.873 Simpl[15063:44196] [Simpl] call termCheck: 593 ms
+2026-12-24 02:02:50.874 Simpl[15063:44196] [Simpl] call groups: 377 ms
+2026-12-24 02:02:51.727 Simpl[15063:44196] [Simpl] call feedOn: 5856 ms
+2026-12-24 02:02:51.727 Simpl[15063:44196] [Simpl] sync: simpl calendar made, 34 events sent
+2026-12-24 02:02:51.841 Simpl[15063:44196] [Simpl] call moreFromCanvas: 966 ms
+2026-12-24 02:02:51.844 Simpl[15063:44196] [Simpl] loading: the Refresh arrow stops

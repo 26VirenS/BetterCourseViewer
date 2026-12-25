@@ -1,0 +1,1 @@
+ok   held at the foot, the page scrolled and the selection went on (SimplSelectProbe: scrolled yes (-132 → -70, still yes before the foot), selection 466 → 504)

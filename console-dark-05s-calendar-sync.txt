@@ -1,0 +1,25 @@
+2026-12-25 00:35:00.730 Simpl[20817:59789] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:35:02.025 Simpl[20817:59789] Session: putting back 1 cookies
+2026-12-25 00:35:02.207 Simpl[20817:59789] [Simpl] window: the app's screens (no page)
+2026-12-25 00:35:02.873 Simpl[20817:59789] [Simpl] appear Calendar: 849 ms
+2026-12-25 00:35:03.333 Simpl[20817:59789] [Simpl] appear Calendar: 1310 ms
+2026-12-25 00:35:05.144 Simpl[20817:59789] [Simpl] popup sync: 560 × 600
+2026-12-25 00:35:05.181 Simpl[20817:59789] Session: kept 1 cookies
+2026-12-25 00:35:05.294 Simpl[20817:59789] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:35:05.760 Simpl[20817:59789] [Simpl] call quietColors: 2888 ms
+2026-12-25 00:35:05.793 Simpl[20817:59789] [Simpl] call calView: 2454 ms
+2026-12-25 00:35:05.795 Simpl[20817:59789] [Simpl] call calView: 2841 ms
+2026-12-25 00:35:05.835 Simpl[20817:59789] [Simpl] call calSync: 2881 ms
+2026-12-25 00:35:06.078 Simpl[20817:59789] [Simpl] call snapshot: 400 ms
+2026-12-25 00:35:06.422 Simpl[20817:59789] [Simpl] call calendar: 623 ms
+2026-12-25 00:35:06.434 Simpl[20817:59789] Session: kept 1 cookies
+2026-12-25 00:35:06.442 Simpl[20817:59789] [Simpl] call calendar: 648 ms
+2026-12-25 00:35:07.669 Simpl[20817:59789] [Simpl] calendar month: To Do put away, to give the days room
+2026-12-25 00:35:07.669 Simpl[20817:59789] [Simpl] calendar month: days 99 pt across, items by name
+2026-12-25 00:35:07.670 Simpl[20817:59789] [Simpl] calendar head: two lines, its tools named: To Do, Sync, Calendars
+2026-12-25 00:35:08.136 Simpl[20817:59789] [Simpl] open Calendar: 6112 ms (fetched)
+2026-12-25 00:35:08.137 Simpl[20817:59789] [Simpl] call courses: 1929 ms
+2026-12-25 00:35:08.560 Simpl[20817:59789] [Simpl] call groups: 422 ms
+2026-12-25 00:35:09.292 Simpl[20817:59789] [Simpl] call moreFromCanvas: 731 ms
+2026-12-25 00:35:09.294 Simpl[20817:59789] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:35:09.314 Simpl[20817:59789] [Simpl] call termCheck: 19 ms

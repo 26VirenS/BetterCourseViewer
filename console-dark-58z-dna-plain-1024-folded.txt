@@ -1,0 +1,20 @@
+2026-12-25 00:33:54.386 Simpl[18182:52996] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:33:55.261 Simpl[18182:52996] Session: putting back 1 cookies
+2026-12-25 00:33:55.384 Simpl[18182:52996] [Simpl] window: the app's screens (no page)
+2026-12-25 00:33:58.378 Simpl[18182:52996] [Simpl] tabs: a tool opened, 1 open
+2026-12-25 00:34:06.234 Simpl[18182:52996] Session: kept 1 cookies
+2026-12-25 00:34:06.247 Simpl[18182:52996] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:34:06.927 Simpl[18182:52996] [Simpl] call quietColors: 9812 ms
+2026-12-25 00:34:06.981 Simpl[18182:52996] [Simpl] call snapshot: 228 ms
+2026-12-25 00:34:08.361 Simpl[18182:52996] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 4908 ms, 108 objects
+2026-12-25 00:34:09.391 Simpl[18182:52996] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 550 × 335, model 13% across, 84% up
+2026-12-25 00:34:09.392 Simpl[18182:52996] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 9111 ms, 108 objects
+2026-12-25 00:34:09.392 Simpl[18182:52996] [Simpl] bio scene: helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.000|true made in 9899 ms, 108 objects
+2026-12-25 00:34:09.918 Simpl[18182:52996] Session: kept 1 cookies
+2026-12-25 00:34:11.446 Simpl[18182:52996] [Simpl] call courses: 4190 ms
+2026-12-25 00:34:12.537 Simpl[18182:52996] [Simpl] call groups: 1089 ms
+2026-12-25 00:34:13.918 Simpl[18182:52996] [Simpl] call moreFromCanvas: 1379 ms
+2026-12-25 00:34:13.920 Simpl[18182:52996] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:34:13.935 Simpl[18182:52996] [Simpl] call termCheck: 14 ms
+2026-12-25 00:34:15.671 Simpl[18182:52996] [Simpl] bio frame helix|ATGCGTACGTTAGCCATGCA|cartoon|true|false|false|true|0.0: view 550 × 333, model 13% across, 84% up
+2026-12-25 00:34:17.851 Simpl[18182:52996] Session: kept 1 cookies

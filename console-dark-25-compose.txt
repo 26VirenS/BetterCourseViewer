@@ -1,0 +1,21 @@
+2026-12-25 00:49:49.846 Simpl[5444:19621] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-25 00:49:50.361 Simpl[5444:19621] Session: putting back 1 cookies
+2026-12-25 00:49:50.475 Simpl[5444:19621] [Simpl] window: the app's screens (no page)
+2026-12-25 00:49:50.706 Simpl[5444:19621] [Simpl] appear Inbox: 345 ms
+2026-12-25 00:49:50.944 Simpl[5444:19621] [Simpl] appear Inbox: 583 ms
+2026-12-25 00:49:53.215 Simpl[5444:19621] [Simpl] loading: the Refresh arrow turns
+2026-12-25 00:49:54.300 Simpl[5444:19621] [Simpl] popup compose: 720 × 560
+2026-12-25 00:49:54.468 Simpl[5444:19621] Session: kept 1 cookies
+2026-12-25 00:49:54.787 Simpl[5444:19621] [Simpl] call composeContexts: 821 ms
+2026-12-25 00:49:54.788 Simpl[5444:19621] [Simpl] call quietColors: 4080 ms
+2026-12-25 00:49:55.131 Simpl[5444:19621] [Simpl] call inbox: 4185 ms
+2026-12-25 00:49:55.132 Simpl[5444:19621] [Simpl] call termCheck: 2129 ms
+2026-12-25 00:49:55.136 Simpl[5444:19621] [Simpl] call inbox: 4427 ms
+2026-12-25 00:49:55.136 Simpl[5444:19621] [Simpl] call snapshot: 1668 ms
+2026-12-25 00:49:57.409 Simpl[5444:19621] [Simpl] open Inbox: 7045 ms (fetched)
+2026-12-25 00:49:57.413 Simpl[5444:19621] [Simpl] call courses: 1178 ms
+2026-12-25 00:49:57.733 Simpl[5444:19621] [Simpl] call groups: 319 ms
+2026-12-25 00:49:59.343 Simpl[5444:19621] [Simpl] call moreFromCanvas: 1608 ms
+2026-12-25 00:49:59.346 Simpl[5444:19621] [Simpl] loading: the Refresh arrow stops
+2026-12-25 00:50:01.553 Simpl[5444:19621] Session: kept 1 cookies
+2026-12-25 00:50:02.068 Simpl[5444:19621] [Simpl] shot: another copy of the app is in front; brought forward again

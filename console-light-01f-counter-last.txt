@@ -1,0 +1,32 @@
+2026-12-24 02:14:04.204 Simpl[28427:77904] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/com.simplcourses.mac.savedState
+2026-12-24 02:14:05.215 Simpl[28427:77904] Session: putting back 1 cookies
+2026-12-24 02:14:05.345 Simpl[28427:77904] [Simpl] window: the app's screens (no page)
+2026-12-24 02:14:06.191 Simpl[28427:77904] [Simpl] appear Dashboard: 977 ms
+2026-12-24 02:14:06.571 Simpl[28427:77904] [Simpl] appear Dashboard: 1356 ms
+2026-12-24 02:14:08.739 Simpl[28427:77904] Session: kept 1 cookies
+2026-12-24 02:14:10.463 Simpl[28427:77904] [Simpl] loading: the Refresh arrow turns
+2026-12-24 02:14:10.486 Simpl[28427:77904] [Simpl] open Dashboard: 5271 ms (kept)
+2026-12-24 02:14:10.510 Simpl[28427:77904] Session: kept 1 cookies
+2026-12-24 02:14:15.382 Simpl[28427:77904] Session: kept 1 cookies
+2026-12-24 02:14:15.410 Simpl[28427:77904] [Simpl] call quietColors: 9223 ms
+2026-12-24 02:14:15.411 Simpl[28427:77904] [Simpl] call dashList: 6705 ms
+2026-12-24 02:14:15.412 Simpl[28427:77904] [Simpl] call dashList: 6706 ms
+2026-12-24 02:14:15.412 Simpl[28427:77904] [Simpl] call todayCounts: 4949 ms
+2026-12-24 02:14:15.412 Simpl[28427:77904] [Simpl] call todayCounts: 4949 ms
+2026-12-24 02:14:15.412 Simpl[28427:77904] [Simpl] call todayCounts: 4950 ms
+2026-12-24 02:14:15.412 Simpl[28427:77904] [Simpl] call dashSkyline: 6706 ms
+2026-12-24 02:14:15.413 Simpl[28427:77904] [Simpl] call dashSkyline: 6707 ms
+2026-12-24 02:14:15.414 Simpl[28427:77904] [Simpl] call today: 6562 ms
+2026-12-24 02:14:15.415 Simpl[28427:77904] [Simpl] call today: 6564 ms
+2026-12-24 02:14:15.416 Simpl[28427:77904] [Simpl] call snapshot: 3970 ms
+2026-12-24 02:14:16.905 Simpl[28427:77904] [Simpl] call todayCounts: 6443 ms
+2026-12-24 02:14:16.908 Simpl[28427:77904] [Simpl] counter: graded fades in (Reduce Motion)
+2026-12-24 02:14:16.911 Simpl[28427:77904] [Simpl] open Dashboard: 11696 ms (live)
+2026-12-24 02:14:16.917 Simpl[28427:77904] [Simpl] counter: graded fades in (Reduce Motion)
+2026-12-24 02:14:17.758 Simpl[28427:77904] [Simpl] call termCheck: 2374 ms
+2026-12-24 02:14:17.821 Simpl[28427:77904] [Simpl] call courses: 1419 ms
+2026-12-24 02:14:18.302 Simpl[28427:77904] [Simpl] call todaySheet: 1086 ms
+2026-12-24 02:14:18.676 Simpl[28427:77904] [Simpl] call groups: 853 ms
+2026-12-24 02:14:19.966 Simpl[28427:77904] [Simpl] call moreFromCanvas: 1290 ms
+2026-12-24 02:14:19.969 Simpl[28427:77904] [Simpl] loading: the Refresh arrow stops
+2026-12-24 02:14:25.300 Simpl[28427:77904] Session: kept 1 cookies
