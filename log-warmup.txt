@@ -1,0 +1,1167 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-25 00:31:21.714 Df runningboardd[2074:9bec] [com.apple.runningboard:job_oversize] 'app<com.simplcourses.app((null))>' Constructed job description:
+<dictionary: 0x600002623480> { count = 21, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x600000c4a5e0> { string cache = 0x0, length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x1e5760410>: false
+	"_ManagedBy" => <string: 0x600000c4b570> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x1e57603f0>: true
+	"StandardOutPath" => <string: 0x600000c4be40> { string cache = 0x0, length = 12, contents = "/dev/ttys000" }
+	"CFBundleIdentifier" => <string: 0x600000c49cb0> { string cache = 0x0, length = 20, contents = "com.simplcourses.app" }
+	"_ResourceCoalition" => <string: 0x600000c4bf00> { string cache = 0x0, length = 33, contents = "app<com.simplcourses.app((null))>" }
+	"ThrottleInterval" => <int64: 0xb55f0fbaee15508f>: 2147483647
+	"StandardErrorPath" => <string: 0x600000c4a190> { string cache = 0x0, length = 12, contents = "/dev/ttys000" }
+	"MachServices" => <dictionary: 0x6000026233c0> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x1e5760410>: false
+	"InitialTaskRole" => <int64: 0xb55f0fb911eaaf7f>: 1
+	"UserName" => <string: 0x600000c49e00> { string cache = 0x0, length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x600002623180> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x600000c4bf60> { string cache = 0x0, length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/tmp" }
+		"HOME" => <string: 0x600000c4bab0> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3" }
+		"CFFIXED_USER_HOME" => <string: 0x600000c4b5a0> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x600002623660> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x600002623240> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x1e57603f0>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x600002622580> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xb55f0fb911eaaf67>: 2
+				"EAI" => <string: 0x600000c4a700> { string cache = 0x0, length = 20, contents = "com.simplcourses.app" }
+			}
+			"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xb55f0fb911eaaf7f>: 1
+	"Label" => <string: 0x600000c4bd80> { string cache = 0x0, length = 54, contents = "UIKitApplication:com.simplcourses.app[a7b6][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x1e57603f0>: true
+	"_LaunchType" => <int64: 0xb55f0fb911eaaf6f>: 3
+	"ProgramArguments" => <array: 0x600000c49b90> { count = 9, capacity = 16, contents =
+		0: <string: 0x600000c4a460> { string cache = 0x0, length = 194, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/Simpl Courses" }
+		1: <string: 0x600000c4a7f0> { string cache = 0x0, length = 13, contents = "-SimplBaseURL" }
+		2: <string: 0x600000c49da0> { string cache = 0x0, length = 21, contents = "http://localhost:8800" }
+		3: <string: 0x600000c4b7e0> { string cache = 0x0, length = 12, contents = "-setupOpened" }
+		4: <string: 0x600000c4b150> { string cache = 0x0, length = 3, contents = "YES" }
+		5: <string: 0x600000c4a6d0> { string cache = 0x0, length = 10, contents = "-SimplDemo" }
+		6: <string: 0x600000c4aa90> { string cache = 0x0, length = 3, contents = "YES" }
+		7: <string: 0x600000c4a5b0> { string cache = 0x0, length = 16, contents = "-SimplShotSettle" }
+		8: <string: 0x600000c4b6c0> { string cache = 0x0, length = 3, contents = "YES" }
+	}
+	"Program" => <string: 0x600000c48db0> { string cache = 0x0, length = 194, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/Simpl Courses" }
+}
+2026-12-25 00:31:21.835 Df launchd_sim[1974:9ad0] [user/501/UIKitApplication:com.simplcourses.app[a7b6][rb-legacy] [14128]:] Successfully spawned Simpl Courses[14128] because launch job demand
+2026-12-25 00:31:21.866 Df CoreSimulatorBridge[2102:3372] [com.apple.FrontBoard:Common] [FBSSystemService][0x987b] Request successful: <BSProcessHandle: 0x600000c02850; Simpl Courses:14128; valid: YES>
+2026-12-25 00:31:22.463 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c04650] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-25 00:31:22.478 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a05060] activating connection: mach=true listener=false peer=false name=com.apple.metrickit.xpc
+2026-12-25 00:31:22.479 Df launchd_sim[1974:9aef] [user/501:] failed lookup: name = com.apple.metrickit.xpc, requestor = Simpl Courses[14128], error = 3: No such process
+2026-12-25 00:31:22.479 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a05060] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-25 00:31:22.479 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a05060] invalidated after a failed init
+2026-12-25 00:31:22.480 Df Simpl Courses[14128:abae] [com.apple.UserNotifications:Connections] [com.simplcourses.app] Creating a user notification center
+2026-12-25 00:31:22.535 Df Simpl Courses[14128:abae] [com.apple.runningboard:connection] Initializing connection
+2026-12-25 00:31:22.536 Df Simpl Courses[14128:abae] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-25 00:31:22.536 Df Simpl Courses[14128:abcc] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-25 00:31:22.536 Df Simpl Courses[14128:abcc] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-25 00:31:22.536 Df Simpl Courses[14128:abcc] [com.apple.xpc:connection] [0x104a06290] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-25 00:31:22.538 Df Simpl Courses[14128:abcc] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-25 00:31:22.538 Df Simpl Courses[14128:abcc] [com.apple.runningboard:connection] Identity resolved as app<com.simplcourses.app((null))>
+2026-12-25 00:31:22.538 A  Simpl Courses[14128:abcc] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:31:22.540 Df Simpl Courses[14128:abae] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-25 00:31:22.542 Df backboardd[2093:99ed] [com.apple.iohid:default] Connection added: IOHIDEventSystemConnection uuid:445A5AF7-D126-4D16-836B-7CC117C0D717 pid:14128 process:Simpl Courses type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 276 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.simplcourses.app";
+    pid = 14128;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-25 00:31:22.542 Df Simpl Courses[14128:abcb] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-25 00:31:22.542 Df backboardd[2093:99ed] [com.apple.BackBoard:HID] Adding client connection: <BKHIDClientConnection: 0x60000172e280; IOHIDEventSystemConnectionRef: 0x1018253d0; vpid: 14128(v7195); taskPort: 0x1923F; bundleID: com.simplcourses.app> for client: IOHIDEventSystemConnection uuid:445A5AF7-D126-4D16-836B-7CC117C0D717 pid:14128 process:Simpl Courses type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 276 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.simplcourses.app";
+    pid = 14128;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-25 00:31:22.542 Df Simpl Courses[14128:abcb] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-25 00:31:22.542 Df Simpl Courses[14128:abcb] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x600002109f90>
+2026-12-25 00:31:22.542 Df Simpl Courses[14128:abae] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-25 00:31:22.543 Df Simpl Courses[14128:abcb] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002109f90>
+2026-12-25 00:31:22.543 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a07f30] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:22.543 Df Simpl Courses[14128:abcb] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001706900>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 491 (elapsed = 0).
+2026-12-25 00:31:22.545 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-25 00:31:22.546 A  Simpl Courses[14128:abcc] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-25 00:31:22.554 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-25 00:31:22.554 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-25 00:31:22.554 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-25 00:31:22.554 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-25 00:31:22.554 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-25 00:31:22.555 Df Simpl Courses[14128:abae] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-25 00:31:22.555 Df Simpl Courses[14128:abae] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-25 00:31:22.555 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-25 00:31:22.555 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-25 00:31:22.555 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x600000212200; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003000ab0 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x600003000ab0 com.apple.frontboard.systemappservices> sent handshake
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abae] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x60000020f8e0>
+2026-12-25 00:31:22.556 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-25 00:31:22.557 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-25 00:31:22.557 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-25 00:31:22.557 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-25 00:31:22.557 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-25 00:31:22.558 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-25 00:31:22.558 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-25 00:31:22.558 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-25 00:31:22.559 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-25 00:31:22.559 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-25 00:31:22.559 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-25 00:31:22.559 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-25 00:31:22.559 Df Simpl Courses[14128:abcb] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-25 00:31:22.560 Df Simpl Courses[14128:abd0] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-25 00:31:22.562 Df Simpl Courses[14128:abd0] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-25 00:31:22.562 Df Simpl Courses[14128:abae] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x104c05790> for initial
+2026-12-25 00:31:22.563 Df Simpl Courses[14128:abae] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x104c05790> for CADisplay KVO
+2026-12-25 00:31:22.564 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-25 00:31:22.564 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-25 00:31:22.568 Df Simpl Courses[14128:abd0] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-25 00:31:22.569 Df Simpl Courses[14128:abd0] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-25 00:31:22.569 Df Simpl Courses[14128:abd0] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-25 00:31:22.569 Df Simpl Courses[14128:abae] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-25 00:31:22.569 Df Simpl Courses[14128:abae] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-25 00:31:22.570 Df Simpl Courses[14128:abae] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-25 00:31:22.570 Df Simpl Courses[14128:abae] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-25 00:31:22.570 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-25 00:31:22.571 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-25 00:31:22.572 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-25 00:31:22.572 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-25 00:31:22.572 Df Simpl Courses[14128:abae] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-25 00:31:22.574 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c07780] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-25 00:31:22.622 Df Simpl Courses[14128:abae] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-25 00:31:22.623 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c08150] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:22.625 Df Simpl Courses[14128:abd3] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-25 00:31:22.628 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e61729e0>
+2026-12-25 00:31:22.629 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x600002109f90>
+2026-12-25 00:31:22.629 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x600002109f90>
+2026-12-25 00:31:22.629 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x600001709d00>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 491 (elapsed = 0).
+2026-12-25 00:31:22.629 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-25 00:31:22.630 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.631 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.632 Df Simpl Courses[14128:abae] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x600002915570>; with scene: <UIWindowScene: 0x104c064d0>
+2026-12-25 00:31:22.632 Df Simpl Courses[14128:abae] [com.apple.BacklightServices:scenes] 0x600000c0edf0 setDelegate:<0x600000c0bb70 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.simplcourses.app-default
+2026-12-25 00:31:22.633 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.633 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventDeferring] [0x6000029125a0] Initialized with scene: <UIWindowScene: 0x104c064d0>; behavior: <_UIEventDeferringBehavior_iOS: 0x60000020d7a0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-25 00:31:22.634 Df Simpl Courses[14128:abae] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260e040; process scope; status: target> was:none
+2026-12-25 00:31:22.634 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-25 00:31:22.634 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x104c064d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.simplcourses.app-default
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abd2] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventDeferring] [0x6000029125a0] Scene target of event deferring environments did update: scene: 0x104c064d0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104c064d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.simplcourses.app-default
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x600000c07bd0: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x104c064d0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x104c064d0: Window scene became target of keyboard environment
+2026-12-25 00:31:22.635 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.636 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.636 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.710 Df Simpl Courses[14128:abae] [com.apple.UIKit:Orientation] <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328) Scene updated orientation preferences: none -> ( Pu Ll Lr )
+2026-12-25 00:31:22.713 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-25 00:31:22.714 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x104c064d0: Window became key in scene: UIWindow: 0x104a0f420; contextId: 0x44F224A8: reason: UIWindowScene: 0x104c064d0: Window requested to become key in scene: 0x104a0f420
+2026-12-25 00:31:22.714 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x104c064d0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x104a0f420; reason: UIWindowScene: 0x104c064d0: Window requested to become key in scene: 0x104a0f420
+2026-12-25 00:31:22.714 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x104a0f420; contextId: 0x44F224A8; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.simplcourses.app-default
+2026-12-25 00:31:22.714 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventDeferring] [0x6000029125a0] Begin local event deferring requested for token: 0x60000260db60; environments: 1; reason: UIWindowScene: 0x104c064d0: Begin event deferring in keyboardFocus for window: 0x104a0f420
+2026-12-25 00:31:22.715 Df Simpl Courses[14128:abcf] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260e040; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.simplcourses.app-default; status: ancestor> was:target
+2026-12-25 00:31:22.716 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.718 Df Simpl Courses[14128:abae] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.simplcourses.app-default  persistentID: AA00C954-BF43-4298-88A7-8D156D3DB328
+2026-12-25 00:31:22.718 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-25 00:31:22.718 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-25 00:31:22.718 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-25 00:31:22.718 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-25 00:31:22.720 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:22.721 Df Simpl Courses[14128:abcf] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-25 00:31:22.722 Df Simpl Courses[14128:abcf] [com.apple.xpc:session] [0x600002114960] Session created.
+2026-12-25 00:31:22.722 Df Simpl Courses[14128:abcf] [com.apple.xpc:session] [0x600002114960] Session created from connection [0x104a05810]
+2026-12-25 00:31:22.722 Df Simpl Courses[14128:abcf] [com.apple.xpc:connection] [0x104a05810] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-25 00:31:22.723 Df Simpl Courses[14128:abcf] [com.apple.xpc:session] [0x600002114960] Session activated
+2026-12-25 00:31:22.728 A  Simpl Courses[14128:abae] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:22.761 A  Simpl Courses[14128:abae] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:22.896 Df Simpl Courses[14128:abae] (WebKit) 0x10490fdf8 - WebsiteDataStore::WebsiteDataStore sessionID=1 identifier=null
+2026-12-25 00:31:22.900 A  Simpl Courses[14128:abd0] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-12-25 00:31:22.900 Df Simpl Courses[14128:abd0] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = (null), group_identifier = systemgroup.com.apple.configurationprofiles, create = 1, temp = 0, euid = 501, uid = 501
+2026-12-25 00:31:22.900 A  Simpl Courses[14128:abd0] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 00:31:22.900 Df Simpl Courses[14128:abd0] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), flags = 900000003
+2026-12-25 00:31:22.904 Df Simpl Courses[14128:abd0] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: success
+2026-12-25 00:31:22.904 A  Simpl Courses[14128:abd0] (libsystem_containermanager.dylib) container_copy_object
+2026-12-25 00:31:22.904 Df Simpl Courses[14128:abd0] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-12-25 00:31:22.904 Df Simpl Courses[14128:abd0] [com.apple.ManagedConfiguration:MC] Got system group container path from MCM for systemgroup.com.apple.configurationprofiles: /Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-25 00:31:23.059 A  Simpl Courses[14128:abae] (TCC) TCCAccessRequest() IPC
+2026-12-25 00:31:23.059 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104910490] activating connection: mach=true listener=false peer=false name=com.apple.tccd
+2026-12-25 00:31:23.060 Df tccd[2083:aaf5] [com.apple.TCC:access] AUTHREQ_ATTRIBUTION: msgID=14128.1, attribution={requesting={TCCDProcess: identifier=Simpl Courses, pid=14128, auid=501, euid=501, binary_path=/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/Simpl Courses}, },
+2026-12-25 00:31:23.069 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104910490] invalidated after the last release of the connection object
+2026-12-25 00:31:23.070 A  Simpl Courses[14128:abae] (TCC) TCCAccessRequest() IPC
+2026-12-25 00:31:23.070 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c10be0] activating connection: mach=true listener=false peer=false name=com.apple.tccd
+2026-12-25 00:31:23.071 Df tccd[2083:aaf5] [com.apple.TCC:access] AUTHREQ_ATTRIBUTION: msgID=14128.2, attribution={requesting={TCCDProcess: identifier=Simpl Courses, pid=14128, auid=501, euid=501, binary_path=/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/Simpl Courses}, },
+2026-12-25 00:31:23.072 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c10be0] invalidated after the last release of the connection object
+2026-12-25 00:31:23.086 Df Simpl Courses[14128:abae] (WebKit) 0x1150c00e0 - [PID=0] WebProcessCache::updateCapacity: Cache is disabled because process swap on navigation is disabled
+2026-12-25 00:31:23.087 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x10490a780] activating connection: mach=true listener=false peer=false name=com.apple.metrickit.xpc
+2026-12-25 00:31:23.088 Df launchd_sim[1974:9fdf] [user/501:] failed lookup: name = com.apple.metrickit.xpc, requestor = Simpl Courses[14128], error = 3: No such process
+2026-12-25 00:31:23.098 Df Simpl Courses[14128:abae] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-25 00:31:23.114 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x10490a780] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-25 00:31:23.123 Df Simpl Courses[14128:abcf] [com.apple.xpc:connection] [0x104c10be0] activating connection: mach=true listener=false peer=false name=com.apple.webprivacyd
+2026-12-25 00:31:23.130 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x104a15458 - PageConfiguration::delaysWebProcessLaunchUntilFirstLoad() -> false because of associated processPool value
+2026-12-25 00:31:23.130 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x105033008 - WebProcessPool::createWebPage: Not delaying WebProcess launch
+2026-12-25 00:31:23.131 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150d80c0 - [PID=0] WebProcessProxy::constructor:
+2026-12-25 00:31:23.137 Df Simpl Courses[14128:abcf] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.WebContent instance ID: Optional([_EXExtensionInstanceIdentifier: B8FE241A-59DB-4FDE-89D3-6B617FF66600])
+2026-12-25 00:31:23.139 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x10490a780] invalidated after a failed init
+2026-12-25 00:31:23.140 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app'
+2026-12-25 00:31:23.145 Df Simpl Courses[14128:abd3] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-25 00:31:23.146 Df Simpl Courses[14128:abd3] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x600001709d00>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 491 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1e61729e0>
+2026-12-25 00:31:23.146 Df Simpl Courses[14128:abd3] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002109f90> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x600001709d00>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 491 (elapsed = 0))
+2026-12-25 00:31:23.148 Df Simpl Courses[14128:abae] [com.apple.avkit:AVKit] +[AVPictureInPicturePlatformAdapter isPictureInPictureSupported]_block_invoke isPictureInPictureSupported NO
+2026-12-25 00:31:23.153 Df Simpl Courses[14128:abae] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-25 00:31:23.153 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a192d0] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-25 00:31:23.154 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/MediaKeys/v1'
+2026-12-25 00:31:23.154 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=0, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-25 00:31:23.160 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x104a19640] activating connection: mach=true listener=false peer=false name=com.apple.accessibility.mediaaccessibilityd
+2026-12-25 00:31:23.165 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::constructor, site isolation enabled 0
+2026-12-25 00:31:23.168 Df Simpl Courses[14128:abae] [com.apple.WebKit:Media] PlaybackSessionManagerProxy::PlaybackSessionManagerProxy(398808316)
+2026-12-25 00:31:23.168 Df Simpl Courses[14128:abae] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::VideoPresentationManagerProxy(398808316)
+2026-12-25 00:31:23.171 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150d80c0 - [PID=0] WebProcessProxy::addExistingWebPage: webPage=0x106068818, pageProxyID=99, webPageID=100
+2026-12-25 00:31:23.172 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSwapping] 0x1150c00e0 - [PID=0] WebProcessCache::updateCapacity: Cache is disabled by client
+2026-12-25 00:31:23.173 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.apple.WebKit.GPU'
+2026-12-25 00:31:23.173 Df Simpl Courses[14128:abd2] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.GPU instance ID: Optional([_EXExtensionInstanceIdentifier: 61D3DD0B-BFDA-4B44-8EAA-A442A2E3EC71])
+2026-12-25 00:31:23.173 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/tmp/com.apple.WebKit.GPU'
+2026-12-25 00:31:23.173 Df Simpl Courses[14128:abae] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-25 00:31:23.173 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=0, throttler=0x11511c270] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-25 00:31:23.185 Df Simpl Courses[14128:abae] [com.apple.WebKit:TextInteraction] Conforming to BrowserEngineKit text input protocol
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::NetworkProcessProxy
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/ResourceLoadStatistics'
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.simplcourses.app/WebKit/NetworkCache'
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.simplcourses.app/WebKit/HSTS'
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/ResourceMonitorThrottler'
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/LocalStorage'
+2026-12-25 00:31:23.194 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/IndexedDB'
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/Default'
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.simplcourses.app/WebKit/CacheStorage'
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.simplcourses.app/WebKit/ServiceWorkers'
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abcc] [com.apple.extensionkit:launch] Launching process with config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C31A3444-8A87-4758-8549-3D0DADD47487])
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.simplcourses.app/WebKit/AlternativeServices'
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.CFNetwork:Default] Initializing CFHTTPCookieStorage singleton
+2026-12-25 00:31:23.195 Df Simpl Courses[14128:abae] [com.apple.CFNetwork:Default] Creating default cookie storage with process/bundle identifier
+2026-12-25 00:31:23.196 E  Simpl Courses[14128:abcc] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C31A3444-8A87-4758-8549-3D0DADD47487])
+2026-12-25 00:31:23.197 Df Simpl Courses[14128:abae] [com.apple.network:] networkd_settings_read_from_file initialized networkd settings by reading plist directly
+2026-12-25 00:31:23.197 Df Simpl Courses[14128:abae] [com.apple.network:] networkd_settings_read_from_file initialized networkd settings by reading plist directly
+2026-12-25 00:31:23.198 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Cookies'
+2026-12-25 00:31:23.198 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/Caches/com.apple.WebKit.Networking'
+2026-12-25 00:31:23.198 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app'
+2026-12-25 00:31:23.199 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec1b0 - [PID=0, throttler=0x1150f3310] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Process initialization'
+2026-12-25 00:31:23.296 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Warning: no visual style classes have been registered at all.
+2026-12-25 00:31:23.296 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Warning: no visual style classes have been registered at all.
+2026-12-25 00:31:23.296 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:23.296 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:23.296 Df Simpl Courses[14128:abae] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-25 00:31:23.326 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:com.simplcourses.app-default] Sending action(s): BLSInvalidateFrameSpecifiersAction
+2026-12-25 00:31:23.330 A  Simpl Courses[14128:abae] (Security) SecItemCopyMatching_ios
+2026-12-25 00:31:23.330 Df Simpl Courses[14128:abae] [com.apple.securityd:secitemratelimit] Not internal release, disabling SIRL
+2026-12-25 00:31:23.330 Df Simpl Courses[14128:abae] [com.apple.securityd:thread-local-client-debug] SecSecurityClientGet new thread!
+2026-12-25 00:31:23.331 Df Simpl Courses[14128:abae] [com.apple.securityd:keychain] System Keychain Always Supported set via feature flag to disabled
+2026-12-25 00:31:23.331 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104c1e740] activating connection: mach=true listener=false peer=false name=com.apple.securityd
+2026-12-25 00:31:23.334 Df securityd[2135:2783] [com.apple.securityd:SecError] Simpl Courses[14128]/1#-1 LF=0 copy_matching Error Domain=NSOSStatusErrorDomain Code=-34018 "Client has neither application-identifier nor keychain-access-groups entitlements" UserInfo={numberOfErrorsDeep=0, NSDescription=Client has neither application-identifier nor keychain-access-groups entitlements}
+2026-12-25 00:31:23.334 Df Simpl Courses[14128:abae] (Foundation) Session: the Keychain would not give it back (-34018)
+2026-12-25 00:31:23.334 Df Simpl Courses[14128:abae] (Foundation) Session: none kept to put back
+2026-12-25 00:31:23.340 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x1150d0100 - ApplicationStateTracker::setIsInBackground: 0
+2026-12-25 00:31:23.341 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x1150d0100 - ApplicationStateTracker: add observers for scene
+2026-12-25 00:31:23.341 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10586cc00 - WKApplicationStateTrackingView: View with page [0x106068818, pageProxyID=99] was added to a window, _lastObservedStateWasBackground=0, isNowBackground=0
+2026-12-25 00:31:23.349 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::updateActivityState: view visibility state changed 0 -> 1
+2026-12-25 00:31:23.353 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] Activating connection to server: (null)
+2026-12-25 00:31:23.353 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] server remote target <BSXPCServiceConnectionProxy<BKSKeyboardServiceClientToServerIPC>: 0x600002925180>
+2026-12-25 00:31:23.353 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x60000026ea80> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x60000026ea80> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x60000026e840> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-25 00:31:23.354 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x60000026e840> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.UIKit:HardwareKeyboard] -[UIApplication GSKeyboardForHWLayout:senderID:forceRebuild:createIfNeeded:], New hardware layout is created with US layout and 0 standardType.
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: YES
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] connected: (
+    "<BKSHIDKeyboardDevice: 0x60000026eb00> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] currently observing: NO
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.BackBoard:Keyboard] disconnected: (
+    "<BKSHIDKeyboardDevice: 0x60000026eb00> {\134n    senderID: 0xACEFADE00000003;\134n    transport: <nil>;\134n    language: <nil>;\134n    layout: US;\134n    countryCode: 0;\134n    standardType: 4294967295;\134n    subinterfaceID: 0;\134n    capsLockKeyHasLanguageSwitchLabel: NO;\134n    globeKeyLabelHasGlobeSymbol: NO;\134n}"
+)
+2026-12-25 00:31:23.356 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::viewIsBecomingVisible:
+2026-12-25 00:31:23.368 Df Simpl Courses[14128:abae] [com.apple.WebKit:ScreenTime] Screen Time has updated to use the system shield for any blocked URL.
+2026-12-25 00:31:23.369 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::updateThrottleState: UIProcess is taking a foreground assertion because the view is visible
+2026-12-25 00:31:23.370 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec270 - [PID=0, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'View is visible'
+2026-12-25 00:31:23.371 Df Simpl Courses[14128:abae] [com.apple.WebKit:RemoteLayerTree] RemoteLayerTreeDrawingAreaProxy(102)::hideContentUntilAnyUpdate
+2026-12-25 00:31:23.373 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _endLiveResize]
+2026-12-25 00:31:23.396 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x104c1cc80] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [74C85BDD-1A72-4117-853A-06626FB564A6] (reporting strategy default)>
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [5BEE191F-98B6-4B5B-82E8-AE23935BA3DF] (reporting strategy default)>
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.network:activity] Set activity <nw_activity 50:1 [74C85BDD-1A72-4117-853A-06626FB564A6] (reporting strategy default)> as the global parent
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001706900>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 491 (elapsed = 1), _expireHandler: (null)
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002109f90> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001706900>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 491 (elapsed = 1))
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002109f90> for task identifier: 1
+2026-12-25 00:31:23.398 Df Simpl Courses[14128:abae] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-25 00:31:23.399 Df Simpl Courses[14128:abae] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.simplcourses.app-default  persistentID: AA00C954-BF43-4298-88A7-8D156D3DB328
+2026-12-25 00:31:23.399 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:23.403 A  Simpl Courses[14128:abd0] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:31:23.408 Df Simpl Courses[14128:abae] [com.apple.BackgroundTasks:Framework] Handling app launch
+2026-12-25 00:31:23.409 A  Simpl Courses[14128:abd4] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:31:23.413 Df Simpl Courses[14128:abae] [com.apple.UIKit:EventDeferring] [0x6000029125a0] Scene target of event deferring environments did update: scene: 0x104c064d0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-25 00:31:23.413 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104c064d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.simplcourses.app-default
+2026-12-25 00:31:23.413 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-25 00:31:23.418 Df Simpl Courses[14128:abae] [com.apple.gamecontroller:Session] Creating the shared game controller session...
+2026-12-25 00:31:23.422 Df backboardd[2093:9589] [com.apple.iohid:default] Connection added: IOHIDEventSystemConnection uuid:92B5B4D0-74CF-40B8-B723-9BBE0012632A pid:14128 process:Simpl Courses type:Monitor entitlements:0x0 caller:GameControllerFoundation: -[GCHIDEventSystemClient initWithQueue:type:attributes:functions:] + 116 attributes:(null) state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-25 00:31:23.424 Df Simpl Courses[14128:abae] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x600002615aa0; process scope; status: target> was:none
+2026-12-25 00:31:23.424 A  Simpl Courses[14128:abae] (GameController) [GCDeviceSession] Activate
+2026-12-25 00:31:23.425 Df Simpl Courses[14128:abae] [com.apple.FrontBoard:SceneExtension] Realizing settings extension SBUISecureRenderingSettingsExtension on FBSSceneSettings
+2026-12-25 00:31:23.427 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:23.427 Df Simpl Courses[14128:abae] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104c064d0> (AA00C954-BF43-4298-88A7-8D156D3DB328)
+2026-12-25 00:31:23.427 Df Simpl Courses[14128:abae] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.simplcourses.app-default  persistentID: AA00C954-BF43-4298-88A7-8D156D3DB328
+2026-12-25 00:31:23.428 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-25 00:31:23.428 Df Simpl Courses[14128:abae] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-25 00:31:23.428 Df Simpl Courses[14128:abae] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-25 00:31:23.428 Df Simpl Courses[14128:abae] [com.apple.WebKit:Fullscreen] PlaybackSessionManagerProxy::applicationDidBecomeActive(398808316)
+2026-12-25 00:31:23.428 A  Simpl Courses[14128:abae] (GameController) Notify ApplicationDidBecomeActive
+2026-12-25 00:31:23.452 Df Simpl Courses[14128:abae] [com.apple.gamecontroller:Session] Connected devices changed (2 added, 0 removed) -> [2] {(
+    <GCController 0x600003d082d0 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000027a4e0 'Generic Keyboard'>
+)}
+2026-12-25 00:31:23.454 Df Simpl Courses[14128:abae] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-25 00:31:23.454 Df Simpl Courses[14128:abae] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d082d0 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000027a4e0 'Generic Keyboard'>
+)}
+2026-12-25 00:31:23.455 Df Simpl Courses[14128:abae] [com.apple.gamecontroller:Session] Connected devices changed (0 added, 0 removed) -> [2] {(
+    <GCController 0x600003d082d0 'MFi'/'Gamepad'>,
+    <GCKeyboard 0x60000027a4e0 'Generic Keyboard'>
+)}
+2026-12-25 00:31:23.455 A  Simpl Courses[14128:abae] (GameControllerFoundation) [HID Event System Client] Activate
+2026-12-25 00:31:23.456 Df Simpl Courses[14128:abae] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-25 00:31:23.457 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a0c530] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-25 00:31:23.463 Df Simpl Courses[14128:abae] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-25 00:31:23.466 Df Simpl Courses[14128:abae] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-25 00:31:23.470 A  Simpl Courses[14128:abcb] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:31:23.503 Df Simpl Courses[14128:abae] [com.apple.network:activity] <nw_activity 50:1 [74C85BDD-1A72-4117-853A-06626FB564A6] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1929ms
+2026-12-25 00:31:23.503 Df Simpl Courses[14128:abae] [com.apple.network:activity] <nw_activity 50:2 [5BEE191F-98B6-4B5B-82E8-AE23935BA3DF] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1929ms
+2026-12-25 00:31:23.503 Df Simpl Courses[14128:abae] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [74C85BDD-1A72-4117-853A-06626FB564A6] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-25 00:31:23.503 Df Simpl Courses[14128:abae] [com.apple.network:activity] Unset the global parent activity
+2026-12-25 00:31:23.686 A  Simpl Courses[14128:abcb] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:31:23.691 Df Simpl Courses[14128:abcf] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.WebContent([app<com.simplcourses.app((null))>:14128])>{vt hash: 71395982}[uuid:B8FE241A-59DB-4FDE-89D3-6B617FF66600]{definition:com.apple.WebKit.WebContent[extension][client]}:14140]
+2026-12-25 00:31:23.707 Df Simpl Courses[14128:abcf] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.WebContent instance ID: Optional([_EXExtensionInstanceIdentifier: B8FE241A-59DB-4FDE-89D3-6B617FF66600]) pid: 14140.
+2026-12-25 00:31:23.707 Df Simpl Courses[14128:abcf] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:23.710 E  Simpl Courses[14128:abcf] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 00:31:23.710 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x10490d1c0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:23.718 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.725 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.727 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.732 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.746 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.794 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.811 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.911 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.919 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::loadRequest:
+2026-12-25 00:31:23.919 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=0] WebPageProxy::loadRequestWithNavigationShared:
+2026-12-25 00:31:23.925 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.927 A  Simpl Courses[14128:abcf] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-25 00:31:23.929 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x115138100 - NavigationState is taking a process network assertion because a page load started
+2026-12-25 00:31:23.929 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec2a0 - [PID=0, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting background activity / 'Page Load'
+2026-12-25 00:31:23.931 Df Simpl Courses[14128:abae] (WebKit) WebContent[14140] Installed launch log hook
+2026-12-25 00:31:23.934 E  Simpl Courses[14128:abcf] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-25 00:31:23.938 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150d80c0 - [PID=14140] WebProcessProxy::didFinishLaunching:
+2026-12-25 00:31:23.939 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150d8150 - [PID=14140] ProcessThrottler::didConnectToProcess
+2026-12-25 00:31:23.939 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150d8150 - [PID=14140] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=6)
+2026-12-25 00:31:23.939 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:23.940 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x60000173b400 - WKProcessAssertionBackgroundTaskManager: beginBackgroundTaskWithName
+2026-12-25 00:31:23.940 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] WKProcessAssertionBackgroundTaskManager: Took a FinishTaskInterruptable assertion for own process
+2026-12-25 00:31:23.940 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150d80c0 - [PID=14140] WebProcessProxy::didChangeThrottleState: type=2
+2026-12-25 00:31:23.940 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150d80c0 - [PID=14140] WebProcessProxy::didChangeThrottleState(Foreground) Taking foreground assertion for network process
+2026-12-25 00:31:23.941 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec300 - [PID=0, throttler=0x1150f3310] ProcessThrottler::Activity::Activity: Starting foreground activity / 'Networking for foreground view(s)'
+2026-12-25 00:31:23.941 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec330 - [PID=0, throttler=0x11511c270] ProcessThrottler::Activity::Activity: Starting foreground activity / 'GPU for foreground view(s)'
+2026-12-25 00:31:23.941 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::sendXPCEndpointToProcess(0x1150d80c0) state = 1 has connection = 1 XPC endpoint message = 0x0
+2026-12-25 00:31:23.941 Df Simpl Courses[14128:abd0] [com.apple.WebKit:ProcessSuspension] 0x1151b00c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'WebProcess Foreground Assertion' for process with PID=14140
+2026-12-25 00:31:23.942 Df Simpl Courses[14128:abd2] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.GPU([app<com.simplcourses.app((null))>:14128])>{vt hash: 223737757}[uuid:61D3DD0B-BFDA-4B44-8EAA-A442A2E3EC71]{definition:com.apple.WebKit.GPU[extension][client]}:14141]
+2026-12-25 00:31:23.948 Df Simpl Courses[14128:abd0] [com.apple.WebKit:ProcessSuspension] 0x1151b00c0 - ProcessAssertion() Successfully granted capability
+2026-12-25 00:31:23.955 Df Simpl Courses[14128:abd2] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.GPU instance ID: Optional([_EXExtensionInstanceIdentifier: 61D3DD0B-BFDA-4B44-8EAA-A442A2E3EC71]) pid: 14141.
+2026-12-25 00:31:23.955 Df Simpl Courses[14128:abd2] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:23.956 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a16570] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:23.970 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] WebContent[14140] getNetworkProcessConnection: Request connection for core identifier 3
+2026-12-25 00:31:23.970 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-25 00:31:23.970 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150f3280 - NetworkProcessProxy::getNetworkProcessConnection: Taking a background assertion because web process pid 14140 (core identifier 3) is requesting a connection
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x11511c1e0 - GPUProcessProxy::didFinishLaunching:
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x11511c1e0 - GPUProcessProxy::connectionWillOpen:
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x11511c270 - [PID=14141] ProcessThrottler::didConnectToProcess
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x11511c270 - [PID=14141] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=1)
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::sendXPCEndpointToProcess(0x11511c1e0) state = 1 has connection = 1 XPC endpoint message = 0x0
+2026-12-25 00:31:24.075 Df Simpl Courses[14128:abcf] [com.apple.WebKit:ProcessSuspension] 0x1151b0180 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=14141
+2026-12-25 00:31:24.076 A  Simpl Courses[14128:abd2] (CoreServicesInternal) CFURLCreateBookmarkData
+2026-12-25 00:31:24.080 Df Simpl Courses[14128:abcf] [com.apple.WebKit:ProcessSuspension] 0x1151b0180 - ProcessAssertion() Successfully granted capability
+2026-12-25 00:31:24.117 Df Simpl Courses[14128:abcc] [com.apple.runningboard:process] Starting death monitoring for handle [xpcservice<com.apple.WebKit.Networking([app<com.simplcourses.app((null))>:14128])>{vt hash: 114736818}[uuid:C31A3444-8A87-4758-8549-3D0DADD47487]{definition:com.apple.WebKit.Networking[extension][client]}:14144]
+2026-12-25 00:31:24.118 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14141, throttler=0x11511c270] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-25 00:31:24.123 Df Simpl Courses[14128:abcc] [com.apple.extensionkit:launch] Created new process ExtensionProcess: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C31A3444-8A87-4758-8549-3D0DADD47487]) pid: 14144.
+2026-12-25 00:31:24.123 Df Simpl Courses[14128:abcc] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:24.124 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x10491b900] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:24.251 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-25 00:31:24.251 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-25 00:31:24.251 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-25 00:31:24.301 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::didFinishLaunching
+2026-12-25 00:31:24.301 F  Simpl Courses[14128:abae] [com.apple.WebKit:Process] Networking process (0x1150f3280) took 1.106638 seconds to launch
+2026-12-25 00:31:24.301 A  Simpl Courses[14128:abae] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 00:31:24.301 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150f3310 - [PID=14144] ProcessThrottler::didConnectToProcess
+2026-12-25 00:31:24.301 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150f3310 - [PID=14144] ProcessThrottler::setThrottleState: Updating process assertion type to 3 (foregroundActivities=2, backgroundActivities=2)
+2026-12-25 00:31:24.301 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] AssertionCapability::AssertionCapability: taking assertion Foreground
+2026-12-25 00:31:24.301 Df Simpl Courses[14128:abcf] [com.apple.WebKit:ProcessSuspension] 0x1151b0240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'NetworkProcess Foreground Assertion' for process with PID=14144
+2026-12-25 00:31:24.301 Sd Simpl Courses[14128:0] (79E72B83-2384-3A91-8EE7-4315E85E9A91) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-25 00:31:24.301 Sd Simpl Courses[14128:0] (71A4AB2B-6C63-3811-A45D-80D677A41A21) UAUserActivity
+UAUserActivityManager supportsActivityContinuation=YES isEnabled=YES serverPid=0 PROJECT:UserActivity-551
+2026-12-25 00:31:24.301 Sd Simpl Courses[14128:0] (71A4AB2B-6C63-3811-A45D-80D677A41A21) UAUserActivity
+[08CB465D-DB2D-421F-BBF1-A53F3B33BB10 userInfo.count=1 dirty 
+2026-12-25 00:31:24.302 Df Simpl Courses[14128:abcf] [com.apple.WebKit:ProcessSuspension] 0x1151b0240 - ProcessAssertion() Successfully granted capability
+2026-12-25 00:31:24.304 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::sendXPCEndpointToProcess(0x1150d80c0) state = 1 has connection = 1 XPC endpoint message = 0x600003e16000
+2026-12-25 00:31:24.304 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150f3280 - NetworkProcessProxy::sendXPCEndpointToProcess(0x11511c1e0) state = 1 has connection = 1 XPC endpoint message = 0x600003e16000
+2026-12-25 00:31:24.305 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] WebContent[14140] [0x1049096c0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:24.335 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec1b0 - [PID=14144, throttler=0x1150f3310] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'Process initialization'
+2026-12-25 00:31:24.346 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] WebContent[14140] Received Launch Services database
+2026-12-25 00:31:24.351 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] WebContent[14140] 0x110060150 - [sessionID=1] WebProcess::initializeLogForwarding: Debug logging enabled: 0
+2026-12-25 00:31:24.351 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] WebContent[14140] WebProcess::platformInitializeWebProcess
+2026-12-25 00:31:24.356 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] WebContent[14140] [0x104909df0] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-25 00:31:24.357 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] WebContent[14140] [0x104909df0] Connection returned listener port: 0x3c03
+2026-12-25 00:31:24.357 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] WebContent[14140] [0x104909f30] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:24.357 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] WebContent[14140] [0x104a04d40] activating connection: mach=false listener=false peer=true name=com.apple.xpc.anonymous.0x104909df0.peer[14140].0x104a04d40
+2026-12-25 00:31:24.404 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXSupportCommon] WebContent[14140] Application accessibility enabled: 0, (
+	0   libAccessibility.dylib              0x000000019215585c _AXSApplicationAccessibilitySetEnabled + 76
+	1   WebKit                              0x000000018e01aa24 _ZN6WebKit10WebProcess28platformInitializeWebProcessERNS_28WebProcessCreationParametersE + 2096
+	2   WebKit                              0x000000018e1fcc94 _ZN6WebKit10WebProcess20initializeWebProcessEONS_28WebProcessCreationParametersEON3WTF17CompletionHandlerIFvN7WebCore15ProcessIdentityEEEE + 188
+	3   WebKit                              0x000000018db9b684 _ZN3IPC18handleMessageAsyncIN8Messages10WebProcess20InitializeWebProcessENS_10ConnectionEN6WebKit10WebProcessES6_FvONS5_28WebProcessCreationParametersEON3WTF17CompletionHandlerIFvN7WebCore15ProcessIdentityEEEEEEEvRT0_RNS_7DecoderEPT1_MT2_T3_ + 224
+	4   WebKit                              0x000000018e5c03cc _ZN3IPC10Connection15dispatchMessageEN3WTF9UniqueRefINS_7DecoderEEE + 556
+	5   WebKit                              0x000000018e5db49c _Z<…>
+2026-12-25 00:31:24.404 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXSupportCommon] WebContent[14140] Stored App AX setting: 0
+2026-12-25 00:31:24.405 Df Simpl Courses[14128:abae] [com.apple.Accessibility:AXSupportCommon] WebContent[14140] AXS AccessibilityEnabled: (app ax: 0), ax settings: 0, cached: 0
+2026-12-25 00:31:24.406 Df Simpl Courses[14128:abcf] [com.apple.xpc:connection] [0x10490d1c0] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-25 00:31:24.700 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::decidePolicyForNavigationAction: frameID=8589934593, isMainFrame=1, navigationID=105
+2026-12-25 00:31:24.704 A  Simpl Courses[14128:abcc] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-25 00:31:24.704 Df Simpl Courses[14128:abcc] [com.apple.xpc:connection] [0x104c074d0] activating connection: mach=true listener=false peer=false name=com.apple.Safari.SafeBrowsing.Service
+2026-12-25 00:31:24.707 Df Simpl Courses[14128:abae] [com.apple.WebKit:AppSSO] 0x1150f40b0 - SOAuthorizationCoordinator::tryAuthorize
+2026-12-25 00:31:24.707 Df Simpl Courses[14128:ac37] [com.apple.WebKit:RemoteLayerBuffers] WebContent[14140]: [renderingBackend=11] Created rendering backend for pageProxyID=99, webPageID=100
+2026-12-25 00:31:24.708 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] GPUProcessConnection::create - 0x1100e72c0
+2026-12-25 00:31:24.718 A  Simpl Courses[14128:abae] (AppSSO) canPerformAuthorizationWithURL
+2026-12-25 00:31:24.720 A  Simpl Courses[14128:abae] (AppSSOCore) canPerformAuthorizationWithURL
+2026-12-25 00:31:24.721 Df Simpl Courses[14128:abae] [com.apple.authkit:nto] Fetching native takeover URLs
+2026-12-25 00:31:24.723 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a12ae0] activating connection: mach=true listener=false peer=false name=com.apple.ak.authorizationservices.xpc
+2026-12-25 00:31:24.723 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-25 00:31:24.723 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/tmp/com.simplcourses.app/WebKit/MediaCache'
+2026-12-25 00:31:24.723 Df Simpl Courses[14128:abae] [com.apple.WebKit:Sandbox] Successfully created a sandbox extension for '/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Data/Application/794B8AF7-2638-4B05-9BFF-7ADF4E88CFD3/Library/WebKit/com.simplcourses.app/WebsiteData/MediaKeys/v1'
+2026-12-25 00:31:24.723 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x11511c1e0 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-25 00:31:24.732 Df akd[2217:2b09] [com.apple.authkit:siwa] Daemon service initialized with client: Simpl Courses (14128)
+2026-12-25 00:31:24.734 Df Simpl Courses[14128:abcc] [com.apple.authkit:nto] URL shouldn't be processed
+2026-12-25 00:31:24.734 Df Simpl Courses[14128:abcc] [com.apple.AppSSO:SOConfigurationClient] -[SOConfigurationClient init]  on <SOConfigurationClient: 0x600000289460>
+2026-12-25 00:31:24.734 Df Simpl Courses[14128:abcc] [com.apple.xpc:connection] [0x104c148a0] activating connection: mach=true listener=false peer=false name=com.apple.AppSSO.service-xpc
+2026-12-25 00:31:24.734 Df Simpl Courses[14128:abcc] [com.apple.AppSSO:SOServiceConnection] <SOServiceConnection: 0x600000289560>: new XPC connection
+2026-12-25 00:31:24.735 Df Simpl Courses[14128:abcc] [com.apple.AppSSO:SOConfigurationClient] -[SOConfigurationClient _reloadConfig]  on <SOConfigurationClient: 0x600000289460>
+2026-12-25 00:31:24.735 Df Simpl Courses[14128:abcc] [com.apple.AppSSO:SOClient] -[SOClient configurationWithCompletion:]  on <SOClient: 0x60000000f900>
+2026-12-25 00:31:24.753 Df Simpl Courses[14128:abcc] [com.apple.AppSSO:SOClient] configurationWithCompletion: success = YES, error = (null)
+2026-12-25 00:31:24.755 Df Simpl Courses[14128:abae] [com.apple.WebKit:AppSSO] SOAuthorizationCoordinator::tryAuthorize: The requested URL is not registered for AppSSO handling. No further action needed.
+2026-12-25 00:31:24.755 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::decidePolicyForNavigationAction: listener called: frameID=8589934593, isMainFrame=1, navigationID=105, policyAction=Use, isAppBoundDomain=0, wasNavigationIntercepted=0
+2026-12-25 00:31:24.756 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::receivedNavigationActionPolicyDecision: frameID=8589934593, isMainFrame=1, navigationID=105, policyAction=Use
+2026-12-25 00:31:24.826 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSwapping] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::decidePolicyForNavigationAction: keep using process 14140 for navigation, reason=Process has not yet committed any provisional loads
+2026-12-25 00:31:24.826 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x1150d80c0 - [PID=14140] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-25 00:31:24.874 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] 0x11511c1e0 - GPUProcessProxy::didCreateContextForVisibilityPropagation: webPageProxyID: 99, pagePID: 100, contextID: 3
+2026-12-25 00:31:24.874 Df Simpl Courses[14128:abae] [com.apple.WebKit:Process] Created visibility propagation interaction <_UIVisibilityPropagationInteraction: 0x600002603ae0> for process with PID=14141
+2026-12-25 00:31:24.912 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebFrameLoaderClient::dispatchDecidePolicyForNavigationAction: Got policyAction Use from async IPC
+2026-12-25 00:31:24.912 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Loading] WebContent[14140] 0x11007c8c0 - [pageID=100, frameID=8589934593] PolicyChecker::checkNavigationPolicy: continuing because this policyAction from dispatchDecidePolicyForNavigationAction is Use
+2026-12-25 00:31:24.912 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::stopAllLoaders: m_provisionalDocumentLoader=0, m_documentLoader=4581007360
+2026-12-25 00:31:24.912 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, isMainFrame=1] DocumentLoader::stopLoading
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::setProvisionalDocumentLoader: Setting provisional document loader to 4580995072 (was 0)
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::continueLoadAfterNavigationPolicy: Setting provisional document loader (m_provisionalDocumentLoader=4580995072)
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ProcessSuspension] WebContent[14140]: [webPageID=100] WebPage::freezeLayerTree: Adding a reason to freeze layer tree (reason=1, new=1, old=0)
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::setPolicyDocumentLoader: Setting policy document loader to 0 (was 4580995072)
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::prepareForLoadStart: Starting frame load
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: ProgressTracker::progressStarted: frameID 8589934593, value 0.100000, tracked frames 1, originating frameID 8589934593, isMainLoad 1
+2026-12-25 00:31:24.913 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, isMainFrame=1] DocumentLoader::startLoadingMainResource: Starting load
+2026-12-25 00:31:24.916 E  Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoadStatistics] WebContent[14140] Unable to filter tracking query parameters (missing data)
+2026-12-25 00:31:24.918 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=18] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:24.918 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=18 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:24.918 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:24.919 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=4, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:24.919 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=18] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:24.920 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x1100e72c0 - GPUProcessConnection::didInitialize
+2026-12-25 00:31:24.928 Df Simpl Courses[14128:ac37] [com.apple.Accessibility:AXCommon] WebContent[14140] Read Per-App on Init: Smart invert = (null)
+2026-12-25 00:31:24.988 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::didStartProvisionalLoadForFrame: frameID=8589934593, isMainFrame=1
+2026-12-25 00:31:24.988 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x1150d80c0 - [PID=14140] WebProcessProxy::didStartProvisionalLoadForMainFrame:
+2026-12-25 00:31:25.562 Df Simpl Courses[14128:abae] [com.apple.WebKit:RemoteLayerTree] RemoteLayerTreeDrawingAreaProxy(102) Unhiding layer tree
+2026-12-25 00:31:25.931 Df Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] StorageAccessPromptQuirkController::didUpdateCachedListData: Loaded 1 storage access prompt(s) quirks from WebPrivacy.
+2026-12-25 00:31:26.153 Df Simpl Courses[14128:abae] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.simplcourses.app-default  persistentID: AA00C954-BF43-4298-88A7-8D156D3DB328
+2026-12-25 00:31:26.335 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=18] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:26.378 A  Simpl Courses[14128:abae] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-12-25 00:31:26.378 Df Simpl Courses[14128:abae] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = com.apple.nsurlsessiond, group_identifier = systemgroup.com.apple.nsurlstoragedresources, create = 1, temp = 0, euid = 501, uid = 501
+2026-12-25 00:31:26.378 A  Simpl Courses[14128:abae] (libsystem_containermanager.dylib) container_query_t
+2026-12-25 00:31:26.378 Df Simpl Courses[14128:abae] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [com.apple.nsurlsessiond](1), flags = 900000003
+2026-12-25 00:31:26.379 Df Simpl Courses[14128:abae] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: success
+2026-12-25 00:31:26.379 A  Simpl Courses[14128:abae] (libsystem_containermanager.dylib) container_copy_object
+2026-12-25 00:31:26.379 Df Simpl Courses[14128:abae] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-12-25 00:31:26.709 Df Simpl Courses[14128:abd2] [com.apple.Safari.SafeBrowsing:Database] Service did finish database update with protection type 1 and provider 1
+2026-12-25 00:31:26.709 Df Simpl Courses[14128:abd2] [com.apple.Safari.SafeBrowsing:Database] Service did finish database update with protection type 1 and provider 1
+2026-12-25 00:31:27.376 A  Simpl Courses[14128:abae] (Security) SecItemUpdate_ios
+2026-12-25 00:31:27.380 Df securityd[2135:2783] [com.apple.securityd:SecError] Simpl Courses[14128]/1#-1 LF=0 update Error Domain=NSOSStatusErrorDomain Code=-34018 "Client has neither application-identifier nor keychain-access-groups entitlements" UserInfo={numberOfErrorsDeep=0, NSDescription=Client has neither application-identifier nor keychain-access-groups entitlements}
+2026-12-25 00:31:27.380 A  Simpl Courses[14128:abae] (Security) SecItemDelete_ios
+2026-12-25 00:31:27.381 Df securityd[2135:2783] [com.apple.securityd:SecError] Simpl Courses[14128]/1#-1 LF=0 delete Error Domain=NSOSStatusErrorDomain Code=-34018 "Client has neither application-identifier nor keychain-access-groups entitlements" UserInfo={numberOfErrorsDeep=0, NSDescription=Client has neither application-identifier nor keychain-access-groups entitlements}
+2026-12-25 00:31:27.381 A  Simpl Courses[14128:abae] (Security) SecItemAdd_ios
+2026-12-25 00:31:27.381 Df securityd[2135:2783] [com.apple.securityd:SecError] Simpl Courses[14128]/1#-1 LF=0 add Error Domain=NSOSStatusErrorDomain Code=-34018 "Client has neither application-identifier nor keychain-access-groups entitlements" UserInfo={numberOfErrorsDeep=0, NSDescription=Client has neither application-identifier nor keychain-access-groups entitlements}
+2026-12-25 00:31:27.381 Df Simpl Courses[14128:abae] (Foundation) Session: the Keychain refused it (-34018, update -34018)
+2026-12-25 00:31:28.173 Df Simpl Courses[14128:abae] [com.apple.KeyboardArbiter:Client] RX sceneBecameFocused:(null)
+2026-12-25 00:31:30.225 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=18] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:30.226 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::setDocumentLoader: Setting document loader to 4580995072 (was 4581007360)
+2026-12-25 00:31:30.226 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, isMainFrame=1] DocumentLoader::detachFromFrame
+2026-12-25 00:31:30.226 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, isMainFrame=1] DocumentLoader::stopLoading
+2026-12-25 00:31:30.226 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::transitionToCommitted: Clearing provisional document loader (m_provisionalDocumentLoader=4580995072)
+2026-12-25 00:31:30.226 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::setProvisionalDocumentLoader: Setting provisional document loader to 0 (was 4580995072)
+2026-12-25 00:31:30.227 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::didNavigateWithNavigationDataShared:
+2026-12-25 00:31:30.229 E  Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoadStatistics] WebContent[14140] Unable to hide query parameters from script (missing data)
+2026-12-25 00:31:30.229 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ProcessSuspension] WebContent[14140]: [webPageID=100] WebPage::unfreezeLayerTree: Removing a reason to freeze layer tree (reason=128, new=1, old=1)
+2026-12-25 00:31:30.229 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ProcessSuspension] WebContent[14140]: [webPageID=100] WebPage::unfreezeLayerTree: Removing a reason to freeze layer tree (reason=128, new=1, old=1)
+2026-12-25 00:31:30.233 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ProcessSuspension] WebContent[14140]: [webPageID=100] WebPage::unfreezeLayerTree: Removing a reason to freeze layer tree (reason=32, new=1, old=1)
+2026-12-25 00:31:30.234 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::didCommitLoadForFrame: frameID=8589934593, isMainFrame=1
+2026-12-25 00:31:30.236 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-25 00:31:30.360 Df Simpl Courses[14128:abae] [com.apple.runningboard:connection] Creating side-channel connection to com.apple.runningboard
+2026-12-25 00:31:30.360 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104913560] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-25 00:31:30.361 Df Simpl Courses[14128:abae] [com.apple.runningboard:process] Hit the server for a process handle 2956bb000003730 that resolved to: [app<com.simplcourses.app((null))>:14128]
+2026-12-25 00:31:30.361 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=33] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=33 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=1, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=33] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=18] WebResourceLoader::didFinishResourceLoad: (length=6415)
+2026-12-25 00:31:30.418 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=18 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:30.421 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ProcessSuspension] WebContent[14140]: [webPageID=100] WebPage::unfreezeLayerTree: Removing a reason to freeze layer tree (reason=1, new=0, old=1)
+2026-12-25 00:31:30.422 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [pageID=100, frameID=8589934593, isMainFrame=1] LocalFrameView::fireLayoutRelatedMilestonesIfNeeded: Firing first visually non-empty layout milestone on the main frame
+2026-12-25 00:31:30.422 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::dispatchDidReachLayoutMilestone: dispatching DidReachLayoutMilestone (milestones=DidFirstVisuallyNonEmptyLayout)
+2026-12-25 00:31:30.422 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::dispatchDidReachLayoutMilestone: dispatching DidFirstVisuallyNonEmptyLayoutForFrame
+2026-12-25 00:31:30.422 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::completePageTransitionIfNeeded: dispatching didCompletePageTransition
+2026-12-25 00:31:30.576 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:30.833 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:30.833 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec180 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:30.833 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:30.847 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::dispatchDidReachLayoutMilestone: dispatching DidFirstLayoutForFrame
+2026-12-25 00:31:30.847 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::dispatchDidReachLayoutMilestone: dispatching DidReachLayoutMilestone (milestones=DidFirstLayout)
+2026-12-25 00:31:30.849 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Layout] WebContent[14140]: [webFrameID=8589934593, webPageID=100] WebLocalFrameLoaderClient::dispatchDidReachLayoutMilestone: dispatching DidReachLayoutMilestone (milestones=DidFirstMeaningfulPaint)
+2026-12-25 00:31:30.850 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:30.855 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:30.856 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=33] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:30.856 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=33] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:30.858 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=33] WebResourceLoader::didFinishResourceLoad: (length=239)
+2026-12-25 00:31:30.859 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=33 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:30.862 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setPolicyDocumentLoader: Setting policy document loader to 4582641664 (was 0)
+2026-12-25 00:31:30.862 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=0, frameID=12884901889, isMainFrame=1] DocumentLoader::attachToFrame
+2026-12-25 00:31:30.862 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setProvisionalDocumentLoader: Setting provisional document loader to 4582641664 (was 0)
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setDocumentLoader: Setting document loader to 4582641664 (was 0)
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::transitionToCommitted: Clearing provisional document loader (m_provisionalDocumentLoader=4582641664)
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setProvisionalDocumentLoader: Setting provisional document loader to 0 (was 4582641664)
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=0, frameID=12884901889, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setPolicyDocumentLoader: Setting policy document loader to 0 (was 4582641664)
+2026-12-25 00:31:30.863 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=0 frameID=12884901889 isMainFrame=1] FrameLoader::setState: main frame load completed
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::setState: main frame load completed
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]: Memory usage info dump at MainFrameLoadCompleted:
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   page_count: 1
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   backforward_cache_page_count: 0
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   document_count: 2
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   javascript_gc_heap_capacity_mb: 7
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   javascript_gc_heap_extra_memory_size_mb: 2
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   internal_mb: 48
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   compressed_mb: 2
+2026-12-25 00:31:30.904 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   phys_footprint_mb: 53
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   resident_size_mb: 187
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]:   virtual_size_mb: 419281
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: ProgressTracker::progressCompleted: frameID 8589934593, value 0.261309, tracked frames 1, originating frameID 8589934593, isMainLoad 1
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: ProgressTracker::finalProgressComplete: value 0.261309, tracked frames 0, originating frameID 8589934593, isMainLoad 1, isMainLoadProgressing 0
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100 frameID=8589934593 isMainFrame=1] FrameLoader::checkLoadCompleteForThisFrame: Finished frame load
+2026-12-25 00:31:30.905 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:31.092 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:31.093 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:31.094 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:31.094 Df Simpl Courses[14128:abae] [com.apple.UIKit:_UIVisualStyleRegistry] Note: no default visual style class registered as fallback for stylable class UIActivityIndicatorView
+2026-12-25 00:31:31.492 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _updateVisibleContentRects:] - have not received a commit 5.93s after visible content rect update; lastTransactionID 1
+2026-12-25 00:31:31.492 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _updateVisibleContentRects:] - scroll view state is non-stable, bailing (shouldDeferGeometryUpdates 0, dynamicViewportUpdateMode 0, resetViewStateAfterTransactionID 2, sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-25 00:31:31.508 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::didFinishDocumentLoadForFrame: frameID=8589934593, isMainFrame=1
+2026-12-25 00:31:31.510 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.511 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.511 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.515 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:31.516 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:31.518 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104955c20] activating connection: mach=true listener=false peer=false name=com.apple.ScreenTimeAgent
+2026-12-25 00:31:31.530 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _didCommitLayerTree:] - received a commit (2) while deferring visible content rect updates (dynamicViewportUpdateMode 0, resetViewStateAfterTransactionID 2, sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-25 00:31:31.530 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _didCommitLayerTree:] - finally received commit 5.97s after visible content rect update request; transactionID 2
+2026-12-25 00:31:31.532 Df Simpl Courses[14128:abae] [com.apple.WebKit:Loading] 0x106068818 - [pageProxyID=99, webPageID=100, PID=14140] WebPageProxy::didFinishLoadForFrame: frameID=8589934593, isMainFrame=1
+2026-12-25 00:31:31.533 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x115138100 - NavigationState will release its process network assertion soon because the page load completed
+2026-12-25 00:31:31.534 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.535 Df Simpl Courses[14128:abae] [com.apple.WebKit:ViewState] 0x10602de00 (pageProxyID=99) -[WKWebView _updateVisibleContentRects:] - performing first visible content rect update after deferring updates
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=51] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=51 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=51] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=52] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=52 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=52] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=53] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=53 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.556 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=53] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=54] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=54 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=54] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=55] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=55 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.557 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=55] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=56] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=56 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=56] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=57] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=57 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.558 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=57] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=58] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=58 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=58] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=59] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=59 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.559 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=59] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=60] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=60 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.560 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=60] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.641 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.641 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:31.641 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec240 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:31.642 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:31.646 E  Simpl Courses[14128:abae] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-25 00:31:31.648 Df Simpl Courses[14128:abae] [com.apple.WebKit:ScreenTime] Screen Time has updated to use the system shield for any blocked URL.
+2026-12-25 00:31:31.690 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=51] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:31.690 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=51] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:31.690 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=51] WebResourceLoader::didFinishResourceLoad: (length=329)
+2026-12-25 00:31:31.690 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=51 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:31.692 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=65] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:31.692 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=65 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:31.692 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:31.692 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:31.692 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=65] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:31.839 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=57] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:31.849 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=57] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:31.850 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=57] WebResourceLoader::didFinishResourceLoad: (length=17927)
+2026-12-25 00:31:31.850 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=57 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:31.996 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=52] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=58] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=52] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=58] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=52] WebResourceLoader::didFinishResourceLoad: (length=100)
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=52 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=58] WebResourceLoader::didFinishResourceLoad: (length=29)
+2026-12-25 00:31:32.021 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=58 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.042 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=53] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.042 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=53] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.043 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=53] WebResourceLoader::didFinishResourceLoad: (length=319)
+2026-12-25 00:31:32.043 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=53 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=123] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=123 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=123] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=124] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.044 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=124 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.045 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.045 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.045 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=124] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.069 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=60] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.071 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=60] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.071 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=60] WebResourceLoader::didFinishResourceLoad: (length=2874)
+2026-12-25 00:31:32.071 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=60 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.076 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=59] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.078 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=59] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.082 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=59] WebResourceLoader::didFinishResourceLoad: (length=48)
+2026-12-25 00:31:32.082 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=59 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.083 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=55] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.084 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=55] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.084 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=55] WebResourceLoader::didFinishResourceLoad: (length=281)
+2026-12-25 00:31:32.084 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=55 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.132 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=56] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.132 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=56] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.132 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=56] WebResourceLoader::didFinishResourceLoad: (length=2605)
+2026-12-25 00:31:32.132 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=56 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.134 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=65] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.136 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=65] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.137 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=65] WebResourceLoader::didFinishResourceLoad: (length=11)
+2026-12-25 00:31:32.137 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=65 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.348 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=123] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.358 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=124] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.358 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=123] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.373 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=124] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.373 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=123] WebResourceLoader::didFinishResourceLoad: (length=11)
+2026-12-25 00:31:32.373 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=123 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.373 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=124] WebResourceLoader::didFinishResourceLoad: (length=11)
+2026-12-25 00:31:32.373 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=124 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.626 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=54] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.626 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=54] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.626 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=54] WebResourceLoader::didFinishResourceLoad: (length=6041)
+2026-12-25 00:31:32.626 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=54 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.628 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=125] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.628 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=125 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.628 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.628 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.628 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=125] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.631 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=129] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=129 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=129] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=130] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=130 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.632 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=130] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=131] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=131 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=131] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.633 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=132] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=132 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=132] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=133] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=133 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:32.634 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=133] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:32.691 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=125] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.691 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=125] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.691 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=125] WebResourceLoader::didFinishResourceLoad: (length=1694)
+2026-12-25 00:31:32.691 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=125 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:32.731 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:32.731 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:32.742 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:32.756 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec180 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:32.791 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:32.830 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec240 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:32.846 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:32.885 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:32.979 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=129] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:32.979 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=129] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:32.980 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=129] WebResourceLoader::didFinishResourceLoad: (length=28431)
+2026-12-25 00:31:32.980 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=129 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.002 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=130] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.005 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=130] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=130] WebResourceLoader::didFinishResourceLoad: (length=11149)
+2026-12-25 00:31:33.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=130 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=131] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=132] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=131] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=132] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=131] WebResourceLoader::didFinishResourceLoad: (length=3189)
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=131 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=132] WebResourceLoader::didFinishResourceLoad: (length=11457)
+2026-12-25 00:31:33.007 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=132 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.061 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=133] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.061 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=133] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.064 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=133] WebResourceLoader::didFinishResourceLoad: (length=4632)
+2026-12-25 00:31:33.064 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=133 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.404 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.412 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec180 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.415 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec1e0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.446 Df launchd_sim[1974:9ad4] [user/501:] failed lookup: name = com.apple.metal.simulator.Simpl Courses, flags = 0x1, requestor = Simpl Courses[14128], error = 3: No such process
+2026-12-25 00:31:33.446 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x10497f8c0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-25 00:31:33.447 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x13a712dd0] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-25 00:31:33.447 Df Simpl Courses[14128:abae] [com.apple.xpc:connection] [0x104a7c870] activating connection: mach=true listener=false peer=false name=com.apple.metal.simulator
+2026-12-25 00:31:33.448 Df Simpl Courses[14128:abae] [com.apple.renderbox:misc] RBDevice: initialized bg state: false
+2026-12-25 00:31:33.482 E  Simpl Courses[14128:abd3] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 00:31:33.482 E  Simpl Courses[14128:abd3] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-25 00:31:33.484 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x104c883f0] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-25 00:31:33.518 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.518 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.519 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec120 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.520 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.523 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.540 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.540 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.541 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.545 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec240 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.551 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec1e0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.553 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.553 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=246] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=246 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=246] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:33.554 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=247] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:33.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=247 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:33.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:33.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:33.555 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=247] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:33.555 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec360 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.619 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec240 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.625 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.648 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.670 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec360 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.818 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=246] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.819 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=247] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:33.819 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=246] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.819 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=247] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:33.819 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=246] WebResourceLoader::didFinishResourceLoad: (length=6041)
+2026-12-25 00:31:33.819 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=246 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.820 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=247] WebResourceLoader::didFinishResourceLoad: (length=281)
+2026-12-25 00:31:33.820 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=247 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:33.824 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.825 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.826 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec180 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.826 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:33.826 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:33.832 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:33.891 Df Simpl Courses[14128:abd3] [com.apple.xpc:connection] [0x104a07060] activating connection: mach=false listener=false peer=false name=com.apple.MTLCompilerService
+2026-12-25 00:31:33.891 A  Simpl Courses[14128:ad4c] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.307 E  Simpl Courses[14128:abd3] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-25 00:31:34.307 E  Simpl Courses[14128:abd3] (libCoreFSCache.dylib) Errors found! Invalidating cache...
+2026-12-25 00:31:34.307 A  Simpl Courses[14128:abcb] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.322 A  Simpl Courses[14128:ad4c] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.325 F  Simpl Courses[14128:abd3] [com.apple.renderbox:error] building pipeline primitive_coverage-e2ba5dba6dheba4 took 0.843911 seconds
+2026-12-25 00:31:34.325 A  Simpl Courses[14128:abd3] (libsystem_trace.dylib) Activity for state dumps
+2026-12-25 00:31:34.325 Sd Simpl Courses[14128:0] (79E72B83-2384-3A91-8EE7-4315E85E9A91) IOHIDManager State
+{
+    DispatchQueue = 0;
+    RunLoop = 1;
+    createOptions = 0;
+    isOpen = 0;
+    openOptions = 0;
+}
+2026-12-25 00:31:34.325 A  Simpl Courses[14128:ad4c] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.326 Sd Simpl Courses[14128:0] (71A4AB2B-6C63-3811-A45D-80D677A41A21) UAUserActivity
+UAUserActivityManager supportsActivityContinuation=YES isEnabled=YES serverPid=0 PROJECT:UserActivity-551
+2026-12-25 00:31:34.326 Sd Simpl Courses[14128:0] (71A4AB2B-6C63-3811-A45D-80D677A41A21) UAUserActivity
+[08CB465D-DB2D-421F-BBF1-A53F3B33BB10 userInfo.count=1 dirty 
+2026-12-25 00:31:34.348 A  Simpl Courses[14128:ad4b] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.353 A  Simpl Courses[14128:abcb] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.359 A  Simpl Courses[14128:ad4c] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.365 A  Simpl Courses[14128:ad4b] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.370 A  Simpl Courses[14128:ad4c] (Metal) Metal Compiling Shader
+2026-12-25 00:31:34.535 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x115138100 NavigationState is releasing background process assertion because a page load completed
+2026-12-25 00:31:34.535 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec2a0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+2026-12-25 00:31:34.956 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:34.956 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=263] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=263 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=263] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=264] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.961 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=264 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=264] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=265] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=265 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=265] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=266] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=266 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=266] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=267] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=267 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.962 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=267] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:34.963 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=268] ResourceLoader::willSendRequestInternal: calling completion handler
+2026-12-25 00:31:34.963 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=268 SubResourceLoader::willSendRequestInternal: resource load finished; calling completion handler
+2026-12-25 00:31:34.963 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: URL will be scheduled with the NetworkProcess
+2026-12-25 00:31:34.963 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=100, resourceID=100] WebLoaderStrategy::scheduleLoad: Resource is being scheduled with the NetworkProcess (priority=2, existingNetworkResourceLoadIdentifierToResume=0)
+2026-12-25 00:31:34.963 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=268] WebResourceLoader::WebResourceLoader
+2026-12-25 00:31:35.000 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=263] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.000 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=263] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.000 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=263] WebResourceLoader::didFinishResourceLoad: (length=29007)
+2026-12-25 00:31:35.000 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=263 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=264] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=264] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=264] WebResourceLoader::didFinishResourceLoad: (length=11327)
+2026-12-25 00:31:35.006 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=264 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.009 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=265] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.009 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=265] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.009 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=265] WebResourceLoader::didFinishResourceLoad: (length=3279)
+2026-12-25 00:31:35.009 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=265 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.012 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=266] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.013 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=266] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.013 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=266] WebResourceLoader::didFinishResourceLoad: (length=11551)
+2026-12-25 00:31:35.013 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=266 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.017 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=267] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.017 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=267] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.017 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=267] WebResourceLoader::didFinishResourceLoad: (length=4816)
+2026-12-25 00:31:35.018 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=267 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.022 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=268] WebResourceLoader::didReceiveResponse: (httpStatusCode=200)
+2026-12-25 00:31:35.022 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=268] WebResourceLoader::didReceiveData: Started receiving data
+2026-12-25 00:31:35.022 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Network] WebContent[14140]: [webPageID=100, frameID=8589934593, resourceID=268] WebResourceLoader::didFinishResourceLoad: (length=400)
+2026-12-25 00:31:35.022 Df Simpl Courses[14128:ac37] [com.apple.WebKit:ResourceLoading] WebContent[14140]: [pageID=100, frameID=8589934593, resourceID=268 SubResourceLoader::didFinishLoading
+2026-12-25 00:31:35.026 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:35.027 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:35.047 A  Simpl Courses[14128:abae] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-25 00:31:35.047 Df Simpl Courses[14128:abae] [com.apple.containermanager:xpc] Requesting app group container lookup; identifier = group.com.simplcourses.app, euid = 501, uid = 501, platform = 7
+2026-12-25 00:31:35.049 Df containermanagerd[2127:2719] [com.apple.containermanager:codesignmapping] Reconciled [Simpl Courses]; old app groups: (null), new app groups: (null), old system groups: (null), new system groups: (null)
+2026-12-25 00:31:35.052 E  containermanagerd[2127:2719] [com.apple.containermanager:xpc] [501] command=38, client=<Simpl Courses/(null), u=<501/20/501/2/501>, uid=501, pid=14128, sandboxed=0, platform=7 (1/1/0) [(null)]>, error=(55|3|0|[~~])
+2026-12-25 00:31:35.052 E  Simpl Courses[14128:abae] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+2026-12-25 00:31:35.052 A  Simpl Courses[14128:abae] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-25 00:31:35.052 Df Simpl Courses[14128:abae] [com.apple.containermanager:xpc] Requesting app group container lookup; identifier = group.com.simplcourses.app, euid = 501, uid = 501, platform = 7
+2026-12-25 00:31:35.053 E  containermanagerd[2127:2719] [com.apple.containermanager:xpc] [501] command=38, client=<Simpl Courses/(null), u=<501/20/501/2/501>, uid=501, pid=14128, sandboxed=0, platform=7 (1/1/0) [(null)], cached>, error=(55|3|0|[~~])
+2026-12-25 00:31:35.053 E  Simpl Courses[14128:abae] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: client is not entitled
+2026-12-25 00:31:35.133 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:35.133 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: frameID=0
+2026-12-25 00:31:35.133 Df Simpl Courses[14128:ac37] [com.apple.WebKit:Process] WebContent[14140] 0x106008e08 - [webPageID=100] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript succeeded
+2026-12-25 00:31:35.133 Df Simpl Courses[14128:abae] [com.apple.WebKit:ProcessSuspension] 0x1150ec0c0 - [PID=14140, throttler=0x1150d8150] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-25 00:31:37.486 Df runningboardd[2074:961a] [com.apple.runningboard:job_oversize] 'B4190340-F331-4A75-8E20-F8AAE5193053' Submitting extension overlay (host PID 2134, path /Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets):
+<dictionary: 0x6000026234e0> { count = 2, transaction: 0, voucher = 0x0, contents =
+	"XPCService" => <dictionary: 0x600002622760> { count = 16, transaction: 0, voucher = 0x0, contents =
+		"_ManagedBy" => <string: 0x600000c602d0> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+		"RunLoopType" => <string: 0x600000c627c0> { string cache = 0x0, length = 9, contents = "NSRunLoop" }
+		"Platform" => <int64: 0xb55f0fb911eaaf4f>: 7
+		"JoinExistingSession" => <bool: 0x1e5760410>: false
+		"_SandboxProfile" => <string: 0x600000c62970> { string cache = 0x0, length = 6, contents = "plugin" }
+		"_LaunchWatchdogTimeOut" => <int64: 0xb55f0fb911eaaf77>: 0
+		"_AdditionalSubServices" => <dictionary: 0x600002621d40> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"xpc-session" => <bool: 0x1e57603f0>: true
+		}
+		"_ProcessType" => <string: 0x600000c60150> { string cache = 0x0, length = 8, contents = "AppNonUI" }
+		"_AdditionalProperties" => <dictionary: 0x6000026212c0> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"RunningBoard" => <dictionary: 0x600002623720> { count = 3, transaction: 0, voucher = 0x0, contents =
+				"RunningBoardLaunchedIdentity" => <dictionary: 0x600002621e60> { count = 6, transaction: 0, voucher = 0x0, contents =
+					"TYPE" => <int64: 0xb55f0fb911eaaf57>: 4
+					"v" => <data: 0x6000017b2380>: { length = 87 bytes, contents = 0x7b226164646974696f6e616c456e7669726f6e6d656e7456... }
+					"h" => <int64: 0xb55f0fb911eaedc7>: 2134
+					"i" => <string: 0x600000c62670> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+					"r" => <int64: 0xb55f0fb911eaaf67>: 2
+					"H" => <dictionary: 0x600002620a20> { count = 4, transaction: 0, voucher = 0x0, contents =
+						"l" => <string: 0x600000c63720> { string cache = 0x0, length = 17, contents = "com.apple.chronod" }
+						"t" => <int64: 0xb55f0fb911eaaf67>: 2
+						"TYPE" => <int64: 0xb55f0fb911eaaf47>: 6
+						"p" => <int64: 0xb55f0fb911eaaf77>: 0
+					}
+				}
+				"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+				"LaunchRequestEndpointIdentifiers" => <dictionary: 0x600002622fa0> { count = 2, transaction: 0, voucher = 0x0, contents =
+					"com.simplcourses.app.widgets.xpc-session" => <bool: 0x1e57603f0>: true
+					"com.simplcourses.app.widgets" => <bool: 0x1e57603f0>: true
+				}
+			}
+		}
+		"EnvironmentVariables" => <dictionary: 0x600002622460> { count = 2, transaction: 0, voucher = 0x0, contents =
+			"EXTENSION_KIT_EXTENSION_TYPE" => <string: 0x600000c619b0> { string cache = 0x0, length = 1, contents = "1" }
+			"BSServiceDomains" => <string: 0x600000c62d00> { string cache = 0x0, length = 46, contents = "{"XPCService":{"Services":{"MainService":{}}}}" }
+		}
+		"_OmitSandboxParameters" => <bool: 0x1e5760410>: false
+		"_AbandonCoalition" => <bool: 0x1e57603f0>: true
+		"_MultipleInstances" => <bool: 0x1e57603f0>: true
+		"ServiceType" => <string: 0x600000c63e70> { string cache = 0x0, length = 11, contents = "Application" }
+		"_ManagedBy_Services" => <array: 0x600000c63510> { count = 2, capacity = 8, contents =
+			0: <string: 0x600000c62160> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+			1: <string: 0x600000c61860> { string cache = 0x0, length = 40, contents = "com.simplcourses.app.widgets.xpc-session" }
+		}
+		"ProgramArguments" => <array: 0x600000c63240> { count = 3, capacity = 8, contents =
+			0: <string: 0x600000c60f90> { string cache = 0x0, length = 220, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets" }
+			1: <string: 0x600000c61ef0> { string cache = 0x0, length = 16, contents = "-LaunchArguments" }
+			2: <string: 0x600000c622e0> { string cache = 0x0, length = 108, contents = "eyJ0eXBlIjoxLCJzZXJ2aWNlTmFtZSI6ImNvbS5zaW1wbGNvdXJzZXMuYXBwLndpZGdldHMiLCJlbmhhbmNlZFNlY3VyaXR5IjpmYWxzZX0=" }
+		}
+	}
+	"CFBundlePackageType" => <string: 0x600000c61fb0> { string cache = 0x0, length = 4, contents = "XPC!" }
+}
+2026-12-25 00:31:40.698 Df runningboardd[2074:9beb] [com.apple.runningboard:job_oversize] 'B4190340-F331-4A75-8E20-F8AAE5193053' Submitting extension overlay (host PID 2134, path /Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets):
+<dictionary: 0x600002639e60> { count = 2, transaction: 0, voucher = 0x0, contents =
+	"XPCService" => <dictionary: 0x600002639c20> { count = 16, transaction: 0, voucher = 0x0, contents =
+		"_ManagedBy" => <string: 0x600000c39530> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+		"RunLoopType" => <string: 0x600000c39770> { string cache = 0x0, length = 9, contents = "NSRunLoop" }
+		"Platform" => <int64: 0xb55f0fb911eaaf4f>: 7
+		"JoinExistingSession" => <bool: 0x1e5760410>: false
+		"_SandboxProfile" => <string: 0x600000c382d0> { string cache = 0x0, length = 6, contents = "plugin" }
+		"_LaunchWatchdogTimeOut" => <int64: 0xb55f0fb911eaaf77>: 0
+		"_AdditionalSubServices" => <dictionary: 0x600002639bc0> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"xpc-session" => <bool: 0x1e57603f0>: true
+		}
+		"_ProcessType" => <string: 0x600000c3aa30> { string cache = 0x0, length = 8, contents = "AppNonUI" }
+		"_AdditionalProperties" => <dictionary: 0x60000263b3c0> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"RunningBoard" => <dictionary: 0x60000263be40> { count = 3, transaction: 0, voucher = 0x0, contents =
+				"RunningBoardLaunchedIdentity" => <dictionary: 0x600002638480> { count = 6, transaction: 0, voucher = 0x0, contents =
+					"TYPE" => <int64: 0xb55f0fb911eaaf57>: 4
+					"v" => <data: 0x6000017a9600>: { length = 87 bytes, contents = 0x7b226164646974696f6e616c456e7669726f6e6d656e7456... }
+					"h" => <int64: 0xb55f0fb911eaedc7>: 2134
+					"i" => <string: 0x600000c3be40> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+					"r" => <int64: 0xb55f0fb911eaaf67>: 2
+					"H" => <dictionary: 0x60000263b7e0> { count = 4, transaction: 0, voucher = 0x0, contents =
+						"l" => <string: 0x600000c39b00> { string cache = 0x0, length = 17, contents = "com.apple.chronod" }
+						"t" => <int64: 0xb55f0fb911eaaf67>: 2
+						"TYPE" => <int64: 0xb55f0fb911eaaf47>: 6
+						"p" => <int64: 0xb55f0fb911eaaf77>: 0
+					}
+				}
+				"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+				"LaunchRequestEndpointIdentifiers" => <dictionary: 0x60000263a0a0> { count = 2, transaction: 0, voucher = 0x0, contents =
+					"com.simplcourses.app.widgets.xpc-session" => <bool: 0x1e57603f0>: true
+					"com.simplcourses.app.widgets" => <bool: 0x1e57603f0>: true
+				}
+			}
+		}
+		"EnvironmentVariables" => <dictionary: 0x6000026392c0> { count = 2, transaction: 0, voucher = 0x0, contents =
+			"EXTENSION_KIT_EXTENSION_TYPE" => <string: 0x600000c3bde0> { string cache = 0x0, length = 1, contents = "1" }
+			"BSServiceDomains" => <string: 0x600000c3abb0> { string cache = 0x0, length = 46, contents = "{"XPCService":{"Services":{"MainService":{}}}}" }
+		}
+		"_OmitSandboxParameters" => <bool: 0x1e5760410>: false
+		"_AbandonCoalition" => <bool: 0x1e57603f0>: true
+		"_MultipleInstances" => <bool: 0x1e57603f0>: true
+		"ServiceType" => <string: 0x600000c3ae50> { string cache = 0x0, length = 11, contents = "Application" }
+		"_ManagedBy_Services" => <array: 0x600000c3bc00> { count = 2, capacity = 8, contents =
+			0: <string: 0x600000c38060> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+			1: <string: 0x600000c38540> { string cache = 0x0, length = 40, contents = "com.simplcourses.app.widgets.xpc-session" }
+		}
+		"ProgramArguments" => <array: 0x600000c3a640> { count = 3, capacity = 8, contents =
+			0: <string: 0x600000c39380> { string cache = 0x0, length = 220, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets" }
+			1: <string: 0x600000c38e70> { string cache = 0x0, length = 16, contents = "-LaunchArguments" }
+			2: <string: 0x600000c382a0> { string cache = 0x0, length = 108, contents = "eyJ0eXBlIjoxLCJzZXJ2aWNlTmFtZSI6ImNvbS5zaW1wbGNvdXJzZXMuYXBwLndpZGdldHMiLCJlbmhhbmNlZFNlY3VyaXR5IjpmYWxzZX0=" }
+		}
+	}
+	"CFBundlePackageType" => <string: 0x600000c3ad00> { string cache = 0x0, length = 4, contents = "XPC!" }
+}
+2026-12-25 00:31:40.906 Df Simpl Courses[14128:ac37] [com.apple.WebKit:PerformanceLogging] WebContent[14140]: PerformanceMonitor::measurePostLoadMemoryUsage: Process was using 60202880 bytes of memory after the page load.
+2026-12-25 00:31:40.958 Df SimplWidgets[14278:ae29] [com.apple.extensionkit:default] Extension `/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets` of type: `1` launched.
+2026-12-25 00:31:40.964 Df SimplWidgets[14278:ae29] [com.apple.extensionkit:launch] Extension Type: 'service' : <ExtensionFoundation._EXRunningExtension: 0x600002c04100>
+2026-12-25 00:31:40.965 Df SimplWidgets[14278:ae29] [com.apple.runningboard:connection] Initializing connection
+2026-12-25 00:31:40.965 Df SimplWidgets[14278:ae29] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-25 00:31:40.965 Df SimplWidgets[14278:b009] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-25 00:31:40.965 Df SimplWidgets[14278:b009] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-25 00:31:40.965 Df SimplWidgets[14278:b009] [com.apple.xpc:connection] [0x103604080] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-25 00:31:40.967 Df SimplWidgets[14278:b009] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-25 00:31:40.967 Df SimplWidgets[14278:b009] [com.apple.runningboard:connection] Identity resolved as xpcservice<com.simplcourses.app.widgets([osservice<com.apple.chronod>:2134])>{vt hash: 166798169}[uuid:B4190340-F331-4A75-8E20-F8AAE5193053]{definition:com.simplcourses.app.widgets[extension][client]}
+2026-12-25 00:31:40.971 Df SimplWidgets[14278:ae29] [com.apple.xpc:connection] [0x103507d80] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-25 00:31:40.975 Df SimplWidgets[14278:ae29] [com.apple.chrono:widget] main [WidgetBundle]
+2026-12-25 00:31:40.978 Df SimplWidgets[14278:ae29] [com.apple.xpc:connection] [0x1034055f0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-25 00:31:40.980 A  SimplWidgets[14278:ae29] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-25 00:31:40.981 Df SimplWidgets[14278:ae29] [com.apple.chrono:widget] Locale token: aSHSfDpaK2Xr+O03r4oPJj3ufh0=
+2026-12-25 00:31:40.993 Df SimplWidgets[14278:ae29] [com.apple.chrono:widget] WidgetHost - Optional(WidgetKit.ResolvedWidgetBundleHost)
+2026-12-25 00:31:40.997 Df SimplWidgets[14278:ae29] [com.apple.xpc:connection] [0x1035090d0] readying connection: mach=false listener=true peer=false name=com.simplcourses.app.widgets
+2026-12-25 00:31:41.009 Df SimplWidgets[14278:ae29] [com.apple.BoardServices:Bootstrap] initializing domain XPCService
+2026-12-25 00:31:41.012 Df SimplWidgets[14278:ae29] [com.apple.xpc:connection] [0x1035090d0] activating connection: mach=false listener=true peer=false name=com.simplcourses.app.widgets
+2026-12-25 00:31:41.012 Df SimplWidgets[14278:b009] [com.apple.BoardServices:XPCErrors] [S:1] Alloc XPCServiceListener:14278:com.simplcourses.app.widgets:B4190340-F331-4A75-8E20-F8AAE5193053
+2026-12-25 00:31:41.012 Df SimplWidgets[14278:b009] [com.apple.xpc:connection] [0x103405c10] activating connection: mach=false listener=false peer=true name=com.simplcourses.app.widgets.peer[2134].0x103405c10
+2026-12-25 00:31:41.031 Df SimplWidgets[14278:b009] [com.apple.chrono:widget] =+= getAllCurrentDescriptors(completion:) - locale: en_US (fixed en_US)
+2026-12-25 00:31:41.055 Df SimplWidgets[14278:ae29] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-25 00:31:41.266 Df log[14451:0] [com.apple.log:] log run noninteractively, parent: 1974 (launchd_sim), args: 'log' 'show' '--last' '2m' '--style' 'compact' '--predicate' 'process CONTAINS "Simpl" OR eventMessage CONTAINS "Simpl Courses"'
+2026-12-25 00:31:41.405 Df WidgetRenderer_Default[3016:abec] [com.apple.chrono:widgetRendererClient] Received extension: <CHSWidgetExtension: 0x6000026114a0> {
+    identity = com.simplcourses.app::com.simplcourses.app.widgets;
+    localizedDisplayName = "Simpl Courses";
+    localizedBundleDisplayName = "Simpl Courses";
+    entitlements = <CHSEntitlementCollection: 0x60000000f670; usesEventService: NO; canOpenSystemURLs: NO; canKeepAlive: NO; invalidatesOnStorefrontChange: NO>;
+    widgets = {
+        <CHSWidgetDescriptor: 0x100b0c4d0> {
+            extensionIdentity = com.simplcourses.app::com.simplcourses.app.widgets;
+            kind = SimplUpNext;
+            displayName = "Up Next";
+            intentType = 0x0;
+            enabled = YES;
+            enablement = 0;
+            version = 2;
+            preferredBackgroundStyle = 0;
+            supportsVibrantContent = NO;
+            supportsAccentedContent = YES;
+            backgroundRemovable = YES;
+            sdkVersion = 26.5;
+            platform = 3;
+            hasDefaultIntent = NO;
+            supportedFamilies = "(systemSmall, systemMedium, accessoryCir<…>
+2026-12-25 00:31:41.434 Df runningboardd[2074:9bed] [com.apple.runningboard:job_oversize] 'B4190340-F331-4A75-8E20-F8AAE5193053' Submitting extension overlay (host PID 2134, path /Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets):
+<dictionary: 0x600002621d40> { count = 2, transaction: 0, voucher = 0x0, contents =
+	"XPCService" => <dictionary: 0x600002620a20> { count = 16, transaction: 0, voucher = 0x0, contents =
+		"_ManagedBy" => <string: 0x600000c61650> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+		"RunLoopType" => <string: 0x600000c612c0> { string cache = 0x0, length = 9, contents = "NSRunLoop" }
+		"Platform" => <int64: 0xb55f0fb911eaaf4f>: 7
+		"JoinExistingSession" => <bool: 0x1e5760410>: false
+		"_SandboxProfile" => <string: 0x600000c63fc0> { string cache = 0x0, length = 6, contents = "plugin" }
+		"_LaunchWatchdogTimeOut" => <int64: 0xb55f0fb911eaaf77>: 0
+		"_AdditionalSubServices" => <dictionary: 0x600002623e40> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"xpc-session" => <bool: 0x1e57603f0>: true
+		}
+		"_ProcessType" => <string: 0x600000c60420> { string cache = 0x0, length = 8, contents = "AppNonUI" }
+		"_AdditionalProperties" => <dictionary: 0x600002622a00> { count = 1, transaction: 0, voucher = 0x0, contents =
+			"RunningBoard" => <dictionary: 0x6000026220a0> { count = 3, transaction: 0, voucher = 0x0, contents =
+				"RunningBoardLaunchedIdentity" => <dictionary: 0x600002621740> { count = 6, transaction: 0, voucher = 0x0, contents =
+					"TYPE" => <int64: 0xb55f0fb911eaaf57>: 4
+					"v" => <data: 0x60000173f8c0>: { length = 87 bytes, contents = 0x7b226164646974696f6e616c456e7669726f6e6d656e7456... }
+					"h" => <int64: 0xb55f0fb911eaedc7>: 2134
+					"i" => <string: 0x600000c62f40> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+					"r" => <int64: 0xb55f0fb911eaaf67>: 2
+					"H" => <dictionary: 0x6000026219e0> { count = 4, transaction: 0, voucher = 0x0, contents =
+						"l" => <string: 0x600000c61e60> { string cache = 0x0, length = 17, contents = "com.apple.chronod" }
+						"t" => <int64: 0xb55f0fb911eaaf67>: 2
+						"TYPE" => <int64: 0xb55f0fb911eaaf47>: 6
+						"p" => <int64: 0xb55f0fb911eaaf77>: 0
+					}
+				}
+				"RunningBoardLaunched" => <bool: 0x1e57603f0>: true
+				"LaunchRequestEndpointIdentifiers" => <dictionary: 0x6000026216e0> { count = 2, transaction: 0, voucher = 0x0, contents =
+					"com.simplcourses.app.widgets.xpc-session" => <bool: 0x1e57603f0>: true
+					"com.simplcourses.app.widgets" => <bool: 0x1e57603f0>: true
+				}
+			}
+		}
+		"EnvironmentVariables" => <dictionary: 0x6000026229a0> { count = 2, transaction: 0, voucher = 0x0, contents =
+			"EXTENSION_KIT_EXTENSION_TYPE" => <string: 0x600000c61e00> { string cache = 0x0, length = 1, contents = "1" }
+			"BSServiceDomains" => <string: 0x600000c635a0> { string cache = 0x0, length = 46, contents = "{"XPCService":{"Services":{"MainService":{}}}}" }
+		}
+		"_OmitSandboxParameters" => <bool: 0x1e5760410>: false
+		"_AbandonCoalition" => <bool: 0x1e57603f0>: true
+		"_MultipleInstances" => <bool: 0x1e57603f0>: true
+		"ServiceType" => <string: 0x600000c63300> { string cache = 0x0, length = 11, contents = "Application" }
+		"_ManagedBy_Services" => <array: 0x600000c60b40> { count = 2, capacity = 8, contents =
+			0: <string: 0x600000c61320> { string cache = 0x0, length = 28, contents = "com.simplcourses.app.widgets" }
+			1: <string: 0x600000c63570> { string cache = 0x0, length = 40, contents = "com.simplcourses.app.widgets.xpc-session" }
+		}
+		"ProgramArguments" => <array: 0x600000c627c0> { count = 3, capacity = 8, contents =
+			0: <string: 0x600000c62e20> { string cache = 0x0, length = 220, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/Containers/Bundle/Application/9B60C4EB-8640-4BF4-AED9-9335C0AB6724/Simpl Courses.app/PlugIns/SimplWidgets.appex/SimplWidgets" }
+			1: <string: 0x600000c63660> { string cache = 0x0, length = 16, contents = "-LaunchArguments" }
+			2: <string: 0x600000c62130> { string cache = 0x0, length = 108, contents = "eyJ0eXBlIjoxLCJlbmhhbmNlZFNlY3VyaXR5IjpmYWxzZSwic2VydmljZU5hbWUiOiJjb20uc2ltcGxjb3Vyc2VzLmFwcC53aWRnZXRzIn0=" }
+		}
+	}
+	"CFBundlePackageType" => <string: 0x600000c61410> { string cache = 0x0, length = 4, contents = "XPC!" }
+}
+2026-12-25 00:31:41.508 Df SimplWidgets[14278:b00a] [com.apple.chrono:placeholder] Batch begin (pl-180eff) - locale: en_US (fixed en_US)
+2026-12-25 00:31:41.756 Df SimplWidgets[14278:ae29] [com.apple.chrono:placeholder] Request began for SimplGrades:systemSmall - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/E532DC3C-15C7-4959-93EC-4FB8FC0D4585/data/tmp/com.apple.chrono/NSIRD_chronod_lNvXgl/systemSmall----362.00w-362.00h-61.54r-Tn6sO9CitMMwhKHLblDHDpkaeW#5YIIyMlalJkwBIzU=.chrono-timeline
+2026-12-25 00:31:41.761 Df SimplWidgets[14278:b00a] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.frontboard.systemappservices
+2026-12-25 00:31:41.761 Df SimplWidgets[14278:b00a] [com.apple.xpc:connection] [0x103508d20] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-25 00:31:41.804 Df SimplWidgets[14278:ae29] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103409480> for initial
+2026-12-25 00:31:41.842 Df SimplWidgets[14278:ae29] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103409480> for CADisplay KVO

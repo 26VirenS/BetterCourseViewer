@@ -1,0 +1,3 @@
+2026-12-25 00:49:51.729 Simpl Courses[62607:163317] Session: the Keychain would not give it back (-34018)
+2026-12-25 00:49:51.729 Simpl Courses[62607:163317] Session: none kept to put back
+com.simplcourses.app: 62607

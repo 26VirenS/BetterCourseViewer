@@ -1,0 +1,6 @@
+2026-12-25 00:53:41.960 Simpl Courses[68418:180470] Session: the Keychain would not give it back (-34018)
+2026-12-25 00:53:41.960 Simpl Courses[68418:180470] Session: none kept to put back
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-25 00:53:46.747 Simpl Courses[68418:180470] Session: the Keychain refused it (-34018, update -34018)
+[Simpl Courses] shot: settled at 7.7 s
+com.simplcourses.app: 68418
